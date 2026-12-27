@@ -1,4 +1,5 @@
 /* Hörplan – hoerstand */
+import {str} from './modell.js';
 import {isOpenW, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {ocrStand} from './ocr.js';
@@ -19,7 +20,6 @@ import {
   kOf,
   mk,
   rem,
-  str,
   sum,
   today
 } from './grundlagen.js';

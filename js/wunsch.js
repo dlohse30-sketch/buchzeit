@@ -8,6 +8,7 @@ import {openSheet} from './bearbeiten.js';
 import {V} from './zustand.js';
 import {$, MN, S, esc, fdate, find, isWish, kOf, persist, qHit, store, today} from './grundlagen.js';
 import {change, doneHooks} from './speichern.js';
+import {Book} from './modell.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {LOCAL_DL} from './geraet.js';
 import {splitNar} from './reihen.js';
@@ -409,7 +410,7 @@ export function giftMove(id, d) {
 
 /* ---------- Geschenkt bekommen ---------- */
 /* ---------- Bekommen: wer hat mir was geschenkt ---------- */
-export const isGot = b => !!(b && (b.giftAt || b.giftFrom));
+export const isGot = b => !!b && Book.prototype.isGot.call(b);
 export const GOT_NONE = 'Ohne Angabe';
 /* bisher verwendete Namen, häufigste zuerst (für Vorschläge) */
 export function gotNames() {
@@ -600,8 +601,7 @@ export function tellCands(name, sel = new Set()) {
   );
 }
 /* Ansicht „Erzählen“: gehörte Geschenke je Person, Offenes zuerst */
-export const tellOpen = () =>
-  S.books.filter(b => isGot(b) && (b.giftFrom || '').trim() && b.status === 'done' && !b.toldAt);
+export const tellOpen = () => S.books.filter(b => Book.prototype.canTell.call(b));
 export function tellHTML(q = '') {
   const all = gotGroups(0).filter(g => g.n !== GOT_NONE),
     G = all
@@ -828,7 +828,7 @@ async function tellDone() {
 /* Erinnerung direkt nach dem Abhaken eines geschenkten Buchs */
 export function tellRemind(ids) {
   if (S.tellAsk === false || ids.length > 3) return; /* nicht beim Laden einer Sicherung */
-  const b = ids.map(find).find(b => b && b.status === 'done' && (b.giftFrom || '').trim() && !b.toldAt && isGot(b));
+  const b = ids.map(find).find(b => b && Book.prototype.canTell.call(b));
   if (!b) return;
   /* erst nach einer Feier oder einem offenen Fenster fragen (höchstens 2 Minuten warten) */
   let n = 0;

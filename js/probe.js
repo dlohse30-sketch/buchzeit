@@ -1,7 +1,8 @@
 /* Hörplan – probe: Probemodus mit Beispieldaten und Zurücksetzen */
 import {V} from './zustand.js';
 import {LOCAL_DL} from './geraet.js';
-import {$, DEMO, LS, S, WM, WY, markDel, today, undoStack} from './grundlagen.js';
+import {$, DEMO, LS, S, markDel, today, undoStack} from './grundlagen.js';
+import {WM, WY} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {S_DEF, saveLocal} from './speichern.js';
 import {render} from './ansichten.js';

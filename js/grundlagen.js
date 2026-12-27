@@ -1,5 +1,6 @@
 /* Hörplan – grundlagen */
 import {V} from './zustand.js';
+import {Book, WY, WM, int, str, uid} from './modell.js';
 import {saveLocal, schedule} from './speichern.js';
 import {qMerge} from './aufgaben.js';
 import {colBuyer} from './sammelband.js';
@@ -51,61 +52,8 @@ export const DEMO = (() => {
 })();
 export const LS = DEMO ? 'hoerplan.demo' : 'hoerplan.v1';
 
-export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-export const str = v => (typeof v === 'string' ? v.slice(0, 500) : '');
-export const int = (v, lo, hi, d) => {
-  v = Math.round(+v);
-  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
-};
-export function mk(o) {
-  o = o || {};
-  const t = new Date();
-  return {
-    id: /^[A-Za-z0-9_\-]{1,60}$/.test(o.id || '') ? o.id : uid(),
-    title: str(o.title),
-    author: str(o.author),
-    narrator: str(o.narrator),
-    series: str(o.series),
-    min: int(o.min, 0, 100000, 0),
-    heard: int(o.heard, 0, 100000, 0),
-    status: ['open', 'run', 'pause', 'done', 'dnf'].includes(o.status) ? o.status : 'open',
-    genre: str(o.genre).slice(0, 60),
-    src: ['aud', 'spo', 'oth'].includes(o.src) ? o.src : '',
-    pausedAt: /^\d{4}-\d\d-\d\d$/.test(o.pausedAt || '') ? o.pausedAt : '',
-    pauseDays: int(o.pauseDays, 0, 5000, 0),
-    owned: !!o.owned,
-    spoT: o.spoT === 'album' ? 'album' : '',
-    pinned: !!o.pinned,
-    thought: str(o.thought).slice(0, 2000),
-    gift: !!o.gift && !o.owned /* auf der Wunschliste */,
-    giftOrd: Number.isFinite(+o.giftOrd) && +o.giftOrd > 0 ? +o.giftOrd : 0 /* eigene Reihenfolge beim Teilen */,
-    giftFrom: str(o.giftFrom).slice(0, 80),
-    giftAt: /^\d{4}-\d\d-\d\d$/.test(o.giftAt || '') ? o.giftAt : '',
-    thankAt: /^\d{4}-\d\d-\d\d$/.test(o.thankAt || '') ? o.thankAt : '' /* Danke gesagt am */,
-    toldAt: /^\d{4}-\d\d-\d\d$/.test(o.toldAt || '') ? o.toldAt : '' /* dem Schenkenden erzählt am */,
-    rating: int(o.rating, 0, 5, 0),
-    note: str(o.note),
-    done: /^\d{4}-\d\d-\d\d$/.test(o.done || '') ? o.done : '',
-    upd: /^\d{4}-\d\d-\d\d$/.test(o.upd || '') ? o.upd : '',
-    start: /^\d{4}-\d\d-\d\d$/.test(o.start || '') ? o.start : '',
-    reOf: /^[A-Za-z0-9_\-]{1,60}$/.test(o.reOf || '') ? o.reOf : '',
-    round: int(o.round, 1, 99, 1),
-    lang: o.lang === 'en' || (o.lang === undefined && /englische ausgabe/i.test(o.note || '')) ? 'en' : '',
-    year: int(o.year, 2000, 2200, t.getFullYear()),
-    month: int(o.month, 1, 12, t.getMonth() + 1),
-    order: Number.isFinite(+o.order) ? +o.order : 0,
-    ...(/^[A-Za-z0-9_\-]{1,60}$/.test(o.cid || '')
-      ? {
-          cid: o.cid,
-          ct: str(o.ct),
-          ci: int(o.ci, 1, 99, 1),
-          cn: int(o.cn, 1, 99, 1),
-          ...(/^[A-Za-z0-9_\-]{1,60}$/.test(o.cof || '') ? {cof: o.cof} : {}),
-          ...(/^[A-Za-z0-9_\-]{1,60}$/.test(o.rpl || '') ? {rpl: o.rpl} : {})
-        }
-      : {})
-  };
-}
+/* neues Buch mit geprüften Feldern – siehe Book in modell.js */
+export const mk = o => new Book(o);
 
 export const S = {
   books: [],
@@ -396,14 +344,12 @@ export const preferOpen = b => {
 };
 /* Merkliste: Bücher ohne Monat. Gespeichert im Platzhalter-Monat Dezember 2199 und fest (pinned) –
    so schiebt auch eine ältere App-Version sie nie in einen echten Monat. Sie zählen nirgends als geplant. */
-export const WY = 2199,
-  WM = 12,
-  WK = WY * 12 + WM - 1;
-export const isWish = b => !!b && b.year === WY && b.month === WM;
-export const isOpen = b =>
-  (b.status === 'open' || b.status === 'run' || b.status === 'pause') && !(b.year === WY && b.month === WM);
-/* offen im Plan oder auf der Merkliste (z. B. für Hörstand und Import) */
-export const isOpenW = b => isOpen(b) || (isWish(b) && b.status === 'open');
+export const WK = WY * 12 + WM - 1;
+/* frühere Funktionen: rufen die Methoden von Book auf (gehen auch für einfache Objekte) */
+const P = Book.prototype;
+export const isWish = b => !!b && P.isWish.call(b);
+export const isOpen = b => P.isOpen.call(b);
+export const isOpenW = b => P.isOpenW.call(b);
 export const wishList = () => S.books.filter(isWish).sort((a, b) => a.order - b.order);
 export const SRC = [
   ['aud', 'Audible', 'AUD'],
@@ -430,9 +376,9 @@ export const today = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
-export const rem = b => (b.status === 'done' || b.status === 'dnf' ? 0 : Math.max(0, b.min - b.heard));
-export const heardOf = b => (b.status === 'done' ? b.min : Math.min(b.heard, b.min));
-export const planOf = b => (b.status === 'dnf' ? Math.min(b.heard, b.min) : b.min);
+export const rem = b => P.remaining.call(b);
+export const heardOf = b => P.heardMin.call(b);
+export const planOf = b => P.planMin.call(b);
 export const sum = (a, f) => a.reduce((s, b) => s + f(b), 0);
 export const fmt = x => {
   x = Math.round(x);

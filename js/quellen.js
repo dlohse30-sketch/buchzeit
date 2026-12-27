@@ -1,6 +1,7 @@
 /* Hörplan – quellen */
 import {V} from './zustand.js';
-import {$, S, SRC, audBuy, curK, hm, int, kOf, persist, spoNeed} from './grundlagen.js';
+import {$, S, SRC, audBuy, curK, hm, kOf, persist, spoNeed} from './grundlagen.js';
+import {int} from './modell.js';
 import {closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {mLabel, mShort, render} from './ansichten.js';
 import {openSheet} from './bearbeiten.js';

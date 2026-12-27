@@ -5,7 +5,8 @@
 import {V} from './zustand.js';
 import {parseColText} from './text.js';
 import {ocrImage} from './ocr.js';
-import {$, MN, MS, S, curK, endOrder, esc, find, hm, isOpen, kOf, mk, serNum, today, uid} from './grundlagen.js';
+import {$, MN, MS, S, curK, endOrder, esc, find, hm, isOpen, kOf, mk, serNum, today} from './grundlagen.js';
+import {uid} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {norm} from './import.js';

@@ -1,4 +1,5 @@
 /* Hörplan – import */
+import {str} from './modell.js';
 import {rem} from './grundlagen.js';
 import {toWish} from './merkliste.js';
 import {covCut, covOf, covPick, covSet} from './cover.js';
@@ -21,7 +22,6 @@ import {
   mk,
   preferOpen,
   srcName,
-  str,
   today
 } from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';

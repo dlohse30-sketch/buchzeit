@@ -2,6 +2,7 @@
 import {speedLog} from './verlauf.js';
 import {curK, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
+import {Book} from './modell.js';
 import {
   $,
   LS,
@@ -112,6 +113,7 @@ export function change(fn, msg) {
   if (undoStack.length > 40) undoStack.shift();
   const before = new Map(S.books.map(b => [b.id, JSON.stringify(b)]));
   fn();
+  for (const b of S.books) Book.adopt(b); /* neu angelegte einfache Objekte zur Klasse machen */
   wishFix();
   const td = today(),
     newIds = [];

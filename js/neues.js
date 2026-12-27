@@ -6,6 +6,15 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026-12-27-37',
+    d: '2026-12-27',
+    p: [
+      {
+        t: 'Unter der Haube: Bücher sind in der App jetzt Objekte einer eigenen Klasse – der erste Schritt der Umstellung auf Objektorientierung. Für dich ändert sich nichts, deine Daten bleiben gleich.'
+      }
+    ]
+  },
+  {
     v: '2026-12-27-36',
     d: '2026-12-27',
     p: [

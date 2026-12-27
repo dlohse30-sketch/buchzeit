@@ -1,11 +1,12 @@
 /* Hörplan – bearbeiten */
+import {WM, WY, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
 import {fdate} from './grundlagen.js';
 import {giftDetails, giftList, giftOrdered, glGet, glLists, glNone, glTouch, giftedSheet, tellShare} from './wunsch.js';
 import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
-import {WM, WY, isWish, simple, wishList} from './grundlagen.js';
+import {isWish, simple, wishList} from './grundlagen.js';
 import {V} from './zustand.js';
 import {LOCAL_DL} from './geraet.js';
 import {
@@ -31,7 +32,6 @@ import {
   persist,
   spT,
   today,
-  uid,
   view,
   ymi
 } from './grundlagen.js';
