@@ -104,3 +104,75 @@ export class Book {
     return Book.prototype.isGot.call(this) && !!(this.giftFrom || '').trim() && this.status === 'done' && !this.toldAt;
   }
 }
+
+/* ---------- Wunschliste (Etappe 2) ----------
+   Eine benannte Liste für eine Person oder Runde. Felder wie bisher im JSON:
+   n Name · o eigene Reihenfolge · i eingehakte Bücher · x (alt, leer) · sh zuletzt verschickt · t letzte Änderung · del gelöscht.
+   Fehlt i, ist es eine Liste im alten Format – glMig in wunsch.js ergänzt sie. */
+const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length <= 60).slice(0, 2000) : []);
+export class Wunschliste {
+  constructor(v) {
+    v = v || {};
+    Object.assign(this, {
+      n: str(v.n).slice(0, 40) || 'Liste',
+      o: ids(v.o),
+      x: ids(v.x),
+      ...(Array.isArray(v.i) ? {i: ids(v.i)} : {}),
+      sh: /^\d{4}-\d\d-\d\d$/.test(v.sh || '') ? v.sh : '',
+      t: +v.t || 0,
+      ...(v.del ? {del: true} : {})
+    });
+  }
+  /* neue, leere Liste (optional schon mit eingehakten Büchern) */
+  static neu(n, inc = []) {
+    return new Wunschliste({n, i: inc, t: Date.now()});
+  }
+  /* gelöschte Liste: bleibt als Eintrag, damit der Drive-Abgleich die Löschung kennt */
+  static geloescht(n) {
+    return new Wunschliste({n, i: [], t: Date.now(), del: true});
+  }
+  static adopt(o) {
+    if (o && typeof o === 'object' && !(o instanceof Wunschliste)) Object.setPrototypeOf(o, Wunschliste.prototype);
+    return o;
+  }
+  touch() {
+    this.t = Date.now();
+    return this;
+  }
+  has(id) {
+    return Array.isArray(this.i) && this.i.includes(id);
+  }
+  add(...a) {
+    this.i = [...new Set([...(this.i || []), ...a])];
+    return this.touch();
+  }
+  remove(...a) {
+    const d = new Set(a);
+    this.i = (this.i || []).filter(x => !d.has(x));
+    return this.touch();
+  }
+  /* Auswahl ganz ersetzen (z. B. aus der Tabelle) */
+  setItems(a) {
+    this.i = [...new Set(a)];
+    return this.touch();
+  }
+  setIn(id, on) {
+    return on ? this.add(id) : this.remove(id);
+  }
+  /* eigene Reihenfolge; leer = automatisch ordnen */
+  setOrder(a) {
+    this.o = [...a];
+    return this.touch();
+  }
+  rename(n) {
+    this.n = str(n).slice(0, 40) || this.n;
+    return this.touch();
+  }
+  markSent(day) {
+    this.sh = day;
+    return this.touch();
+  }
+  isSent() {
+    return !!this.sh;
+  }
+}

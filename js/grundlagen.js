@@ -1,6 +1,6 @@
 /* Hörplan – grundlagen */
 import {V} from './zustand.js';
-import {Book, WY, WM, int, str, uid} from './modell.js';
+import {Book, WY, WM, Wunschliste, int, str, uid} from './modell.js';
 import {saveLocal, schedule} from './speichern.js';
 import {qMerge} from './aufgaben.js';
 import {colBuyer} from './sammelband.js';
@@ -131,22 +131,13 @@ export function loadExtra(d) {
   if (d.gap != null) S.gap = int(d.gap, 0, 2, 0);
   /* Wunschlisten: je Liste gilt die jüngere Änderung (auch Löschungen) */
   if (d.gl && typeof d.gl === 'object' && !Array.isArray(d.gl)) {
-    const o = {...S.gl},
-      ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length <= 60).slice(0, 2000) : []);
+    const o = {...S.gl};
     for (const k in d.gl) {
       const v = d.gl[k];
       if (!/^[a-z0-9]{1,20}$/.test(k) || !v || typeof v !== 'object') continue;
       const t = +v.t || 0;
       if (o[k] && (o[k].t || 0) > t) continue;
-      o[k] = {
-        n: str(v.n).slice(0, 40) || 'Liste',
-        o: ids(v.o),
-        x: ids(v.x),
-        ...(Array.isArray(v.i) ? {i: ids(v.i)} : {}),
-        sh: /^\d{4}-\d\d-\d\d$/.test(v.sh || '') ? v.sh : '',
-        t,
-        ...(v.del ? {del: true} : {})
-      };
+      o[k] = new Wunschliste(v);
     }
     S.gl = o;
   }

@@ -6,6 +6,15 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026-12-27-38',
+    d: '2026-12-27',
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 2: Auch Wunschlisten sind jetzt Objekte einer eigenen Klasse. Für dich ändert sich nichts.'
+      }
+    ]
+  },
+  {
     v: '2026-12-27-37',
     d: '2026-12-27',
     p: [

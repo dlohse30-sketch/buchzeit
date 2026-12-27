@@ -26,3 +26,22 @@ def test_laden_aus_json_ergibt_book(app):
     add_books(pg, [{'id': 'a', 'title': 'Elantris', 'min': 600, **ym(pg, 0)}])
     pg.reload(); pg.wait_for_function('window.hp && hp.S.books.length')
     assert pg.ev("hp.S.books.every(b=>b instanceof hp.Book)")
+
+
+def test_wunschliste_klasse(app):
+    pg = app()
+    add_books(pg, [{'id': 'w1', 'title': 'Wunsch 1', 'min': 300, 'gift': True, **ym(pg, 1)},
+                   {'id': 'w2', 'title': 'Wunsch 2', 'min': 300, 'gift': True, **ym(pg, 2)}])
+    # einfaches Objekt wie aus einer alten Sicherung: wird beim Zugriff zur Klasse
+    pg.ev("hp.S.gl={a:{n:'Oma',o:[],i:['w1'],x:[],sh:'',t:1}}")
+    assert pg.ev("hp.glLists().every(([,l])=>l instanceof hp.Wunschliste)")
+    l = "hp.glLists()[0][1]"
+    assert pg.ev(f"[{l}.has('w1'),{l}.has('w2'),{l}.isSent()]") == [True, False, False]
+    pg.ev(f"{l}.add('w2').markSent('2026-12-27')")
+    assert pg.ev(f"[{l}.i,{l}.sh,{l}.t>1]") == [['w1', 'w2'], '2026-12-27', True]
+    pg.ev(f"{l}.remove('w1').setOrder(['w2'])")
+    assert pg.ev(f"[{l}.i,{l}.o]") == [['w2'], ['w2']]
+    # JSON wie bisher: gleiche Felder, del nur bei gelöschten Listen
+    assert pg.ev("Object.keys(hp.Wunschliste.neu('X'))") == ['n', 'o', 'x', 'i', 'sh', 't']
+    assert pg.ev("hp.Wunschliste.geloescht('X').del") is True
+    assert pg.ev("JSON.stringify(hp.glLists()[0][1])") == pg.ev("JSON.stringify({...hp.glLists()[0][1]})")

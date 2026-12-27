@@ -1,9 +1,9 @@
 /* Hörplan – bearbeiten */
-import {WM, WY, uid} from './modell.js';
+import {WM, WY, Wunschliste, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
 import {fdate} from './grundlagen.js';
-import {giftDetails, giftList, giftOrdered, glGet, glLists, glNone, glTouch, giftedSheet, tellShare} from './wunsch.js';
+import {giftDetails, giftList, giftOrdered, glGet, glLists, glNone, giftedSheet, tellShare} from './wunsch.js';
 import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
 import {isWish, simple, wishList} from './grundlagen.js';
@@ -890,7 +890,7 @@ export async function importCsv(txt) {
       let id = name ? (glLists().find(([, l]) => l.n.toLowerCase() === name.toLowerCase()) || [])[0] : null;
       if (!id && name) {
         id = 'gl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-        S.gl[id] = {n: name, o: [], i: [], x: [], sh: '', t: Date.now()};
+        S.gl[id] = Wunschliste.neu(name);
       }
       const ids = [];
       for (const g of gifts.filter(g => g.it.list === name)) {
@@ -910,10 +910,9 @@ export async function importCsv(txt) {
     /* erst nach allen neuen Wünschen: nicht genannte Wünsche sind in den genannten Listen nicht dabei */
     for (const [id, ids] of LS2) {
       const l = glGet(id);
-      l.o = ids;
-      l.i = [...ids];
       l.x = [];
-      glTouch(l);
+      l.setOrder(ids).setItems(ids);
+      persist();
     }
   }, 'Tabelle übernommen');
   if (JSON.stringify(S.log) !== L0) {
