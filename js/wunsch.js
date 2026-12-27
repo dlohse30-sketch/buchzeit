@@ -467,7 +467,7 @@ export function gotHTML(q = '') {
   return `<p class="meta">${n} ${n === 1 ? 'Buch' : 'Bücher'} geschenkt bekommen${y ? ' ' + y : ''}${q ? ` – passend zur Suche · <button type="button" class="lnk" data-wqclr>Suche leeren</button>` : ''}.</p>
   ${ys.length ? `<div class="chips">${[0, ...ys].map(v => `<button class="chip" data-gy="${v}" aria-pressed="${v === y}">${v || 'Alle Jahre'}</button>`).join('')}</div>` : ''}
   ${G.map(
-    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s, b) => s + (b.min || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some(b => !b.thankAt) ? ` · ${g.L.filter(b => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<span class="gotb">${g.all.some(b => b.status === 'done' && !b.toldAt) ? `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 Erzählen</button>` : ''}<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button></span>`}</div>
+    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s, b) => s + (b.min || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some(b => !b.thankAt) ? ` · ${g.L.filter(b => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button>`}</div>
     <div class="wl">${g.L.map(b => `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.author, b.giftAt ? fdate(b.giftAt) : '', gotState(b), b.thankAt ? '💝 bedankt' : '', b.toldAt ? '💬 erzählt' : ''].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div></div>`
   ).join('')}
   <p class="meta">Name oder Datum ändern: im Buch auf „ändern“ neben dem Geschenk tippen.</p>`;
@@ -598,6 +598,39 @@ export function tellCands(name, sel = new Set()) {
   return g.L.filter(b => b.status === 'done' && (!b.toldAt || sel.has(b.id))).sort(
     (p, q) => (q.done || '').localeCompare(p.done || '') || p.title.localeCompare(q.title, 'de')
   );
+}
+/* Ansicht „Erzählen“: gehörte Geschenke je Person, Offenes zuerst */
+export const tellOpen = () =>
+  S.books.filter(b => isGot(b) && (b.giftFrom || '').trim() && b.status === 'done' && !b.toldAt);
+export function tellHTML(q = '') {
+  const all = gotGroups(0).filter(g => g.n !== GOT_NONE),
+    G = all
+      .map(g => {
+        const H = g.L.filter(b => b.status === 'done' && (qHit(b, q) || g.n.toLowerCase().includes(q)));
+        const ord = (p, r) => (r.done || '').localeCompare(p.done || '') || p.title.localeCompare(r.title, 'de');
+        return {
+          n: g.n,
+          open: H.filter(b => !b.toldAt).sort(ord),
+          told: H.filter(b => b.toldAt).sort((p, r) => r.toldAt.localeCompare(p.toldAt) || ord(p, r)),
+          rest: g.L.length
+        };
+      })
+      .filter(g => g.open.length || g.told.length)
+      .sort((p, r) => r.open.length - p.open.length || p.n.localeCompare(r.n, 'de')),
+    none = q ? [] : all.filter(g => !g.L.some(b => b.status === 'done')),
+    nOpen = tellOpen().length;
+  if (!all.length)
+    return '<p class="meta">Noch keine Geschenke mit Namen. Trag im Buch bei „🎁 Geschenkt bekommen“ ein, von wem es ist – nach dem Hören kannst du hier erzählen, wie es war.</p>';
+  const row = b =>
+    `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.done ? 'gehört am ' + fdate(b.done) : 'gehört', b.rating ? '★'.repeat(b.rating) : '', b.toldAt ? '💬 erzählt am ' + fdate(b.toldAt) : 'noch nicht erzählt'].filter(Boolean).join(' · '))}</small></button></div>`;
+  return `<p class="meta">${nOpen ? `${nOpen} gehörte${nOpen === 1 ? 's Geschenk' : ' Geschenke'} noch nicht erzählt.` : 'Alles Gehörte ist erzählt.'}${q ? ` · <button type="button" class="lnk" data-wqclr>Suche leeren</button>` : ''}</p>
+  ${G.length ? '' : q ? '<p class="meta">Keine Treffer.</p>' : ''}
+  ${G.map(
+    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.open.length ? g.open.length + ' offen' : 'alles erzählt'}${g.told.length ? ' · ' + g.told.length + ' erzählt' : ''}</small></span>${g.open.length ? `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 Erzählen</button>` : ''}</div>
+    <div class="wl">${[...g.open, ...g.told].map(row).join('')}</div></div>`
+  ).join('')}
+  ${none.length ? `<p class="meta">Noch nichts gehört: ${none.map(g => `${esc(g.n)} (${g.L.length} ${g.L.length === 1 ? 'Geschenk' : 'Geschenke'})`).join(', ')}.</p>` : ''}
+  <p class="meta">Nach dem Abhaken eines geschenkten Buchs fragt die App von selbst. Im Buch lässt sich „erzählt“ auch von Hand setzen oder zurücknehmen.</p>`;
 }
 export function tellText(name, L, stars = true) {
   if (!L.length) return '';

@@ -6,6 +6,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026-12-27-36',
+    d: '2026-12-27',
+    p: [
+      {
+        t: 'Eigene Ansicht „💬 Erzählen“ unter 🔖: alle gehörten Geschenke nach Personen, Offenes zuerst, darunter „erzählt am …“. Die Zahl im Knopf zeigt, was noch offen ist.',
+        go: {tab: 'wish', wm: 'tell'}
+      }
+    ]
+  },
+  {
     v: '2026-12-27-35',
     d: '2026-12-27',
     p: [

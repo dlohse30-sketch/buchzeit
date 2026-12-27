@@ -108,11 +108,20 @@ def test_erzaehlen_bekommen_und_aus(app):
     pg = app(); setup(pg)
     pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(100)
     pg.click('[data-wm=got]'); pg.wait_for_timeout(150)
+    assert 'Erzählen (1)' in pg.ev("document.querySelector('#wmode').textContent")
+    assert not pg.ev("!!document.querySelector('[data-gtell]')")                 # Erzählen nur in der eigenen Ansicht
+    pg.click('[data-wm=tell]'); pg.wait_for_timeout(150)
+    txt = pg.ev("document.querySelector('#vwish').textContent")
+    assert 'Sturmklänge' in txt and 'noch nicht erzählt' in txt and 'Elantris' not in txt and 'Noch nichts gehört: Oma (1 Geschenk)' in txt
     assert pg.ev("!!document.querySelector('[data-gtell=\"Christina\"]')") and not pg.ev("!!document.querySelector('[data-gtell=\"Oma\"]')")
     pg.click('[data-gtell="Christina"]'); pg.wait_for_timeout(500)
     assert pg.ev("document.querySelector('#esel').classList.contains('hide')")     # nur ein Buch: keine Auswahl nötig
     assert '„Sturmklänge“ fertig gehört – ★★★★★.' in pg.ev("document.querySelector('#etext').value")
     pg.ev('hp.closeSheet2()')
+    pg.ev("hp.find('b').toldAt='2026-12-27'"); pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(150)
+    txt = pg.ev("document.querySelector('#vwish').textContent")
+    assert 'erzählt am 27.12.2026' in txt and 'Alles Gehörte ist erzählt' in txt
+    pg.ev("hp.find('b').toldAt=''")
     # Erinnerung abgeschaltet: nach dem Abhaken keine Frage
     pg.ev("hp.S.tellAsk=false"); pg.ev("hp.showTab('plan')"); pg.wait_for_timeout(150)
     pg.click('#list .row[data-id="a"] [data-ck]'); pg.wait_for_timeout(2200)

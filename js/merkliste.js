@@ -1,6 +1,6 @@
 /* Hörplan – merkliste: Bücher ohne Monat („irgendwann hören“).
    Sie liegen im Platzhalter-Monat WK, sind fest (pinned) und zählen nirgends als geplant. */
-import {glLists, gotHTML, isGot, tellShare, thankShare} from './wunsch.js';
+import {glLists, gotHTML, isGot, tellHTML, tellOpen, tellShare, thankShare} from './wunsch.js';
 import {giftOrdered, glDup, glNone} from './wunsch.js';
 import {fdate, qHit} from './grundlagen.js';
 import {covImg} from './cover.js';
@@ -103,6 +103,7 @@ const wCount = (n, all) =>
 export function wishRes() {
   const q = (V.wq || '').trim().toLowerCase();
   if (V.wmode === 'got') return gotHTML(q);
+  if (V.wmode === 'tell') return tellHTML(q);
   if (V.wmode === 'gift') {
     const G = giftOrdered(),
       F = G.filter(b => qHit(b, q));
@@ -123,7 +124,11 @@ export function renderWish() {
   const cur = curK(),
     G = giftOrdered();
   const nGot = S.books.filter(isGot).length;
-  const seg = `<div class="seg" id="wmode"><button type="button" class="chip" data-wm="list" aria-pressed="${V.wmode !== 'gift' && V.wmode !== 'got'}">Merkliste</button><button type="button" class="chip" data-wm="gift" aria-pressed="${V.wmode === 'gift'}">🎁 Wünsche (${G.length})</button><button type="button" class="chip" data-wm="got" aria-pressed="${V.wmode === 'got'}">💝 Bekommen${nGot ? ` (${nGot})` : ''}</button></div>`;
+  const seg = `<div class="seg" id="wmode"><button type="button" class="chip" data-wm="list" aria-pressed="${V.wmode !== 'gift' && V.wmode !== 'got' && V.wmode !== 'tell'}">Merkliste</button><button type="button" class="chip" data-wm="gift" aria-pressed="${V.wmode === 'gift'}">🎁 Wünsche (${G.length})</button><button type="button" class="chip" data-wm="got" aria-pressed="${V.wmode === 'got'}">💝 Bekommen${nGot ? ` (${nGot})` : ''}</button>${nGot ? `<button type="button" class="chip" data-wm="tell" aria-pressed="${V.wmode === 'tell'}">💬 Erzählen${tellOpen().length ? ` (${tellOpen().length})` : ''}</button>` : ''}</div>`;
+  if (V.wmode === 'tell') {
+    el.innerHTML = `<h2>Erzählen</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
+    return;
+  }
   if (V.wmode === 'got') {
     el.innerHTML = `<h2>Bekommen</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
     return;
