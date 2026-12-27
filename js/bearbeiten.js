@@ -2,7 +2,7 @@
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
 import {fdate} from './grundlagen.js';
-import {giftDetails, giftList, giftOrdered, glGet, glLists, glNone, glTouch, giftedSheet} from './wunsch.js';
+import {giftDetails, giftList, giftOrdered, glGet, glLists, glNone, glTouch, giftedSheet, tellShare} from './wunsch.js';
 import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
 import {WM, WY, isWish, simple, wishList} from './grundlagen.js';
@@ -140,7 +140,7 @@ export function openSheet(id, preset) {
   <div id="f_spw"${d.src === 'spo' ? '' : ' class="hide"'}><span class="lbl">Bei Spotify als</span><div class="seg" id="f_spt">${SPT.map(([k, l]) => `<button type="button" class="chip" data-spt="${k}" aria-pressed="${k === sptOf(d)}">${l}</button>`).join('')}</div><p class="meta">Nur Hörbuch+ zählt ins monatliche Spotify-Kontingent.</p></div>
   <label class="chk${d.src === 'spo' ? ' hide' : ''}" id="f_ow"><input type="checkbox" id="f_o"${d.owned ? ' checked' : ''}> Gekauft bzw. in der Bibliothek</label>
   <label class="chk${d.owned ? ' hide' : ''}" id="f_gw"><input type="checkbox" id="f_gift"${d.gift ? ' checked' : ''}> 🎁 Auf meiner Wunschliste</label>
-  ${d.giftFrom || d.giftAt ? `<p class="meta">🎁 Geschenk${d.giftFrom ? ' von ' + esc(d.giftFrom) : ''}${d.giftAt ? ', ' + fdate(d.giftAt) : ''}${d.id && find(d.id) ? ` · <button type="button" class="lnk" data-a="gifted">ändern</button> · ${d.thankAt ? `💝 bedankt am ${fdate(d.thankAt)} <button type="button" class="lnk" data-a="thank">zurücknehmen</button>` : '<button type="button" class="lnk" data-a="thank">als bedankt markieren</button>'}` : ''}</p>` : ''}
+  ${d.giftFrom || d.giftAt ? `<p class="meta">🎁 Geschenk${d.giftFrom ? ' von ' + esc(d.giftFrom) : ''}${d.giftAt ? ', ' + fdate(d.giftAt) : ''}${d.id && find(d.id) ? ` · <button type="button" class="lnk" data-a="gifted">ändern</button> · ${d.thankAt ? `💝 bedankt am ${fdate(d.thankAt)} <button type="button" class="lnk" data-a="thank">zurücknehmen</button>` : '<button type="button" class="lnk" data-a="thank">als bedankt markieren</button>'}${d.status === 'done' ? ` · ${d.toldAt ? `💬 erzählt am ${fdate(d.toldAt)} <button type="button" class="lnk" data-a="tell">zurücknehmen</button>` : `<button type="button" class="lnk" data-a="tellw">💬 erzählen</button> · <button type="button" class="lnk" data-a="tell">als erzählt markieren</button>`}` : ''}` : ''}</p>` : ''}
   <label class="chk"><input type="checkbox" id="f_en"${d.lang === 'en' ? ' checked' : ''}> Englische Ausgabe</label>
   <label class="chk"><input type="checkbox" id="f_pin"${d.pinned ? ' checked' : ''}> Fest in diesem Monat (beim Umplanen nicht verschieben)</label><!--/mv-->
   <span class="lbl">Bewertung</span><div class="stars" id="f_r">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-label="${i} von 5 Sternen">★</button>`).join('')}</div>
@@ -590,7 +590,8 @@ export function outCsv(sel) {
       'Notiz',
       'Geschenk von',
       'Geschenkt am',
-      'Bedankt am'
+      'Bedankt am',
+      'Erzählt am'
     ]
   ];
   const row = (area, list, b) =>
@@ -612,7 +613,8 @@ export function outCsv(sel) {
       b.note,
       b.giftFrom || '',
       b.giftAt ? b.giftAt.split('-').reverse().join('.') : '',
-      b.thankAt ? b.thankAt.split('-').reverse().join('.') : ''
+      b.thankAt ? b.thankAt.split('-').reverse().join('.') : '',
+      b.toldAt ? b.toldAt.split('-').reverse().join('.') : ''
     ]);
   if (o.w === 'plan' || o.w === 'all') outBooks().forEach(b => row('Plan', '', b));
   if (o.w === 'wish' || o.w === 'all') wishList().forEach(b => row('Merkliste', '', b));
@@ -700,6 +702,7 @@ export async function importCsv(txt) {
     gf: col('geschenk von'),
     ga: col('geschenkt am'),
     ba: col('bedankt am'),
+    ea: col('erzählt am'),
     ar: col('bereich'),
     li: col('liste')
   };
@@ -775,6 +778,14 @@ export async function importCsv(txt) {
         ? `${gm[3]}-${gm[2].padStart(2, '0')}-${gm[1].padStart(2, '0')}`
         : /^\d{4}-\d\d-\d\d$/.test(g(c.ga))
           ? g(c.ga)
+          : '';
+    }
+    if (c.ea >= 0) {
+      const em = g(c.ea).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      it.toldAt = em
+        ? `${em[3]}-${em[2].padStart(2, '0')}-${em[1].padStart(2, '0')}`
+        : /^\d{4}-\d\d-\d\d$/.test(g(c.ea))
+          ? g(c.ea)
           : '';
     }
     if (c.ba >= 0) {
@@ -862,7 +873,8 @@ export async function importCsv(txt) {
         'done',
         'giftFrom',
         'giftAt',
-        'thankAt'
+        'thankAt',
+        'toldAt'
       ])
         if (it[k] !== undefined) b[k] = it[k];
       if (it.min !== undefined && Math.abs(it.min - b.min) > (it.minRough ? 6 : 1)) b.min = it.min;
@@ -989,6 +1001,12 @@ export function init() {
         () => (b.thankAt = b.thankAt ? '' : today()),
         b.thankAt ? `„${b.title}“: Danke zurückgenommen` : `💝 „${b.title}“ als bedankt gemerkt`
       );
+    else if (act === 'tell')
+      change(
+        () => (b.toldAt = b.toldAt ? '' : today()),
+        b.toldAt ? `„${b.title}“: Erzählt zurückgenommen` : `💬 „${b.title}“ als erzählt gemerkt`
+      );
+    else if (act === 'tellw') tellShare(b.giftFrom, b.id);
     else if (act === 'join') colJoin(b);
   });
   $('#shc').addEventListener('input', e => {
@@ -1193,6 +1211,10 @@ export function init() {
       closeSheet2();
       openSheet(null, {year: view.y, month: view.m});
     }
+  });
+  $('#tellask').addEventListener('change', e => {
+    S.tellAsk = e.target.checked;
+    persist();
   });
   $('#pcov').addEventListener('change', e => {
     S.pcov = e.target.checked;

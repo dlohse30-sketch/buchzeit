@@ -514,6 +514,7 @@ export function renderStats() {
 /* ---------- Einstellungen ---------- */
 export function renderSet() {
   if ($('#pcov')) $('#pcov').checked = S.pcov !== false;
+  if ($('#tellask')) $('#tellask').checked = S.tellAsk !== false;
   try {
     $('#srcset').innerHTML = srcSetHTML();
   } catch (e) {}

@@ -105,6 +105,8 @@ export function wishFix() {
     } else b.pinned = true;
   }
 }
+/* wird nach jeder Änderung mit den neu gehörten Büchern aufgerufen (z. B. Erinnerung „Erzählen“) */
+export const doneHooks = [];
 export function change(fn, msg) {
   undoStack.push(JSON.stringify({b: S.books, p: paceOut(), l: S.log, s: S.serSt}));
   if (undoStack.length > 40) undoStack.shift();
@@ -164,6 +166,11 @@ export function change(fn, msg) {
         }, 500);
     } catch (e) {}
   }
+  if (newIds.length)
+    for (const f of doneHooks)
+      try {
+        f(newIds);
+      } catch (e) {}
   if (typeof msg === 'function') msg = msg(); /* Meldung, die erst nach der Änderung feststeht */
   if (msg) toast(msg + (extra ? ' · ' + extra : ''), true);
 }

@@ -75,3 +75,51 @@ def test_danke_auswahl_und_merken(app):
     assert 'Bedankt am' in pg.ev("hp.outCsv({w:'plan'})")
     pg.ev("hp.openSheet('a')"); pg.wait_for_timeout(150)
     assert 'bedankt am' in pg.ev("document.querySelector('#shc').textContent")
+
+
+def test_erzaehlen_nach_abhaken(app):
+    pg = app(); setup(pg)
+    pg.ev("hp.find('a').thought='die Magie der Aons'"); pg.ev("hp.find('a').rating=4")
+    pg.ev("hp.showTab('plan')"); pg.wait_for_timeout(150)
+    pg.click('#list .row[data-id="a"] [data-ck]'); pg.wait_for_timeout(2200)
+    assert 'Erzählen?' in pg.ev("document.querySelector('#cft').textContent")
+    assert 'Christina hat dir „Elantris“ geschenkt' in pg.ev("document.querySelector('#cfm').textContent")
+    pg.click('#cfok'); pg.wait_for_timeout(800)
+    # nur das gerade gehörte Buch gewählt, Sturmklänge (gehört, nicht erzählt) zum Dazunehmen
+    assert pg.ev("[...document.querySelectorAll('#esel [data-ex]')].map(x=>[x.dataset.ex,x.checked])") == [['a', True], ['b', False]]
+    t = pg.ev("document.querySelector('#etext').value")
+    assert t.startswith('Hallo Christina,') and '„Elantris“ fertig gehört – ★★★★☆.' in t and 'Mir hat besonders gefallen: die Magie der Aons' in t
+    assert pg.ev("!!document.querySelector('#sh2 .cardimg')")
+    pg.click('#estars'); pg.wait_for_timeout(300)
+    assert '★' not in pg.ev("document.querySelector('#etext').value")
+    pg.click('#esel [data-ex="b"]'); pg.wait_for_timeout(300)
+    assert '„Elantris“ und „Sturmklänge“ fertig gehört' in pg.ev("document.querySelector('#etext').value")
+    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg.click('#ecopy'); pg.wait_for_timeout(300)
+    assert 'Erzählt?' in pg.ev("document.querySelector('#cft').textContent")
+    pg.click('#cfok'); pg.wait_for_timeout(300)
+    assert pg.ev("[hp.find('a').toldAt,hp.find('b').toldAt]") == [pg.ev('hp.today()')] * 2
+    assert 'Erzählt am' in pg.ev("hp.outCsv({w:'plan'})")
+    pg.ev("hp.openSheet('a')"); pg.wait_for_timeout(150)
+    assert 'erzählt am' in pg.ev("document.querySelector('#shc').textContent")
+
+
+def test_erzaehlen_bekommen_und_aus(app):
+    pg = app(); setup(pg)
+    pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(100)
+    pg.click('[data-wm=got]'); pg.wait_for_timeout(150)
+    assert pg.ev("!!document.querySelector('[data-gtell=\"Christina\"]')") and not pg.ev("!!document.querySelector('[data-gtell=\"Oma\"]')")
+    pg.click('[data-gtell="Christina"]'); pg.wait_for_timeout(500)
+    assert pg.ev("document.querySelector('#esel').classList.contains('hide')")     # nur ein Buch: keine Auswahl nötig
+    assert '„Sturmklänge“ fertig gehört – ★★★★★.' in pg.ev("document.querySelector('#etext').value")
+    pg.ev('hp.closeSheet2()')
+    # Erinnerung abgeschaltet: nach dem Abhaken keine Frage
+    pg.ev("hp.S.tellAsk=false"); pg.ev("hp.showTab('plan')"); pg.wait_for_timeout(150)
+    pg.click('#list .row[data-id="a"] [data-ck]'); pg.wait_for_timeout(2200)
+    assert pg.ev("document.querySelector('#cf').classList.contains('hide')")
+    # Import: Spalte Erzählt am
+    csv = pg.ev("hp.outCsv({w:'plan'})")
+    assert 'Christina;23.12.2026;;\n' in csv or 'Christina;23.12.2026;;\r\n' in csv
+    pg.ev("t=>{hp.importCsv(t)}", csv.replace('Christina;23.12.2026;;', 'Christina;23.12.2026;;01.01.2027', 1)); pg.wait_for_timeout(150)
+    pg.click('#cfok'); pg.wait_for_timeout(300)
+    assert pg.ev("hp.find('a').toldAt") == '2027-01-01'

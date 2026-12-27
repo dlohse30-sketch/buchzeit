@@ -7,7 +7,7 @@ import {covOf} from './cover.js';
 import {openSheet} from './bearbeiten.js';
 import {V} from './zustand.js';
 import {$, MN, S, esc, fdate, find, isWish, kOf, persist, qHit, store, today} from './grundlagen.js';
-import {change} from './speichern.js';
+import {change, doneHooks} from './speichern.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {LOCAL_DL} from './geraet.js';
 import {splitNar} from './reihen.js';
@@ -467,8 +467,8 @@ export function gotHTML(q = '') {
   return `<p class="meta">${n} ${n === 1 ? 'Buch' : 'Bücher'} geschenkt bekommen${y ? ' ' + y : ''}${q ? ` – passend zur Suche · <button type="button" class="lnk" data-wqclr>Suche leeren</button>` : ''}.</p>
   ${ys.length ? `<div class="chips">${[0, ...ys].map(v => `<button class="chip" data-gy="${v}" aria-pressed="${v === y}">${v || 'Alle Jahre'}</button>`).join('')}</div>` : ''}
   ${G.map(
-    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s, b) => s + (b.min || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some(b => !b.thankAt) ? ` · ${g.L.filter(b => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button>`}</div>
-    <div class="wl">${g.L.map(b => `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.author, b.giftAt ? fdate(b.giftAt) : '', gotState(b), b.thankAt ? '💝 bedankt' : ''].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div></div>`
+    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s, b) => s + (b.min || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some(b => !b.thankAt) ? ` · ${g.L.filter(b => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<span class="gotb">${g.all.some(b => b.status === 'done' && !b.toldAt) ? `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 Erzählen</button>` : ''}<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button></span>`}</div>
+    <div class="wl">${g.L.map(b => `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.author, b.giftAt ? fdate(b.giftAt) : '', gotState(b), b.thankAt ? '💝 bedankt' : '', b.toldAt ? '💬 erzählt' : ''].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div></div>`
   ).join('')}
   <p class="meta">Name oder Datum ändern: im Buch auf „ändern“ neben dem Geschenk tippen.</p>`;
 }
@@ -589,6 +589,234 @@ async function thankDone() {
   );
   closeSheet2();
 }
+/* ---------- Erzählen: dem Schenkenden sagen, wie das Buch war ---------- */
+const starStr = r => (r ? '★'.repeat(r) + '☆'.repeat(Math.max(0, 5 - r)) : '');
+/* gehörte Geschenke dieser Person, die noch nicht erzählt sind (plus die gerade gewählten) */
+export function tellCands(name, sel = new Set()) {
+  const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
+  if (!g || g.n === GOT_NONE) return [];
+  return g.L.filter(b => b.status === 'done' && (!b.toldAt || sel.has(b.id))).sort(
+    (p, q) => (q.done || '').localeCompare(p.done || '') || p.title.localeCompare(q.title, 'de')
+  );
+}
+export function tellText(name, L, stars = true) {
+  if (!L.length) return '';
+  const t = L.map(b => `„${b.title}“${stars && b.rating && L.length > 1 ? ' (' + starStr(b.rating) + ')' : ''}`);
+  let s = `${thankGreet(name)}\n\nich habe ${andList(t)} fertig gehört`;
+  s += L.length === 1 && stars && L[0].rating ? ` – ${starStr(L[0].rating)}.` : '.';
+  const th = L.filter(b => (b.thought || '').trim());
+  if (L.length === 1 && th.length) s += `\n\nMir hat besonders gefallen: ${th[0].thought.trim()}`;
+  else for (const b of th) s += `\n\nZu „${b.title}“: ${b.thought.trim()}`;
+  s += `\n\nNochmal danke für ${L.length === 1 ? 'das schöne Geschenk' : 'die schönen Geschenke'}!`;
+  return s;
+}
+/* eigenes Bild mit Cover, Titel und Sternen */
+export async function tellCard(name, L, stars = true) {
+  try {
+    await document.fonts.ready;
+  } catch (e) {}
+  const W = 1080,
+    H = 1350,
+    c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d'),
+    F = 'Manrope, system-ui, sans-serif';
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#2b2d7c');
+  g.addColorStop(1, '#17183f');
+  x.fillStyle = g;
+  x.fillRect(0, 0, W, H);
+  x.fillStyle = '#ff6a4d';
+  x.globalAlpha = 0.18;
+  x.beginPath();
+  x.arc(W - 90, 110, 240, 0, Math.PI * 2);
+  x.fill();
+  x.globalAlpha = 1;
+  const fit = (t, max) => {
+    t = String(t);
+    if (x.measureText(t).width <= max) return t;
+    while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1);
+    return t + '…';
+  };
+  const cover = (img, cx, cy, sz) => {
+    x.save();
+    x.beginPath();
+    x.roundRect ? x.roundRect(cx, cy, sz, sz, 24) : x.rect(cx, cy, sz, sz);
+    x.clip();
+    if (img) x.drawImage(img, cx, cy, sz, sz);
+    else {
+      x.fillStyle = 'rgba(255,255,255,.12)';
+      x.fillRect(cx, cy, sz, sz);
+      x.font = `${Math.round(sz * 0.4)}px ${F}`;
+      x.textAlign = 'center';
+      x.fillStyle = '#fff';
+      x.fillText('🎧', cx + sz / 2, cy + sz * 0.62);
+      x.textAlign = 'left';
+    }
+    x.restore();
+  };
+  x.fillStyle = '#ff6a4d';
+  x.font = `800 34px ${F}`;
+  x.fillText('HÖRPLAN', 72, 110);
+  x.fillStyle = '#fff';
+  x.font = `800 76px ${F}`;
+  x.fillText(fit(L.length === 1 ? 'Fertig gehört!' : `${L.length} Geschenke gehört!`, W - 144), 72, 205);
+  x.fillStyle = 'rgba(255,255,255,.75)';
+  x.font = `600 38px ${F}`;
+  x.fillText(fit(`Für ${name} – danke für ${L.length === 1 ? 'dieses Hörbuch' : 'diese Hörbücher'}`, W - 144), 72, 262);
+  const imgs = await Promise.all(L.slice(0, 4).map(b => (covOf(b.id) ? loadImg(covOf(b.id)) : null)));
+  if (L.length === 1) {
+    const b = L[0],
+      sz = 560;
+    cover(imgs[0], (W - sz) / 2, 320, sz);
+    x.textAlign = 'center';
+    x.fillStyle = '#fff';
+    let ts = 64;
+    x.font = `800 ${ts}px ${F}`;
+    while (ts > 44 && x.measureText(b.title).width > W - 144) x.font = `800 ${(ts -= 4)}px ${F}`;
+    x.fillText(fit(b.title, W - 144), W / 2, 970);
+    x.fillStyle = 'rgba(255,255,255,.75)';
+    x.font = `600 38px ${F}`;
+    if (b.author) x.fillText(fit(b.author, W - 144), W / 2, 1030);
+    if (stars && b.rating) {
+      x.fillStyle = '#ffc94d';
+      x.font = `700 84px ${F}`;
+      x.fillText(starStr(b.rating), W / 2, 1150);
+    }
+    x.textAlign = 'left';
+  } else {
+    const sz = 200,
+      gap = 34;
+    L.slice(0, 4).forEach((b, i) => {
+      const y = 320 + ((4 - Math.min(4, L.length)) * (sz + gap)) / 2 + i * (sz + gap);
+      cover(imgs[i], 72, y, sz);
+      x.fillStyle = '#fff';
+      x.font = `800 46px ${F}`;
+      x.fillText(fit(b.title, W - 144 - sz - 40), 72 + sz + 40, y + 70);
+      x.fillStyle = 'rgba(255,255,255,.75)';
+      x.font = `600 32px ${F}`;
+      if (b.author) x.fillText(fit(b.author, W - 144 - sz - 40), 72 + sz + 40, y + 118);
+      if (stars && b.rating) {
+        x.fillStyle = '#ffc94d';
+        x.font = `700 46px ${F}`;
+        x.fillText(starStr(b.rating), 72 + sz + 40, y + 180);
+      }
+    });
+    if (L.length > 4) {
+      x.fillStyle = 'rgba(255,255,255,.75)';
+      x.font = `600 36px ${F}`;
+      x.fillText(`und ${L.length - 4} weitere`, 72, 320 + 4 * (sz + gap) + 20);
+    }
+  }
+  x.fillStyle = 'rgba(255,255,255,.55)';
+  x.font = `600 28px ${F}`;
+  x.fillText(fit(`Erstellt mit Hörplan – Planen. Hören. Abhaken. · ${fdate(today())}`, W - 144), 72, H - 64);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+let elTimer = 0;
+export function tellShare(name, id = '') {
+  const first = id ? new Set([id]) : new Set(),
+    C = tellCands(name, first);
+  if (!C.length) return toast('Noch kein gehörtes Geschenk zum Erzählen.');
+  const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
+  sheetOnly('tel');
+  V.tel = {n: g.n, sel: id && C.some(b => b.id === id) ? first : new Set([C[0].id]), stars: true, ed: false};
+  openSheet2(`<h3>💬 ${esc(g.n)} erzählen</h3>
+  <div id="eimg" class="gimgs"><p><span class="spin"></span></p></div>
+  <label class="chk"><input type="checkbox" id="estars" checked> Sterne zeigen</label>
+  <label class="f" for="etext">Nachricht <button type="button" class="lnk hide" id="eredo">neu erstellen</button></label>
+  <textarea id="etext" rows="7" maxlength="3000"></textarea>
+  <span class="lbl" id="esl">Welche Bücher?</span>
+  <ul class="dl tsel" id="esel"></ul>
+  <div class="acts"><button class="btn pri" id="eshare">Teilen</button><button class="btn" id="ecopy">Nur Text kopieren</button><button class="btn" id="esave">Bild speichern</button><button class="btn" data-close>Schließen</button></div>
+  <p class="meta">Die Anrede ist dieselbe wie beim Danke. „Mir hat besonders gefallen“ kommt aus deinem Gedanken zum Buch. Danach fragt die App, ob du es erzählt hast.</p>`);
+  tellRefresh();
+}
+export function tellRefresh(txt = true) {
+  const t = V.tel;
+  if (!t || !$('#esel')) return;
+  const C = tellCands(t.n, t.sel),
+    L = C.filter(b => t.sel.has(b.id));
+  $('#esl').classList.toggle('hide', C.length < 2);
+  $('#esel').classList.toggle('hide', C.length < 2);
+  $('#esel').innerHTML = C.map(
+    b =>
+      `<li class="${t.sel.has(b.id) ? '' : 'off'}"><label class="chk"><input type="checkbox" data-ex="${esc(b.id)}"${t.sel.has(b.id) ? ' checked' : ''}> <span><b>${esc(b.title)}</b><small class="meta"> · gehört${b.done ? ' am ' + fdate(b.done) : ''}${b.rating ? ' · ' + '★'.repeat(b.rating) : ''}</small></span></label></li>`
+  ).join('');
+  if (txt || !t.ed) {
+    $('#etext').value = L.length ? tellText(t.n, L, t.stars) : '';
+    t.ed = false;
+    $('#eredo').classList.add('hide');
+  }
+  clearTimeout(elTimer);
+  elTimer = setTimeout(async () => {
+    if (!V.tel || !$('#eimg')) return;
+    if (!L.length) {
+      V.tel.blob = null;
+      $('#eimg').innerHTML = '<p class="meta">Kein Buch ausgewählt.</p>';
+      return;
+    }
+    let blob = null;
+    try {
+      blob = await tellCard(t.n, L, t.stars);
+    } catch (e) {}
+    if (!V.tel || !$('#eimg')) return;
+    if (V.tel.url) URL.revokeObjectURL(V.tel.url);
+    V.tel.blob = blob;
+    V.tel.file = `hoerplan-erzaehlt-${String(t.n).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}.png`;
+    V.tel.url = blob ? URL.createObjectURL(blob) : '';
+    $('#eimg').innerHTML = blob
+      ? `<img src="${V.tel.url}" alt="Bild: fertig gehört" class="cardimg">`
+      : '<p class="meta">Das Bild ist hier nicht möglich – der Text geht trotzdem.</p>';
+  }, 120);
+}
+async function tellDone() {
+  const t = V.tel;
+  if (!t) return;
+  const L = [...t.sel].map(find).filter(Boolean);
+  if (!L.length) return;
+  if (
+    !(await ask(
+      'Erzählt?',
+      `${L.length === 1 ? `„${L[0].title}“` : L.length + ' Bücher'} als erzählt merken? Dann erinnert die App bei ${t.n} nicht mehr daran.`,
+      'Ja, erzählt',
+      'Später'
+    ))
+  )
+    return;
+  const d = today();
+  change(
+    () => L.forEach(b => (b.toldAt = d)),
+    `💬 ${L.length === 1 ? '1 Buch' : L.length + ' Bücher'} als erzählt gemerkt`
+  );
+  closeSheet2();
+}
+/* Erinnerung direkt nach dem Abhaken eines geschenkten Buchs */
+export function tellRemind(ids) {
+  if (S.tellAsk === false || ids.length > 3) return; /* nicht beim Laden einer Sicherung */
+  const b = ids.map(find).find(b => b && b.status === 'done' && (b.giftFrom || '').trim() && !b.toldAt && isGot(b));
+  if (!b) return;
+  /* erst nach einer Feier oder einem offenen Fenster fragen (höchstens 2 Minuten warten) */
+  let n = 0;
+  const go = async () => {
+    if (find(b.id) !== b || b.status !== 'done' || b.toldAt) return;
+    if (!$('#ov2').classList.contains('hide') || !$('#cf').classList.contains('hide')) {
+      if (++n < 170) setTimeout(go, 700);
+      return;
+    }
+    if (
+      await ask(
+        'Erzählen?',
+        `${b.giftFrom.trim()} hat dir „${b.title}“ geschenkt. Erzählen, wie es war?`,
+        'Nachricht schreiben',
+        'Später'
+      )
+    )
+      tellShare(b.giftFrom.trim(), b.id);
+  };
+  setTimeout(go, 1400);
+}
 /* Geschenkt bekommen – auch zum Nachtragen oder Ändern von Name und Datum */
 export function giftedSheet(b) {
   sheetOnly('');
@@ -613,7 +841,13 @@ export function giftedSheet(b) {
 }
 
 export function init() {
+  doneHooks.push(tellRemind);
   $('#sh2').addEventListener('input', e => {
+    if (e.target.id === 'etext' && V.tel) {
+      V.tel.ed = true;
+      $('#eredo').classList.remove('hide');
+      return;
+    }
     if (e.target.id !== 'tgreet' || !V.tsh) return;
     S.thg[V.tsh.n.toLowerCase()] = e.target.value.slice(0, 120);
     persist();
@@ -624,6 +858,58 @@ export function init() {
     })();
   });
   $('#sh2').addEventListener('click', async e => {
+    if (V.tel) {
+      const t = V.tel;
+      if (e.target.id === 'estars') {
+        t.stars = e.target.checked;
+        tellRefresh(!t.ed);
+        return;
+      }
+      if (e.target.id === 'eredo') {
+        tellRefresh(true);
+        return;
+      }
+      const ex = e.target.closest('[data-ex]');
+      if (ex) {
+        if (ex.checked) t.sel.add(ex.dataset.ex);
+        else t.sel.delete(ex.dataset.ex);
+        tellRefresh(!t.ed);
+        return;
+      }
+      if (e.target.id === 'ecopy' || e.target.id === 'eshare' || e.target.id === 'esave') {
+        if (!t.sel.size) return toast('Erst mindestens ein Buch auswählen');
+        const text = $('#etext').value,
+          blob = t.blob;
+        let ok = false;
+        if (e.target.id === 'ecopy')
+          try {
+            await navigator.clipboard.writeText(text);
+            toast('Text kopiert');
+            ok = true;
+          } catch (x) {
+            toast('Kopieren nicht möglich');
+          }
+        if (e.target.id === 'esave' && blob)
+          try {
+            await LOCAL_DL.save({filename: t.file, data: blob});
+            ok = true;
+          } catch (x) {}
+        if (e.target.id === 'eshare') {
+          try {
+            const files = blob ? [new File([blob], t.file, {type: 'image/png'})] : [];
+            if (files.length && navigator.canShare && navigator.canShare({files})) await navigator.share({files, text});
+            else if (navigator.share) await navigator.share({text});
+            else {
+              await navigator.clipboard.writeText(text);
+              toast('Teilen geht hier nicht – Text kopiert');
+            }
+            ok = true;
+          } catch (x) {}
+        }
+        if (ok) tellDone();
+        return;
+      }
+    }
     if (V.tsh) {
       const q = e.target.closest('[data-tq]');
       if (q) {

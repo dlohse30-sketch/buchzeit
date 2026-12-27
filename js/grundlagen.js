@@ -82,6 +82,7 @@ export function mk(o) {
     giftFrom: str(o.giftFrom).slice(0, 80),
     giftAt: /^\d{4}-\d\d-\d\d$/.test(o.giftAt || '') ? o.giftAt : '',
     thankAt: /^\d{4}-\d\d-\d\d$/.test(o.thankAt || '') ? o.thankAt : '' /* Danke gesagt am */,
+    toldAt: /^\d{4}-\d\d-\d\d$/.test(o.toldAt || '') ? o.toldAt : '' /* dem Schenkenden erzählt am */,
     rating: int(o.rating, 0, 5, 0),
     note: str(o.note),
     done: /^\d{4}-\d\d-\d\d$/.test(o.done || '') ? o.done : '',
@@ -144,6 +145,7 @@ export const S = {
   gl: {} /* benannte Wunschlisten: {id: {n: Name, o: [Reihenfolge], x: [nicht dabei], t, del}} */,
   glCur: '',
   pcov: true /* Cover im Plan zeigen */,
+  tellAsk: true /* nach einem geschenkten Buch ans Erzählen erinnern */,
   logFix: {} /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
 };
 export function loadExtra(d) {
@@ -201,6 +203,7 @@ export function loadExtra(d) {
     S.gl = o;
   }
   if (typeof d.pcov === 'boolean') S.pcov = d.pcov;
+  if (typeof d.tellAsk === 'boolean') S.tellAsk = d.tellAsk;
   logFixMerge(d.logFix);
   if (typeof d.glCur === 'string' && /^[a-z0-9]{1,20}$/.test(d.glCur)) S.glCur = d.glCur;
   if (['simple', 'all'].includes(d.ui) && (+d.uiT || 0) >= S.uiT) {
@@ -312,6 +315,7 @@ export const extraOut = () => ({
   gl: S.gl,
   glCur: S.glCur,
   pcov: S.pcov,
+  tellAsk: S.tellAsk,
   logFix: S.logFix
 });
 export function loadPace(d) {

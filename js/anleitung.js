@@ -223,11 +223,13 @@ export const GUIDE = [
       '„Wunschliste teilen“: Beim ersten Mal fragt die App „Für wen ist die Liste?“. Jede Liste ist für eine Person oder Runde – auf ihr steht nur, was du einhakst. Die Reihenfolge änderst du mit ↑ ↓, „Teilen“ öffnet z. B. WhatsApp.',
       'Nach dem Teilen fragt die App „Liste verschickt?“. Mit „Ja“ merkt sie sich das Datum. Steht ein Buch schon auf einer verschickten Liste, zeigt sie ⚠ und fragt vor dem Teilen „Herausnehmen“ oder „Trotzdem teilen“ – so wird nichts doppelt geschenkt.',
       'Bekommen? Im Buch „🎁 Geschenkt bekommen“ tippen und auf Wunsch eintragen, von wem und wann. Das Buch gilt dann als vorhanden.',
-      'Unter 🔖 → „💝 Bekommen“ siehst du alle Geschenke nach Personen – auf Wunsch nur ein Jahr – und mit „💝 Danke“ ein Dankeschön als Bild und Text zum Teilen.'
+      'Unter 🔖 → „💝 Bekommen“ siehst du alle Geschenke nach Personen – auf Wunsch nur ein Jahr – und mit „💝 Danke“ ein Dankeschön als Bild und Text zum Teilen.',
+      'Geschenktes Buch fertig gehört? Nach dem Abhaken fragt die App „Erzählen, wie es war?“. „Nachricht schreiben“ öffnet ein Bild mit Cover und Sternen und einen Text, den du noch ändern kannst – „Mir hat besonders gefallen“ kommt aus deinem Gedanken zum Buch.'
     ],
     tip: [
       'Im Danke-Fenster wählst du, wofür du dich bedankst: „Noch ohne Danke“, ein bestimmter Geschenktag oder einzelne Bücher per Häkchen. Die Anrede merkt sich die App je Person.',
       'Nach dem Teilen fragt die App „Danke gesagt?“ – mit „Ja“ merkt sie sich die Bücher, und beim nächsten Danke sind sie nicht mehr vorgewählt. Im Buch lässt sich „bedankt“ auch von Hand setzen oder zurücknehmen.',
+      'Im Erzählen-Fenster ist nur das gerade gehörte Buch gewählt; weitere gehörte Geschenke derselben Person, die du noch nicht erzählt hast, nimmst du per Häkchen dazu. „Sterne zeigen“ nimmt die Sterne aus Bild und Text. Danach fragt die App „Erzählt?“ und merkt sich das Datum – unter Bekommen steht dann „💬 erzählt“, und „💬 Erzählen“ erscheint dort für Gehörtes, das noch offen ist. Die Erinnerung lässt sich unter ⚙ → Darstellung abschalten.',
       'Beim Eintragen schlägt die App schon verwendete Namen vor; „christina“ wird so automatisch zu „Christina“. Name oder Datum später ändern: im Buch auf „ändern“ neben dem Geschenk tippen.',
       'Im Plan findet die Suche auch, wer dir ein Buch geschenkt hat. In der Tabelle (⚙ → Ausgeben) stehen die Spalten „Geschenk von“ und „Geschenkt am“.',
       '„Deine Listen“ zeigt alle Wunschlisten mit der Zahl der Wünsche, wann sie verschickt wurden und ob Bücher doppelt sind – antippen öffnet die Liste zum Ansehen und Teilen.',

@@ -6,6 +6,19 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026-12-27-35',
+    d: '2026-12-27',
+    p: [
+      {
+        t: 'Erzählen: Hast du ein geschenktes Buch fertig gehört, fragt die App, ob du der schenkenden Person erzählen willst, wie es war – mit Bild (Cover und Sterne) und einem Text zum Anpassen.'
+      },
+      {
+        t: 'Unter 🔖 → Bekommen gibt es „💬 Erzählen“ für gehörte Geschenke, und erzählte Bücher sind mit „💬 erzählt“ markiert. Die Erinnerung lässt sich unter ⚙ abschalten.',
+        go: {tab: 'wish', wm: 'got'}
+      }
+    ]
+  },
+  {
     v: '2026-12-26-34',
     d: '2026-12-26',
     p: [

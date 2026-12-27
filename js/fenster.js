@@ -25,6 +25,10 @@ export function sheetOnly(k) {
     if (V.tsh.url) URL.revokeObjectURL(V.tsh.url);
     V.tsh = null;
   }
+  if (k !== 'tel' && V.tel) {
+    if (V.tel.url) URL.revokeObjectURL(V.tel.url);
+    V.tel = null;
+  }
   if (k !== 'rp' && V.rp) {
     V.rp = false;
     V.rpD = null;
