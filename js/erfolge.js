@@ -1,4 +1,5 @@
 /* BuchZeit – erfolge */
+import {Book} from './modell.js';
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {
@@ -238,7 +239,7 @@ export function recapHTML(k) {
   <div><b>${exp ? Math.round((x.min / exp) * 100) : 0} %</b><span>von deinem Tempo</span></div><div><b>${pd} / ${plan.length}</b><span>geplante Bücher gehört</span></div></div>
   ${isRec ? '<p class="fc">Bester Monat bisher!</p>' : ''}
   <p class="meta">Vormonat: ${hrs(prev.min)}${prev.min ? ` (${cmp(x.min, prev.min)})` : ''} · Ø der 6 Monate davor: ${hrs(avg)}${avg ? ` (${cmp(x.min, avg)})` : ''}</p>
-  ${list.length ? `<ul class="dl">${list.map(b => `<li><span>${esc(b.title)}</span><small>${hm(b.umfang)} Std.</small></li>`).join('')}</ul>` : ''}
+  ${list.length ? `<ul class="dl">${list.map(b => `<li><span>${esc(b.title)}</span><small>${Book.prototype.laenge.call(b)}</small></li>`).join('')}</ul>` : ''}
   <div class="acts"><button class="btn pri" data-close>Schließen</button><button class="btn" data-mcard="${k}">Als Bild</button></div>`;
 }
 export let recapChecked = false;

@@ -1,6 +1,7 @@
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
+import {Ansicht} from './ansicht.js';
 import {$, S, esc, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
 import {saveLocal, schedule} from './speichern.js';
 import {render} from './ansichten.js';
@@ -407,15 +408,26 @@ export function renderAchTeaser() {
   el.innerHTML = `<span>Stufe ${lv.n} · <b>${lv.name}</b>${questTeaser()}<span class="sr"> – Erfolge öffnen</span></span><span class="achbt" aria-hidden="true"><i style="width:${lv.p * 100}%"></i></span>`;
 }
 
-export function init() {
-  $('#vach').addEventListener('click', e => {
-    const b = e.target.closest('[data-asub]');
+/* Ansicht „Erfolge“ (Etappe 8) */
+export class ErfolgeAnsicht extends Ansicht {
+  constructor() {
+    super('ach', 'vach');
+  }
+  zeichnen() {
+    renderAch();
+  }
+  /** @param {MouseEvent} e */
+  klick(e) {
+    const b = /** @type {any} */ (e.target).closest('[data-asub]');
     if (!b) return;
     achSub = b.dataset.asub;
     renderAch();
-    const v = $('#vach');
-    if (v.getBoundingClientRect().top < 0) window.scrollTo({top: document.querySelector('nav.tabs').offsetTop});
-  });
+    const v = this.el;
+    if (v && v.getBoundingClientRect().top < 0)
+      window.scrollTo({top: /** @type {HTMLElement} */ (document.querySelector('nav.tabs')).offsetTop});
+  }
+}
+export function init() {
   $('#achb').addEventListener('click', () => {
     V.tab = 'ach';
     setTab();

@@ -8,6 +8,7 @@ import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
 import {isWish, simple, wishList} from './grundlagen.js';
 import {V} from './zustand.js';
+import {ANSICHTEN} from './ansicht.js';
 import {PF} from './plattform.js';
 import {
   $,
@@ -37,7 +38,7 @@ import {
 } from './grundlagen.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {SP, bkCheck, change, saveLocal, schedule, undo} from './speichern.js';
-import {goMonth, placeNear, render, renderHero, renderList, showMonth} from './ansichten.js';
+import {ansichtenAnmelden, goMonth, placeNear, render, renderHero, renderList, showMonth} from './ansichten.js';
 import {runImport} from './import.js';
 import {openAgain} from './erfolge.js';
 import {genreList} from './auswertung.js';
@@ -307,12 +308,8 @@ export function endDrag(e) {
 export function setTab() {
   for (const b of document.querySelectorAll('[data-tab]'))
     b.setAttribute('aria-selected', String(b.dataset.tab === V.tab));
-  $('#vplan').classList.toggle('hide', V.tab !== 'plan');
-  $('#vstats').classList.toggle('hide', V.tab !== 'stats');
-  $('#vwish').classList.toggle('hide', V.tab !== 'wish');
-  $('#vset').classList.toggle('hide', V.tab !== 'set');
-  $('#vser').classList.toggle('hide', V.tab !== 'series');
-  $('#vach').classList.toggle('hide', V.tab !== 'ach');
+  ansichtenAnmelden();
+  for (const a of ANSICHTEN.values()) a.umschalten();
   $('#fab').classList.toggle('hide', V.tab !== 'plan');
 }
 

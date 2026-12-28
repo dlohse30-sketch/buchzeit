@@ -29,6 +29,7 @@ import {parseBooksText, parseColText, parseStandText} from './text.js';
 import {Book, Wunschliste} from './modell.js';
 import {aufraeumen} from './aufraeumen.js';
 import {PF, Plattform} from './plattform.js';
+import {ANSICHTEN, Ansicht} from './ansicht.js';
 import {Fenster, TeilenFenster} from './fenster.js';
 import {Karte} from './karte.js';
 import {Bibliothek} from './bibliothek.js';
@@ -143,6 +144,8 @@ export function init() {
     Book,
     aufraeumen,
     PF,
+    ANSICHTEN,
+    Ansicht,
     Fenster,
     TeilenFenster,
     Karte,

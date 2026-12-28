@@ -33,6 +33,10 @@ export class Medium {
   menge(x) {
     return String(x);
   }
+  /** Länge eines Titels, wie sie in Listen steht @param {number} x */
+  laenge(x) {
+    return this.menge(x);
+  }
   /** sinnvolle Werte für „pro Tag“ (Einstellung Tempo) */
   get proTag() {
     return {min: 1, max: 1, step: 1, std: 1};
@@ -50,6 +54,11 @@ export class Hoeren extends Medium {
     x = Math.max(0, Math.round(x || 0));
     if (x < 60) return x + ' Min.';
     return (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
+  }
+  /** Länge als „12:30 Std.“ (wie bisher in Listen) @param {number} x */
+  laenge(x) {
+    x = Math.round(x || 0);
+    return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0') + ' Std.';
   }
   get proTag() {
     return {min: 15, max: 300, step: 15, std: 90};
@@ -210,6 +219,10 @@ export class Book {
   /** Menge in der Einheit dieses Buchs anzeigen @param {number} x */
   menge(x) {
     return Book.prototype.med.call(this).menge(x);
+  }
+  /** Länge dieses Titels für Listen („12:30 Std.“ bzw. „240 S.“) */
+  laenge() {
+    return Book.prototype.med.call(this).laenge(this.umfang);
   }
   /* geschenkt bekommen */
   isGot() {

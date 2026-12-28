@@ -1,9 +1,11 @@
 /* BuchZeit – ansichten */
+import {Book} from './modell.js';
 import {covOf} from './cover.js';
 import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
-import {renderWish} from './merkliste.js';
+import {MerklisteAnsicht} from './merkliste.js';
 import {expFrac, isWish, qHit, simple, wishList} from './grundlagen.js';
 import {V} from './zustand.js';
+import {ANSICHTEN, FunktionsAnsicht, aktiveAnsicht, anmelden} from './ansicht.js';
 import {
   $,
   FI,
@@ -40,8 +42,8 @@ import {paceDay, renderHint, renderSetPace} from './tempo.js';
 import {achHTML, maybeRecap, serStats, weekInfo} from './erfolge.js';
 import {genreBars, heatHTML, keyBars} from './auswertung.js';
 import {credSum, monthBadges, srcSetHTML} from './quellen.js';
-import {narHTML, renderNext, renderSeries} from './reihen.js';
-import {renderAch, renderAchTeaser} from './spiel.js';
+import {ReihenAnsicht, narHTML, renderNext} from './reihen.js';
+import {ErfolgeAnsicht, renderAchTeaser} from './spiel.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -174,8 +176,8 @@ export function rowHTML(b) {
   const len = is.noLen
     ? `<span class="${wc}">Länge fehlt</span>`
     : is.est
-      ? `<span class="${wc}">~${hm(b.umfang)} Std.</span>`
-      : hm(b.umfang) + ' Std.';
+      ? `<span class="${wc}">~${Book.prototype.laenge.call(b)}</span>`
+      : Book.prototype.laenge.call(b);
   const stand =
     st === 'run'
       ? b.upd
@@ -561,6 +563,20 @@ export function renderSet() {
 }
 
 export let QPS = new Set();
+/* Reiter als Ansicht-Objekte (Etappe 8); einmal beim ersten Zeichnen angemeldet */
+export function ansichtenAnmelden() {
+  if (ANSICHTEN.size) return;
+  for (const a of [
+    new FunktionsAnsicht('plan', 'vplan', renderList),
+    new MerklisteAnsicht(),
+    new FunktionsAnsicht('stats', 'vstats', renderStats),
+    new ReihenAnsicht(),
+    new ErfolgeAnsicht(),
+    new FunktionsAnsicht('set', 'vset', renderSet)
+  ])
+    anmelden(a);
+  for (const x of ANSICHTEN.values()) x.binden();
+}
 export function render() {
   migrateSrc();
   V.pdCache = null;
@@ -574,12 +590,12 @@ export function render() {
   try {
     renderNext();
   } catch (e) {}
-  if (V.tab === 'plan') renderList();
-  else if (V.tab === 'stats') renderStats();
-  else if (V.tab === 'wish') renderWish();
-  else if (V.tab === 'series') renderSeries();
-  else if (V.tab === 'ach') renderAch();
-  else renderSet();
+  ansichtenAnmelden();
+  const a = aktiveAnsicht();
+  if (a) {
+    a.zeichnen();
+    a.gezeichnet++;
+  }
   try {
     renderAchTeaser();
   } catch (e) {}

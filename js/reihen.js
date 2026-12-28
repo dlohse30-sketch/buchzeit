@@ -6,6 +6,7 @@ import {toWish} from './merkliste.js';
 import {isWish} from './grundlagen.js';
 import {renderStats, setColSel} from './ansichten.js';
 import {V} from './zustand.js';
+import {Ansicht} from './ansicht.js';
 import {
   $,
   MN,
@@ -275,6 +276,32 @@ export function renderNext() {
   el.innerHTML = `Als Nächstes: <b>${esc(b.title)}</b> · ${MS[b.month - 1]} ${b.year}<span class="sr"> – im Plan zeigen</span>`;
 }
 
+/* Ansicht „Reihen“ (Etappe 8): zeichnet sich selbst und nimmt ihre Klicks entgegen */
+export class ReihenAnsicht extends Ansicht {
+  constructor() {
+    super('series', 'vser');
+  }
+  zeichnen() {
+    renderSeries();
+  }
+  /** @param {MouseEvent} e */
+  klick(e) {
+    const t = /** @type {any} */ (e.target);
+    const r = t.closest('[data-rsub]');
+    if (r) {
+      serSub = +r.dataset.rsub;
+      renderSeries();
+      return;
+    }
+    const st = t.closest('[data-sst]');
+    if (st) {
+      serAsk(st.dataset.sk, st.dataset.sst);
+      return;
+    }
+    const s = t.closest('[data-ser]');
+    if (s) showInPlan(s.dataset.ser);
+  }
+}
 export function init() {
   $('#vstats').addEventListener('click', e => {
     const n = e.target.closest('[data-nar],[data-q]');
@@ -310,21 +337,6 @@ export function init() {
     }
     const b = e.target.closest('[data-bid]');
     if (b) goBook(b.dataset.bid);
-  });
-  $('#vser').addEventListener('click', e => {
-    const r = e.target.closest('[data-rsub]');
-    if (r) {
-      serSub = +r.dataset.rsub;
-      renderSeries();
-      return;
-    }
-    const st = e.target.closest('[data-sst]');
-    if (st) {
-      serAsk(st.dataset.sk, st.dataset.sst);
-      return;
-    }
-    const s = e.target.closest('[data-ser]');
-    if (s) showInPlan(s.dataset.ser);
   });
   $('#sh2').addEventListener('click', e => {
     const a = e.target.closest('[data-ssa]');

@@ -1,6 +1,6 @@
 /* BuchZeit – merkliste: Bücher ohne Monat („irgendwann hören“).
    Sie liegen im Platzhalter-Monat WK, sind fest (pinned) und zählen nirgends als geplant. */
-import {WM, WY} from './modell.js';
+import {Book, WM, WY} from './modell.js';
 import {glLists, gotHTML, isGot, tellHTML, tellOpen, tellShare, thankShare} from './wunsch.js';
 import {giftOrdered, glDup, glNone} from './wunsch.js';
 import {fdate, qHit} from './grundlagen.js';
@@ -8,6 +8,7 @@ import {covImg} from './cover.js';
 import {giftDetails} from './wunsch.js';
 import {giftList, giftShare, giftWhere} from './wunsch.js';
 import {V} from './zustand.js';
+import {Ansicht} from './ansicht.js';
 import {
   $,
   MN,
@@ -18,7 +19,6 @@ import {
   esc,
   facK,
   find,
-  hm,
   hrs,
   isOpen,
   isWish,
@@ -82,7 +82,7 @@ export function wishSuggest(b) {
 export function wishRow(b, i, nogrip) {
   const sc = SRC.find(x => x[0] === b.src),
     sub = [b.author, b.series].filter(Boolean).join(' · ');
-  return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : '<button class="grip" data-wgrip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button>'}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.umfang ? hm(b.umfang) + ' Std.' : 'Länge fehlt'}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ' (Album)' : ''}</small></button><button class="btn sm" data-wplan>Einplanen …</button></div>`;
+  return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : '<button class="grip" data-wgrip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button>'}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.umfang ? Book.prototype.laenge.call(b) : 'Länge fehlt'}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ' (Album)' : ''}</small></button><button class="btn sm" data-wplan>Einplanen …</button></div>`;
 }
 /* ---------- Suche (ein Feld für Merkliste, Wünsche und Bekommen) ---------- */
 export const WFI = [
@@ -196,18 +196,21 @@ export function wishMove(id, to) {
   );
 }
 
-export function init() {
-  const el = $('#vwish');
-  el.addEventListener('input', e => {
-    if (e.target.id !== 'wq') return;
-    V.wq = e.target.value;
-    $('#wres').innerHTML = wishRes();
-  });
-  el.addEventListener('click', async e => {
+/* Ansicht „Merkliste“ (Etappe 8): zeichnet sich selbst und nimmt ihre Klicks entgegen */
+export class MerklisteAnsicht extends Ansicht {
+  constructor() {
+    super('wish', 'vwish');
+  }
+  zeichnen() {
+    renderWish();
+  }
+  /** @param {any} e */
+  async klick(e) {
+    const el = /** @type {HTMLElement} */ (this.el);
     const wf = e.target.closest('[data-wf]');
     if (wf) {
       V.wf = wf.dataset.wf;
-      for (const x of el.querySelectorAll('#wfi [data-wf]')) x.setAttribute('aria-pressed', x === wf);
+      for (const x of el.querySelectorAll('#wfi [data-wf]')) x.setAttribute('aria-pressed', String(x === wf));
       $('#wres').innerHTML = wishRes();
       return;
     }
@@ -276,6 +279,15 @@ export function init() {
     if (!b) return;
     if (e.target.closest('[data-wplan]')) wishPlanSheet(b);
     else if (e.target.closest('[data-wopen]')) openSheet(b.id);
+  }
+}
+
+export function init() {
+  const el = $('#vwish');
+  el.addEventListener('input', e => {
+    if (e.target.id !== 'wq') return;
+    V.wq = e.target.value;
+    $('#wres').innerHTML = wishRes();
   });
   $('#sh2').addEventListener('click', e => {
     if (e.target.id !== 'wpok' || !V.wplan) return;

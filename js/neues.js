@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.10',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 8: Jeder Reiter (Plan, Merkliste, Statistik, Reihen, Erfolge, Einstellungen) ist eine eigene Ansicht, die sich selbst zeichnet; gezeichnet wird nur, was gerade zu sehen ist. Die Länge eines Titels kommt vom Medium – Vorbereitung für Bücher zum Lesen.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.9',
     d: '2026-12-28',
     intern: true,
