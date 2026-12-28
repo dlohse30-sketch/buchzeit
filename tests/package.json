@@ -8,6 +8,7 @@
   "prettier": "^3"
  },
  "scripts": {
-  "format": "prettier --config ../.prettierrc.json --write ../js/*.js ../sw.js ../version.js ./*.mjs"
+  "format": "prettier --config ../.prettierrc.json --write ../js/*.js ../sw.js ../version.js ./*.mjs",
+  "format:check": "prettier --config ../.prettierrc.json --check ../js/*.js ../sw.js ../version.js ./*.mjs"
  }
 }

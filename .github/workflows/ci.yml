@@ -1,0 +1,86 @@
+# Hörplan – automatische Prüfung und Veröffentlichung
+# Ablauf: prüfen (Format, Code, Parser, Browser-Tests) → Seite zusammenstellen → veröffentlichen.
+# Veröffentlicht wird nur von main und nur, wenn alle Tests grün sind.
+# Später kann nach „seite“ ein weiterer Schritt (z. B. Android-Paket) das Artefakt „seite“ verwenden.
+name: Prüfen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Abhängigkeiten
+        run: |
+          cd tests && npm ci
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Formatierung
+        run: cd tests && npm run format:check
+
+      - name: Alle Tests
+        run: sh tests/run.sh
+
+  seite:
+    name: Seite zusammenstellen
+    needs: pruefen
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nur die App-Dateien
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git*' --exclude '.github' --exclude 'tests' --exclude '.pytest_cache' \
+            --exclude '.prettierrc.json' --exclude 'README.md' --exclude '_site' ./ _site/
+          test -f _site/index.html && test -f _site/sw.js && test -f _site/version.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          name: github-pages
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    needs: seite
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
