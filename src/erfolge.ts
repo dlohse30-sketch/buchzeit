@@ -46,7 +46,7 @@ export function serStats(): Record<string, {total: number; done: number}> {
   }
   return (serStats.c = o);
 }
-/** @type {any} Zwischenspeicher, wird bei Änderungen geleert */
+/* Zwischenspeicher, wird bei Änderungen geleert */
 serStats.c = null;
 export const qLabel = k => `Q${(k % 12) / 3 + 1} ${Math.floor(k / 12)}`;
 /* Hörprotokoll pro Tag */

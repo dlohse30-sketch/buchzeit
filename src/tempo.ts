@@ -118,8 +118,7 @@ export function computePlan(dIn?, opt?) {
   const G = +C().gap || 0,
     spuren = nachMedium(queue),
     tag = {hoer: d, lese: S.leseTempo.perDay} as Record<string, number>,
-    capVon = (/** @type {string} */ m) => (/** @type {number} */ k) =>
-      tag[m] * facK(k) * (k === cur ? left : dimK(k)) - ((pinM[m] || {})[k] || 0);
+    capVon = (m: string) => (k: number) => tag[m] * facK(k) * (k === cur ? left : dimK(k)) - ((pinM[m] || {})[k] || 0);
   const cap = capVon('hoer');
   const res = [],
     resM = {} as Record<string, {b: any; k: number}[]>;

@@ -46,7 +46,7 @@ export function migrateSrc() {
   schedule();
 }
 /* Hörprotokoll geräteübergreifend zusammenführen: pro Tag gilt der höhere Wert, damit kein Gerät Einträge eines anderen überschreibt */
-export function logMax(a, b) {
+export function logMax(a: Record<string, number>, b: Record<string, number>): [Record<string, number>, boolean] {
   const o = {...(a || {})};
   let up = false;
   for (const k in b || {}) {
@@ -81,21 +81,17 @@ const BK = 'bzBk'; /* Sicherungsstand dieses Geräts (wird nicht abgeglichen) */
 export const BK_H = 48,
   BK_N = 20; /* Warnung: 48 Stunden oder 20 Änderungen ohne Sicherung */
 export class Speicher {
-  ev: any;
+  ev: Record<string, ((x: any) => void)[]>;
   bk: {at: number; n: number; first: number; later: number};
   constructor() {
-    /** @type {Record<string, ((x: any) => void)[]>} */
     this.ev = {};
-    /** Sicherungsstand: at zuletzt gesichert, n Änderungen seitdem, first erste davon, later „Später“ bis
-     * @type {{at: number, n: number, first: number, later: number}} */
+    /** Sicherungsstand: at zuletzt gesichert, n Änderungen seitdem, first erste davon, later „Später“ bis */
     this.bk = {at: 0, n: 0, first: 0, later: 0};
   }
   /* ---------- Ereignisse ('fertig': Bücher neu gehört) ---------- */
-  /** @param {string} name @param {(x: any) => void} f */
   on(name: string, f: (x: any) => void) {
     (this.ev[name] = this.ev[name] || []).push(f);
   }
-  /** @param {string} name @param {any} x */
   emit(name: string, x: any) {
     for (const f of this.ev[name] || [])
       try {
@@ -131,7 +127,7 @@ export class Speicher {
     this.bk.later = Date.now() + 24 * 3600e3;
     this.bkSave();
   }
-  /** Warnung fällig? @param {number} [now] */
+  /** Warnung fällig? @param now */
   bkDue(now: number = Date.now()) {
     const b = this.bk;
     if (!b.n || now < b.later) return false;
@@ -172,7 +168,7 @@ export class Speicher {
     }
   }
   /** Änderung mit Rückgängig, Hörprotokoll, Erfolgen und Abgleich
-   * @param {() => void} fn @param {string | (() => string)} [msg] */
+   * @param fn @param msg */
   change(fn: () => void, msg?: string | (() => string)) {
     undoStack.push(JSON.stringify({b: S.books, p: paceOut(), l: S.log, s: S.serSt}));
     if (undoStack.length > 40) undoStack.shift();
@@ -238,7 +234,7 @@ export class Speicher {
     if (msg) toast(msg + (extra ? ' · ' + extra : ''), true);
   }
   /** geänderte Bücher für den Abgleich vormerken, speichern
-   * @param {Map<string, string>} before */
+   * @param before */
   diffWrite(before: Map<string, string>) {
     const seen = new Set();
     let n = 0; /* geänderte Bücher – für die Sicherungs-Warnung */
@@ -255,7 +251,7 @@ export class Speicher {
       const ob = JSON.parse(o);
       markUpd(
         b.id,
-        Object.keys(b).filter(k => JSON.stringify(b[k]) !== JSON.stringify(ob[k]))
+        Object.keys(b).filter(k => JSON.stringify((b as any)[k]) !== JSON.stringify(ob[k]))
       );
     }
     for (const id of before.keys())
@@ -319,12 +315,10 @@ export class Speicher {
 export const SP = new Speicher();
 /* frühere Funktionen: rufen den Speicher auf */
 export const saveLocal = () => SP.saveLocal();
-/** @param {() => void} fn @param {string | (() => string)} [msg] */
 export const change = (fn: () => void, msg?: string | (() => string)) => {
   SP.change(fn, msg);
   bkCheck();
 };
-/** @param {Map<string, string>} before */
 export const diffWrite = (before: Map<string, string>) => SP.diffWrite(before);
 export const undo = () => {
   SP.undo();

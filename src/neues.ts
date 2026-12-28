@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.15',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 11c: Der Kern der App (Datenmodell, Speicher, Planer, Statistik, Fenster, Grundlagen) hat vollständige TypeScript-Typen; ein Test sorgt dafür, dass das so bleibt.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.14',
     d: '2026-12-28',
     intern: true,

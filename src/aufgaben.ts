@@ -1,4 +1,5 @@
 /* BuchZeit – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
+import type {AufgabenWahl, AufgabenStand} from './typen.js';
 import {MEDIEN} from './modell.js';
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -30,7 +31,7 @@ import {computePlan} from './tempo.js';
 import {dkey} from './erfolge.js';
 import {splitNar} from './reihen.js';
 import {rulesBody} from './anleitung.js';
-export const QT = {
+export const QT: Record<string, {t: string; x: string; m?: number}> = {
   plan: {t: 'Monatsplan schaffen', x: 'Alle Bücher hören, die zu Beginn für diesen Monat geplant waren'},
   hrs: {t: 'Stundenziel', x: 'So viele Stunden in diesem Monat hören', m: 1},
   days: {t: 'Hörtage', x: 'An so vielen Tagen hören', m: 1},
@@ -282,8 +283,8 @@ export class Aufgabe {
   q: any;
   t: string;
   l: number;
-  /** @param {any} q Monat (aus S.qst) @param {{t: string, l: number}} x */
-  constructor(q: any, x: {t: string; l: number}) {
+  /** @param q Monat (aus S.qst) @param x */
+  constructor(q: any, x: AufgabenWahl) {
     this.q = q;
     this.t = x.t;
     this.l = x.l;
@@ -302,18 +303,18 @@ export class Aufgabe {
     return qKey(this);
   }
   /* Ziel in Minuten bzw. Tagen */
-  ziel() {
+  ziel(): number {
     return qTarget(this.q, this.t, this.l);
   }
-  text() {
+  text(): string {
     return qLab(this.q, this);
   }
-  /** Stand im Monat k: {ok, v, txt} @param {number} k */
-  bewerten(k: number) {
+  /** Stand im Monat k: {ok, v, txt} @param k */
+  bewerten(k: number): AufgabenStand {
     return qEval(this.q, k, this);
   }
 }
-/** Aufgaben eines Monats als Objekte @param {any} q */
+/** Aufgaben eines Monats als Objekte @param q */
 export const aufgabenVon = (q: any) => qTasks(q).map(x => new Aufgabe(q, x));
 export const qPts = T => T.reduce((s, x) => s + x.l, 0);
 export const qVal = p => (p >= QC.hard ? 'schwer' : p >= QC.mid ? 'mittel' : 'leicht');

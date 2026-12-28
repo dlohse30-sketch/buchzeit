@@ -204,7 +204,6 @@ export class MerklisteAnsicht extends Ansicht {
   zeichnen() {
     renderWish();
   }
-  /** @param {any} e */
   async klick(e: any) {
     const el = this.el as HTMLElement;
     const wf = e.target.closest('[data-wf]');

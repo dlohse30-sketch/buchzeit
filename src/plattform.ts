@@ -3,7 +3,7 @@
    Eine spätere App-Hülle (z. B. für den Play Store) muss nur diese Klasse austauschen. */
 export class Plattform {
   _sk: any;
-  /** Text in die Zwischenablage; true bei Erfolg @param {string} text */
+  /** Text in die Zwischenablage; true bei Erfolg @param text */
   async kopieren(text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -12,11 +12,11 @@ export class Plattform {
       return false;
     }
   }
-  /** wie kopieren, aber wirft, wenn es nicht geht (für try/catch-Abläufe) @param {string} text */
+  /** wie kopieren, aber wirft, wenn es nicht geht (für try/catch-Abläufe) @param text */
   async kopierenOderFehler(text: string) {
     await navigator.clipboard.writeText(text);
   }
-  /** Lassen sich diese Dateien über das Teilen-Menü verschicken? @param {File[]} files */
+  /** Lassen sich diese Dateien über das Teilen-Menü verschicken? @param files */
   kannDateienTeilen(files: File[]) {
     try {
       return !!(files.length && navigator.canShare && navigator.canShare({files}));
@@ -24,14 +24,14 @@ export class Plattform {
       return false;
     }
   }
-  /** Bild (Blob) als Datei für das Teilen-Menü @param {Blob} blob @param {string} name */
+  /** Bild (Blob) als Datei für das Teilen-Menü @param blob @param name */
   bildDatei(blob: Blob, name: string) {
     return new File([blob], name, {type: 'image/png'});
   }
   /** Teilen-Menü öffnen: mit Dateien, sonst nur Text; ohne Teilen-Menü wird der Text kopiert.
    * Ergebnis: 'geteilt', 'kopiert', 'abgebrochen' (Person hat das Menü geschlossen) oder 'nicht'.
-   * @param {{text?: string, files?: File[]}} o */
-  async teilen({text = '', files = []}) {
+   * @param o */
+  async teilen({text = '', files = [] as File[]}: {text?: string; files?: File[]}) {
     try {
       if (this.kannDateienTeilen(files)) await navigator.share(text ? {files, text} : {files});
       else if (navigator.share && text) await navigator.share({text});
@@ -41,7 +41,7 @@ export class Plattform {
       return e && e.name === 'AbortError' ? 'abgebrochen' : 'nicht';
     }
   }
-  /** Datei herunterladen (wirft bei Fehler) @param {string} filename @param {Blob|string} data */
+  /** Datei herunterladen (wirft bei Fehler) @param filename @param data */
   async speichern(filename: string, data: Blob | string) {
     const blob =
       data instanceof Blob
@@ -65,7 +65,7 @@ export class Plattform {
       a.remove();
     }, 5000);
   }
-  /** Skript nachladen (einmal je Adresse) @param {string} src */
+  /** Skript nachladen (einmal je Adresse) @param src */
   skript(src: string) {
     if (!this._sk) this._sk = new Map();
     if (!this._sk.has(src))
@@ -88,8 +88,8 @@ export class Plattform {
   }
   /** Google-Anmeldung (Google Identity Services): Zugang für einen Bereich anfragen.
    * Öffnet ein Google-Fenster – nur nach einem Tippen aufrufen.
-   * @param {string} clientId @param {string} scope
-   * @returns {Promise<{token: string, ablauf: number}>} */
+   * @param clientId @param scope
+   * @returns */
   async googleZugang(clientId: string, scope: string) {
     if (!(window.google && google.accounts && google.accounts.oauth2))
       await this.skript('https://accounts.google.com/gsi/client');
@@ -97,16 +97,16 @@ export class Plattform {
       const c = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope,
-        callback: r => {
+        callback: (r: {access_token: string; expires_in?: number; error?: string}) => {
           if (!r || r.error) return no({code: 'auth', detail: r && r.error});
           ok({token: r.access_token, ablauf: Date.now() + (+r.expires_in || 3600) * 1000});
         },
-        error_callback: e => no({code: 'auth', detail: e && e.type})
+        error_callback: (e: {type?: string}) => no({code: 'auth', detail: e && e.type})
       });
       c.requestAccessToken({prompt: ''});
     });
   }
-  /** Google-Zugang zurückgeben (beim Trennen) @param {string} token */
+  /** Google-Zugang zurückgeben (beim Trennen) @param token */
   googleAbmelden(token: string) {
     try {
       if (token && window.google && google.accounts) google.accounts.oauth2.revoke(token, () => {});

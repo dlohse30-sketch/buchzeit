@@ -121,11 +121,11 @@ export class Bibliothek {
       sph: MEDIEN.lese.seitenProStunde
     };
   }
-  /** Tempo-Einstellungen eines Mediums (Hören: die bisherigen Felder) @param {'hoer'|'lese'} [m] */
+  /** Tempo-Einstellungen eines Mediums (Hören: die bisherigen Felder) @param m */
   tempoVon(m: 'hoer' | 'lese' = 'hoer') {
     return m === 'lese' ? this.leseTempo : this;
   }
-  /** geschätzte Zeit eines Buchs in Minuten (Hören: Geschwindigkeit, Lesen: Seiten pro Stunde) @param {any} b @param {boolean} [nurRest] */
+  /** geschätzte Zeit eines Buchs in Minuten (Hören: Geschwindigkeit, Lesen: Seiten pro Stunde) @param b @param nurRest */
   dauerVon(b: any, nurRest?: boolean) {
     return Book.prototype.dauer.call(b, {speed: this.speed, sph: this.leseTempo.sph}, nurRest);
   }
@@ -133,7 +133,6 @@ export class Bibliothek {
   zuruecksetzen() {
     Object.assign(this, new Bibliothek());
   }
-  /** @param {string} id */
   find(id: string) {
     return this.books.find(b => b.id === id);
   }
@@ -142,12 +141,12 @@ export class Bibliothek {
     return this.books.filter(isWishB).sort((a, b) => a.order - b.order);
   }
   /** Bücher entfernen, auf die die Bedingung zutrifft
-   * @param {(b: Book) => boolean} f */
+   * @param f */
   entfernen(f: (b: Book) => boolean) {
     this.books = this.books.filter(b => !f(b));
   }
   /** Reihen-Status: '' (aktiv), 'pause' oder 'end'
-   * @param {string} k */
+   * @param k */
   serState(k: string) {
     return (this.serSt[k] && this.serSt[k].st) || '';
   }
@@ -159,7 +158,6 @@ export class Bibliothek {
   /* ---------- Laden und Zusammenführen (Gerät, Sicherung, Drive) ----------
      Bei Listen, Reihen, Anrede usw. gilt je Eintrag die jüngere Änderung.
      Die Monatsaufgaben (qst) führt aufgaben.js zusammen (loadExtra in grundlagen.js). */
-  /** @param {any} d */
   laden(d: any) {
     if (!d) return;
     if (d.log && typeof d.log === 'object') {
@@ -214,7 +212,7 @@ export class Bibliothek {
       this.uiAt = d.uiAt;
     if (d.hint && typeof d.hint === 'object') {
       const h = d.hint,
-        rk = x => ['', 'later', 'done'].indexOf(x);
+        rk = (x: string) => ['', 'later', 'done'].indexOf(x);
       this.hint = {
         more: h.more || this.hint.more ? 1 : 0,
         ser: h.ser || this.hint.ser ? 1 : 0,
@@ -253,7 +251,7 @@ export class Bibliothek {
     if (d.leseTempo && typeof d.leseTempo === 'object') this.ladeTempo(d.leseTempo, 'lese');
   }
   /** Korrigierte Tage überschreiben den Hörkalender (auch nach dem Zusammenführen)
-   * @param {any} f */
+   * @param f */
   logFixMerge(f: any) {
     if (f && typeof f === 'object' && !Array.isArray(f)) {
       const o = {...this.logFix};
@@ -274,7 +272,7 @@ export class Bibliothek {
     }
   }
   /** Tempo-Einstellungen übernehmen
-   * @param {any} d */
+   * @param d */
   ladeTempo(d: any, m = 'hoer' as 'hoer' | 'lese') {
     if (!d) return;
     const z = this.tempoVon(m),

@@ -12,12 +12,11 @@ export type Regeln = {
 
 export class Planer {
   r: Regeln;
-  /** @param {Regeln} regeln */
   constructor(regeln: Regeln) {
     this.r = regeln;
   }
   /** Bände einer Reihe in Bandfolge bringen; die Plätze der Reihe in der Schlange bleiben
-   * @param {any[]} queue (wird verändert) */
+   * @param queue (wird verändert) */
   reihenSortieren(queue: any[]) {
     const {reihe, band} = this.r,
       g = {} as Record<string, number[]>;
@@ -36,20 +35,20 @@ export class Planer {
     return queue;
   }
   /** Reihen-Abstand: mindestens G andere Bücher zwischen zwei Bänden derselben Reihe (Reihenfolge bleibt)
-   * @param {any[]} queue @param {number} G */
+   * @param queue @param G */
   abstand(queue: any[], G: number) {
     const {reihe, band} = this.r,
       out = [] as any[],
       wait = [] as any[],
       last = {} as Record<string, number>;
     let miss = 0;
-    const sk = (/** @type {any} */ b) => (b.reOf || b.status === 'run' || !(band(b) >= 1) ? '' : reihe(b));
-    const take = (/** @type {any} */ b) => {
+    const sk = (b: any) => (b.reOf || b.status === 'run' || !(band(b) >= 1) ? '' : reihe(b));
+    const take = (b: any) => {
       out.push(b);
       const s = sk(b);
       if (s) last[s] = out.length - 1;
     };
-    const ok = (/** @type {string} */ s) => last[s] == null || out.length - 1 - last[s] >= G;
+    const ok = (s: string) => last[s] == null || out.length - 1 - last[s] >= G;
     const flush = () => {
       let again = true;
       while (again) {
@@ -83,8 +82,8 @@ export class Planer {
   }
   /** Bücher der Reihe nach auf Monate verteilen. Ein Buch kommt in einen Monat, wenn dort noch mindestens
    * die Hälfte davon Platz hat; im laufenden Monat (start) muss die Hälfte ganz hineinpassen.
-   * @param {any[]} queue @param {(k: number) => number} cap freie Menge im Monat k @param {number} start laufender Monat
-   * @returns {{b: any, k: number}[]} */
+   * @param queue @param cap freie Menge im Monat k @param start laufender Monat
+   * @returns */
   verteilen(queue: any[], cap: (k: number) => number, start: number) {
     const res = [];
     let k = start,
@@ -104,7 +103,7 @@ export class Planer {
     return res;
   }
   /** eine ganze Spur: sortieren, Abstand halten, verteilen
-   * @param {any[]} queue @param {(k: number) => number} cap @param {number} start @param {number} [G] Reihen-Abstand */
+   * @param queue @param cap @param start @param G Reihen-Abstand */
   spur(queue: any[], cap: (k: number) => number, start: number, G: number = 0) {
     this.reihenSortieren(queue);
     let miss = 0;
@@ -116,7 +115,7 @@ export class Planer {
     return {res: this.verteilen(queue, cap, start), miss};
   }
 }
-/** Schlange nach Medium aufteilen (unbekannt: Hören) @param {any[]} queue */
+/** Schlange nach Medium aufteilen (unbekannt: Hören) @param queue */
 export function nachMedium(queue: any[]) {
   const o = {hoer: []} as Record<string, any[]>;
   for (const b of queue) (o[b.medium === 'lese' ? 'lese' : 'hoer'] ||= []).push(b);

@@ -3,19 +3,19 @@
    Medium: Minuten (Hören) und Seiten (Lesen) werden nie zusammengezählt. Standard ist „hoer“ –
    so bleiben alle bisherigen Zahlen gleich; „lese“ wertet die Bücher zum Lesen aus. */
 
-/** Monatsschlüssel aus Jahr und Monat (1–12) @param {number} y @param {number} m */
+/** Monatsschlüssel aus Jahr und Monat (1–12) @param y @param m */
 const monat = (y: number, m: number) => y * 12 + m - 1;
-/** Tag als Zahl (Tage seit 1970) @param {string} s JJJJ-MM-TT */
+/** Tag als Zahl (Tage seit 1970) @param s JJJJ-MM-TT */
 const tagNr = (s: string) => {
   const [y, m, d] = s.split('-').map(Number);
   return Math.round(Date.UTC(y, m - 1, d) / 864e5);
 };
-/** gehört das Buch zum Medium m? @param {any} b @param {string} m */
+/** gehört das Buch zum Medium m? @param b @param m */
 export const istMedium = (b: any, m: string) => (b.medium === 'lese' ? 'lese' : 'hoer') === m;
 
 /** Ein fertiges Buch gleichmäßig auf die Tage zwischen Beginn und Ende verteilen.
  * Ohne Beginn: 90 je Tag rückwärts (Minuten bzw. Seiten), höchstens 400 Tage.
- * @param {any} b @param {(k: number, menge: number, tag: number) => void} add */
+ * @param b @param add */
 export function spreadBook(b: any, add: (k: number, menge: number, tag: number) => void) {
   const end = tagNr(b.done);
   let st = b.start ? tagNr(b.start) + (b.pauseDays || 0) : end - Math.max(0, Math.ceil(b.umfang / 90) - 1);
@@ -29,10 +29,10 @@ export function spreadBook(b: any, add: (k: number, menge: number, tag: number) 
   }
 }
 /** Je Monat: Menge (min: Minuten bzw. Seiten), abgeschlossene Bücher n, davon Wiederholungen re
- * @param {any[]} books @param {string} [m] Medium */
+ * @param books @param m Medium */
 export function doneByMonth(books: any[], m: string = 'hoer') {
   const o = {} as Record<number, {min: number; n: number; re?: number}>;
-  const g = (/** @type {number} */ k) => o[k] || (o[k] = {min: 0, n: 0});
+  const g = (k: number) => o[k] || (o[k] = {min: 0, n: 0});
   for (const b of books) {
     if (b.status !== 'done' || !b.done || !istMedium(b, m)) continue;
     const [y, mo] = b.done.split('-').map(Number),
@@ -47,7 +47,7 @@ export function doneByMonth(books: any[], m: string = 'hoer') {
   return o;
 }
 /** Rekorde: stärkster Monat (Menge, Bücher), stärkstes Quartal (Bücher), längstes Buch
- * @param {any[]} books @param {string} [m] */
+ * @param books @param m */
 export function records(books: any[], m: string = 'hoer') {
   const bm = doneByMonth(books, m),
     r = {
@@ -71,10 +71,10 @@ export function records(books: any[], m: string = 'hoer') {
     if (b.status === 'done' && istMedium(b, m) && (!r.longest || b.umfang > r.longest.umfang)) r.longest = b;
   return r;
 }
-/** Summe aller abgeschlossenen Bücher (Minuten bzw. Seiten) @param {any[]} books @param {string} [m] */
+/** Summe aller abgeschlossenen Bücher (Minuten bzw. Seiten) @param books @param m */
 export const totalDone = (books: any[], m: string = 'hoer') =>
   books.reduce((s, b) => s + (b.status === 'done' && istMedium(b, m) ? b.umfang || 0 : 0), 0);
-/** abgeschlossene Bücher je Medium und zusammen @param {any[]} books */
+/** abgeschlossene Bücher je Medium und zusammen @param books */
 export function buecherZahl(books: any[]) {
   const o = {hoer: 0, lese: 0, alle: 0};
   for (const b of books)

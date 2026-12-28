@@ -8,7 +8,6 @@ export class Karte {
   c: HTMLCanvasElement;
   x: CanvasRenderingContext2D;
   F: string;
-  /** @param {number} [w] @param {number} [h] */
   constructor(w: number = 1080, h: number = 1350) {
     this.W = w;
     this.H = h;
@@ -24,12 +23,12 @@ export class Karte {
       await document.fonts.ready;
     } catch (e) {}
   }
-  /** Schrift setzen @param {number} px @param {number} [gewicht] */
+  /** Schrift setzen @param px @param gewicht */
   schrift(px: number, gewicht: number = 600) {
     this.x.font = `${gewicht} ${px}px ${this.F}`;
     return this;
   }
-  /** Text so kürzen, dass er in die Breite passt @param {any} t @param {number} max */
+  /** Text so kürzen, dass er in die Breite passt @param t @param max */
   fit(t: any, max: number) {
     const x = this.x;
     t = String(t);
@@ -54,7 +53,7 @@ export class Karte {
     return this;
   }
   /** „BUCHZEIT“, Überschrift (erst kleiner, dann gekürzt) und Unterzeile
-   * @param {string} titel @param {string} [unter] @param {{gross?: number, klein?: number}} [o] */
+   * @param titel @param unter @param o */
   kopf(titel: string, unter: string = '', {gross = 92, klein = 64} = {}) {
     const {x, W} = this;
     x.fillStyle = '#ff6a4d';
@@ -73,7 +72,7 @@ export class Karte {
     }
     return this;
   }
-  /** Fußzeile „Erstellt mit BuchZeit …“ @param {string} [zusatz] z. B. Datum */
+  /** Fußzeile „Erstellt mit BuchZeit …“ @param zusatz z. B. Datum */
   fuss(zusatz: string = '') {
     const {x, W, H} = this;
     x.fillStyle = 'rgba(255,255,255,.5)';
@@ -81,8 +80,8 @@ export class Karte {
     x.fillText(this.fit(`Erstellt mit BuchZeit – ${SLOGAN}${zusatz ? ' · ' + zusatz : ''}`, W - 144), 72, H - 60);
     return this;
   }
-  /** Cover zeichnen, ohne Bild ein Platzhalter @param {HTMLImageElement|null} img
-   * @param {number} cx @param {number} cy @param {number} sz @param {number} [r] Rundung */
+  /** Cover zeichnen, ohne Bild ein Platzhalter @param img
+   * @param cx @param cy @param sz @param r Rundung */
   cover(img: HTMLImageElement | null, cx: number, cy: number, sz: number, r: number = 24) {
     const x = this.x;
     x.save();
@@ -102,7 +101,7 @@ export class Karte {
     x.restore();
     return this;
   }
-  /** fertiges Bild als PNG @returns {Promise<Blob|null>} */
+  /** fertiges Bild als PNG @returns */
   blob() {
     return new Promise(r => this.c.toBlob(r, 'image/png'));
   }

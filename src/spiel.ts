@@ -32,14 +32,13 @@ export const MAMMUT_MIN = 100 * 60;
 /* Stufen (Etappe 9): Leiter aus [ab Stunden, Name]; von(h) sagt, wo man steht */
 export class Stufen {
   leiter: [number, string][];
-  /** @param {[number, string][]} leiter */
   constructor(leiter: [number, string][]) {
     this.leiter = leiter;
   }
   get anzahl() {
     return this.leiter.length;
   }
-  /** Stand bei h Stunden: Nummer, Name, Grenzen, nächste Stufe, Anteil bis dahin @param {number} h */
+  /** Stand bei h Stunden: Nummer, Name, Grenzen, nächste Stufe, Anteil bis dahin @param h */
   von(h: number) {
     const L = this.leiter;
     let i = 0;
@@ -56,7 +55,6 @@ export class Stufen {
   }
 }
 export const STUFEN = new Stufen(LEVELS);
-/** @param {number} h */
 export const levelOf = (h: number) => STUFEN.von(h);
 export const fmtN = n => n.toLocaleString('de-DE');
 /* Reihen mit Stunden (ohne Wiederholungen) */
@@ -90,7 +88,6 @@ export class Abzeichen {
   ok: boolean;
   p: number;
   pt: string;
-  /** @param {string} id @param {string} cat @param {string} t @param {string} x @param {any} ok @param {number} p @param {string} [pt] */
   constructor(id: string, cat: string, t: string, x: string, ok: any, p: number, pt?: string) {
     this.id = id;
     this.cat = cat;
@@ -120,8 +117,16 @@ export function achAll() {
     h = totalDone(S.books) / 60,
     nb = done.length,
     A = [];
-  /** @type {(id: string, cat: string, t: string, x: string, ok: any, p: number, pt?: string) => number} */
-  const add = (id, cat, t, x, ok, p, pt) => A.push(new Abzeichen(id, cat, t, x, ok, p, pt));
+
+  const add: (id: string, cat: string, t: string, x: string, ok: any, p: number, pt?: string) => number = (
+    id,
+    cat,
+    t,
+    x,
+    ok,
+    p,
+    pt
+  ) => A.push(new Abzeichen(id, cat, t, x, ok, p, pt));
   for (const m of [25, 50, 100, 250, 500, 1000, 2000, 3000, 5000])
     add(
       'h' + m,
@@ -467,7 +472,6 @@ export class ErfolgeAnsicht extends Ansicht {
   zeichnen() {
     renderAch();
   }
-  /** @param {MouseEvent} e */
   klick(e: MouseEvent) {
     const b = (e.target as any).closest('[data-asub]');
     if (!b) return;

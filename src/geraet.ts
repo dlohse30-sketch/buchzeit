@@ -2,7 +2,6 @@
 /* Service-Worker-Anmeldung und Anzeige „Neue Version verfügbar“ (für „Nach Updates suchen“) */
 let REG = null,
   OFFER = null;
-/** @param {(t: string) => void} say */
 export async function updCheck(say: (t: string) => void) {
   if (!REG) return say('Updates gibt es in der installierten App bzw. online im Browser.');
   if (!navigator.onLine) return say('Keine Internetverbindung – später noch einmal versuchen.');
@@ -44,7 +43,7 @@ export function init() {
               }
               setTimeout(() => r(''), 1500);
             });
-          /** @param {any} w @param {boolean} [now] sofort anzeigen (Knopf „Nach Updates suchen“) */
+          /** @param w @param now sofort anzeigen (Knopf „Nach Updates suchen“) */
           const offer = async (w: any, now?: boolean) => {
             if (!w) return;
             /* Gleiche Version wie die laufende Seite: still übernehmen, kein zweiter Knopf */

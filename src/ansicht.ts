@@ -11,7 +11,7 @@ export class Ansicht {
   bereich: string;
   gezeichnet: number;
   _gebunden: any;
-  /** @param {string} tab Reiter-Kennung (V.tab) @param {string} bereich id des Bereichs auf der Seite */
+  /** @param tab Reiter-Kennung (V.tab) @param bereich id des Bereichs auf der Seite */
   constructor(tab: string, bereich: string) {
     this.tab = tab;
     this.bereich = bereich;
@@ -32,7 +32,7 @@ export class Ansicht {
     this.gezeichnet++;
     return true;
   }
-  /** Klick im eigenen Bereich (optional) @param {MouseEvent} _e */
+  /** Klick im eigenen Bereich (optional) @param _e */
   klick(_e: MouseEvent) {}
   /* Bereich ein- oder ausblenden */
   umschalten() {
@@ -51,7 +51,6 @@ export class Ansicht {
 /** Ansicht, die eine vorhandene Zeichen-Funktion nutzt */
 export class FunktionsAnsicht extends Ansicht {
   f: () => void;
-  /** @param {string} tab @param {string} bereich @param {() => void} f */
   constructor(tab: string, bereich: string, f: () => void) {
     super(tab, bereich);
     this.f = f;
@@ -61,9 +60,8 @@ export class FunktionsAnsicht extends Ansicht {
   }
 }
 /* alle Ansichten, in Reiter-Reihenfolge */
-/** @type {Map<string, Ansicht>} */
-export const ANSICHTEN = new Map();
-/** @param {Ansicht} a */
+
+export const ANSICHTEN: Map<string, Ansicht> = new Map();
 export function anmelden(a: Ansicht) {
   ANSICHTEN.set(a.tab, a);
   return a;

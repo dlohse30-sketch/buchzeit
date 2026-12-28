@@ -284,7 +284,6 @@ export class ReihenAnsicht extends Ansicht {
   zeichnen() {
     renderSeries();
   }
-  /** @param {MouseEvent} e */
   klick(e: MouseEvent) {
     const t = e.target as any;
     const r = t.closest('[data-rsub]');

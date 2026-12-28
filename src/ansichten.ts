@@ -1,3 +1,4 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – ansichten */
 import {Book} from './modell.js';
 import {covOf} from './cover.js';
@@ -313,7 +314,7 @@ export function range() {
   return [a, b, a === b ? mLabel(a) : `${mLabel(a)} – ${mLabel(b)}`];
 }
 export function cmpHTML(B, Bp, pa, pb) {
-  const f = X => {
+  const f = (X: Buchartig[]) => {
     const d = X.filter(x => x.status === 'done'),
       r = d.filter(x => x.rating);
     return {h: sum(X, heardOf), p: sum(X, planOf), n: d.length, r: r.length ? sum(r, x => x.rating) / r.length : 0};

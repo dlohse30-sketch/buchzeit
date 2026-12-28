@@ -61,8 +61,8 @@ export const ocrPlan = stand =>
     .concat(typeof colPseudo === 'function' ? colPseudo(!!stand) : []);
 export async function ocrBooks(files, signal) {
   await ocrFiles(files, signal);
-  /** @type {any[]} */
-  const items = parseBooksParts(
+
+  const items: any[] = parseBooksParts(
     ocrParts.map(p => p.t),
     ocrPlan(false)
   );

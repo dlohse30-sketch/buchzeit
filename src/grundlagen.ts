@@ -1,12 +1,13 @@
 /* BuchZeit – grundlagen */
+import type {Buchartig} from './typen.js';
 import {V} from './zustand.js';
 import {Book, WY, WM} from './modell.js';
 import {Bibliothek} from './bibliothek.js';
 import {saveLocal, schedule} from './speichern.js';
 import {qMerge} from './aufgaben.js';
 import {colBuyer} from './sammelband.js';
-export const $ = s => document.querySelector(s);
-export const esc = s =>
+export const $ = (s: string) => document.querySelector(s);
+export const esc = (s: string) =>
   String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 export const MN = [
   'Januar',
@@ -54,12 +55,12 @@ export const DEMO = (() => {
 export const LS = DEMO ? 'buchzeit.demo' : 'buchzeit.v1';
 
 /* neues Buch mit geprüften Feldern – siehe Book in modell.js */
-export const mk = o => new Book(o);
+export const mk = (o?: Record<string, any>) => new Book(o);
 
 /* der ganze gespeicherte Stand – siehe Bibliothek in bibliothek.js */
 export const S = new Bibliothek();
 /* Einstellungen laden: Bibliothek.laden, dazu die Monatsaufgaben */
-export function loadExtra(d) {
+export function loadExtra(d: Record<string, any>) {
   if (!d) return;
   S.laden(d);
   if (d.qst && typeof qMerge === 'function')
@@ -67,11 +68,11 @@ export function loadExtra(d) {
       qMerge(d.qst);
     } catch (e) {}
 }
-export const logFixMerge = f => S.logFixMerge(f);
+export const logFixMerge = (f: Record<string, {v: number; t: number}>) => S.logFixMerge(f);
 export const logFixApply = () => S.logFixApply();
 /* Reihen-Status lesen: '' (aktiv), 'pause' oder 'end' */
 /* Anteil des Monats, der bis heute gehört sein sollte. Im Monat der Einrichtung zählt erst ab diesem Tag. */
-export function expFrac(k, day, dim) {
+export function expFrac(k: number, day: number, dim: number) {
   const o = S.onbAt;
   if (o && +o.slice(0, 4) * 12 + +o.slice(5, 7) - 1 === k) {
     const s0 = +o.slice(8, 10);
@@ -80,34 +81,34 @@ export function expFrac(k, day, dim) {
   return day / dim;
 }
 /* Suche: Titel, Autor, Sprecher, Reihe, Genre, Notiz, Geschenk von */
-export const qHit = (b, q) =>
+export const qHit = (b: Buchartig, q: string) =>
   !q || [b.title, b.author, b.narrator, b.series, b.genre, b.note, b.giftFrom].join(' ').toLowerCase().includes(q);
 /* Einfacher Modus: gewählt oder (ohne Wahl) eine ganz neue, leere App */
 export const simple = () => S.simple();
-export const serState = k => S.serState(k);
+export const serState = (k: string) => S.serState(k);
 export const extraOut = () => S.extras();
-export const loadPace = d => d && S.ladeTempo(d);
+export const loadPace = (d: Record<string, any>) => d && S.ladeTempo(d);
 
 export const C = () => V.rpD || S;
-export const dimK = k => new Date(Math.floor(k / 12), (k % 12) + 1, 0).getDate();
-export const facK = k => +C().seas[(k % 12) + 1] || 1;
+export const dimK = (k: number) => new Date(Math.floor(k / 12), (k % 12) + 1, 0).getDate();
+export const facK = (k: number) => +C().seas[(k % 12) + 1] || 1;
 export const paceOut = () => S.tempo();
 export const T = new Date();
 export const view = {y: T.getFullYear(), m: T.getMonth() + 1};
 
-export const undoStack = [];
+export const undoStack: string[] = []; /* Schnappschüsse (JSON) für „Rückgängig“ */
 export const store = {mode: 'loading'};
 export const pending = new Map();
 export const pf = new Map();
-export function markSet(id) {
+export function markSet(id: string) {
   pending.set(id, 'set');
   pf.delete(id);
 }
-export function markDel(id) {
+export function markDel(id: string) {
   pending.set(id, 'del');
   pf.delete(id);
 }
-export function markUpd(id, fields) {
+export function markUpd(id: string, fields: Iterable<string>) {
   const p = pending.get(id);
   if (p === 'set' || p === 'del') return;
   pending.set(id, 'upd');
@@ -117,13 +118,13 @@ export function markUpd(id, fields) {
 }
 export const pendOut = () => [...pending].map(([id, op]) => [id, op, op === 'upd' ? [...(pf.get(id) || [])] : null]);
 
-export const ymi = (y, m) => y * 12 + m - 1;
+export const ymi = (y: number, m: number) => y * 12 + m - 1;
 export const curK = () => {
   const t = new Date();
   return ymi(t.getFullYear(), t.getMonth() + 1);
 };
-export const kOf = b => ymi(b.year, b.month);
-export const serKey = b => {
+export const kOf = (b: Buchartig) => ymi(b.year, b.month);
+export const serKey = (b: Buchartig) => {
   const s = ((b && b.series) || '').trim(),
     k = s
       .replace(/\s*\([^)]*\)\s*$/, '')
@@ -131,8 +132,8 @@ export const serKey = b => {
       .trim();
   return k || s;
 };
-export const rootOf = b => b.reOf || b.id;
-export const preferOpen = b => {
+export const rootOf = (b: Buchartig) => b.reOf || b.id;
+export const preferOpen = <T extends Buchartig>(b: T): T | Book => {
   if (!b || isOpen(b)) return b;
   const r = rootOf(b);
   return S.books.find(x => isOpen(x) && rootOf(x) === r) || b;
@@ -142,25 +143,25 @@ export const preferOpen = b => {
 export const WK = WY * 12 + WM - 1;
 /* frühere Funktionen: rufen die Methoden von Book auf (gehen auch für einfache Objekte) */
 const P = Book.prototype;
-export const isWish = b => !!b && P.isWish.call(b);
-export const isOpen = b => P.isOpen.call(b);
-export const isOpenW = b => P.isOpenW.call(b);
+export const isWish = (b: Buchartig) => !!b && P.isWish.call(b);
+export const isOpen = (b: Buchartig) => P.isOpen.call(b);
+export const isOpenW = (b: Buchartig) => P.isOpenW.call(b);
 export const wishList = () => S.wishList();
 export const SRC = [
   ['aud', 'Audible', 'AUD'],
   ['spo', 'Spotify', 'SPO'],
   ['oth', 'Andere', 'AND']
 ];
-export const srcName = k => (SRC.find(x => x[0] === k) || [, ''])[1];
+export const srcName = (k: string) => (SRC.find(x => x[0] === k) || [, ''])[1];
 /* Spotify-Kontingent: zählt nur Hörbuch+ (nicht Album, nicht gekauft) */
-export const spoPlus = b => b.src === 'spo' && !b.owned && b.spoT !== 'album';
-export const spoNeed = k =>
+export const spoPlus = (b: Buchartig) => b.src === 'spo' && !b.owned && b.spoT !== 'album';
+export const spoNeed = (k: number) =>
   sum(
     S.books.filter(b => kOf(b) === k && spoPlus(b) && b.status !== 'dnf'),
     planOf
   );
 /* Sammelband: nur einmal kaufen – beim ersten offenen Teil, solange keiner gekauft ist */
-export const audBuy = b =>
+export const audBuy = (b: Buchartig) =>
   b.src === 'aud' && !b.owned && isOpen(b) && (!b.cid || typeof colBuyer !== 'function' || colBuyer(b.cid) === b);
 export const persist = () => {
   V.setDirty = true;
@@ -171,40 +172,41 @@ export const today = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
-export const rem = b => P.rest.call(b);
-export const heardOf = b => P.fortschritt.call(b);
-export const planOf = b => P.planUmfang.call(b);
-export const sum = (a, f) => a.reduce((s, b) => s + f(b), 0);
-export const fmt = x => {
+export const rem = (b: Buchartig) => P.rest.call(b);
+export const heardOf = (b: Buchartig) => P.fortschritt.call(b);
+export const planOf = (b: Buchartig) => P.planUmfang.call(b);
+export const sum = <T>(a: T[], f: (b: T) => number): number => a.reduce((s, b) => s + f(b), 0);
+export const fmt = (x: number) => {
   x = Math.round(x);
   const h = Math.floor(x / 60),
     m = x % 60;
   return h ? (m ? `${h} Std. ${m} Min.` : `${h} Std.`) : `${m} Min.`;
 };
-export const hm = x => {
+export const hm = (x: number) => {
   x = Math.round(x);
   return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 };
-export const hrs = x => (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
+export const hrs = (x: number) => (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
 export const spT = () => S.speed.toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 2}) + '×';
-export const find = id => S.find(id);
-export const inMonth = (y, m) => S.books.filter(b => b.year === y && b.month === m).sort((a, b) => a.order - b.order);
-export const endOrder = (y, m, ex?) => {
+export const find = (id: string) => S.find(id);
+export const inMonth = (y: number, m: number) =>
+  S.books.filter(b => b.year === y && b.month === m).sort((a, b) => a.order - b.order);
+export const endOrder = (y: number, m: number, ex?: string) => {
   const o = inMonth(y, m)
     .filter(b => b.id !== ex)
     .map(b => b.order);
   return (o.length ? Math.max(...o) : 0) + 1000;
 };
-export const isEst = n => /geschätzt|Länge fehlt/.test(n || '');
-export const dayNum = s => {
+export const isEst = (n?: string) => /geschätzt|Länge fehlt/.test(n || '');
+export const dayNum = (s: string) => {
   const [y, m, d] = s.split('-').map(Number);
   return Math.round(Date.UTC(y, m - 1, d) / 864e5);
 };
-export const serNum = b => {
+export const serNum = (b: Buchartig) => {
   const m = String((b && b.series) || '').match(/(\d+(?:[.,]\d+)?)\s*\)?\s*$/);
   return m ? parseFloat(m[1].replace(',', '.')) : NaN;
 };
-export function seqIssue(b) {
+export function seqIssue(b: Buchartig) {
   const n = serNum(b);
   if (!(n >= 1) || b.reOf || !isOpen(b)) return null;
   const s = serKey(b),
@@ -222,8 +224,8 @@ export function seqIssue(b) {
   }
   return w;
 }
-export function issues(b) {
-  const r = {lvl: 0, est: false, noLen: false, stale: false, over: false, seq: null};
+export function issues(b: Buchartig) {
+  const r = {lvl: 0, est: false, noLen: false, stale: false, over: false, seq: null as number | null};
   if (b.status === 'done' || b.status === 'dnf') return r;
   const cur = curK(),
     k = kOf(b),
@@ -237,20 +239,20 @@ export function issues(b) {
   else if (r.noLen || r.est) r.lvl = 1;
   return r;
 }
-export const fdate = s => {
+export const fdate = (s: string) => {
   const [y, m, d] = s.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('de-DE');
 };
 
 /* ---------- Doppelte Bücher erkennen ---------- */
-export const dupKey = t =>
+export const dupKey = (t: string) =>
   String(t || '')
     .toLowerCase()
     .replace(/[([].*?[)\]]/g, ' ')
     .replace(/\b(band|bd|teil|folge|buch)\.?\s*\d+(?:[.,]\d+)?\b/g, ' ')
     .replace(/[^a-z0-9äöüß]+/g, ' ')
     .trim();
-export const lastName = a => {
+export const lastName = (a?: string) => {
   const p = String(a || '')
     .toLowerCase()
     .split(/[,&]|\bund\b/)[0]
@@ -258,7 +260,7 @@ export const lastName = a => {
     .split(/\s+/);
   return p[p.length - 1] || '';
 };
-export function findDup(c, exId?) {
+export function findDup(c: Buchartig, exId?: string) {
   const k = dupKey(c.title),
     sk = c.series ? serKey(c) : '',
     sn = c.series ? serNum(c) : NaN,
@@ -278,10 +280,10 @@ export function findDup(c, exId?) {
   }
   return best;
 }
-export const dupText = x =>
+export const dupText = (x: Buchartig) =>
   `„${x.title}“ steht schon im Plan (${MN[x.month - 1]} ${x.year}, ${x.status === 'done' ? 'gehört' + (x.done ? ' am ' + x.done.split('-').reverse().join('.') : '') : x.status === 'dnf' ? 'abgebrochen' : x.status === 'run' ? 'läuft' : 'offen'})`;
 
-export const dayKeyAgo = n => {
+export const dayKeyAgo = (n: number) => {
   const t = new Date();
   t.setDate(t.getDate() - n);
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;

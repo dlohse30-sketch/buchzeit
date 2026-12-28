@@ -5,7 +5,7 @@ import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {$} from './grundlagen.js';
 import {renderHero} from './ansichten.js';
-export function openSheet2(html) {
+export function openSheet2(html: string) {
   $('#sh2').innerHTML =
     '<div class="shxw"><button type="button" class="shx" data-close aria-label="Fenster schließen">✕</button></div>' +
     html;
@@ -13,7 +13,7 @@ export function openSheet2(html) {
   document.body.style.overflow = 'hidden';
 }
 /* Nur ein Zusatzfenster-Zustand ist aktiv: sheetOnly(k) setzt alle anderen zurück */
-export function sheetOnly(k) {
+export function sheetOnly(k: string) {
   const v = V as Record<string, any>;
   for (const x of Object.keys(v)) if (x !== k && v[x] instanceof Fenster) v[x].aufraeumen();
   if (k !== 'cal' && typeof V.calOpen !== 'undefined') V.calOpen = false;
@@ -30,7 +30,7 @@ export function sheetOnly(k) {
     } catch (e) {}
   }
 }
-export const close2Hooks = [];
+export const close2Hooks: (() => void)[] = [];
 export function closeSheet2() {
   $('#ov2').classList.add('hide');
   document.body.style.overflow = '';
@@ -40,21 +40,21 @@ export function closeSheet2() {
       f();
     } catch (e) {}
 }
-export function toast(msg, canUndo?) {
+export function toast(msg: string, canUndo?: boolean) {
   $('#tmsg').textContent = msg;
   $('#tundo').classList.toggle('hide', !canUndo);
   $('#toast').classList.remove('hide');
   clearTimeout(V.tt);
   V.tt = setTimeout(() => $('#toast').classList.add('hide'), 5000);
 }
-export function ask(t, m, ok, no?) {
-  return new Promise(r => {
+export function ask(t: string, m: string, ok: string, no?: string): Promise<boolean> {
+  return new Promise<boolean>(r => {
     $('#cft').textContent = t;
     $('#cfm').textContent = m;
     $('#cfok').textContent = ok;
     $('#cfno').textContent = no || 'Abbrechen';
     $('#cf').classList.remove('hide');
-    const done = v => {
+    const done = (v: boolean) => {
       $('#cf').classList.add('hide');
       $('#cfok').onclick = $('#cfno').onclick = null;
       r(v);
@@ -69,11 +69,10 @@ export function ask(t, m, ok, no?) {
 /* Ein Zusatzfenster mit eigenem Zustand; es liegt unter V[key], solange es offen ist. */
 export class Fenster {
   key: string;
-  /** @param {string} key */
   constructor(key: string) {
     this.key = key;
   }
-  /** öffnen (schließt den Zustand anderer Fenster) @param {string} html */
+  /** öffnen (schließt den Zustand anderer Fenster) @param html */
   oeffnen(html: string) {
     const alt = (V as Record<string, any>)[this.key];
     if (alt instanceof Fenster && alt !== this) alt.aufraeumen();
@@ -98,10 +97,8 @@ export class Fenster {
 /* Fenster mit Bild(ern) und Text zum Kopieren, Teilen und Speichern */
 export class TeilenFenster extends Fenster {
   bilder: {blob: Blob; file: string; url: string}[];
-  /** @param {string} key */
   constructor(key: string) {
     super(key);
-    /** @type {{blob: Blob, file: string, url: string}[]} */
     this.bilder = [];
   }
   /** erstes Bild (für Fenster mit nur einem Bild) */
@@ -114,7 +111,7 @@ export class TeilenFenster extends Fenster {
   get file() {
     return this.bilder[0] ? this.bilder[0].file : '';
   }
-  /** Bilder setzen (alte Vorschau-Adressen werden freigegeben) @param {{blob: Blob|null, file: string}[]} L */
+  /** Bilder setzen (alte Vorschau-Adressen werden freigegeben) @param L */
   setzeBilder(L: {blob: Blob | null; file: string}[]) {
     for (const b of this.bilder) URL.revokeObjectURL(b.url);
     this.bilder = L.filter(b => b.blob).map(b => ({
@@ -128,8 +125,8 @@ export class TeilenFenster extends Fenster {
     super.aufraeumen();
   }
   /** „Kopieren“, „Teilen“ oder „Speichern“ ausführen; true, wenn etwas weggegangen ist
-   * @param {'kopieren'|'teilen'|'speichern'} art @param {string} text
-   * @param {{kopiert?: string, ohneTeilen?: string}} [m] Meldungen */
+   * @param art @param text
+   * @param m Meldungen */
   async aktion(
     art: 'kopieren' | 'teilen' | 'speichern',
     text: string,

@@ -1,5 +1,6 @@
 /* BuchZeit – wunsch: Wunschliste (🎁) aus allen noch nicht vorhandenen Büchern, Teilen als Bild und Text,
    „Geschenkt bekommen“. Die Reihenfolge einer Liste gilt nur hier, Plan und Merkliste bleiben unberührt. */
+import type {Buchartig} from './typen.js';
 import {drawCard} from './auswertung.js';
 import {covImg} from './cover.js';
 import {ask} from './fenster.js';
@@ -492,7 +493,7 @@ export function thankRefresh() {
   if (!t) return;
   const g = gotGroups(0).find(x => x.n.toLowerCase() === t.n.toLowerCase());
   if (!g) return;
-  const dates = [...new Set(g.L.map(b => b.giftAt).filter(Boolean))].sort().reverse(),
+  const dates = [...new Set<string>(g.L.map((b: Buchartig) => b.giftAt).filter(Boolean))].sort().reverse(),
     nOpen = g.L.filter(b => !b.thankAt).length;
   $('#tq').innerHTML = [
     nOpen ? ['open', `Noch ohne Danke (${nOpen})`] : null,

@@ -163,8 +163,8 @@ export function standSave(done) {
       V.stand.mode === 'crem' && !done
         ? Math.max(0, colTot(b.cid) - ((Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0)))
         : colStart(b) + h;
-    /** @type {any} */
-    let r;
+
+    let r: any;
     change(() => {
       r = colApply(b.cid, pos, dy);
     }, '');

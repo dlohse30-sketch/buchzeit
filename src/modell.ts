@@ -3,12 +3,12 @@
    Sicherung und Drive bleibt also gleich. Regeln, die vorher als einzelne Funktionen verstreut waren,
    sind Methoden. Die alten Funktionen (isWish, heardOf …) rufen diese Methoden auf und funktionieren
    auch für einfache Objekte (z. B. eine Kopie {...b} im Bearbeiten-Fenster). */
-/** @returns {string} */
+/** @returns */
 export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-export const str = v => (typeof v === 'string' ? v.slice(0, 500) : '');
-export const int = (v, lo, hi, d) => {
-  v = Math.round(+v);
-  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+export const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 500) : '');
+export const int = (v: unknown, lo: number, hi: number, d: number): number => {
+  const n = Math.round(+(v as number));
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
 };
 /* Merkliste: Bücher ohne festen Monat liegen intern im Dezember 2199 */
 export const WY = 2199,
@@ -22,7 +22,6 @@ export class Medium {
   id: string;
   name: string;
   icon: string;
-  /** @param {'hoer'|'lese'} id @param {string} name @param {string} icon */
   constructor(id: 'hoer' | 'lese', name: string, icon: string) {
     this.id = id;
     this.name = name;
@@ -32,12 +31,12 @@ export class Medium {
   get einheit() {
     return '';
   }
-  /** Menge lesbar anzeigen @param {number} x */
+  /** Menge lesbar anzeigen @param x */
   menge(x: number) {
     return String(x);
   }
   /** geschätzte Zeit in Minuten für die Menge x
-   * @param {number} x @param {{speed?: number, sph?: number}} [_t] Tempo (Hören: Geschwindigkeit, Lesen: Seiten pro Stunde) */
+   * @param x @param _t Tempo (Hören: Geschwindigkeit, Lesen: Seiten pro Stunde) */
   minuten(x: number, _t?: {speed?: number; sph?: number}) {
     return x;
   }
@@ -45,7 +44,7 @@ export class Medium {
   get verb() {
     return '';
   }
-  /** Länge eines Titels, wie sie in Listen steht @param {number} x */
+  /** Länge eines Titels, wie sie in Listen steht @param x */
   laenge(x: number) {
     return this.menge(x);
   }
@@ -64,18 +63,18 @@ export class Hoeren extends Medium {
   get verb() {
     return 'hören';
   }
-  /** Hörminuten bei der eingestellten Geschwindigkeit @param {number} x @param {{speed?: number}} [t] */
+  /** Hörminuten bei der eingestellten Geschwindigkeit @param x @param t */
   minuten(x: number, t?: {speed?: number}) {
     const v = t && t.speed > 0 ? t.speed : 1;
     return Math.round((x || 0) / v);
   }
-  /** Minuten → „45 Min.“ bzw. „12 Std.“ @param {number} x */
+  /** Minuten → „45 Min.“ bzw. „12 Std.“ @param x */
   menge(x: number) {
     x = Math.max(0, Math.round(x || 0));
     if (x < 60) return x + ' Min.';
     return (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
   }
-  /** Länge als „12:30 Std.“ (wie bisher in Listen) @param {number} x */
+  /** Länge als „12:30 Std.“ (wie bisher in Listen) @param x */
   laenge(x: number) {
     x = Math.round(x || 0);
     return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0') + ' Std.';
@@ -98,12 +97,12 @@ export class Lesen extends Medium {
   get seitenProStunde() {
     return 40;
   }
-  /** Lesezeit-Schätzung: Seiten ÷ Seiten pro Stunde @param {number} x @param {{sph?: number}} [t] */
+  /** Lesezeit-Schätzung: Seiten ÷ Seiten pro Stunde @param x @param t */
   minuten(x: number, t?: {sph?: number}) {
     const s = t && t.sph > 0 ? t.sph : this.seitenProStunde;
     return Math.round(((x || 0) / s) * 60);
   }
-  /** Seiten → „240 S.“ @param {number} x */
+  /** Seiten → „240 S.“ @param x */
   menge(x: number) {
     return Math.max(0, Math.round(x || 0)).toLocaleString('de-DE') + ' S.';
   }
@@ -155,7 +154,6 @@ export class Book {
   ci: number | undefined;
   cn: number | undefined;
   /* prüft und vervollständigt alle Felder (vorher mk) */
-  /** @param {Partial<Book> & Record<string, any>} [o] */
   constructor(o?: Partial<Book> & Record<string, any>) {
     /* Felder (für die Typprüfung; die Werte setzt Object.assign unten) */
 
@@ -211,9 +209,9 @@ export class Book {
     });
   }
   /* einfaches Objekt (z. B. aus JSON) zur Klasse machen, ohne Felder zu ändern */
-  static adopt(o) {
+  static adopt<T>(o: T): T & Book {
     if (o && typeof o === 'object' && !(o instanceof Book)) Object.setPrototypeOf(o, Book.prototype);
-    return o;
+    return o as T & Book;
   }
   /* liegt auf der Merkliste */
   isWish() {
@@ -250,12 +248,12 @@ export class Book {
   einheit() {
     return Book.prototype.med.call(this).einheit;
   }
-  /** Menge in der Einheit dieses Buchs anzeigen @param {number} x */
+  /** Menge in der Einheit dieses Buchs anzeigen @param x */
   menge(x: number) {
     return Book.prototype.med.call(this).menge(x);
   }
   /** geschätzte Zeit in Minuten für den ganzen Titel bzw. den Rest
-   * @param {{speed?: number, sph?: number}} [t] @param {boolean} [nurRest] */
+   * @param t @param nurRest */
   dauer(t?: {speed?: number; sph?: number}, nurRest?: boolean) {
     const B = Book.prototype;
     return B.med.call(this).minuten(nurRest ? B.rest.call(this) : this.umfang, t);
@@ -278,7 +276,8 @@ export class Book {
    Eine benannte Liste für eine Person oder Runde. Felder wie bisher im JSON:
    n Name · o eigene Reihenfolge · i eingehakte Bücher · x (alt, leer) · sh zuletzt verschickt · t letzte Änderung · del gelöscht.
    Fehlt i, ist es eine Liste im alten Format – glMig in wunsch.js ergänzt sie. */
-const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length <= 60).slice(0, 2000) : []);
+const ids = (a: unknown): string[] =>
+  Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length <= 60).slice(0, 2000) : [];
 export class Wunschliste {
   /** Name */ n: string;
   /** eigene Reihenfolge */ o: string[];
@@ -287,7 +286,6 @@ export class Wunschliste {
   /** zuletzt verschickt */ sh: string;
   /** letzte Änderung */ t: number;
   /** gelöscht */ del: boolean | undefined;
-  /** @param {Partial<Wunschliste> & Record<string, any>} [v] */
   constructor(v?: Partial<Wunschliste> & Record<string, any>) {
     v = v || {};
     Object.assign(this, {
@@ -301,51 +299,51 @@ export class Wunschliste {
     });
   }
   /* neue, leere Liste (optional schon mit eingehakten Büchern) */
-  static neu(n, inc = []) {
+  static neu(n: string, inc: string[] = []) {
     return new Wunschliste({n, i: inc, t: Date.now()});
   }
   /* gelöschte Liste: bleibt als Eintrag, damit der Drive-Abgleich die Löschung kennt */
-  static geloescht(n) {
+  static geloescht(n: string) {
     return new Wunschliste({n, i: [], t: Date.now(), del: true});
   }
-  static adopt(o) {
+  static adopt<T>(o: T): T & Wunschliste {
     if (o && typeof o === 'object' && !(o instanceof Wunschliste)) Object.setPrototypeOf(o, Wunschliste.prototype);
-    return o;
+    return o as T & Wunschliste;
   }
   touch() {
     this.t = Date.now();
     return this;
   }
-  has(id) {
+  has(id: string) {
     return Array.isArray(this.i) && this.i.includes(id);
   }
-  add(...a) {
+  add(...a: string[]) {
     this.i = [...new Set([...(this.i || []), ...a])];
     return this.touch();
   }
-  remove(...a) {
+  remove(...a: string[]) {
     const d = new Set(a);
     this.i = (this.i || []).filter(x => !d.has(x));
     return this.touch();
   }
   /* Auswahl ganz ersetzen (z. B. aus der Tabelle) */
-  setItems(a) {
+  setItems(a: Iterable<string>) {
     this.i = [...new Set<string>(a)];
     return this.touch();
   }
-  setIn(id, on) {
+  setIn(id: string, on: boolean) {
     return on ? this.add(id) : this.remove(id);
   }
   /* eigene Reihenfolge; leer = automatisch ordnen */
-  setOrder(a) {
+  setOrder(a: string[]) {
     this.o = [...a];
     return this.touch();
   }
-  rename(n) {
+  rename(n: string) {
     this.n = str(n).slice(0, 40) || this.n;
     return this.touch();
   }
-  markSent(day) {
+  markSent(day: string) {
     this.sh = day;
     return this.touch();
   }
@@ -353,5 +351,5 @@ export class Wunschliste {
     return !!this.sh;
   }
 }
-/** @param {Book} b – für filter() (liegt auf der Merkliste) */
+/** @param b – für filter() (liegt auf der Merkliste) */
 export const isWishB = (b: Book) => Book.prototype.isWish.call(b);
