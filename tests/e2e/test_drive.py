@@ -34,7 +34,9 @@ def test_zuruecksetzen_mit_drive_gilt_fuer_alle_geraete(app, drive):
     A.fill('#rsin', 'LÖSCHEN')
     with A.expect_download():
         A.click('#rsok')
-    A.wait_for_timeout(1200)
+    for _ in range(30):                       # auf langsamen Rechnern (GitHub) dauert das Schreiben länger
+        A.wait_for_timeout(200)
+        if len(drive.data()['books']) == 0: break
     assert len(drive.data()['books']) == 0
     B.ev('hp.driveSync(false)'); B.wait_for_timeout(800)
     assert B.ev('hp.S.books.length') == 0

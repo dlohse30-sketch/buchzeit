@@ -1,0 +1,288 @@
+/* BuchZeit – grundlagen */
+import {V} from './zustand.js';
+import {Book, WY, WM} from './modell.js';
+import {Bibliothek} from './bibliothek.js';
+import {saveLocal, schedule} from './speichern.js';
+import {qMerge} from './aufgaben.js';
+import {colBuyer} from './sammelband.js';
+export const $ = s => document.querySelector(s);
+export const esc = s =>
+  String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+export const MN = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember'
+];
+export const MS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+export const ST = [
+  ['open', 'Offen'],
+  ['run', 'Läuft'],
+  ['pause', 'Pausiert'],
+  ['done', 'Gehört'],
+  ['dnf', 'Abgebrochen']
+];
+export const FI = [
+  ['all', 'Alle'],
+  ['open', 'Offen'],
+  ['run', 'Läuft'],
+  ['pause', 'Pausiert'],
+  ['done', 'Gehört'],
+  ['owned', 'Vorhanden'],
+  ['aud', 'Audible'],
+  ['spo', 'Spotify'],
+  ['dnf', 'Abgebrochen'],
+  ['chk', 'Prüfen']
+];
+/* Probemodus: Beispieldaten unter eigenem Schlüssel, nur für diese Sitzung – der eigene Plan bleibt unberührt */
+export const DEMO = (() => {
+  try {
+    if (sessionStorage.getItem('bzDemo') === '1' && localStorage.getItem('buchzeit.demo')) return true;
+    localStorage.removeItem('buchzeit.demo');
+    sessionStorage.removeItem('bzDemo');
+  } catch (e) {}
+  return false;
+})();
+export const LS = DEMO ? 'buchzeit.demo' : 'buchzeit.v1';
+
+/* neues Buch mit geprüften Feldern – siehe Book in modell.js */
+export const mk = o => new Book(o);
+
+/* der ganze gespeicherte Stand – siehe Bibliothek in bibliothek.js */
+export const S = new Bibliothek();
+/* Einstellungen laden: Bibliothek.laden, dazu die Monatsaufgaben */
+export function loadExtra(d) {
+  if (!d) return;
+  S.laden(d);
+  if (d.qst && typeof qMerge === 'function')
+    try {
+      qMerge(d.qst);
+    } catch (e) {}
+}
+export const logFixMerge = f => S.logFixMerge(f);
+export const logFixApply = () => S.logFixApply();
+/* Reihen-Status lesen: '' (aktiv), 'pause' oder 'end' */
+/* Anteil des Monats, der bis heute gehört sein sollte. Im Monat der Einrichtung zählt erst ab diesem Tag. */
+export function expFrac(k, day, dim) {
+  const o = S.onbAt;
+  if (o && +o.slice(0, 4) * 12 + +o.slice(5, 7) - 1 === k) {
+    const s0 = +o.slice(8, 10);
+    if (s0 > 1) return Math.max(0, day - s0) / (dim - s0 + 1);
+  }
+  return day / dim;
+}
+/* Suche: Titel, Autor, Sprecher, Reihe, Genre, Notiz, Geschenk von */
+export const qHit = (b, q) =>
+  !q || [b.title, b.author, b.narrator, b.series, b.genre, b.note, b.giftFrom].join(' ').toLowerCase().includes(q);
+/* Einfacher Modus: gewählt oder (ohne Wahl) eine ganz neue, leere App */
+export const simple = () => S.simple();
+export const serState = k => S.serState(k);
+export const extraOut = () => S.extras();
+export const loadPace = d => d && S.ladeTempo(d);
+
+export const C = () => V.rpD || S;
+export const dimK = k => new Date(Math.floor(k / 12), (k % 12) + 1, 0).getDate();
+export const facK = k => +C().seas[(k % 12) + 1] || 1;
+export const paceOut = () => S.tempo();
+export const T = new Date();
+export const view = {y: T.getFullYear(), m: T.getMonth() + 1};
+
+export const undoStack = [];
+export const store = {mode: 'loading'};
+export const pending = new Map();
+export const pf = new Map();
+export function markSet(id) {
+  pending.set(id, 'set');
+  pf.delete(id);
+}
+export function markDel(id) {
+  pending.set(id, 'del');
+  pf.delete(id);
+}
+export function markUpd(id, fields) {
+  const p = pending.get(id);
+  if (p === 'set' || p === 'del') return;
+  pending.set(id, 'upd');
+  const x = pf.get(id) || new Set();
+  for (const f of fields) x.add(f);
+  pf.set(id, x);
+}
+export const pendOut = () => [...pending].map(([id, op]) => [id, op, op === 'upd' ? [...(pf.get(id) || [])] : null]);
+
+export const ymi = (y, m) => y * 12 + m - 1;
+export const curK = () => {
+  const t = new Date();
+  return ymi(t.getFullYear(), t.getMonth() + 1);
+};
+export const kOf = b => ymi(b.year, b.month);
+export const serKey = b => {
+  const s = ((b && b.series) || '').trim(),
+    k = s
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .replace(/[\s,:–-]*(?:band|bd\.?|teil|buch|vol\.?|nr\.?)?\s*\d+(?:[.,]\d+)?\s*$/i, '')
+      .trim();
+  return k || s;
+};
+export const rootOf = b => b.reOf || b.id;
+export const preferOpen = b => {
+  if (!b || isOpen(b)) return b;
+  const r = rootOf(b);
+  return S.books.find(x => isOpen(x) && rootOf(x) === r) || b;
+};
+/* Merkliste: Bücher ohne Monat. Gespeichert im Platzhalter-Monat Dezember 2199 und fest (pinned) –
+   so schiebt auch eine ältere App-Version sie nie in einen echten Monat. Sie zählen nirgends als geplant. */
+export const WK = WY * 12 + WM - 1;
+/* frühere Funktionen: rufen die Methoden von Book auf (gehen auch für einfache Objekte) */
+const P = Book.prototype;
+export const isWish = b => !!b && P.isWish.call(b);
+export const isOpen = b => P.isOpen.call(b);
+export const isOpenW = b => P.isOpenW.call(b);
+export const wishList = () => S.wishList();
+export const SRC = [
+  ['aud', 'Audible', 'AUD'],
+  ['spo', 'Spotify', 'SPO'],
+  ['oth', 'Andere', 'AND']
+];
+export const srcName = k => (SRC.find(x => x[0] === k) || [, ''])[1];
+/* Spotify-Kontingent: zählt nur Hörbuch+ (nicht Album, nicht gekauft) */
+export const spoPlus = b => b.src === 'spo' && !b.owned && b.spoT !== 'album';
+export const spoNeed = k =>
+  sum(
+    S.books.filter(b => kOf(b) === k && spoPlus(b) && b.status !== 'dnf'),
+    planOf
+  );
+/* Sammelband: nur einmal kaufen – beim ersten offenen Teil, solange keiner gekauft ist */
+export const audBuy = b =>
+  b.src === 'aud' && !b.owned && isOpen(b) && (!b.cid || typeof colBuyer !== 'function' || colBuyer(b.cid) === b);
+export const persist = () => {
+  V.setDirty = true;
+  saveLocal();
+  schedule();
+};
+export const today = () => {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+};
+export const rem = b => P.rest.call(b);
+export const heardOf = b => P.fortschritt.call(b);
+export const planOf = b => P.planUmfang.call(b);
+export const sum = (a, f) => a.reduce((s, b) => s + f(b), 0);
+export const fmt = x => {
+  x = Math.round(x);
+  const h = Math.floor(x / 60),
+    m = x % 60;
+  return h ? (m ? `${h} Std. ${m} Min.` : `${h} Std.`) : `${m} Min.`;
+};
+export const hm = x => {
+  x = Math.round(x);
+  return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+};
+export const hrs = x => (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
+export const spT = () => S.speed.toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 2}) + '×';
+export const find = id => S.find(id);
+export const inMonth = (y, m) => S.books.filter(b => b.year === y && b.month === m).sort((a, b) => a.order - b.order);
+export const endOrder = (y, m, ex?) => {
+  const o = inMonth(y, m)
+    .filter(b => b.id !== ex)
+    .map(b => b.order);
+  return (o.length ? Math.max(...o) : 0) + 1000;
+};
+export const isEst = n => /geschätzt|Länge fehlt/.test(n || '');
+export const dayNum = s => {
+  const [y, m, d] = s.split('-').map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 864e5);
+};
+export const serNum = b => {
+  const m = String((b && b.series) || '').match(/(\d+(?:[.,]\d+)?)\s*\)?\s*$/);
+  return m ? parseFloat(m[1].replace(',', '.')) : NaN;
+};
+export function seqIssue(b) {
+  const n = serNum(b);
+  if (!(n >= 1) || b.reOf || !isOpen(b)) return null;
+  const s = serKey(b),
+    k = kOf(b);
+  if (serState(s)) return null; /* pausierte oder beendete Reihe: keine Hinweise */
+  let w = null;
+  for (const x of S.books) {
+    if (x === b || x.reOf || !isOpen(x) || serKey(x) !== s) continue;
+    const m = serNum(x);
+    if (!(m >= 1 && m < n)) continue;
+    const kx = kOf(x);
+    if (kx > k || (kx === k && x.order > b.order)) {
+      if (w === null || m < w) w = m;
+    }
+  }
+  return w;
+}
+export function issues(b) {
+  const r = {lvl: 0, est: false, noLen: false, stale: false, over: false, seq: null};
+  if (b.status === 'done' || b.status === 'dnf') return r;
+  const cur = curK(),
+    k = kOf(b),
+    near = k <= cur + 1;
+  r.noLen = !b.umfang;
+  r.est = !r.noLen && isEst(b.note);
+  r.stale = b.status === 'run' && (!b.upd || dayNum(today()) - dayNum(b.upd) > 7);
+  r.over = k < cur;
+  r.seq = seqIssue(b);
+  if (r.seq !== null || r.stale || r.over || ((r.noLen || r.est) && near)) r.lvl = 2;
+  else if (r.noLen || r.est) r.lvl = 1;
+  return r;
+}
+export const fdate = s => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('de-DE');
+};
+
+/* ---------- Doppelte Bücher erkennen ---------- */
+export const dupKey = t =>
+  String(t || '')
+    .toLowerCase()
+    .replace(/[([].*?[)\]]/g, ' ')
+    .replace(/\b(band|bd|teil|folge|buch)\.?\s*\d+(?:[.,]\d+)?\b/g, ' ')
+    .replace(/[^a-z0-9äöüß]+/g, ' ')
+    .trim();
+export const lastName = a => {
+  const p = String(a || '')
+    .toLowerCase()
+    .split(/[,&]|\bund\b/)[0]
+    .trim()
+    .split(/\s+/);
+  return p[p.length - 1] || '';
+};
+export function findDup(c, exId?) {
+  const k = dupKey(c.title),
+    sk = c.series ? serKey(c) : '',
+    sn = c.series ? serNum(c) : NaN,
+    la = lastName(c.author);
+  let best = null;
+  for (const x of S.books) {
+    if (x.id === exId || x.reOf) continue;
+    const kx = dupKey(x.title),
+      ln = lastName(x.author),
+      authOk = !la || !ln || la === ln;
+    const tMatch =
+      k && kx && (k === kx || (Math.min(k.length, kx.length) >= 8 && (k.startsWith(kx) || kx.startsWith(k)) && authOk));
+    const sMatch = sk && x.series && serKey(x) === sk && !isNaN(sn) && serNum(x) === sn && authOk;
+    if (tMatch || sMatch) {
+      if (!best || (isOpen(x) && !isOpen(best))) best = x;
+    }
+  }
+  return best;
+}
+export const dupText = x =>
+  `„${x.title}“ steht schon im Plan (${MN[x.month - 1]} ${x.year}, ${x.status === 'done' ? 'gehört' + (x.done ? ' am ' + x.done.split('-').reverse().join('.') : '') : x.status === 'dnf' ? 'abgebrochen' : x.status === 'run' ? 'läuft' : 'offen'})`;
+
+export const dayKeyAgo = n => {
+  const t = new Date();
+  t.setDate(t.getDate() - n);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+};

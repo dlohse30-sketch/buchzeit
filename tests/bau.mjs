@@ -34,6 +34,8 @@ try {
   console.error('Übersetzen fehlgeschlagen');
   process.exit(1);
 }
+/* Module für node (Unit-Tests) als ES-Module kennzeichnen */
+fs.copyFileSync(path.join(root, 'src', 'package.json'), path.join(dist, 'js', 'package.json'));
 for (const f of ['index.html', 'sw.js', 'version.js', 'js/main.js'])
   if (!fs.existsSync(path.join(dist, f))) {
     console.error('fehlt in dist: ' + f);

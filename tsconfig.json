@@ -1,7 +1,5 @@
 {
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
     "target": "es2022",
     "module": "es2022",
     "moduleResolution": "bundler",
@@ -21,10 +19,10 @@
     "noUnusedLocals": true,
     "rootDir": "src",
     "outDir": "dist/js",
-    "newLine": "lf"
+    "newLine": "lf",
+    "useDefineForClassFields": false
   },
   "include": [
-    "src/*.js",
     "src/*.ts",
     "types/*.d.ts"
   ]
