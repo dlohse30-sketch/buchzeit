@@ -1,6 +1,6 @@
 /* BuchZeit – probe: Probemodus mit Beispieldaten und Zurücksetzen */
 import {V} from './zustand.js';
-import {LOCAL_DL} from './geraet.js';
+import {PF} from './plattform.js';
 import {$, DEMO, LS, S, markDel, today, undoStack} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -136,7 +136,7 @@ export const rsMatch = v => /^l(ö|oe|o)schen$/i.test(String(v || '').trim());
 export async function doReset(lv, withDrive) {
   /* 1. Sicherung */
   try {
-    await LOCAL_DL.save({filename: `buchzeit-vor-zuruecksetzen-${today()}.json`, data: exportText()});
+    await PF.speichern(`buchzeit-vor-zuruecksetzen-${today()}.json`, exportText());
   } catch (e) {
     if (
       !(await ask(

@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.8',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 6: Teilen, Kopieren, Dateien speichern und die Google-Anmeldung laufen jetzt über eine gemeinsame Plattform-Schicht – Vorbereitung für eine mögliche App im Play Store.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.7',
     d: '2026-12-28',
     p: [

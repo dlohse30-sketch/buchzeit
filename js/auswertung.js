@@ -5,7 +5,7 @@ import {persist} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {render} from './ansichten.js';
 import {V} from './zustand.js';
-import {LOCAL_DL} from './geraet.js';
+import {PF} from './plattform.js';
 import {$, MN, MS, S, dayNum, dimK, esc, facK, fdate, hm, hrs, kOf, planOf, serKey, today, ymi} from './grundlagen.js';
 import {openSheet2, sheetOnly, toast} from './fenster.js';
 import {ymStr} from './ansichten.js';
@@ -425,9 +425,7 @@ export async function showCard(o) {
   const url = URL.createObjectURL(blob);
   sheetOnly('card');
   V.card = {blob, file: o.file, url};
-  const canShare = !!(
-    navigator.canShare && navigator.canShare({files: [new File([blob], o.file, {type: 'image/png'})]})
-  );
+  const canShare = PF.kannDateienTeilen([PF.bildDatei(blob, o.file)]);
   openSheet2(`<h3>${esc(o.title)}</h3><img src="${url}" alt="Rückblick als Bild" class="cardimg">
   <p class="meta">Tipp: Lange auf das Bild drücken, um es zu speichern oder zu teilen.</p>
   <div class="acts">${canShare ? '<button class="btn pri" id="cdshare">Teilen</button>' : ''}<button class="btn${canShare ? '' : ' pri'}" id="cdsave">Speichern</button><button class="btn" data-close>Schließen</button></div>`);
@@ -480,13 +478,11 @@ export function init() {
   $('#sh2').addEventListener('click', async e => {
     if (!V.card) return;
     if (e.target.id === 'cdshare') {
-      try {
-        await navigator.share({files: [new File([V.card.blob], V.card.file, {type: 'image/png'})]});
-      } catch (err) {}
+      await PF.teilen({files: [PF.bildDatei(V.card.blob, V.card.file)]});
     }
     if (e.target.id === 'cdsave') {
       try {
-        await LOCAL_DL.save({filename: V.card.file, data: V.card.blob});
+        await PF.speichern(V.card.file, V.card.blob);
         toast('Bild gespeichert');
       } catch (err) {
         toast(

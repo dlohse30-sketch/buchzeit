@@ -5,21 +5,13 @@ import {isOpenW} from './grundlagen.js';
 import {parseBooksText, parseStandText} from './text.js';
 import {S} from './grundlagen.js';
 import {colPseudo} from './sammelband.js';
+import {PF} from './plattform.js';
 export const OCR_LIB = 'vendor/ocr/tesseract.min.js';
 export let ocrWorkerP = null;
-export function loadScript(src) {
-  return new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = src;
-    s.onload = ok;
-    s.onerror = () => no(new Error('load'));
-    document.head.appendChild(s);
-  });
-}
 export function ocrWorker() {
   if (!ocrWorkerP)
     ocrWorkerP = (async () => {
-      if (!window.Tesseract) await loadScript(OCR_LIB);
+      if (!window.Tesseract) await PF.skript(OCR_LIB);
       const base = new URL('vendor/ocr/', location.href).href;
       return Tesseract.createWorker(['deu', 'eng'], 1, {
         workerPath: base + 'worker.min.js',

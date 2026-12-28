@@ -5,7 +5,7 @@ import {Book} from './modell.js';
 import {logFixMerge} from './grundlagen.js';
 import {covClean, covCount, covDirty, covMerge, covOut} from './cover.js';
 import {V} from './zustand.js';
-import {loadScript} from './ocr.js';
+import {PF} from './plattform.js';
 import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf, undoStack} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
 import {SP, bkCheck, logMax, saveLocal} from './speichern.js';
@@ -31,44 +31,19 @@ export const dset = (k, v) => {
 };
 export let DRV;
 
-/* ---------- Anmeldung (Google Identity Services) ---------- */
-export let gisP = null;
-export function gisLoad() {
-  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
-  if (!gisP)
-    gisP = loadScript('https://accounts.google.com/gsi/client').catch(e => {
-      gisP = null;
-      throw e;
-    });
-  return gisP;
-}
+/* ---------- Anmeldung (Google Identity Services, über die Plattform) ---------- */
 export function driveToken(interactive) {
   if (DRV.tok && Date.now() < DRV.exp - 60000) return Promise.resolve(DRV.tok);
   /* Ohne Tippen nie ein Google-Fenster öffnen: Als installierte App springt das sonst zwischen App und Anmeldung hin und her */
   if (!interactive) return Promise.reject({code: 'auth'});
   DRV.authing = true;
-  return gisLoad()
-    .then(
-      () =>
-        new Promise((ok, no) => {
-          const c = google.accounts.oauth2.initTokenClient({
-            client_id: GCID,
-            scope: DSCOPE,
-            callback: r => {
-              if (!r || r.error) {
-                no({code: 'auth', detail: r && r.error});
-                return;
-              }
-              DRV.tok = r.access_token;
-              DRV.exp = Date.now() + (+r.expires_in || 3600) * 1000;
-              dset('bzDriveTok', JSON.stringify({t: DRV.tok, e: DRV.exp}));
-              ok(DRV.tok);
-            },
-            error_callback: e => no({code: 'auth', detail: e && e.type})
-          });
-          c.requestAccessToken({prompt: ''});
-        })
-    )
+  return PF.googleZugang(GCID, DSCOPE)
+    .then(z => {
+      DRV.tok = z.token;
+      DRV.exp = z.ablauf;
+      dset('bzDriveTok', JSON.stringify({t: DRV.tok, e: DRV.exp}));
+      return DRV.tok;
+    })
     .finally(() => {
       DRV.authing = false;
     });
@@ -422,9 +397,7 @@ export function driveOff() {
   DRV.ver = null;
   DRV.init = false;
   DRV.st = 'idle';
-  try {
-    if (DRV.tok && window.google && google.accounts) google.accounts.oauth2.revoke(DRV.tok, () => {});
-  } catch (e) {}
+  PF.googleAbmelden(DRV.tok);
   dropToken();
   renderDrive();
   try {

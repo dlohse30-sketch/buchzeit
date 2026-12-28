@@ -1,5 +1,4 @@
-/* BuchZeit – geraet: Dateien speichern, Offline-Speicher (Service Worker) und Hinweis auf neue Version */
-export let LOCAL_DL;
+/* BuchZeit – geraet: Offline-Speicher (Service Worker), Hinweis auf neue Version, „Nach Updates suchen“ */
 /* Service-Worker-Anmeldung und Anzeige „Neue Version verfügbar“ (für „Nach Updates suchen“) */
 let REG = null,
   OFFER = null;
@@ -24,34 +23,6 @@ export async function updCheck(say) {
 /* ---------- App installierbar und offline; Hinweis auf neue Version ---------- */
 
 export function init() {
-  LOCAL_DL =
-    typeof window === 'undefined'
-      ? null
-      : {
-          async save({filename, data}) {
-            const blob =
-              data instanceof Blob
-                ? data
-                : new Blob([data], {
-                    type: /\.json$/.test(filename)
-                      ? 'application/json'
-                      : /\.csv$/.test(filename)
-                        ? 'text/csv'
-                        : /\.html?$/.test(filename)
-                          ? 'text/html'
-                          : 'text/plain'
-                  });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-              URL.revokeObjectURL(a.href);
-              a.remove();
-            }, 5000);
-          }
-        };
   if (
     typeof window !== 'undefined' &&
     'serviceWorker' in navigator &&

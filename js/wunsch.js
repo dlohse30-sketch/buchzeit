@@ -10,7 +10,7 @@ import {$, MN, S, esc, fdate, find, isWish, kOf, persist, qHit, store, today} fr
 import {SP, change} from './speichern.js';
 import {Book, Wunschliste} from './modell.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
-import {LOCAL_DL} from './geraet.js';
+import {PF} from './plattform.js';
 import {splitNar} from './reihen.js';
 import {renderWish, wishPlanSheet} from './merkliste.js';
 
@@ -912,7 +912,7 @@ export function init() {
         let ok = false;
         if (e.target.id === 'ecopy')
           try {
-            await navigator.clipboard.writeText(text);
+            await PF.kopierenOderFehler(text);
             toast('Text kopiert');
             ok = true;
           } catch (x) {
@@ -920,20 +920,13 @@ export function init() {
           }
         if (e.target.id === 'esave' && blob)
           try {
-            await LOCAL_DL.save({filename: t.file, data: blob});
+            await PF.speichern(t.file, blob);
             ok = true;
           } catch (x) {}
         if (e.target.id === 'eshare') {
-          try {
-            const files = blob ? [new File([blob], t.file, {type: 'image/png'})] : [];
-            if (files.length && navigator.canShare && navigator.canShare({files})) await navigator.share({files, text});
-            else if (navigator.share) await navigator.share({text});
-            else {
-              await navigator.clipboard.writeText(text);
-              toast('Teilen geht hier nicht – Text kopiert');
-            }
-            ok = true;
-          } catch (x) {}
+          const r = await PF.teilen({text, files: blob ? [PF.bildDatei(blob, t.file)] : []});
+          if (r === 'kopiert') toast('Teilen geht hier nicht – Text kopiert');
+          ok = r === 'geteilt' || r === 'kopiert';
         }
         if (ok) tellDone();
         return;
@@ -968,7 +961,7 @@ export function init() {
         let ok = false;
         if (e.target.id === 'tcopy')
           try {
-            await navigator.clipboard.writeText(text);
+            await PF.kopierenOderFehler(text);
             toast('Text kopiert');
             ok = true;
           } catch (x) {
@@ -976,20 +969,13 @@ export function init() {
           }
         if (e.target.id === 'tsave' && blob)
           try {
-            await LOCAL_DL.save({filename: V.tsh.file, data: blob});
+            await PF.speichern(V.tsh.file, blob);
             ok = true;
           } catch (x) {}
         if (e.target.id === 'tshare') {
-          try {
-            const files = blob ? [new File([blob], V.tsh.file, {type: 'image/png'})] : [];
-            if (files.length && navigator.canShare && navigator.canShare({files})) await navigator.share({files, text});
-            else if (navigator.share) await navigator.share({text});
-            else {
-              await navigator.clipboard.writeText(text);
-              toast('Teilen geht hier nicht – Text kopiert');
-            }
-            ok = true;
-          } catch (x) {}
+          const r = await PF.teilen({text, files: blob ? [PF.bildDatei(blob, V.tsh.file)] : []});
+          if (r === 'kopiert') toast('Teilen geht hier nicht – Text kopiert');
+          ok = r === 'geteilt' || r === 'kopiert';
         }
         if (ok) thankDone();
         return;
@@ -1138,7 +1124,7 @@ export function init() {
     let done = false;
     if (e.target.id === 'gcopy') {
       try {
-        await navigator.clipboard.writeText(text);
+        await PF.kopierenOderFehler(text);
         toast('Text kopiert – in WhatsApp einfügen');
         done = true;
       } catch (x) {
@@ -1148,20 +1134,13 @@ export function init() {
     if (e.target.id === 'gsave')
       for (const g of gimg)
         try {
-          await LOCAL_DL.save({filename: g.file, data: g.blob});
+          await PF.speichern(g.file, g.blob);
           done = true;
         } catch (x) {}
     if (e.target.id === 'gshare') {
-      const files = gimg.map(g => new File([g.blob], g.file, {type: 'image/png'}));
-      try {
-        if (files.length && navigator.canShare && navigator.canShare({files})) await navigator.share({files, text});
-        else if (navigator.share) await navigator.share({text});
-        else {
-          await navigator.clipboard.writeText(text);
-          toast('Teilen geht hier nicht – Text wurde kopiert');
-        }
-        done = true;
-      } catch (x) {}
+      const r = await PF.teilen({text, files: gimg.map(g => PF.bildDatei(g.blob, g.file))});
+      if (r === 'kopiert') toast('Teilen geht hier nicht – Text wurde kopiert');
+      done = r === 'geteilt' || r === 'kopiert';
     }
     if (
       done &&

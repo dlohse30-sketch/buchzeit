@@ -8,7 +8,7 @@ import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
 import {isWish, simple, wishList} from './grundlagen.js';
 import {V} from './zustand.js';
-import {LOCAL_DL} from './geraet.js';
+import {PF} from './plattform.js';
 import {
   $,
   MN,
@@ -631,11 +631,11 @@ export function outCsv(sel) {
 }
 export async function outSave(name, data) {
   try {
-    await LOCAL_DL.save({filename: name, data});
+    await PF.speichern(name, data);
     toast('Datei gespeichert');
   } catch (e) {
     try {
-      await navigator.clipboard.writeText(data);
+      await PF.kopierenOderFehler(data);
       toast('Speichern ging nicht – Inhalt in die Zwischenablage kopiert');
     } catch (e2) {
       toast('Speichern ist hier nicht möglich');
@@ -935,7 +935,7 @@ export async function importCsv(txt) {
 /* Sicherungsdatei speichern (⚙ → Sicherung, Hinweis „noch nicht gesichert“) */
 export async function bkDownload() {
   try {
-    await LOCAL_DL.save({filename: `buchzeit-${today()}.json`, data: exportText(withCov())});
+    await PF.speichern(`buchzeit-${today()}.json`, exportText(withCov()));
     S.hint.bk = 1;
     persist();
     SP.gesichert();
@@ -1246,7 +1246,7 @@ export function init() {
   $('#dl').addEventListener('click', () => bkDownload());
   $('#cp').addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(exportText(withCov()));
+      await PF.kopierenOderFehler(exportText(withCov()));
       toast('Sicherung in die Zwischenablage kopiert');
     } catch (e) {
       showText();
