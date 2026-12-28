@@ -30,7 +30,8 @@ import {
 import {ask, closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {change} from './speichern.js';
 import {mLabel, mShort, render} from './ansichten.js';
-import {doneByMonth} from './erfolge.js';
+import {doneByMonth} from './statistik.js';
+import {Planer, nachMedium} from './planer.js';
 /* ---------- Tempo und Umplanen ---------- */
 export function measurePace() {
   const cur = curK(),
@@ -80,49 +81,11 @@ export function paceDay0() {
     measured: mp.measured
   };
 }
+/* Rechen-Baustein mit den Regeln dieser App */
+export const PLANER = new Planer({rest: b => rem(b), reihe: b => serKey(b), band: b => serNum(b)});
 /* Reihen-Abstand: mindestens G andere Bücher zwischen zwei Bänden derselben Reihe (Reihenfolge bleibt) */
 export function gapOrder(queue, G) {
-  const out = [],
-    wait = [],
-    last = {};
-  let miss = 0;
-  const sk = b => (b.reOf || b.status === 'run' || !(serNum(b) >= 1) ? '' : serKey(b));
-  const take = b => {
-    out.push(b);
-    const s = sk(b);
-    if (s) last[s] = out.length - 1;
-  };
-  const ok = s => last[s] == null || out.length - 1 - last[s] >= G;
-  const flush = () => {
-    let again = true;
-    while (again) {
-      again = false;
-      const seen = new Set();
-      for (let i = 0; i < wait.length; i++) {
-        const s = sk(wait[i]);
-        if (seen.has(s)) continue;
-        seen.add(s);
-        if (ok(s)) {
-          take(wait.splice(i, 1)[0]);
-          again = true;
-          break;
-        }
-      }
-    }
-  };
-  for (const b of queue) {
-    flush();
-    const s = sk(b);
-    if (s && (!ok(s) || wait.some(w => sk(w) === s))) wait.push(b);
-    else take(b);
-  }
-  flush();
-  /* was nicht aufgeht, kommt ans Ende (in Reihenfolge) */
-  for (const b of wait) {
-    miss++;
-    out.push(b);
-  }
-  return {out, miss};
+  return PLANER.abstand(queue, G);
 }
 /* Merkliste-Buch braucht ein Audible-Guthaben? (Sammelband nur, wenn noch kein Teil im Plan steht) */
 export const wishCred = b =>
@@ -135,58 +98,40 @@ export function computePlan(dIn, opt) {
     left = dim - t.getDate() + 1;
   const d = dIn ?? paceDay().d,
     pinRem = {},
+    pinM = /** @type {Record<string, Record<number, number>>} */ ({}),
     queue = [];
   for (const b of S.books) {
     if (!isOpen(b)) continue;
     const k = kOf(b);
-    if (b.pinned && k >= cur) pinRem[k] = (pinRem[k] || 0) + rem(b);
-    else queue.push(b);
+    if (b.pinned && k >= cur) {
+      pinRem[k] = (pinRem[k] || 0) + rem(b);
+      const pm = (pinM[b.medium === 'lese' ? 'lese' : 'hoer'] ||= {});
+      pm[k] = (pm[k] || 0) + rem(b);
+    } else queue.push(b);
   }
   queue.sort((a, b) => {
     const ra = a.status === 'run' && kOf(a) <= cur,
       rb = b.status === 'run' && kOf(b) <= cur;
     return Number(rb) - Number(ra) || kOf(a) - kOf(b) || a.order - b.order;
   });
-  {
-    const sn = serNum,
-      g = {};
-    queue.forEach((b, i) => {
-      if (b.status === 'run' || b.reOf) return;
-      const n = sn(b);
-      if (!(n >= 1)) return;
-      const s = serKey(b);
-      (g[s] = g[s] || []).push(i);
-    });
-    for (const s in g) {
-      const ix = g[s];
-      if (ix.length < 2) continue;
-      const bs = ix.map(i => queue[i]).sort((a, b) => sn(a) - sn(b) || a.order - b.order);
-      ix.forEach((i, j) => (queue[i] = bs[j]));
-    }
-  }
+  /* je Medium eine Spur mit eigenem Tempo; Hören wie bisher, Lesen mit Seiten pro Tag */
+  const G = +C().gap || 0,
+    spuren = nachMedium(queue),
+    tag = /** @type {Record<string, number>} */ ({hoer: d, lese: S.leseTempo.perDay}),
+    capVon = (/** @type {string} */ m) => (/** @type {number} */ k) =>
+      tag[m] * facK(k) * (k === cur ? left : dimK(k)) - ((pinM[m] || {})[k] || 0);
+  const cap = capVon('hoer');
+  const res = [],
+    resM = /** @type {Record<string, {b: any, k: number}[]>} */ ({});
   let gapMiss = 0;
-  const G = +C().gap || 0;
-  if (G > 0) {
-    const g = gapOrder(queue, G);
-    queue.splice(0, queue.length, ...g.out);
-    gapMiss = g.miss;
+  for (const m of Object.keys(spuren)) {
+    if (!spuren[m].length) continue;
+    const sp = PLANER.spur(spuren[m], capVon(m), cur, G);
+    resM[m] = sp.res;
+    res.push(...sp.res);
+    gapMiss += sp.miss;
   }
-  const cap = k => d * facK(k) * (k === cur ? left : dimK(k)) - (pinRem[k] || 0);
-  const res = [];
-  let k = cur,
-    used = 0;
-  for (const b of queue) {
-    const r = Math.max(rem(b), 1);
-    let guard = 0;
-    while (guard++ < 1200) {
-      const c = cap(k);
-      if (used > 0 ? used + r / 2 <= c : c > 0 && !(k === cur && r / 2 > c)) break;
-      k++;
-      used = 0;
-    }
-    res.push({b, k});
-    used += r;
-  }
+  queue.splice(0, queue.length, ...res.map(x => x.b));
   let endOld = -1,
     endNew = -1,
     moved = [];
@@ -203,7 +148,10 @@ export function computePlan(dIn, opt) {
     S.books.filter(b => isOpen(b) && kOf(b) < cur),
     rem
   );
-  const fill = opt && opt.fill ? fillGaps(res, cap, cur, Math.max(endNew, endOld), (opt && opt.skip) || new Set()) : [];
+  const fill =
+    opt && opt.fill
+      ? fillGaps(resM.hoer || [], cap, cur, Math.max(endNew, endOld), (opt && opt.skip) || new Set())
+      : [];
   for (const f of fill) moved.push({b: f.b, from: WK, to: f.k, fill: true});
   return {P: d * 30.44, d, moved, endOld, endNew, backlog, cur, res, gapMiss, fill};
 }

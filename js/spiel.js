@@ -6,7 +6,8 @@ import {$, S, esc, hm, kOf, persist, serKey, store, today} from './grundlagen.js
 import {saveLocal, schedule} from './speichern.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
-import {totalDone, weekInfo} from './erfolge.js';
+import {weekInfo} from './erfolge.js';
+import {totalDone} from './statistik.js';
 import {splitNar} from './reihen.js';
 import {qHist, questEvents, questHTML, questPopup, questTeaser, setPause} from './aufgaben.js';
 /** @type {[number, string][]} Stufen: ab Stunden, Name */

@@ -11,7 +11,8 @@ import {$, MN, MS, S, dayNum, dimK, esc, facK, fdate, hm, hrs, kOf, planOf, serK
 import {openSheet2, sheetOnly, toast} from './fenster.js';
 import {ymStr} from './ansichten.js';
 import {paceDay} from './tempo.js';
-import {doneByMonth, records, serStats, spreadBook} from './erfolge.js';
+import {serStats} from './erfolge.js';
+import {doneByMonth, records, spreadBook} from './statistik.js';
 /* ---------- Hörkalender ---------- */
 export const dnDate = d => new Date(d * 864e5);
 export const dnLabel = d => {

@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.12',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 10: Umplanen und Statistik rechnen in eigenen Bausteinen, die ohne Browser geprüft werden. Der Plan hat je Medium eine eigene Spur mit eigenem Tempo, die Statistik zählt Hören und Lesen getrennt.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.11',
     d: '2026-12-28',
     intern: true,

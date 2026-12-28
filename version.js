@@ -1,7 +1,7 @@
 /* BuchZeit – die eine Stelle für Versionsnummer und Dateiliste.
    Bei jedem Update hier die Version erhöhen (Datum-laufende Nummer). Neue Dateien in „files“ eintragen,
    damit sie offline verfügbar sind. Gelesen von sw.js (Offline-Speicher) und von der App (Anzeige in ⚙). */
-self.HP_VERSION = '2026.12.28.11';
+self.HP_VERSION = '2026.12.28.12';
 self.HP_FILES = [
   './',
   'index.html',
@@ -21,6 +21,8 @@ self.HP_FILES = [
   'js/plattform.js',
   'js/karte.js',
   'js/ansicht.js',
+  'js/planer.js',
+  'js/statistik.js',
   'js/modell.js',
   'js/bibliothek.js',
   'js/grundlagen.js',

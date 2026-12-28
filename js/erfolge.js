@@ -2,6 +2,7 @@
 import {Book} from './modell.js';
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
+import {doneByMonth, records, totalDone} from './statistik.js';
 import {
   $,
   MN,
@@ -47,55 +48,6 @@ export function serStats() {
 }
 /** @type {any} Zwischenspeicher, wird bei Änderungen geleert */
 serStats.c = null;
-export function spreadBook(b, add) {
-  const end = dayNum(b.done);
-  let st = b.start ? dayNum(b.start) + (b.pauseDays || 0) : end - Math.max(0, Math.ceil(b.umfang / 90) - 1);
-  if (!(st <= end)) st = end;
-  if (end - st > 400) st = end - 400;
-  const n = end - st + 1,
-    per = b.umfang / n;
-  for (let d = st; d <= end; d++) {
-    const x = new Date(d * 864e5);
-    add(ymi(x.getUTCFullYear(), x.getUTCMonth() + 1), per, d);
-  }
-}
-export function doneByMonth(books) {
-  const o = {};
-  const g = k => o[k] || (o[k] = {min: 0, n: 0});
-  for (const b of books) {
-    if (b.status !== 'done' || !b.done) continue;
-    const [y, m] = b.done.split('-').map(Number);
-    g(ymi(y, m)).n++;
-    if (b.reOf) g(ymi(y, m)).re = (g(ymi(y, m)).re || 0) + 1;
-    spreadBook(b, (k, v) => {
-      g(k).min += v;
-    });
-  }
-  for (const k in o) o[k].min = Math.round(o[k].min);
-  return o;
-}
-export function records(books) {
-  const bm = doneByMonth(books),
-    r = {month: null, monthN: null, quarter: null, longest: null};
-  for (const k in bm) {
-    const x = bm[k];
-    if (!r.month || x.min > r.month.min) r.month = {k: +k, min: x.min};
-    if (!r.monthN || x.n > r.monthN.n) r.monthN = {k: +k, n: x.n};
-  }
-  const q = {};
-  for (const k in bm) {
-    const qk = +k - (+k % 3);
-    q[qk] = (q[qk] || 0) + bm[k].n;
-  }
-  for (const k in q) if (!r.quarter || q[k] > r.quarter.n) r.quarter = {k: +k, n: q[k]};
-  for (const b of books) if (b.status === 'done' && (!r.longest || b.umfang > r.longest.umfang)) r.longest = b;
-  return r;
-}
-export const totalDone = books =>
-  sum(
-    books.filter(b => b.status === 'done'),
-    b => b.umfang
-  );
 export const qLabel = k => `Q${(k % 12) / 3 + 1} ${Math.floor(k / 12)}`;
 /* Hörprotokoll pro Tag */
 /* Erlaubte Tage fürs Nachtragen: heute bis 60 Tage zurück */
