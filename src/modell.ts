@@ -125,6 +125,8 @@ export class Book {
   /** nur Lesen: Stand in Prozent statt Seite anzeigen */ pct: boolean | undefined;
   /** nur Lesen: Übersetzer */ uebers: string | undefined;
   /** nur Lesen, Bücherei/geliehen: Rückgabe am (JJJJ-MM-TT) */ rueck: string | undefined;
+  /** Erscheinungsdatum (z. B. Comic-Heft aus dem Import), nur wenn bekannt */ rel: string | undefined;
+  /** ISBN bzw. UPC, nur wenn bekannt */ isbn: string | undefined;
   id: string;
   title: string;
   author: string;
@@ -209,6 +211,8 @@ export class Book {
             rueck: (o.src === 'bib' || o.src === 'leih') && /^\d{4}-\d\d-\d\d$/.test(o.rueck || '') ? o.rueck : ''
           }
         : {}),
+      ...(/^\d{4}-\d\d-\d\d$/.test(o.rel || '') ? {rel: o.rel} : {}),
+      ...(/^[0-9X]{8,14}$/.test(String(o.isbn || '')) ? {isbn: String(o.isbn)} : {}),
       year: int(o.year, 2000, 2200, t.getFullYear()),
       month: int(o.month, 1, 12, t.getMonth() + 1),
       order: Number.isFinite(+o.order) ? +o.order : 0,

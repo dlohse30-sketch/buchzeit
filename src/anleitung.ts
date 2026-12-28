@@ -315,9 +315,12 @@ export const GUIDE = [
       '⚙ → Ausgeben: oben wählen, was ausgegeben wird – Plan, Merkliste, 🎁 Wünsche (bei mehreren Listen darunter die Liste) oder Alles.',
       '„Als Liste (Druck)“ speichert eine Seite zum Ausdrucken: im Browser öffnen, dann drucken oder als PDF speichern. Mit „Mit Covern“ stehen kleine Cover dabei.',
       '„Als Tabelle (Excel)“ speichert eine CSV-Datei. Die Spalte „Bereich“ sagt, ob ein Buch im Plan, auf der Merkliste oder auf einer Wunschliste steht; „Liste“ nennt die Wunschliste.',
-      'In Excel bearbeiten, als CSV speichern und mit „Tabelle laden“ zurückholen.'
+      'In Excel bearbeiten, als CSV speichern und mit „Tabelle laden“ zurückholen.',
+      'Umzug aus einer anderen App: In Goodreads, StoryGraph oder League of Comic Geeks die Bibliothek als CSV exportieren und hier mit „Tabelle laden“ öffnen. Die App erkennt das Format, zeigt „schon vorhanden · neu · geändert“ und übernimmt erst nach „Übernehmen“.'
     ],
     tip: [
+      'Aus anderen Apps: Gelesene Bücher kommen in den Monat, in dem du sie beendet hast, „will ich lesen“ auf die Merkliste, Comic-Hefte mit späterem Erscheinungsdatum in den Erscheinungsmonat. Bei Büchern, die schon da sind, füllt die App nur leere Felder, setzt den Status nach vorn und übernimmt die Bewertung.',
+      'Für Bücher zum Lesen hat die Tabelle eigene Spalten: Medium, Format, Übersetzer, Rückgabe, Seiten und „Bei Seite“.',
       'Beim Laden zählt die Spalte „Bereich“: „Merkliste“ legt ein Buch auf die Merkliste, „Plan“ mit Jahr und Monat plant es ein.',
       'Bei „Wunsch“-Zeilen übernimmt die App Reihenfolge und Auswahl der genannten Wunschliste. Wünsche ohne Zeile sind in dieser Liste danach nicht mehr dabei; ein neuer Listenname legt eine neue Liste an, ein neuer Titel einen neuen Wunsch auf der Merkliste.',
       'Bei „Alles“ steht ein Buch, das auch ein Wunsch ist, zweimal in der Tabelle: einmal bei Plan bzw. Merkliste, einmal bei Wunsch.',

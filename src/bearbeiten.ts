@@ -1,5 +1,6 @@
 import {leseBuecher} from './lesetagebuch.js';
 import {icsSpeichern} from './kalender.js';
+import {fremdImport, quelleErkennen} from './fremdimport.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
 import {Book, WM, WY, Wunschliste, uid} from './modell.js';
@@ -685,9 +686,16 @@ export function outCsv(sel: any) {
       'Geschenk von',
       'Geschenkt am',
       'Bedankt am',
-      'Erzählt am'
+      'Erzählt am',
+      'Medium',
+      'Format',
+      'Übersetzer',
+      'Rückgabe',
+      'Seiten',
+      'Bei Seite'
     ]
   ];
+  const d8 = (v: string) => (v ? v.split('-').reverse().join('.') : '');
   const row = (area: string, list: string, b: any) =>
     rows.push([
       area,
@@ -698,9 +706,9 @@ export function outCsv(sel: any) {
       b.author,
       b.narrator,
       b.series,
-      (b.umfang / 60).toFixed(2).replace('.', ','),
-      (b.stand / 60).toFixed(2).replace('.', ','),
-      STN[b.status],
+      b.medium === 'lese' ? '' : (b.umfang / 60).toFixed(2).replace('.', ','),
+      b.medium === 'lese' ? '' : (b.stand / 60).toFixed(2).replace('.', ','),
+      b.medium === 'lese' && b.status === 'done' ? 'gelesen' : STN[b.status],
       b.owned ? 'ja' : '',
       b.rating || '',
       b.done ? b.done.split('-').reverse().join('.') : '',
@@ -708,7 +716,13 @@ export function outCsv(sel: any) {
       b.giftFrom || '',
       b.giftAt ? b.giftAt.split('-').reverse().join('.') : '',
       b.thankAt ? b.thankAt.split('-').reverse().join('.') : '',
-      b.toldAt ? b.toldAt.split('-').reverse().join('.') : ''
+      b.toldAt ? b.toldAt.split('-').reverse().join('.') : '',
+      b.medium === 'lese' ? 'Lesen' : 'Hören',
+      b.medium === 'lese' ? (b.fmt === 'ebook' ? 'E-Book' : 'gedruckt') : 'Hörbuch',
+      b.medium === 'lese' ? b.uebers || '' : '',
+      b.medium === 'lese' ? d8(b.rueck || '') : '',
+      b.medium === 'lese' ? String(b.umfang || '') : '',
+      b.medium === 'lese' ? String(b.stand || '') : ''
     ]);
   if (o.w === 'plan' || o.w === 'all') outBooks().forEach(b => row('Plan', '', b));
   if (o.w === 'wish' || o.w === 'all') wishList().forEach(b => row('Merkliste', '', b));
@@ -777,6 +791,12 @@ export async function importCsv(txt: string | string[]) {
     toast('Keine Zeilen in der Tabelle gefunden');
     return;
   }
+  /* Etappe 14c: Tabellen aus StoryGraph, Goodreads und League of Comic Geeks */
+  const fq = quelleErkennen(rows[0]);
+  if (fq) {
+    await fremdImport(rows, fq);
+    return;
+  }
   const H = rows[0].map(h => h.trim().toLowerCase()),
     col = (n: string) => H.findIndex(h => h.startsWith(n));
   const c = {
@@ -798,7 +818,13 @@ export async function importCsv(txt: string | string[]) {
     ba: col('bedankt am'),
     ea: col('erzählt am'),
     ar: col('bereich'),
-    li: col('liste')
+    li: col('liste'),
+    md: col('medium'),
+    fo: col('format'),
+    ue: col('übersetzer'),
+    rk: col('rückgabe'),
+    sz: col('seiten'),
+    bs: col('bei seite')
   };
   if (c.t < 0) {
     toast('Spalte „Titel“ fehlt – ist das eine BuchZeit-Tabelle?');
@@ -809,6 +835,7 @@ export async function importCsv(txt: string | string[]) {
     läuft: 'run',
     pausiert: 'pause',
     gehört: 'done',
+    gelesen: 'done',
     abgebrochen: 'dnf'
   };
   const num = (v: string | number) => {
@@ -859,6 +886,22 @@ export async function importCsv(txt: string | string[]) {
     }
     const st = RS[g(c.st).toLowerCase()];
     if (st) it.status = st;
+    /* Lesen: Medium, Format, Übersetzer, Rückgabe, Seiten (Tabellen ab .23) */
+    if (/^les/i.test(g(c.md)) || (c.md < 0 && c.sz >= 0 && g(c.sz) && !g(c.l))) {
+      it.medium = 'lese';
+      it.fmt = /e-?book|digital/i.test(g(c.fo)) ? 'ebook' : '';
+      if (c.ue >= 0) it.uebers = g(c.ue);
+      const rk = g(c.rk).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      it.rueck = rk ? `${rk[3]}-${rk[2].padStart(2, '0')}-${rk[1].padStart(2, '0')}` : '';
+      const sz = parseInt(g(c.sz), 10),
+        bs = parseInt(g(c.bs), 10);
+      delete it.umfang;
+      delete it.stand;
+      delete it.umfangRough;
+      delete it.standRough;
+      if (sz >= 0) it.umfang = sz;
+      if (bs >= 0) it.stand = bs;
+    } else if (/^h/i.test(g(c.md))) it.medium = 'hoer';
     if (c.o >= 0) it.owned = /^(ja|x|1|true|yes)$/i.test(g(c.o));
     if (c.r >= 0) {
       const rv = parseInt(g(c.r), 10);
@@ -975,7 +1018,11 @@ export async function importCsv(txt: string | string[]) {
         'giftFrom',
         'giftAt',
         'thankAt',
-        'toldAt'
+        'toldAt',
+        'medium',
+        'fmt',
+        'uebers',
+        'rueck'
       ])
         if (it[k] !== undefined) b[k] = it[k];
       if (it.umfang !== undefined && Math.abs(it.umfang - b.umfang) > (it.umfangRough ? 6 : 1)) b.umfang = it.umfang;

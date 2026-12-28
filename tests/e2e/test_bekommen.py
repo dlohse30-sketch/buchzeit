@@ -128,7 +128,7 @@ def test_erzaehlen_bekommen_und_aus(app):
     assert pg.ev("document.querySelector('#cf').classList.contains('hide')")
     # Import: Spalte Erzählt am
     csv = pg.ev("bz.outCsv({w:'plan'})")
-    assert 'Christina;23.12.2026;;\n' in csv or 'Christina;23.12.2026;;\r\n' in csv
-    pg.ev("t=>{bz.importCsv(t)}", csv.replace('Christina;23.12.2026;;', 'Christina;23.12.2026;;01.01.2027', 1)); pg.wait_for_timeout(150)
+    assert 'Christina;23.12.2026;;;' in csv          # Geschenk von; Geschenkt am; Bedankt am; Erzählt am (leer); danach Lese-Spalten
+    pg.ev("t=>{bz.importCsv(t)}", csv.replace('Christina;23.12.2026;;;', 'Christina;23.12.2026;;01.01.2027;', 1)); pg.wait_for_timeout(150)
     pg.click('#cfok'); pg.wait_for_timeout(300)
     assert pg.ev("bz.find('a').toldAt") == '2027-01-01'

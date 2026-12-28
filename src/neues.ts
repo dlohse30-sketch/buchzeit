@@ -8,6 +8,19 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.23',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Umzug aus anderen Apps: Die CSV-Datei aus Goodreads, StoryGraph oder League of Comic Geeks einfach unter ⚙ → Ausgeben → „Tabelle laden“ öffnen.'
+      },
+      {
+        t: 'Vorher siehst du „schon vorhanden · neu · geändert“ – ohne Dubletten, und nichts Eigenes wird überschrieben.'
+      },
+      {t: 'Comic-Hefte mit Serie, Heftnummer und Erscheinungsdatum; die eigene Tabelle hat jetzt Spalten fürs Lesen.'}
+    ]
+  },
+  {
     v: '2026.12.28.22',
     d: '2026-12-28',
     p: [

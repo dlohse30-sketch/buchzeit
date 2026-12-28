@@ -2,6 +2,7 @@
    Die App selbst benutzt dieses Objekt nicht. */
 import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {icsText} from './kalender.js';
+import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
 import {rueckHinweise, schonHTML} from './ansichten.js';
 import {fertigAm, lesePace} from './tempo.js';
 import {NEWS, newsUser, vKey, vName} from './neues.js';
@@ -214,6 +215,9 @@ export function init() {
     exportTextCov: () => exportText(true),
     leseEintragen,
     icsText,
+    datumAus,
+    quelleErkennen,
+    titelReihe,
     rueckHinweise,
     schonHTML,
     vorigerBand,

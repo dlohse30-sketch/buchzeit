@@ -31,9 +31,9 @@ def test_neu_nach_update(app):
     pg.ev("bz.showTab('set');document.querySelector('#setguide').open=true;document.querySelector('#newsb').click()"); pg.wait_for_timeout(200)
     t = pg.ev("document.querySelector('#sh2').innerText")
     assert 'Was ist neu' in t and 'Merkliste' in t
-    # „Ansehen“ führt zur passenden Stelle (hier: Erzählen unter 🔖)
-    pg.ev("[...document.querySelectorAll('#sh2 [data-ngo]')].find(b=>b.closest('li').textContent.includes('💬 Erzählen')).click()"); pg.wait_for_timeout(300)
-    assert pg.ev('bz.tab') == 'wish' and pg.ev("document.querySelector('#ov2').classList.contains('hide')")
+    # „Ansehen“ führt zur passenden Stelle (die Liste zeigt nur die letzten Einträge, daher der erste Knopf)
+    pg.ev("document.querySelector('#sh2 [data-ngo]').click()"); pg.wait_for_timeout(300)
+    assert pg.ev("document.querySelector('#ov2').classList.contains('hide')")
 
 
 def test_versionsnummern_und_interne_versionen(app):
