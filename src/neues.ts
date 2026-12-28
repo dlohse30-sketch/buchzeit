@@ -9,6 +9,28 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.35',
+    d: '2026-12-29',
+    p: [
+      {
+        t: '📊 Statistik „Beides“: Hörzeit + Lesezeit = deine gesamte BuchZeit. Seiten rechnet die App über dein Lesetempo in Lesezeit um (Lese-Timer, sonst ca. 30 Seiten pro Stunde).',
+        en: '📊 Stats “Both”: listening + reading = your total BookTime. The app turns pages into reading time using your pace (reading timer, otherwise about 30 pages per hour).',
+        ru: '📊 Итоги «Оба»: прослушивание + чтение = ваше общее время с книгой. Страницы переводятся во время чтения по вашему темпу (таймер чтения, иначе ок. 30 страниц в час).',
+        go: {tab: 'stats'}
+      },
+      {
+        t: '📅 Buchkalender: Ein Tag zählt, wenn du gehört oder gelesen hast – beim Antippen siehst du beides getrennt. Dazu gestapelte Monats-Säulen und Wochentage über beides.',
+        en: '📅 Book calendar: a day counts when you listened or read – tap it to see both separately. Plus stacked monthly columns and weekdays across both.',
+        ru: '📅 Книжный календарь: день засчитывается, если вы слушали или читали – по нажатию видно и то, и другое. Плюс столбцы по месяцам и дни недели для обоих.'
+      },
+      {
+        t: 'Highlights zeigen jetzt 🎧 oder 📖 an jedem Buch. Behoben: Fertige Bücher zum Lesen landeten früher teils als Minuten im Hörkalender.',
+        en: 'Highlights now show 🎧 or 📖 on every book. Fixed: finished books to read sometimes ended up as minutes in the listening calendar.',
+        ru: 'В «Лучшем» у каждой книги теперь 🎧 или 📖. Исправлено: завершённые книги для чтения иногда попадали минутами в календарь прослушивания.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.34',
     d: '2026-12-29',
     p: [

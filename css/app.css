@@ -313,7 +313,8 @@ nav.tabs button.tgear{flex:0 0 52px;font-size:20px}
 .col em{font-style:normal;font-size:11px;font-weight:700;color:var(--mute)}
 .col .cb{position:relative;width:100%;max-width:28px;height:120px}
 .col .cb i{position:absolute;left:0;right:0;bottom:0;border-radius:6px 6px 2px 2px}
-.col .cp{background:var(--soft)}.col .ch{background:var(--barc)}
+.col .cp{background:var(--soft)}.col .ch{background:var(--barc)}.col .chl{background:var(--acc);border-radius:6px 6px 0 0}
+.bdl i{width:14px;height:14px;border-radius:4px;display:inline-block}.bdl i.ch{background:var(--barc)}.bdl i.chl{background:var(--acc)}.bdc{overflow-x:auto}
 .col small{font-size:11px;color:var(--mute);white-space:nowrap}
 .srow{border-top:1px solid var(--line)}
 .srow>summary{display:grid;grid-template-columns:1fr 64px auto;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;padding:4px 0}

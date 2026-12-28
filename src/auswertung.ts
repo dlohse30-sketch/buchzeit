@@ -37,6 +37,7 @@ import {ymStr} from './ansichten.js';
 import {paceDay} from './tempo.js';
 import {serStats} from './erfolge.js';
 import {Statistik, spreadBook} from './statistik.js';
+import {beideTag, lesetempo} from './beides.js';
 /* ---------- Hörkalender ---------- */
 export const dnDate = (d: number) => new Date(d * 864e5);
 /** Datum eines Tags (Zahl) in der gewählten Sprache, z. B. „1.12.2026“ @param d */
@@ -63,7 +64,8 @@ export function dayMap() {
     first = lk.length ? dayNum(lk[0]) : Infinity,
     o: Record<string, any> = {};
   for (const b of S.books) {
-    if (b.status !== 'done' || !b.done) continue;
+    if (b.status !== 'done' || !b.done || b.medium === 'lese')
+      continue; /* .35: Seiten gehören nicht in den Hörkalender */
     spreadBook(b, (k, v, d) => {
       if (d < first) o[d] = (o[d] || 0) + v;
     });
@@ -85,9 +87,17 @@ export const calHeadHTML = () =>
   '<div class="cal calh">' +
   [1, 2, 3, 4, 5, 6, 0].map(i => `<span>${t(('wk.' + i) as Schluessel)}</span>`).join('') +
   '</div>';
-export function heatHTML() {
-  const {o, first} = dayMap(),
-    td = dayNum(today()),
+/** Buchkalender „Beides“ (.35): Werte je Tag für die Zeile beim Antippen */
+let bdTage: Record<number, {h: number; s: number; sum: number}> = {};
+export function heatHTML(beide = false) {
+  const dm = dayMap(),
+    first = dm.first,
+    o: Record<string, number> = beide ? {} : dm.o;
+  if (beide) {
+    bdTage = Statistik.tageBeides(dm.o, S.leseLog, lesetempo().sph);
+    for (const k in bdTage) o[k] = bdTage[k].sum;
+  }
+  const td = dayNum(today()),
     dow = (dnDate(td).getUTCDay() + 6) % 7,
     end = td + (6 - dow),
     start = end - 6 * 7 + 1,
@@ -107,18 +117,18 @@ export function heatHTML() {
         sum += v;
       } else run = 0;
     }
-    cells += calCell(dd, v, lv, td, 'data-hd');
+    cells += calCell(dd, v, lv, td, beide ? 'data-bd' : 'data-hd');
   }
   const tot = td - start + 1,
     m0 = dnDate(start).getUTCMonth(),
     m1 = dnDate(td).getUTCMonth();
-  return `<h2>${t('au.kal')}</h2>
+  return `<h2>${t(beide ? 'bd.kal' : 'au.kal')}</h2>
   <p class="meta" style="margin:-4px 0 8px">${t('au.6w')} · ${MS[m0]}${m0 !== m1 ? ' – ' + MS[m1] : ''}</p>
   <div class="calw">${calHeadHTML()}<div class="cal">${cells}</div></div>
   <div class="hml"><span>${t('au.weniger')}</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>${t('au.mehr')}</span></div>
-  <p class="meta" id="hmsel" aria-live="polite">${t('au.tippe')} ${t('au.hoertage', {a: days, b: tot, x: hrs(sum)})} · ${tn('au.serie', best, {n: best})}</p>
-  <div class="acts"><button class="btn" id="calall">${t('au.ganz')}</button></div>
-  ${first > start ? `<p class="meta">${first === Infinity ? t('au.geschaetzt') : t('au.geschaetztVor', {d: dnDatum(first)})}</p>` : ''}`;
+  <p class="meta" id="hmsel" aria-live="polite">${t('au.tippe')} ${t(beide ? 'bd.buchtage' : 'au.hoertage', {a: days, b: tot, x: hrs(sum)})} · ${tn('au.serie', best, {n: best})}</p>
+  ${beide ? '' : `<div class="acts"><button class="btn" id="calall">${t('au.ganz')}</button></div>`}
+  ${!beide && first > start ? `<p class="meta">${first === Infinity ? t('au.geschaetzt') : t('au.geschaetztVor', {d: dnDatum(first)})}</p>` : ''}`;
 }
 
 export function openCal() {
@@ -409,6 +419,11 @@ export function init() {
     }
     if (e.target.closest('[data-dayfix]')) {
       dayFixSheet(+e.target.closest('[data-dayfix]').dataset.dayfix);
+      return;
+    }
+    const bd = e.target.closest('[data-bd]');
+    if (bd) {
+      $('#hmsel').innerHTML = `${esc(dnLabel(+bd.dataset.bd))}: ${esc(beideTag(bdTage[+bd.dataset.bd]))}`;
       return;
     }
     const c = e.target.closest('[data-hd]');

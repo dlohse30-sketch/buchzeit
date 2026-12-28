@@ -46,11 +46,13 @@ import {migrateSrc, saveLocal} from './speichern.js';
 import {setTab} from './bearbeiten.js';
 import {fertigAm, paceDay, renderHint, renderSetPace} from './tempo.js';
 import {achHTML, maybeRecap, serStats, weekInfo} from './erfolge.js';
-import {genreBars, heatHTML, keyBars} from './auswertung.js';
+import {dayMap, genreBars, heatHTML, keyBars} from './auswertung.js';
 import {credSum, monthBadges, srcSetHTML} from './quellen.js';
 import {ReihenAnsicht, narHTML, renderNext} from './reihen.js';
 import {ErfolgeAnsicht, qMedZeigen, renderAchTeaser} from './spiel.js';
 import {erinnerungHTML} from './entdecken.js';
+import {Statistik} from './statistik.js';
+import {beideUeberblick, beideVerlauf, beideVerteilung, lesetempo} from './beides.js';
 import {alleTags} from './buchextras.js';
 import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
@@ -707,7 +709,18 @@ export function renderStats() {
   const narS = np > ni ? lim(nh.slice(0, ni), nh.slice(ni, np)) + nh.slice(np) : nh;
   let body = '';
   if (statSub === 'ov' && SM === 'beide')
-    body = beideHTML(BA) + ausgabenHTML(a, b, SM) + `<div class="fc">${esc(fc)}</div>${heatHTML()}`;
+    body =
+      beideUeberblick(BA, heardOf, formatZahlen(BA.filter(x => x.status === 'done')), few) +
+      (few ? '' : ausgabenHTML(a, b, SM)) +
+      heatHTML(true);
+  else if (statSub === 'ver' && SM === 'beide')
+    body = beideVerlauf(
+      a,
+      b,
+      BA.filter(x => x.status === 'done' && x.done).sort((p, q) => (q.done || '').localeCompare(p.done || ''))
+    );
+  else if (statSub === 'vt' && SM === 'beide')
+    body = beideVerteilung(BA, Statistik.tageBeides(dayMap().o, S.leseLog, lesetempo().sph), a, b);
   else if (statSub === 'ov')
     body = `<div class="kp">
     <div><b>${Z(H)}</b><span>${t(L ? 'kp.gelesenVon' : 'kp.gehoertVon', {x: Z(P), p: P ? Math.round((H / P) * 100) : 0})}</span></div>

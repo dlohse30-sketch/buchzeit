@@ -176,6 +176,82 @@ export class Statistik<B extends StBuch = StBuch> {
       soll = Math.floor(n * anteil);
     return {ist, n, soll, diff: ist - soll, geschafft: ist >= n, p: n ? Math.min(1, ist / n) : 0};
   }
+  /* ---------- „Beides“ (Etappe 23, .35): Hören und Lesen als gemeinsame BuchZeit ----------
+     Seiten werden nie zu Minuten addiert, sondern über das Lesetempo (Seiten pro Stunde) in Lesezeit umgerechnet. */
+  /** Standard, solange kein Lesetempo gemessen ist */
+  static SPH_STANDARD = 30;
+  /** gemessenes Lesetempo aus den Lese-Timer-Sitzungen (Seiten pro Stunde) – null unter 60 Minuten Messung
+   * @param sitz Sitzungen {s: Seiten, m: Minuten} */
+  static seitenProStd(sitz: {s: number; m: number}[]) {
+    const m = sitz.reduce((x, y) => x + (y.m || 0), 0),
+      sz = sitz.reduce((x, y) => x + (y.s || 0), 0);
+    return m >= 60 && sz > 0 ? (sz / m) * 60 : null;
+  }
+  /** Lesezeit in Minuten @param seiten @param sph Seiten pro Stunde */
+  static lesezeit(seiten: number, sph: number) {
+    return sph > 0 ? (seiten / sph) * 60 : 0;
+  }
+  /** Kacheln „Beides“: Bücher je Medium, Hörzeit, gelesene Seiten, Lesezeit, BuchZeit, Ø Bewertung
+   * @param stand Menge (Minuten bzw. Seiten), die von einem Buch geschafft ist @param sph Seiten pro Stunde */
+  beides(stand: (b: B) => number, sph: number) {
+    const fertig = this.books.filter(b => b.status === 'done' && !b.reOf),
+      hoer = this.books.filter(b => istMedium(b, 'hoer')),
+      lese = this.books.filter(b => istMedium(b, 'lese')),
+      hoerMin = hoer.reduce((x, b) => x + stand(b), 0),
+      seiten = lese.reduce((x, b) => x + stand(b), 0),
+      leseMin = Statistik.lesezeit(seiten, sph),
+      bew = fertig.filter(b => (b as StBuch & {rating?: number}).rating),
+      r = bew.reduce((x, b) => x + ((b as StBuch & {rating?: number}).rating || 0), 0);
+    return {
+      fertig: fertig.length,
+      fertigH: fertig.filter(b => istMedium(b, 'hoer')).length,
+      fertigL: fertig.filter(b => istMedium(b, 'lese')).length,
+      alle: this.books.length,
+      hoerMin,
+      seiten,
+      leseMin,
+      buchMin: hoerMin + leseMin,
+      bewertung: bew.length ? r / bew.length : 0,
+      nBew: bew.length
+    };
+  }
+  /** Je Monat (Schlüssel y*12+m-1) Hörzeit und Lesezeit in Minuten, aus fertigen Büchern verteilt
+   * @param sph Seiten pro Stunde */
+  monateBeides(sph: number) {
+    const h = doneByMonth(this.books, 'hoer'),
+      l = doneByMonth(this.books, 'lese'),
+      o = {} as Record<number, {h: number; l: number; nH: number; nL: number}>;
+    for (const k in h) o[+k] = {h: h[k].min, l: 0, nH: h[k].n, nL: 0};
+    for (const k in l) {
+      const x = o[+k] || (o[+k] = {h: 0, l: 0, nH: 0, nL: 0});
+      x.l = Math.round(Statistik.lesezeit(l[k].min, sph));
+      x.nL = l[k].n;
+    }
+    return o;
+  }
+  /** Buchkalender: je Tag (Tagesnummer) Hörminuten, gelesene Seiten und gemeinsame Minuten
+   * @param hoer Hörminuten je Tagesnummer @param leseLog Seiten je Datum @param sph */
+  static tageBeides(hoer: Record<string, number>, leseLog: Record<string, number>, sph: number) {
+    const o = {} as Record<number, {h: number; s: number; sum: number}>;
+    for (const k in hoer) if (hoer[k] > 0) o[+k] = {h: hoer[k], s: 0, sum: hoer[k]};
+    for (const k in leseLog) {
+      if (!(leseLog[k] > 0)) continue;
+      const d = tagNr(k),
+        x = o[d] || (o[d] = {h: 0, s: 0, sum: 0});
+      x.s += leseLog[k];
+      x.sum = x.h + Statistik.lesezeit(x.s, sph);
+    }
+    return o;
+  }
+  /** Bücher je Schlüssel zählen (z. B. Genre), meiste zuerst @param key */
+  zaehlen(key: (b: B) => string) {
+    const o = new Map<string, number>();
+    for (const b of this.books) {
+      const k = key(b);
+      o.set(k, (o.get(k) || 0) + 1);
+    }
+    return [...o.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }
   /** Lesetempo aus dem Lesetagebuch */
   static leseTempo(log: Record<string, number>, heute: string, monate = 6, minTage = 14) {
     return leseTempoAus(log, heute, monate, minTage);

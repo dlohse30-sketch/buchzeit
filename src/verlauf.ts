@@ -146,7 +146,7 @@ export function hlHTML() {
   <p class="meta">${tn('vl.hl', L.length, {n: L.length})}${hlYear ? ' ' + t('vl.in', {y: hlYear}) : ''}.</p>
   <div class="hl">${L.map(
     b =>
-      `<button class="hli${covOf(b.id) ? ' hlc' : ''}" data-bid2="${esc(b.id)}">${covImg(b.id, 'cvh')}<span class="hls" aria-label="${t('f.sterne', {i: b.rating})}">${sterne(b.rating)}</span><b>${esc(b.title)}</b><small>${esc([b.author, b.done ? fdate(b.done) : ''].filter(Boolean).join(' · '))}</small>${b.thought ? `<q>${esc(b.thought)}</q>` : ''}</button>`
+      `<button class="hli${covOf(b.id) ? ' hlc' : ''}" data-bid2="${esc(b.id)}">${covImg(b.id, 'cvh')}<span class="hls" aria-label="${t('f.sterne', {i: b.rating})}">${sterne(b.rating)}</span><b>${b.medium === 'lese' ? '📖' : '🎧'} ${esc(b.title)}</b><small>${esc([b.author, b.done ? fdate(b.done) : ''].filter(Boolean).join(' · '))}</small>${b.thought ? `<q>${esc(b.thought)}</q>` : ''}</button>`
   ).join('')}</div>
   ${hlYear ? `<div class="acts"><button class="btn" data-hlcard="${hlYear}">${t('vl.bestBild', {y: hlYear})}</button></div>` : ys.length ? `<p class="meta">${t('vl.jahrWaehlen')}</p>` : ''}
   <p class="meta">${t('vl.gedanken')}</p>`;

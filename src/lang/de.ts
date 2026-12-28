@@ -1826,6 +1826,23 @@ export const de = {
   "sq.vorbei": "Zeit abgelaufen – neuer Versuch?",
   "sq.neu": "Neue Quest",
   "sq.aufgeben": "Aufgeben",
+  "bd.ca": "ca.",
+  "bd.fertig2": "Bücher fertig · 🎧 {h} · 📖 {l}",
+  "bd.buchzeit": "BuchZeit · {h} gehört · {l} gelesen",
+  "bd.seiten": "Seiten gelesen",
+  "bd.tempoCa": "Lesezeit geschätzt mit {n} Seiten pro Stunde – mit dem Lese-Timer misst die App dein eigenes Tempo.",
+  "bd.tempoGem": "Lesezeit nach deinem gemessenen Lesetempo: {n} Seiten pro Stunde.",
+  "bd.verlauf": "BuchZeit je Monat",
+  "bd.saeule": "{h} gehört, {l} gelesen",
+  "bd.proTag": "Im Schnitt {x} BuchZeit pro Tag.",
+  "bd.fertigListe": "Fertige Bücher (gehört und gelesen)",
+  "bd.wochentage": "BuchZeit nach Wochentag",
+  "bd.genres": "Genres (fertige Bücher)",
+  "bd.tagH": "{x} gehört",
+  "bd.tagL": "{n} S. gelesen",
+  "bd.kal": "Buchkalender",
+  "bd.buchtage": "Buchtage: {a} von {b} · {x}",
+  "stat.ohneGenre": "ohne Genre",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */
