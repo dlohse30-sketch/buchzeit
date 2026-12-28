@@ -8,6 +8,15 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.7',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Neue Infoseite „Über BuchZeit“ mit Bildern und allen Funktionen – zum Weiterempfehlen. Der Link steht unten auf jeder Seite, neben „Datenschutz“.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.6',
     d: '2026-12-28',
     intern: true,
