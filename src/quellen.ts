@@ -1,4 +1,5 @@
 /* BuchZeit – quellen */
+import {locale} from './sprache.js';
 import {$, S, SRC, audBuy, curK, kOf, persist, spoNeed} from './grundlagen.js';
 import {int} from './modell.js';
 import {preisAus, preisFeld} from './ausgaben.js';
@@ -56,7 +57,7 @@ export function credSumHTML() {
     const miss = -c.last.bal,
       mo = Math.max(1, c.last.k - c.neg.k + 1);
     L.push(
-      `Dein Audible-Guthaben ${c.neg.k === curK() ? 'reicht schon diesen Monat nicht' : `reicht bis <b>${mLabel(c.neg.k - 1)}</b>`}. Bis ${mLabel(c.last.k)} fehlen <b>${miss} Guthaben</b> – etwa ${(miss / mo).toLocaleString('de-DE', {maximumFractionDigits: 1})} zusätzliche pro Monat oder mehr Bücher über Spotify.`
+      `Dein Audible-Guthaben ${c.neg.k === curK() ? 'reicht schon diesen Monat nicht' : `reicht bis <b>${mLabel(c.neg.k - 1)}</b>`}. Bis ${mLabel(c.last.k)} fehlen <b>${miss} Guthaben</b> – etwa ${(miss / mo).toLocaleString(locale(), {maximumFractionDigits: 1})} zusätzliche pro Monat oder mehr Bücher über Spotify.`
     );
   } else L.push('Dein Audible-Guthaben reicht für die nächsten 12 Monate.');
   if (c.spo) L.push(`Spotify: In ${c.spo} ${c.spo === 1 ? 'Monat' : 'Monaten'} liegt der Plan über ${S.spoQ} Std.`);

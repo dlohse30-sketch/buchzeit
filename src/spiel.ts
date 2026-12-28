@@ -1,4 +1,5 @@
 import type {Buchartig} from './typen.js';
+import {locale} from './sprache.js';
 import type {Book} from './modell.js';
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
 import {isWish, simple} from './grundlagen.js';
@@ -78,7 +79,7 @@ export const LESE_STUFEN = new Stufen(LESE_LEVELS);
 export const seitenGelesen = () => totalDone(S.books, 'lese');
 export const hatLesen = () => S.books.some(b => b.medium === 'lese');
 export const levelOf = (h: number) => STUFEN.von(h);
-export const fmtN = (n: number) => n.toLocaleString('de-DE');
+export const fmtN = (n: number) => n.toLocaleString(locale());
 /* Reihen mit Stunden (ohne Wiederholungen) */
 export function seriesHours() {
   const o: Record<string, any> = {};

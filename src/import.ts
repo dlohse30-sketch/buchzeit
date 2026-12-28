@@ -1,4 +1,5 @@
 /* BuchZeit – import */
+import {t} from './sprache.js';
 import {str} from './modell.js';
 import {rem} from './grundlagen.js';
 import {toWish} from './merkliste.js';
@@ -178,7 +179,7 @@ export function buildImport(items: any) {
         series: str(it.series),
         umfang: L || 0,
         owned: !!own,
-        note: L ? '' : 'Länge fehlt',
+        note: L ? '' : t('est.fehlt'),
         src: it.app === 'spotify' ? 'spo' : it.app === 'audible' ? 'aud' : S.defSrc
       };
       if (n.src === 'spo' && it.album) n.spoT = 'album';

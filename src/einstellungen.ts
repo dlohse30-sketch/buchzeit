@@ -1,11 +1,16 @@
 /* BuchZeit – einstellungen: Einstellungen aufgeräumt (Etappe 19).
    Profil mit Live-Vorschau, Hören/Lesen/beides, Ausblenden statt Löschen, Suchfeld, „Einrichtung wiederholen“. */
+import type {Schluessel} from './lang/de.js';
 import {$, S, hrs, persist} from './grundlagen.js';
 import {openOnboard} from './einfach.js';
 import {lesePace} from './tempo.js';
+import {SPRACHEN, SPRACHNAME, beiWechsel, domUebersetzen, setzeSprache, sprache, t} from './sprache.js';
+import type {Sprache} from './sprache.js';
+import {monateFuellen} from './grundlagen.js';
+import {chipsZeigen, render} from './ansichten.js';
 
-const MED: Record<string, string> = {hoer: 'Hören', lese: 'Lesen', beide: 'Beides'};
-const QM: Record<string, string> = {hoer: 'Hören', lese: 'Lesen', beide: 'gemischt'};
+const MED: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'h.beides'};
+const QM: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'pr.gemischt'};
 export const hatLeseBuch = () => S.books.some(b => b.medium === 'lese');
 export const hatHoerBuch = () => S.books.some(b => b.medium !== 'lese');
 /** Medium des Profils: gewählt, sonst aus den Büchern */
@@ -21,16 +26,28 @@ export function profilMedium(): 'hoer' | 'lese' | 'beide' {
 /** Vorschau im Titel: „Beides · 1 Std./Tag · 30 S./Tag · Aufgaben: gemischt“ */
 export function profilText() {
   const m = profilMedium(),
-    t: string[] = [MED[m]];
+    teile: string[] = [t(MED[m])];
   /* wirksames Tempo (gemessen, eigener Wert oder Ziel) – wie unter „Tempo und Umplanen“ */
   const pv = (($('#pacev') || {textContent: ''}).textContent || '').split('≈')[0].replace(/\s+/g, ' ').trim();
-  if (m !== 'lese') t.push(/pro Tag/.test(pv) ? pv.replace(' pro Tag', '/Tag') : hrs(S.perDay) + '/Tag');
-  if (m !== 'hoer') t.push(Math.round(lesePace().d) + ' S./Tag');
-  if (S.gam) t.push('Aufgaben: ' + (m === 'hoer' ? 'Hören' : QM[S.qMed || 'hoer'] || 'Hören'));
-  else t.push('Erfolge aus');
-  return t.join(' · ');
+  const pt = ' ' + t('e.proTag');
+  if (m !== 'lese') teile.push(pv.includes(pt) ? pv.replace(pt, '/' + t('e.tag')) : hrs(S.perDay) + '/' + t('e.tag'));
+  if (m !== 'hoer') teile.push(Math.round(lesePace().d) + ' ' + t('e.s') + '/' + t('e.tag'));
+  if (S.gam) teile.push(t('pr.aufgaben', {x: t(m === 'hoer' ? 'pr.hoeren' : QM[S.qMed || 'hoer'] || 'pr.hoeren')}));
+  else teile.push(t('pr.erfolgeAus'));
+  return teile.join(' · ');
+}
+/** Sprachschalter aus der zentralen Liste SPRACHEN */
+export function spracheZeigen() {
+  const el = document.getElementById('langseg');
+  if (!el) return;
+  const a = sprache();
+  el.innerHTML = SPRACHEN.map(
+    s =>
+      `<button type="button" class="chip" data-lang="${s}" aria-pressed="${s === a}" lang="${s}">${SPRACHNAME[s]}</button>`
+  ).join('');
 }
 export function einstellungenZeigen() {
+  spracheZeigen();
   const sv = document.getElementById('sv_prof');
   if (!sv) return;
   sv.textContent = profilText();
@@ -75,8 +92,21 @@ export function sucheAnwenden() {
   if (nn) nn.classList.toggle('hide', !q || n > 0);
 }
 export function init() {
+  /* Sprache: beim Start feste Texte übersetzen, beim Wechsel alles neu zeichnen */
+  document.documentElement.lang = sprache();
+  if (sprache() !== 'de') domUebersetzen();
+  beiWechsel(() => {
+    monateFuellen();
+    chipsZeigen();
+    render();
+  });
   document.addEventListener('click', (e: MouseEvent) => {
     const t = e.target as HTMLElement;
+    const lg = t.closest('[data-lang]') as HTMLElement;
+    if (lg && (SPRACHEN as readonly string[]).includes(lg.dataset.lang || '')) {
+      setzeSprache(lg.dataset.lang as Sprache);
+      return;
+    }
     const b = t.closest('[data-defmed]') as HTMLElement;
     if (b) {
       const v = b.dataset.defmed;

@@ -1,3 +1,5 @@
+import type {Schluessel} from './lang/de.js';
+import {inAllenSprachen, t, zahl} from './sprache.js';
 import {leseBuecher, leseSheet} from './lesetagebuch.js';
 import {icsSpeichern} from './kalender.js';
 import {fremdImport, quelleErkennen} from './fremdimport.js';
@@ -66,9 +68,9 @@ export function yearRange(y: any) {
 }
 /* Spotify: Hörbuch+ (zählt ins Kontingent), Album (frei) oder gekauft */
 export const SPT = [
-  ['plus', 'Hörbuch+'],
-  ['album', 'Album'],
-  ['own', 'Gekauft']
+  ['plus', 'spt.plus'],
+  ['album', 'spt.album'],
+  ['own', 'spt.own']
 ];
 export const sptOf = (d: any) => (d.owned ? 'own' : d.spoT === 'album' ? 'album' : 'plus');
 /* Merkliste gewählt: Quartal und Monat ausgrauen */
@@ -128,7 +130,7 @@ export function syncProg(src?: string) {
   }
   if (src !== 'p') $('#f_p').value = d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0;
   $('#f_pt').textContent =
-    `${d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0} % · ${L ? `${d.stand} von ${d.umfang} Seiten gelesen` : `${fmt(d.stand)} von ${fmt(d.umfang)} gehört`}`;
+    `${d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0} % · ${L ? t('f.ptL', {a: d.stand, b: d.umfang}) : t('f.ptH', {a: fmt(d.stand), b: fmt(d.umfang)})}`;
   paint();
 }
 export function openSheet(id: string, preset?: any) {
@@ -158,7 +160,7 @@ export function vorigerBand(b: Buchartig): Buchartig | null {
 export function reihenMerkerHTML(b: Buchartig) {
   const v = vorigerBand(b);
   if (!v || !(v.note || '').trim()) return '';
-  return `<div class="box merker">📝 <b>Merker aus Band ${String(serNum(v)).replace('.', ',')}</b> („${esc(v.title)}“): ${esc(v.note.trim())}</div>`;
+  return `<div class="box merker">📝 ${t('f.merker', {n: zahl(serNum(v)), t: esc(v.title), x: esc(v.note.trim())})}</div>`;
 }
 /* Bearbeiten-Fenster zeichnen (auch nach dem Umschalten Hören/Lesen) */
 export function sheetZeichnen(b: Book | null) {
@@ -166,59 +168,59 @@ export function sheetZeichnen(b: Book | null) {
     L = d.medium === 'lese',
     qn = Math.ceil(d.month / 3);
   $('#shc').innerHTML =
-    `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="Fenster schließen">✕</button></div><h3>${b ? 'Buch bearbeiten' : ins ? (ins.after ? 'Neues Buch danach' : 'Neues Buch davor') : 'Neues Buch'}</h3>
-  <div class="fcov">${d.id && covOf(d.id) ? `<img src="${covOf(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">Cover aus Screenshot<input type="file" id="f_covf" accept="image/*" aria-label="Screenshot mit Cover wählen"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">Cover entfernen</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">Ausschnitt anpassen</button></span></div><span class="covs hide" data-covsl="f"></span>
-  <div class="seg" id="f_med" role="group" aria-label="Hören oder Lesen"><button type="button" class="chip" data-med="hoer" aria-pressed="${!L}">🎧 Hören</button><button type="button" class="chip" data-med="lese" aria-pressed="${L}">📖 Lesen</button></div>
+    `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="${t('allg.schliessen')}">✕</button></div><h3>${t(b ? 'f.bearbeiten' : ins ? (ins.after ? 'f.neuDanach' : 'f.neuDavor') : 'f.neu')}</h3>
+  <div class="fcov">${d.id && covOf(d.id) ? `<img src="${covOf(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">${t('f.covShot')}<input type="file" id="f_covf" accept="image/*" aria-label="${t('f.covWahl')}"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">' + t('f.covDel') + '</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">${t('f.covAdj')}</button></span></div><span class="covs hide" data-covsl="f"></span>
+  <div class="seg" id="f_med" role="group" aria-label="${t('f.medium')}"><button type="button" class="chip" data-med="hoer" aria-pressed="${!L}">${t('h.hoeren')}</button><button type="button" class="chip" data-med="lese" aria-pressed="${L}">${t('h.lesen')}</button></div>
   ${reihenMerkerHTML(d)}
-  <label class="f" for="f_t">Titel</label><input type="text" id="f_t" value="${esc(d.title)}" autocomplete="off">
-  <div class="g2"><div><label class="f" for="f_a">Autor·in</label><input type="text" id="f_a" value="${esc(d.author)}" autocomplete="off"></div><!--mv--><div><label class="f" for="f_n">${L ? 'Übersetzer·in' : 'Sprecher·in'}</label><input type="text" id="f_n" value="${esc(L ? d.uebers || '' : d.narrator)}" autocomplete="off"></div><!--/mv--></div>
-  <!--mv--><label class="f" for="f_s">Reihe</label><input type="text" id="f_s" value="${esc(d.series)}" placeholder="z. B. Sturmlicht-Chroniken 3" autocomplete="off">
-  <div class="g2"><div><label class="f" for="f_rel">Erscheint am</label><input type="date" id="f_rel" value="${esc(d.rel || '')}"></div>
-  <div><label class="f" for="f_pr">Preis</label><input type="text" id="f_pr" inputmode="decimal" autocomplete="off" placeholder="z. B. 12,99" value="${preisFeld(d.preis || 0)}"></div></div>
-  <label class="f" for="f_g">Genre</label><input type="text" id="f_g" list="f_gl" value="${esc(d.genre)}" autocomplete="off"><datalist id="f_gl">${genreList()
+  <label class="f" for="f_t">${t('f.titel')}</label><input type="text" id="f_t" value="${esc(d.title)}" autocomplete="off">
+  <div class="g2"><div><label class="f" for="f_a">${t('f.autor')}</label><input type="text" id="f_a" value="${esc(d.author)}" autocomplete="off"></div><!--mv--><div><label class="f" for="f_n">${t(L ? 'f.uebers' : 'f.sprecher')}</label><input type="text" id="f_n" value="${esc(L ? d.uebers || '' : d.narrator)}" autocomplete="off"></div><!--/mv--></div>
+  <!--mv--><label class="f" for="f_s">${t('f.reihe')}</label><input type="text" id="f_s" value="${esc(d.series)}" placeholder="${t('f.reihePh')}" autocomplete="off">
+  <div class="g2"><div><label class="f" for="f_rel">${t('f.rel')}</label><input type="date" id="f_rel" value="${esc(d.rel || '')}"></div>
+  <div><label class="f" for="f_pr">${t('f.preis')}</label><input type="text" id="f_pr" inputmode="decimal" autocomplete="off" placeholder="${t('f.preisPh')}" value="${preisFeld(d.preis || 0)}"></div></div>
+  <label class="f" for="f_g">${t('f.genre')}</label><input type="text" id="f_g" list="f_gl" value="${esc(d.genre)}" autocomplete="off"><datalist id="f_gl">${genreList()
     .map(g => `<option value="${esc(g)}">`)
     .join('')}</datalist><!--/mv-->
   ${
     L
-      ? `<span class="lbl">Länge</span><div class="hm"><input type="number" id="f_dp" min="0" inputmode="numeric" aria-label="Seitenzahl" value="${d.umfang || ''}"> Seiten</div>
-  <label class="chk"><input type="checkbox" id="f_eb"${d.fmt === 'ebook' ? ' checked' : ''}> E-Book</label>
-  <label class="chk${d.fmt === 'ebook' ? '' : ' hide'}" id="f_pcw"><input type="checkbox" id="f_pc"${d.pct ? ' checked' : ''}> Stand in Prozent eintragen (wie im E-Book-Reader)</label>`
-      : `<span class="lbl">Länge</span><div class="hm"><input type="number" id="f_dh" min="0" inputmode="numeric" aria-label="Länge Stunden" value="${Math.floor(d.umfang / 60)}"> Std. <input type="number" id="f_dm" min="0" max="59" inputmode="numeric" aria-label="Länge Minuten" value="${d.umfang % 60}"> Min.</div>`
+      ? `<span class="lbl">${t('f.laenge')}</span><div class="hm"><input type="number" id="f_dp" min="0" inputmode="numeric" aria-label="${t('f.seitenzahl')}" value="${d.umfang || ''}"> ${t('e.seiten')}</div>
+  <label class="chk"><input type="checkbox" id="f_eb"${d.fmt === 'ebook' ? ' checked' : ''}> ${t('f.ebook')}</label>
+  <label class="chk${d.fmt === 'ebook' ? '' : ' hide'}" id="f_pcw"><input type="checkbox" id="f_pc"${d.pct ? ' checked' : ''}> ${t('f.prozent')}</label>`
+      : `<span class="lbl">${t('f.laenge')}</span><div class="hm"><input type="number" id="f_dh" min="0" inputmode="numeric" aria-label="${t('f.lStd')}" value="${Math.floor(d.umfang / 60)}"> ${t('e.std')} <input type="number" id="f_dm" min="0" max="59" inputmode="numeric" aria-label="${t('f.lMin')}" value="${d.umfang % 60}"> ${t('e.minP')}</div>`
   }
-  <div class="g3"><div><label class="f" for="f_y">Jahr</label><select id="f_y">${yearRange(d.year)
+  <div class="g3"><div><label class="f" for="f_y">${t('stat.jahr')}</label><select id="f_y">${yearRange(d.year)
     .map(y => `<option${y === d.year ? ' selected' : ''}>${y}</option>`)
     .join(
       ''
-    )}<option value="${WY}"${d.year === WY ? ' selected' : ''}>🔖 Merkliste</option></select></div><div><label class="f" for="f_q">Quartal</label><select id="f_q">${[1, 2, 3, 4].map(q => `<option value="${q}"${q === qn ? ' selected' : ''}>Q${q}</option>`).join('')}</select></div><div><label class="f" for="f_m">Monat</label><select id="f_m"></select></div></div>
-  <span class="lbl">Status</span><div class="seg" id="f_st">${ST.map(([k, l]) => `<button type="button" class="chip" data-st="${k}">${L && k === 'done' ? 'Gelesen' : l}</button>`).join('')}</div>
-  <!--mv--><span class="lbl">Fortschritt</span>
+    )}<option value="${WY}"${d.year === WY ? ' selected' : ''}>🔖 ${t('f.merkliste')}</option></select></div><div><label class="f" for="f_q">${t('stat.quartal')}</label><select id="f_q">${[1, 2, 3, 4].map(q => `<option value="${q}"${q === qn ? ' selected' : ''}>Q${q}</option>`).join('')}</select></div><div><label class="f" for="f_m">${t('stat.monat')}</label><select id="f_m"></select></div></div>
+  <span class="lbl">${t('f.status')}</span><div class="seg" id="f_st">${ST.map(([k, l]) => `<button type="button" class="chip" data-st="${k}">${t(L && k === 'done' ? 'st.doneL' : (l as Schluessel))}</button>`).join('')}</div>
+  <!--mv--><span class="lbl">${t('f.fortschritt')}</span>
   ${
     L
-      ? `<div class="g2"><div><span class="meta">${d.pct ? 'Gelesen (Prozent)' : 'Gelesen bis Seite'}</span><div class="hm"><input type="number" id="f_sp" min="0" inputmode="numeric" aria-label="${d.pct ? 'Gelesen in Prozent' : 'Gelesen bis Seite'}"></div></div><div><span class="meta">Noch zu lesen (Seiten)</span><div class="hm"><input type="number" id="f_rp" min="0" inputmode="numeric" aria-label="Noch zu lesende Seiten"></div></div></div>`
-      : `<div class="g2"><div><span class="meta">Gehört (Std. : Min.)</span><div class="hm"><input type="number" id="f_hh" min="0" inputmode="numeric" aria-label="Gehört Stunden"> : <input type="number" id="f_hm" min="0" max="59" inputmode="numeric" aria-label="Gehört Minuten"></div></div><div><span class="meta">Restzeit laut Hörbuch-App</span><div class="hm"><input type="number" id="f_rh" min="0" inputmode="numeric" aria-label="Rest Stunden"> : <input type="number" id="f_rm" min="0" max="59" inputmode="numeric" aria-label="Rest Minuten"></div></div></div>`
+      ? `<div class="g2"><div><span class="meta">${t(d.pct ? 'f.gelProz' : 'f.gelSeite')}</span><div class="hm"><input type="number" id="f_sp" min="0" inputmode="numeric" aria-label="${t(d.pct ? 'f.gelProzAl' : 'f.gelSeite')}"></div></div><div><span class="meta">${t('f.nochSeiten')}</span><div class="hm"><input type="number" id="f_rp" min="0" inputmode="numeric" aria-label="${t('f.nochSeitenAl')}"></div></div></div>`
+      : `<div class="g2"><div><span class="meta">${t('f.gehoertHM')}</span><div class="hm"><input type="number" id="f_hh" min="0" inputmode="numeric" aria-label="${t('f.gStd')}"> : <input type="number" id="f_hm" min="0" max="59" inputmode="numeric" aria-label="${t('f.gMin')}"></div></div><div><span class="meta">${t('f.rest')}</span><div class="hm"><input type="number" id="f_rh" min="0" inputmode="numeric" aria-label="${t('f.rStd')}"> : <input type="number" id="f_rm" min="0" max="59" inputmode="numeric" aria-label="${t('f.rMin')}"></div></div></div>`
   }
-  <input type="range" id="f_p" min="0" max="100" step="1" aria-label="Fortschritt in Prozent"><span class="meta" id="f_pt" aria-live="polite"></span>
-  <span class="lbl">Quelle</span><div class="seg" id="f_src">${srcListe(d)
+  <input type="range" id="f_p" min="0" max="100" step="1" aria-label="${t('f.fortProz')}"><span class="meta" id="f_pt" aria-live="polite"></span>
+  <span class="lbl">${t('f.quelle')}</span><div class="seg" id="f_src">${srcListe(d)
     .map(([k, l]) => `<button type="button" class="chip" data-src="${k}" aria-pressed="${k === d.src}">${l}</button>`)
     .join('')}</div>
-  ${L ? `<div id="f_rw"${d.src === 'bib' || d.src === 'leih' ? '' : ' class="hide"'}><label class="f" for="f_rk">Rückgabe am</label><input type="date" id="f_rk" value="${esc(d.rueck || '')}"><button type="button" class="lnk" id="f_ics">📅 In den Kalender (mit Erinnerung)</button><p class="meta">„Umplanen“ legt das Buch vor die Rückgabe; 3 Tage vorher erscheint ein Hinweis im Plan.</p></div>` : ''}
-  <div id="f_spw"${d.src === 'spo' ? '' : ' class="hide"'}><span class="lbl">Bei Spotify als</span><div class="seg" id="f_spt">${SPT.map(([k, l]) => `<button type="button" class="chip" data-spt="${k}" aria-pressed="${k === sptOf(d)}">${l}</button>`).join('')}</div><p class="meta">Nur Hörbuch+ zählt ins monatliche Spotify-Kontingent.</p></div>
-  <label class="chk${d.src === 'spo' || L ? ' hide' : ''}" id="f_ow"><input type="checkbox" id="f_o"${d.owned ? ' checked' : ''}> Gekauft bzw. in der Bibliothek</label>
-  <label class="chk${d.owned ? ' hide' : ''}" id="f_gw"><input type="checkbox" id="f_gift"${d.gift ? ' checked' : ''}> 🎁 Auf meiner Wunschliste</label>
-  ${d.giftFrom || d.giftAt ? `<p class="meta">🎁 Geschenk${d.giftFrom ? ' von ' + esc(d.giftFrom) : ''}${d.giftAt ? ', ' + fdate(d.giftAt) : ''}${d.id && find(d.id) ? ` · <button type="button" class="lnk" data-a="gifted">ändern</button> · ${d.thankAt ? `💝 bedankt am ${fdate(d.thankAt)} <button type="button" class="lnk" data-a="thank">zurücknehmen</button>` : '<button type="button" class="lnk" data-a="thank">als bedankt markieren</button>'}${d.status === 'done' ? ` · ${d.toldAt ? `💬 erzählt am ${fdate(d.toldAt)} <button type="button" class="lnk" data-a="tell">zurücknehmen</button>` : `<button type="button" class="lnk" data-a="tellw">💬 erzählen</button> · <button type="button" class="lnk" data-a="tell">als erzählt markieren</button>`}` : ''}` : ''}</p>` : ''}
-  <label class="chk"><input type="checkbox" id="f_en"${d.lang === 'en' ? ' checked' : ''}> Englische Ausgabe</label>
-  <label class="chk"><input type="checkbox" id="f_pin"${d.pinned ? ' checked' : ''}> Fest in diesem Monat (beim Umplanen nicht verschieben)</label><!--/mv-->
-  <span class="lbl">Bewertung</span><div class="stars" id="f_r">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-label="${i} von 5 Sternen">★</button>`).join('')}</div>
-  <!--more--><!--mv--><label class="f" for="f_d">Fertig ${L ? 'gelesen' : 'gehört'} am</label><input type="date" id="f_d" value="${esc(d.done)}">
-  <label class="f" for="f_th">Gedanken / Lieblingsstelle</label><textarea id="f_th" placeholder="Erscheint bei den Highlights (ab 4 Sternen)">${esc(d.thought)}</textarea>
-  <label class="f" for="f_x">Notiz</label><textarea id="f_x">${esc(d.note)}</textarea><!--/mv-->
-  <div class="acts"><button class="btn pri" id="f_save">Speichern</button><button class="btn" id="f_cancel">Abbrechen</button></div>
+  ${L ? `<div id="f_rw"${d.src === 'bib' || d.src === 'leih' ? '' : ' class="hide"'}><label class="f" for="f_rk">${t('f.rueck')}</label><input type="date" id="f_rk" value="${esc(d.rueck || '')}"><button type="button" class="lnk" id="f_ics">${t('f.ics')}</button><p class="meta">${t('f.rueckInfo')}</p></div>` : ''}
+  <div id="f_spw"${d.src === 'spo' ? '' : ' class="hide"'}><span class="lbl">${t('f.spoAls')}</span><div class="seg" id="f_spt">${SPT.map(([k, l]) => `<button type="button" class="chip" data-spt="${k}" aria-pressed="${k === sptOf(d)}">${t(l as Schluessel)}</button>`).join('')}</div><p class="meta">${t('f.spoInfo')}</p></div>
+  <label class="chk${d.src === 'spo' || L ? ' hide' : ''}" id="f_ow"><input type="checkbox" id="f_o"${d.owned ? ' checked' : ''}> ${t('f.gekauft')}</label>
+  <label class="chk${d.owned ? ' hide' : ''}" id="f_gw"><input type="checkbox" id="f_gift"${d.gift ? ' checked' : ''}> 🎁 ${t('f.wunsch')}</label>
+  ${d.giftFrom || d.giftAt ? `<p class="meta">🎁 ${t('f.geschenk')}${d.giftFrom ? ' ' + t('f.von', {x: esc(d.giftFrom)}) : ''}${d.giftAt ? ', ' + fdate(d.giftAt) : ''}${d.id && find(d.id) ? ` · <button type="button" class="lnk" data-a="gifted">${t('f.aendern')}</button> · ${d.thankAt ? `💝 ${t('f.bedanktAm', {d: fdate(d.thankAt)})} <button type="button" class="lnk" data-a="thank">${t('f.zurueck')}</button>` : '<button type="button" class="lnk" data-a="thank">' + t('f.alsBedankt') + '</button>'}${d.status === 'done' ? ` · ${d.toldAt ? `💬 ${t('f.erzaehltAm', {d: fdate(d.toldAt)})} <button type="button" class="lnk" data-a="tell">${t('f.zurueck')}</button>` : `<button type="button" class="lnk" data-a="tellw">💬 ${t('f.erzaehlen')}</button> · <button type="button" class="lnk" data-a="tell">${t('f.alsErzaehlt')}</button>`}` : ''}` : ''}</p>` : ''}
+  <label class="chk"><input type="checkbox" id="f_en"${d.lang === 'en' ? ' checked' : ''}> ${t('f.englisch')}</label>
+  <label class="chk"><input type="checkbox" id="f_pin"${d.pinned ? ' checked' : ''}> ${t('f.fest')}</label><!--/mv-->
+  <span class="lbl">${t('f.bewertung')}</span><div class="stars" id="f_r">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-label="${t('f.sterne', {i})}">★</button>`).join('')}</div>
+  <!--more--><!--mv--><label class="f" for="f_d">${t(L ? 'f.fertigL' : 'f.fertigH')}</label><input type="date" id="f_d" value="${esc(d.done)}">
+  <label class="f" for="f_th">${t('f.gedanken')}</label><textarea id="f_th" placeholder="${t('f.gedankenPh')}">${esc(d.thought)}</textarea>
+  <label class="f" for="f_x">${t('f.notiz')}</label><textarea id="f_x">${esc(d.note)}</textarea><!--/mv-->
+  <div class="acts"><button class="btn pri" id="f_save">${t('allg.speichern')}</button><button class="btn" id="f_cancel">${t('allg.abbrechen')}</button></div>
   ${
     b
       ? isWish(b)
-        ? `<div class="acts sep">${b.gift ? '<button class="btn" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}<button class="btn pri" data-a="plan">Einplanen …</button><button class="btn del" data-a="del">Löschen</button></div>`
-        : `<div class="acts sep">${b.gift ? '<button class="btn pri" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}${b.status === 'open' && !b.stand ? '<button class="btn" data-a="wish">🔖 Auf die Merkliste</button>' : ''}<button class="btn" data-a="before">+ Neues davor</button><button class="btn" data-a="after">+ Neues danach</button><button class="btn" data-a="up">↑ Nach oben</button><button class="btn" data-a="down">↓ Nach unten</button><button class="btn del" data-a="del">Löschen</button></div>${b.status === 'done' ? `<div class="acts"><button class="btn pri" data-a="again">↻ Nochmal ${L ? 'lesen' : 'hören'}</button></div>` : ''}
-  ${L ? '' : b.cid ? `<div class="box colinfo"><b>Buch ${b.ci} von ${b.cn}</b> aus dem Sammelband „${esc(b.ct)}“<p class="meta">Die Restzeit aus Audible gilt für den ganzen Band – beim Hörstand „Rest im Sammelband“ wählen. Gekauft wird der Band nur einmal.</p><div class="acts"><button class="btn" data-a="join">Wieder zu einem Hörbuch zusammenfügen</button></div></div>` : b.reOf ? '' : `<div class="acts"><button class="btn" data-a="split">${colKnown(b.title) ? 'Sammelband: in die enthaltenen Bücher aufteilen' : 'Enthält mehrere Bücher? Aufteilen'}</button></div>`}`
+        ? `<div class="acts sep">${b.gift ? '<button class="btn" data-a="gifted">🎁 ' + t('f.geschenkt') + '</button>' : ''}<button class="btn pri" data-a="plan">${t('f.einplanen')}</button><button class="btn del" data-a="del">${t('allg.loeschen')}</button></div>`
+        : `<div class="acts sep">${b.gift ? '<button class="btn pri" data-a="gifted">🎁 ' + t('f.geschenkt') + '</button>' : ''}${b.status === 'open' && !b.stand ? '<button class="btn" data-a="wish">🔖 ' + t('f.aufMerk') + '</button>' : ''}<button class="btn" data-a="before">${t('f.plusDavor')}</button><button class="btn" data-a="after">${t('f.plusDanach')}</button><button class="btn" data-a="up">${t('f.hoch')}</button><button class="btn" data-a="down">${t('f.runter')}</button><button class="btn del" data-a="del">${t('allg.loeschen')}</button></div>${b.status === 'done' ? `<div class="acts"><button class="btn pri" data-a="again">${t(L ? 'f.nochmalL' : 'f.nochmalH')}</button></div>` : ''}
+  ${L ? '' : b.cid ? `<div class="box colinfo">${t('f.ausSammel', {i: b.ci, n: b.cn, t: esc(b.ct)})}<p class="meta">${t('f.sammelInfo')}</p><div class="acts"><button class="btn" data-a="join">${t('f.join')}</button></div></div>` : b.reOf ? '' : `<div class="acts"><button class="btn" data-a="split">${t(colKnown(b.title) ? 'f.aufteilen' : 'f.aufteilen2')}</button></div>`}`
       : ''
   }`;
   if (simple()) {
@@ -228,7 +230,7 @@ export function sheetZeichnen(b: Book | null) {
     const open = !!(d.narrator || d.series || d.note || d.thought || d.giftFrom || d.stand || d.lang || d.pinned);
     h = h.replace(
       '<!--more-->',
-      `<details class="fmore"${open ? ' open' : ''}><summary>Mehr: Sprecher, Reihe, Fortschritt, Quelle, Notiz …</summary>${mv.join('')}</details>`
+      `<details class="fmore"${open ? ' open' : ''}><summary>${t('f.mehr')}</summary>${mv.join('')}</details>`
     );
     sh.innerHTML = h;
   }
@@ -292,7 +294,7 @@ export async function saveSheet() {
   d.month = d.year === WY ? WM : +$('#f_m').value;
   if (d.year === WY && d.status !== 'open') {
     /* begonnene oder fertige Bücher gehören in einen Monat */
-    toast('Auf die Merkliste kommen nur Bücher, die du noch nicht begonnen hast');
+    toast(t('m.merkNurOffen'));
     return;
   }
   if (d.src === 'spo') {
@@ -314,8 +316,7 @@ export async function saveSheet() {
     ii = ins;
   if (!ex) {
     const dup = findDup(c);
-    if (dup && !(await ask('Doppelt?', `${dupText(dup)}. Trotzdem ein weiteres Mal anlegen?`, 'Trotzdem anlegen')))
-      return;
+    if (dup && !(await ask(t('m.doppelt'), `${dupText(dup)}. ${t('m.doppeltText')}`, t('m.doppeltOk')))) return;
   }
   change(
     () => {
@@ -332,14 +333,20 @@ export async function saveSheet() {
         S.books.push(mk(c));
       }
     },
-    ex ? 'Gespeichert' : `„${c.title}“ hinzugefügt`
+    ex ? t('m.gespeichert') : t('m.hinzu', {t: c.title})
   );
   closeSheet();
 }
 /* Ansage nach dem Verschieben: welches Buch, welcher Platz in welchem Monat (Bildschirmleser lesen die Meldung vor) */
 export function moveMsg(b: Book) {
   const mb = inMonth(b.year, b.month);
-  return `„${b.title || 'Buch'}“ jetzt Platz ${mb.indexOf(b) + 1} von ${mb.length} im ${MN[b.month - 1]} ${b.year}`;
+  return t('m.platz', {
+    t: b.title || t('allg.buch'),
+    i: mb.indexOf(b) + 1,
+    n: mb.length,
+    m: MN[b.month - 1],
+    y: b.year
+  });
 }
 export function moveStep(b: any, dir: number) {
   const mb = inMonth(b.year, b.month),
@@ -437,7 +444,7 @@ export async function importText(txt: string) {
   try {
     d = JSON.parse(txt);
   } catch (e) {
-    toast('Das ist keine gültige Sicherung');
+    toast(t('m.keineSicherung'));
     return;
   }
   /* Cover-Datei (nur Cover, keine Bücher): ergänzt Cover, ändert nichts am Plan */
@@ -455,16 +462,14 @@ export async function importText(txt: string) {
     }
     const n = Object.keys(c).length;
     if (!n) {
-      toast(
-        skip ? 'Diese Bücher haben schon Cover – nichts geändert' : 'Keine passenden Bücher für diese Cover gefunden'
-      );
+      toast(skip ? t('m.covSchon') : t('m.covKeine'));
       return;
     }
     if (
       !(await ask(
-        'Cover übernehmen?',
-        `${n} ${n === 1 ? 'Cover wird' : 'Cover werden'} ergänzt${skip ? `, ${skip} vorhandene bleiben unverändert` : ''}. Dein Plan bleibt sonst unberührt.`,
-        'Übernehmen'
+        t('m.covFrage'),
+        `${t(n === 1 ? 'm.cov1' : 'm.covN', {n})}${skip ? `, ${t('m.covSkip', {n: skip})}` : ''}. ${t('m.covRest')}`,
+        t('allg.uebernehmen')
       ))
     )
       return;
@@ -472,20 +477,20 @@ export async function importText(txt: string) {
     covDirtySet();
     persist();
     render();
-    toast(`${n} Cover übernommen`);
+    toast(t('m.covOk', {n}));
     return;
   }
   const arr = Array.isArray(d) ? d : d && Array.isArray(d.books) ? d.books : null;
   if (!arr) {
-    toast('Keine Bücher in der Sicherung gefunden');
+    toast(t('m.sichKeine'));
     return;
   }
   const set = d && d.set && typeof d.set === 'object' && !Array.isArray(d.set) ? d.set : null;
   if (
     !(await ask(
-      'Sicherung laden?',
-      `Dein aktueller Plan wird durch ${arr.length} Bücher aus der Sicherung ersetzt${set ? ', dazu Hörprotokoll und Einstellungen' : ''}. Mit ↶ kannst du das rückgängig machen.`,
-      'Ersetzen'
+      t('m.sichFrage'),
+      `${t('m.sichText', {n: arr.length})}${set ? t('m.sichSet') : ''}. ${t('m.undo')}`,
+      t('m.ersetzen')
     ))
   )
     return;
@@ -505,7 +510,7 @@ export async function importText(txt: string) {
       if (set.col && typeof set.col === 'object') S.col = set.col;
       V.setDirty = true;
     }
-  }, 'Sicherung geladen');
+  }, t('m.sichOk'));
   if (set) {
     const L = S.log;
     loadExtra({log: set.log});
@@ -665,42 +670,47 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:#4b3f
 @media print{button{display:none}body{padding:0;font-size:12px}.cv{width:34px;height:34px}}
 </style></head><body><h1>${T}</h1><p class="meta">Stand ${today().split('-').reverse().join('.')} · ${meta}</p><button onclick="print()">Drucken / als PDF</button>${h}</body></html>`;
 }
+/* Spalten der BuchZeit-Tabelle (Schlüssel csv.h.*); Überschriften, Trenner, Dezimalzeichen und Datum kommen aus der Sprachdatei */
+const CSVSP = [
+  'bereich',
+  'liste',
+  'jahr',
+  'monat',
+  'titel',
+  'autor',
+  'sprecher',
+  'reihe',
+  'laenge',
+  'gehoert',
+  'status',
+  'vorhanden',
+  'bewertung',
+  'fertig',
+  'notiz',
+  'geschenkVon',
+  'geschenktAm',
+  'bedanktAm',
+  'erzaehltAm',
+  'medium',
+  'format',
+  'uebers',
+  'rueck',
+  'seiten',
+  'beiSeite'
+];
 export function outCsv(sel: any) {
   const o = {w: 'plan', gl: '__all', ...(sel || {})};
+  const sep = t('csv.sep');
   const q = (v: string) => {
     v = String(v ?? '');
-    return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    return v.includes(sep) || /["\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   };
-  const rows = [
-    [
-      'Bereich',
-      'Liste',
-      'Jahr',
-      'Monat',
-      'Titel',
-      'Autor',
-      'Sprecher',
-      'Reihe',
-      'Länge (Std.)',
-      'Gehört (Std.)',
-      'Status',
-      'Vorhanden',
-      'Bewertung',
-      'Fertig am',
-      'Notiz',
-      'Geschenk von',
-      'Geschenkt am',
-      'Bedankt am',
-      'Erzählt am',
-      'Medium',
-      'Format',
-      'Übersetzer',
-      'Rückgabe',
-      'Seiten',
-      'Bei Seite'
-    ]
-  ];
-  const d8 = (v: string) => (v ? v.split('-').reverse().join('.') : '');
+  const dez = (x: number) => (x / 60).toFixed(2).replace('.', t('csv.dez'));
+  const rows = [CSVSP.map(k => t(('csv.h.' + k) as Schluessel))];
+  const d8 = (v: string) => {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || '');
+    return m ? t('csv.datum', {y: m[1], m: m[2], d: m[3]}) : '';
+  };
   const row = (area: string, list: string, b: any) =>
     rows.push([
       area,
@@ -711,45 +721,52 @@ export function outCsv(sel: any) {
       b.author,
       b.narrator,
       b.series,
-      b.medium === 'lese' ? '' : (b.umfang / 60).toFixed(2).replace('.', ','),
-      b.medium === 'lese' ? '' : (b.stand / 60).toFixed(2).replace('.', ','),
-      b.medium === 'lese' && b.status === 'done' ? 'gelesen' : STN[b.status],
-      b.owned ? 'ja' : '',
+      b.medium === 'lese' ? '' : dez(b.umfang),
+      b.medium === 'lese' ? '' : dez(b.stand),
+      b.medium === 'lese' && b.status === 'done'
+        ? t('stn.doneL')
+        : STN[b.status]
+          ? t(('stn.' + b.status) as Schluessel)
+          : '',
+      b.owned ? t('csv.ja') : '',
       b.rating || '',
-      b.done ? b.done.split('-').reverse().join('.') : '',
+      d8(b.done),
       b.note,
       b.giftFrom || '',
-      b.giftAt ? b.giftAt.split('-').reverse().join('.') : '',
-      b.thankAt ? b.thankAt.split('-').reverse().join('.') : '',
-      b.toldAt ? b.toldAt.split('-').reverse().join('.') : '',
-      b.medium === 'lese' ? 'Lesen' : 'Hören',
-      b.medium === 'lese' ? (b.fmt === 'ebook' ? 'E-Book' : 'gedruckt') : 'Hörbuch',
+      d8(b.giftAt),
+      d8(b.thankAt),
+      d8(b.toldAt),
+      t(b.medium === 'lese' ? 'csv.lesen' : 'csv.hoeren'),
+      t(b.medium === 'lese' ? (b.fmt === 'ebook' ? 'csv.ebook' : 'csv.gedruckt') : 'csv.hoerbuch'),
       b.medium === 'lese' ? b.uebers || '' : '',
       b.medium === 'lese' ? d8(b.rueck || '') : '',
       b.medium === 'lese' ? String(b.umfang || '') : '',
       b.medium === 'lese' ? String(b.stand || '') : ''
     ]);
-  if (o.w === 'plan' || o.w === 'all') outBooks().forEach(b => row('Plan', '', b));
-  if (o.w === 'wish' || o.w === 'all') wishList().forEach(b => row('Merkliste', '', b));
+  const AP = t('csv.plan'),
+    AM = t('csv.merk'),
+    AW = t('csv.wunsch');
+  if (o.w === 'plan' || o.w === 'all') outBooks().forEach(b => row(AP, '', b));
+  if (o.w === 'wish' || o.w === 'all') wishList().forEach(b => row(AM, '', b));
   if (o.w === 'gift' || o.w === 'all') {
-    if (o.w === 'gift' && glGet(o.gl)) giftList(o.gl).forEach(b => row('Wunsch', glGet(o.gl).n, b));
+    if (o.w === 'gift' && glGet(o.gl)) giftList(o.gl).forEach(b => row(AW, glGet(o.gl).n, b));
     else {
-      for (const [id, l] of glLists()) giftList(id).forEach(b => row('Wunsch', l.n, b));
-      glNone().forEach(b => row('Wunsch', '', b));
+      for (const [id, l] of glLists()) giftList(id).forEach(b => row(AW, l.n, b));
+      glNone().forEach(b => row(AW, '', b));
     }
   }
-  return '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n');
+  return '\ufeff' + rows.map(r => r.map(q).join(sep)).join('\r\n');
 }
 export async function outSave(name: string, data: any) {
   try {
     await PF.speichern(name, data);
-    toast('Datei gespeichert');
+    toast(t('m.dateiGesp'));
   } catch (e) {
     try {
       await PF.kopierenOderFehler(data);
-      toast('Speichern ging nicht – Inhalt in die Zwischenablage kopiert');
+      toast(t('m.speichKopiert'));
     } catch (e2) {
-      toast('Speichern ist hier nicht möglich');
+      toast(t('m.speichNicht'));
     }
   }
 }
@@ -793,7 +810,7 @@ export function parseCsv(t: any) {
 export async function importCsv(txt: string | string[]) {
   const rows = parseCsv(txt);
   if (rows.length < 2) {
-    toast('Keine Zeilen in der Tabelle gefunden');
+    toast(t('m.tabKeineZeilen'));
     return;
   }
   /* Etappe 14c: Tabellen aus StoryGraph, Goodreads und League of Comic Geeks */
@@ -802,8 +819,16 @@ export async function importCsv(txt: string | string[]) {
     await fremdImport(rows, fq);
     return;
   }
+  /* Spaltenköpfe in jeder Sprache erkennen (Anfang der Überschrift, ohne „(Std.)“ o. Ä.) */
   const H = rows[0].map(h => h.trim().toLowerCase()),
-    col = (n: string) => H.findIndex(h => h.startsWith(n));
+    kopf = (k: string) =>
+      inAllenSprachen(('csv.h.' + k) as Schluessel).map(x =>
+        x
+          .toLowerCase()
+          .replace(/\s*\(.*$/, '')
+          .trim()
+      ),
+    col = (k: string) => H.findIndex(h => kopf(k).some(n => h === n || h.startsWith(n + ' ') || h.startsWith(n + '(')));
   const c = {
     y: col('jahr'),
     m: col('monat'),
@@ -811,38 +836,41 @@ export async function importCsv(txt: string | string[]) {
     a: col('autor'),
     n: col('sprecher'),
     s: col('reihe'),
-    l: col('länge'),
-    h: col('gehört'),
+    l: col('laenge'),
+    h: col('gehoert'),
     st: col('status'),
     o: col('vorhanden'),
     r: col('bewertung'),
     d: col('fertig'),
     no: col('notiz'),
-    gf: col('geschenk von'),
-    ga: col('geschenkt am'),
-    ba: col('bedankt am'),
-    ea: col('erzählt am'),
+    gf: col('geschenkVon'),
+    ga: col('geschenktAm'),
+    ba: col('bedanktAm'),
+    ea: col('erzaehltAm'),
     ar: col('bereich'),
     li: col('liste'),
     md: col('medium'),
     fo: col('format'),
-    ue: col('übersetzer'),
-    rk: col('rückgabe'),
+    ue: col('uebers'),
+    rk: col('rueck'),
     sz: col('seiten'),
-    bs: col('bei seite')
+    bs: col('beiSeite')
   };
   if (c.t < 0) {
-    toast('Spalte „Titel“ fehlt – ist das eine BuchZeit-Tabelle?');
+    toast(t('m.tabTitel'));
     return;
   }
-  const RS: Record<string, string> = {
-    offen: 'open',
-    läuft: 'run',
-    pausiert: 'pause',
-    gehört: 'done',
-    gelesen: 'done',
-    abgebrochen: 'dnf'
-  };
+  const RS: Record<string, string> = {};
+  for (const k of ['open', 'run', 'pause', 'done', 'doneL', 'dnf'])
+    for (const w of inAllenSprachen(('stn.' + k) as Schluessel)) RS[w.toLowerCase()] = k === 'doneL' ? 'done' : k;
+  const ist = (v: string, k: Schluessel) => inAllenSprachen(k).some(x => x.toLowerCase() === v.toLowerCase()),
+    datumAus = (v: string) => {
+      const m = v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+    },
+    MALLE = Array.from({length: 12}, (_, i) =>
+      inAllenSprachen(('m.' + (i + 1)) as Schluessel).map(x => x.toLowerCase())
+    );
   const num = (v: string | number) => {
     v = String(v || '').trim();
     if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
@@ -860,14 +888,14 @@ export async function importCsv(txt: string | string[]) {
     const title = g(c.t);
     if (!title) continue;
     const it: any = {title};
-    const ar = g(c.ar).toLowerCase();
-    it.area = ar.startsWith('wunsch') ? 'gift' : ar.startsWith('merk') ? 'wish' : ar.startsWith('plan') ? 'plan' : '';
+    const ar = g(c.ar);
+    it.area = ist(ar, 'csv.wunsch') ? 'gift' : ist(ar, 'csv.merk') ? 'wish' : ist(ar, 'csv.plan') ? 'plan' : '';
     if (it.area === 'gift') it.list = /^standard$/i.test(g(c.li)) ? '' : g(c.li);
     const y = parseInt(g(c.y), 10);
     if (y >= 2000 && y <= 2200) it.year = y;
     const mv = g(c.m);
     if (mv) {
-      const mi = MN.findIndex(x => x.toLowerCase() === mv.toLowerCase()),
+      const mi = MALLE.findIndex(x => x.includes(mv.toLowerCase())),
         mn = parseInt(mv, 10);
       if (mi >= 0) it.month = mi + 1;
       else if (mn >= 1 && mn <= 12) it.month = mn;
@@ -892,12 +920,11 @@ export async function importCsv(txt: string | string[]) {
     const st = RS[g(c.st).toLowerCase()];
     if (st) it.status = st;
     /* Lesen: Medium, Format, Übersetzer, Rückgabe, Seiten (Tabellen ab .23) */
-    if (/^les/i.test(g(c.md)) || (c.md < 0 && c.sz >= 0 && g(c.sz) && !g(c.l))) {
+    if (ist(g(c.md), 'csv.lesen') || (c.md < 0 && c.sz >= 0 && g(c.sz) && !g(c.l))) {
       it.medium = 'lese';
       it.fmt = /e-?book|digital/i.test(g(c.fo)) ? 'ebook' : '';
       if (c.ue >= 0) it.uebers = g(c.ue);
-      const rk = g(c.rk).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-      it.rueck = rk ? `${rk[3]}-${rk[2].padStart(2, '0')}-${rk[1].padStart(2, '0')}` : '';
+      it.rueck = datumAus(g(c.rk));
       const sz = parseInt(g(c.sz), 10),
         bs = parseInt(g(c.bs), 10);
       delete it.umfang;
@@ -906,49 +933,21 @@ export async function importCsv(txt: string | string[]) {
       delete it.standRough;
       if (sz >= 0) it.umfang = sz;
       if (bs >= 0) it.stand = bs;
-    } else if (/^h/i.test(g(c.md))) it.medium = 'hoer';
-    if (c.o >= 0) it.owned = /^(ja|x|1|true|yes)$/i.test(g(c.o));
+    } else if (ist(g(c.md), 'csv.hoeren')) it.medium = 'hoer';
+    if (c.o >= 0) it.owned = ist(g(c.o), 'csv.ja') || /^(x|1|true)$/i.test(g(c.o));
     if (c.r >= 0) {
       const rv = parseInt(g(c.r), 10);
       it.rating = rv >= 1 && rv <= 5 ? rv : 0;
     }
-    if (c.d >= 0) {
-      const dm = g(c.d).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-      it.done = dm
-        ? `${dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`
-        : /^\d{4}-\d\d-\d\d$/.test(g(c.d))
-          ? g(c.d)
-          : '';
-    }
+    if (c.d >= 0) it.done = datumAus(g(c.d));
     if (c.gf >= 0) it.giftFrom = g(c.gf);
-    if (c.ga >= 0) {
-      const gm = g(c.ga).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-      it.giftAt = gm
-        ? `${gm[3]}-${gm[2].padStart(2, '0')}-${gm[1].padStart(2, '0')}`
-        : /^\d{4}-\d\d-\d\d$/.test(g(c.ga))
-          ? g(c.ga)
-          : '';
-    }
-    if (c.ea >= 0) {
-      const em = g(c.ea).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-      it.toldAt = em
-        ? `${em[3]}-${em[2].padStart(2, '0')}-${em[1].padStart(2, '0')}`
-        : /^\d{4}-\d\d-\d\d$/.test(g(c.ea))
-          ? g(c.ea)
-          : '';
-    }
-    if (c.ba >= 0) {
-      const bm = g(c.ba).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-      it.thankAt = bm
-        ? `${bm[3]}-${bm[2].padStart(2, '0')}-${bm[1].padStart(2, '0')}`
-        : /^\d{4}-\d\d-\d\d$/.test(g(c.ba))
-          ? g(c.ba)
-          : '';
-    }
+    if (c.ga >= 0) it.giftAt = datumAus(g(c.ga));
+    if (c.ea >= 0) it.toldAt = datumAus(g(c.ea));
+    if (c.ba >= 0) it.thankAt = datumAus(g(c.ba));
     items.push(it);
   }
   if (!items.length) {
-    toast('Keine Bücher in der Tabelle gefunden');
+    toast(t('m.tabKeine'));
     return;
   }
   const used = new Set(),
@@ -978,9 +977,9 @@ export async function importCsv(txt: string | string[]) {
     gNames = [...new Set(gifts.map(g => g.it.list))].filter(Boolean);
   if (
     !(await ask(
-      'Tabelle laden?',
-      `${plan.length ? `${nUpd} Bücher werden aktualisiert${nNew ? `, ${nNew} neu angelegt` : ''}. ` : ''}${gifts.length ? `${gNames.length ? `${gNames.length === 1 ? 'Wunschliste' : gNames.length + ' Wunschlisten'} (${gNames.join(', ')})` : 'Wünsche'}: ${gifts.length} Wünsche${gifts.some(g => !g.b) ? `, davon ${gifts.filter(g => !g.b).length} neu auf der Merkliste` : ''}. ` : ''}Die Reihenfolge der Zeilen wird übernommen. Bücher, die nicht in der Tabelle stehen, bleiben unverändert. Mit ↶ kannst du das rückgängig machen.`,
-      'Übernehmen'
+      t('m.tabFrage'),
+      `${plan.length ? `${t('m.tabUpd', {n: nUpd})}${nNew ? `, ${t('m.tabNeu', {n: nNew})}` : ''}. ` : ''}${gifts.length ? `${gNames.length ? `${gNames.length === 1 ? t('m.wl1') : t('m.wlN', {n: gNames.length})} (${gNames.join(', ')})` : t('m.wuensche')}: ${t('m.wuenscheN', {n: gifts.length})}${gifts.some(g => !g.b) ? `, ${t('m.tabMerk', {n: gifts.filter(g => !g.b).length})}` : ''}. ` : ''}${t('m.tabRest')} ${t('m.undo')}`,
+      t('allg.uebernehmen')
     ))
   )
     return;
@@ -1067,7 +1066,7 @@ export async function importCsv(txt: string | string[]) {
       l.setOrder(ids).setItems(ids);
       persist();
     }
-  }, 'Tabelle übernommen');
+  }, t('m.tabOk'));
   if (JSON.stringify(S.log) !== L0) {
     S.log = JSON.parse(L0);
     V.setDirty = true;
@@ -1091,26 +1090,26 @@ export async function bkDownload() {
     persist();
     SP.gesichert();
     bkCheck();
-    toast('Sicherung gespeichert');
+    toast(t('m.sichGesp'));
   } catch (e) {
     showText();
-    toast('Datei ging nicht – Text unten kopieren');
+    toast(t('m.dateiNicht'));
   }
 }
 export function init() {
   $('#shc').addEventListener('click', (e: any) => {
     if (e.target.id === 'f_ics') {
       const dt = $('#f_rk') && $('#f_rk').value,
-        t = $('#f_t').value.trim() || 'Buch';
+        ti = $('#f_t').value.trim() || t('allg.buch');
       if (!dt) {
-        toast('Erst das Rückgabedatum eintragen');
+        toast(t('m.rueckErst'));
         $('#f_rk') && $('#f_rk').focus();
         return;
       }
-      icsSpeichern(`rueckgabe-${t}`, {
-        titel: `📚 Rückgabe: ${t}`,
+      icsSpeichern(`rueckgabe-${ti}`, {
+        titel: `📚 ${t('m.rueckTitel', {t: ti})}`,
         datum: dt,
-        text: `„${t}“ zurückgeben (${draft.src === 'bib' ? 'Bücherei' : 'geliehen'}) – aus BuchZeit`,
+        text: t('m.rueckText', {t: ti, q: t(draft.src === 'bib' ? 'src.bib' : 'src.leih')}),
         vorher: 2,
         uid: 'bz-rueck-' + draft.id
       });
@@ -1183,22 +1182,25 @@ export function init() {
     else if (act === 'down') moveStep(b, 1);
     else if (act === 'again') openAgain(b);
     else if (act === 'del')
-      change(() => {
-        S.entfernen(x => x.id === b.id);
-      }, `„${b.title}“ gelöscht`);
+      change(
+        () => {
+          S.entfernen(x => x.id === b.id);
+        },
+        t('m.geloescht', {t: b.title})
+      );
     else if (act === 'split') openSplit(b);
-    else if (act === 'wish') change(() => toWish(b), `„${b.title}“ auf der Merkliste`);
+    else if (act === 'wish') change(() => toWish(b), t('m.aufMerk', {t: b.title}));
     else if (act === 'plan') wishPlanSheet(b);
     else if (act === 'gifted') giftedSheet(b);
     else if (act === 'thank')
       change(
         () => (b.thankAt = b.thankAt ? '' : today()),
-        b.thankAt ? `„${b.title}“: Danke zurückgenommen` : `💝 „${b.title}“ als bedankt gemerkt`
+        b.thankAt ? t('m.dankeZur', {t: b.title}) : `💝 ${t('m.dankeOk', {t: b.title})}`
       );
     else if (act === 'tell')
       change(
         () => (b.toldAt = b.toldAt ? '' : today()),
-        b.toldAt ? `„${b.title}“: Erzählt zurückgenommen` : `💬 „${b.title}“ als erzählt gemerkt`
+        b.toldAt ? t('m.erzZur', {t: b.title}) : `💬 ${t('m.erzOk', {t: b.title})}`
       );
     else if (act === 'tellw') tellShare(b.giftFrom, b.id);
     else if (act === 'join') colJoin(b);
@@ -1225,8 +1227,8 @@ export function init() {
     if (e.target.id === 'f_pc') {
       draft.pct = e.target.checked;
       const l = $('#f_sp').parentNode.previousElementSibling;
-      if (l) l.textContent = draft.pct ? 'Gelesen (Prozent)' : 'Gelesen bis Seite';
-      $('#f_sp').setAttribute('aria-label', draft.pct ? 'Gelesen in Prozent' : 'Gelesen bis Seite');
+      if (l) l.textContent = t(draft.pct ? 'f.gelProz' : 'f.gelSeite');
+      $('#f_sp').setAttribute('aria-label', t(draft.pct ? 'f.gelProzAl' : 'f.gelSeite'));
       syncProg();
     }
     if (e.target.id === 'f_q') fillMonths(+e.target.value, 0);
@@ -1242,7 +1244,7 @@ export function init() {
         $('#f_covadj').classList.remove('hide');
         if (!c.auto) {
           $('[data-covsl="f"]').classList.remove('hide');
-          toast('Cover nicht sicher erkannt – bitte Ausschnitt anpassen');
+          toast(t('m.covUnsicher'));
         }
       });
     }
@@ -1306,7 +1308,7 @@ export function init() {
             b.upd = today();
           }
         },
-        was ? `„${b.title}“ wieder offen` : `„${b.title}“ abgehakt`
+        was ? t('m.wiederOffen', {t: b.title}) : t('m.abgehakt', {t: b.title})
       );
       return;
     }
@@ -1393,14 +1395,14 @@ export function init() {
   });
   $('#fab').addEventListener('click', () => {
     sheetOnly('fab');
-    openSheet2(`<h3>Hinzufügen</h3>
+    openSheet2(`<h3>${t('fab.titel')}</h3>
   <div class="fabm">
-    <label class="btn pri filebtn">📷 Bücher per Screenshot<input type="file" id="fabimp" accept="image/*" multiple aria-label="Screenshots mit Büchern auswählen"></label>
-    <label class="btn filebtn">⏱ Hörstand per Screenshot<input type="file" id="fabst" accept="image/*" aria-label="Screenshot vom Player auswählen"></label>
-    <button type="button" class="btn" id="fabsuch">🔍 ISBN scannen oder Buch suchen</button>
-    <button type="button" class="btn" id="fabnew">✎ Buch eintippen</button>
-    ${leseBuecher().length ? '<button type="button" class="btn" id="fablese">📖 Heute gelesen</button>' : ''}
-  </div><p class="meta">Screenshots aus Audible oder Spotify: Bibliothek, Merkzettel, Detailseite oder Player.</p>`);
+    <label class="btn pri filebtn">📷 ${t('fab.shot')}<input type="file" id="fabimp" accept="image/*" multiple aria-label="${t('fab.shotAl')}"></label>
+    <label class="btn filebtn">⏱ ${t('fab.stand')}<input type="file" id="fabst" accept="image/*" aria-label="${t('fab.standAl')}"></label>
+    <button type="button" class="btn" id="fabsuch">🔍 ${t('fab.suche')}</button>
+    <button type="button" class="btn" id="fabnew">✎ ${t('fab.tippen')}</button>
+    ${leseBuecher().length ? `<button type="button" class="btn" id="fablese">📖 ${t('fab.heute')}</button>` : ''}
+  </div><p class="meta">${t('fab.info')}</p>`);
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'fabimp') {
@@ -1444,10 +1446,10 @@ export function init() {
   $('#cp').addEventListener('click', async () => {
     try {
       await PF.kopierenOderFehler(exportText(withCov()));
-      toast('Sicherung in die Zwischenablage kopiert');
+      toast(t('m.sichKopiert'));
     } catch (e) {
       showText();
-      toast('Text unten markiert – bitte kopieren');
+      toast(t('m.textMarkiert'));
     }
   });
   $('#fi').addEventListener('change', async (e: any) => {
@@ -1461,7 +1463,7 @@ export function init() {
       t.value = '';
       t.classList.remove('hide');
       t.focus();
-      toast('Sicherungstext einfügen und erneut tippen');
+      toast(t('m.sichEinfuegen'));
       return;
     }
     importText(t.value);

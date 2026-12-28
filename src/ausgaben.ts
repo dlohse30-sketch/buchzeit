@@ -1,5 +1,6 @@
 /* BuchZeit – ausgaben: Preis je Buch und Abo-Kosten, Kachel „Ausgaben“ in der Statistik (Etappe 18).
    Beträge in Cent (ganze Zahlen), damit sich nichts verrundet. Abos zählen nur bis zum aktuellen Monat. */
+import {locale} from './sprache.js';
 import {S, curK, esc, isWish, kOf} from './grundlagen.js';
 import type {Buchartig} from './typen.js';
 import {credPaused} from './quellen.js';
@@ -15,7 +16,7 @@ export function preisAus(v: string | number) {
 }
 /** Cent → „12,99 €“ @param c */
 export const euro = (c: number) =>
-  (Math.round(c) / 100).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+  (Math.round(c) / 100).toLocaleString(locale(), {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
 /** Cent → Eingabefeld „12,99“ (leer bei 0) @param c */
 export const preisFeld = (c: number) => (c > 0 ? (c / 100).toFixed(2).replace('.', ',') : '');
 

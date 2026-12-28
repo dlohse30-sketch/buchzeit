@@ -1,6 +1,7 @@
 /* BuchZeit – stand: ein Knopf „Stand“ in der Kopfzeile (Etappe 19).
    Nur Hörbücher → Hörstand, nur Bücher zum Lesen → „Heute gelesen“, beides → Umschalter oben im Fenster,
    geöffnet wird das zuletzt benutzte Medium. */
+import {t} from './sprache.js';
 import {S, isOpen} from './grundlagen.js';
 import {openStand} from './hoerstand.js';
 import {leseBuecher, leseSheet} from './lesetagebuch.js';
@@ -23,7 +24,7 @@ const merken = (m: 'hoer' | 'lese') => {
 /** Umschalter „🎧 Hören | 📖 Lesen“ – nur, wenn es beides gibt @param aktiv */
 export function umschalterHTML(aktiv: 'hoer' | 'lese') {
   if (!hatHoer() || !hatLese()) return '';
-  return `<div class="seg stmed" role="group" aria-label="Hören oder Lesen"><button type="button" class="chip" data-stmed="hoer" aria-pressed="${aktiv === 'hoer'}">🎧 Hören</button><button type="button" class="chip" data-stmed="lese" aria-pressed="${aktiv === 'lese'}">📖 Lesen</button></div>`;
+  return `<div class="seg stmed" role="group" aria-label="${t('f.medium')}"><button type="button" class="chip" data-stmed="hoer" aria-pressed="${aktiv === 'hoer'}">${t('h.hoeren')}</button><button type="button" class="chip" data-stmed="lese" aria-pressed="${aktiv === 'lese'}">${t('h.lesen')}</button></div>`;
 }
 /** Knopf „Stand“: passendes Fenster öffnen @param m Medium (sonst automatisch) */
 export function standOeffnen(m?: 'hoer' | 'lese') {

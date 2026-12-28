@@ -1,6 +1,7 @@
 /* BuchZeit – lesetagebuch: Schnelltaste „Heute gelesen“ (Etappe 14a).
    Für laufende (oder begonnene) Bücher zum Lesen: „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“.
    Die gelesenen Seiten landen über change() im Lesetagebuch (S.leseLog, speichern.ts). */
+import {t} from './sprache.js';
 import type {Book} from './modell.js';
 import {$, S, esc, find, isOpen, today} from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -42,10 +43,10 @@ export function leseEintragen(id: string, art: 'bis' | 'plus' | 'pct', wert: num
     },
     () =>
       b.status === 'done'
-        ? `📖 „${b.title}“ zu Ende gelesen`
+        ? `📖 ${t('ls.ende', {t: b.title})}`
         : d > 0
-          ? `📖 ${d} ${d === 1 ? 'Seite' : 'Seiten'} gelesen – jetzt bei ${b.pct ? Math.round((b.stand / b.umfang) * 100) + ' %' : 'Seite ' + b.stand}`
-          : `📖 „${b.title}“: Stand korrigiert auf ${b.pct ? Math.round((b.stand / b.umfang) * 100) + ' %' : 'Seite ' + b.stand}`
+          ? `📖 ${t(d === 1 ? 'ls.gelesen1' : 'ls.gelesenN', {n: d, x: b.pct ? Math.round((b.stand / b.umfang) * 100) + ' %' : t('ls.seite', {n: b.stand})})}`
+          : `📖 ${t('ls.korrigiert', {t: b.title, x: b.pct ? Math.round((b.stand / b.umfang) * 100) + ' %' : t('ls.seite', {n: b.stand})})}`
   );
   return true;
 }
@@ -53,24 +54,24 @@ export function leseEintragen(id: string, art: 'bis' | 'plus' | 'pct', wert: num
 export function leseSheet(id?: string) {
   const L = leseBuecher();
   if (!L.length) {
-    toast('Noch kein Buch zum Lesen im Plan – beim Anlegen „📖 Lesen“ wählen');
+    toast(t('ls.keinBuch'));
     return;
   }
   const b = (id && L.find(x => x.id === id)) || L[0];
   sheetOnly('lese');
   const pct = b.fmt === 'ebook',
-    stand = b.pct ? `${b.umfang ? Math.round((b.stand / b.umfang) * 100) : 0} %` : `Seite ${b.stand}`;
-  openSheet2(`<h3>📖 Heute gelesen</h3>${umschalterHTML('lese')}
+    stand = b.pct ? `${b.umfang ? Math.round((b.stand / b.umfang) * 100) : 0} %` : t('ls.seite', {n: b.stand});
+  openSheet2(`<h3>📖 ${t('fab.heute')}</h3>${umschalterHTML('lese')}
   ${
     L.length > 1
-      ? `<label class="f" for="lsb">Buch</label><select id="lsb">${L.map(x => `<option value="${esc(x.id)}"${x === b ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`
+      ? `<label class="f" for="lsb">${t('allg.buch')}</label><select id="lsb">${L.map(x => `<option value="${esc(x.id)}"${x === b ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`
       : `<p><b>${esc(b.title)}</b></p>`
   }
-  <p class="meta" id="lsst">Jetzt bei ${stand}${b.umfang ? ` von ${b.umfang} Seiten` : ''}</p>
-  <div class="seg" id="lsart" role="group" aria-label="Art der Eingabe"><button type="button" class="chip" data-lsart="bis" aria-pressed="${!b.pct}">bis Seite</button><button type="button" class="chip" data-lsart="plus" aria-pressed="false">+ Seiten</button>${pct ? `<button type="button" class="chip" data-lsart="pct" aria-pressed="${!!b.pct}">bis %</button>` : ''}</div>
-  <input type="number" id="lsw" min="0" inputmode="numeric" aria-label="Wert" placeholder="${b.pct ? 'z. B. 42' : 'Seite'}">
-  ${stopp && stopp.id === b.id ? `<p class="box" id="lsstopp">⏱ ${stopp.m} Min. gelesen – bis welche Seite?</p>` : ''}
-  <div class="acts"><button class="btn pri" id="lsok">Eintragen</button><button class="btn" data-close>Abbrechen</button></div>
+  <p class="meta" id="lsst">${t('ls.jetzt', {x: stand})}${b.umfang ? ` ${t('ls.vonSeiten', {n: b.umfang})}` : ''}</p>
+  <div class="seg" id="lsart" role="group" aria-label="${t('ls.art')}"><button type="button" class="chip" data-lsart="bis" aria-pressed="${!b.pct}">${t('ls.bis')}</button><button type="button" class="chip" data-lsart="plus" aria-pressed="false">${t('ls.plus')}</button>${pct ? `<button type="button" class="chip" data-lsart="pct" aria-pressed="${!!b.pct}">${t('ls.bisPct')}</button>` : ''}</div>
+  <input type="number" id="lsw" min="0" inputmode="numeric" aria-label="${t('ls.wert')}" placeholder="${b.pct ? t('ls.zB') : t('e.seite')}">
+  ${stopp && stopp.id === b.id ? `<p class="box" id="lsstopp">⏱ ${t('ls.stopp', {m: stopp.m})}</p>` : ''}
+  <div class="acts"><button class="btn pri" id="lsok">${t('ls.eintragen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>
   ${timerHTML(b.id)}`);
   setTimeout(() => $('#lsw') && $('#lsw').focus(), 60);
 }
@@ -85,20 +86,20 @@ export function leseKnopf() {
 
 export function init() {
   document.addEventListener('click', (e: MouseEvent) => {
-    const t = e.target as HTMLElement;
-    if (t.id === 'fablese') {
-      if (t.id === 'fablese') closeSheet2();
+    const el = e.target as HTMLElement;
+    if (el.id === 'fablese') {
+      if (el.id === 'fablese') closeSheet2();
       leseSheet();
       return;
     }
-    const a = t.closest && (t.closest('[data-lsart]') as HTMLElement | null);
+    const a = el.closest && (el.closest('[data-lsart]') as HTMLElement | null);
     if (a) {
       for (const c of document.querySelectorAll('#lsart [data-lsart]')) c.setAttribute('aria-pressed', String(c === a));
       $('#lsw').placeholder = a.dataset.lsart === 'bis' ? 'Seite' : a.dataset.lsart === 'pct' ? 'z. B. 42' : 'Seiten';
       $('#lsw').focus();
       return;
     }
-    if (t.id === 'lsok') {
+    if (el.id === 'lsok') {
       const id = $('#lsb') ? $('#lsb').value : leseBuecher()[0] && leseBuecher()[0].id,
         w = $('#lsw').value;
       if (w === '' || !id) {
@@ -107,22 +108,22 @@ export function init() {
       }
       closeSheet2();
       const vorher = (find(id) || {stand: 0}).stand;
-      if (!leseEintragen(id, artVon(), +w)) toast('Stand unverändert');
+      if (!leseEintragen(id, artVon(), +w)) toast(t('ls.unveraendert'));
       if (stopp && stopp.id === id) {
         const s = (find(id) || {stand: vorher}).stand - vorher,
           m = stopp.m,
           sph = sitzungEintragen(s, m);
         stopp = null;
-        if (sph) setTimeout(() => toast(`⏱ ${s} Seiten in ${m} Min. – dein Lesetempo: ${sph} Seiten pro Stunde`), 1600);
+        if (sph) setTimeout(() => toast(`⏱ ${t('ls.sitzung', {s, m, n: sph})}`), 1600);
       }
       return;
     }
-    if (t.id === 'ltstart') {
-      starten(t.dataset.lt);
+    if (el.id === 'ltstart') {
+      starten(el.dataset.lt);
       closeSheet2();
       return;
     }
-    if (t.id === 'ltstop' || t.closest('#ltim')) {
+    if (el.id === 'ltstop' || el.closest('#ltim')) {
       const r = anhalten();
       if (r) {
         stopp = {id: r.id, m: Math.max(1, r.m)};

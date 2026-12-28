@@ -19,8 +19,12 @@ const app = [
   ...readdirSync(join(root, 'src'))
     .filter(f => f.endsWith('.ts') && f !== 'neues.ts')
     .map(f => readFileSync(join(root, 'src', f), 'utf8')),
+  /* Sprachdateien: dort stehen jetzt die Oberflächen-Texte */
+  ...readdirSync(join(root, 'src/lang'))
+    .filter(f => f.endsWith('.ts'))
+    .map(f => readFileSync(join(root, 'src/lang', f), 'utf8')),
   /* neues.ts ohne die Eintragstexte (dort stehen auch Überschriften wie „Technische Änderungen“) */
-  src.replace(/\bt:\s*(['`])((?:\\.|(?!\1).)*)\1/g, '')
+  src.replace(/\b(t|en):\s*(['`])((?:\\.|(?!\2).)*)\2/g, '')
 ].join('\n');
 const nurNeues = s => !app.includes(s);
 const dir = join(root, 'tests/e2e');

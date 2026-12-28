@@ -3,6 +3,7 @@
    Sicherung und Drive bleibt also gleich. Regeln, die vorher als einzelne Funktionen verstreut waren,
    sind Methoden. Die alten Funktionen (isWish, heardOf …) rufen diese Methoden auf und funktionieren
    auch für einfache Objekte (z. B. eine Kopie {...b} im Bearbeiten-Fenster). */
+import {locale, t} from './sprache.js';
 /** @returns */
 export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 500) : '');
@@ -72,7 +73,7 @@ export class Hoeren extends Medium {
   menge(x: number) {
     x = Math.max(0, Math.round(x || 0));
     if (x < 60) return x + ' Min.';
-    return (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
+    return (x / 60).toLocaleString(locale(), {maximumFractionDigits: x < 600 ? 1 : 0}) + ' ' + t('e.std');
   }
   /** Länge als „12:30 Std.“ (wie bisher in Listen) @param x */
   laenge(x: number) {
@@ -104,7 +105,7 @@ export class Lesen extends Medium {
   }
   /** Seiten → „240 S.“ @param x */
   menge(x: number) {
-    return Math.max(0, Math.round(x || 0)).toLocaleString('de-DE') + ' S.';
+    return Math.max(0, Math.round(x || 0)).toLocaleString(locale()) + ' ' + t('e.s');
   }
   get proTag() {
     return {min: 5, max: 300, step: 5, std: 30};

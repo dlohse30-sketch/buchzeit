@@ -1,12 +1,28 @@
 /* BuchZeit – neues: „Neu in dieser Version“ nach einem Update und „Was ist neu“ zum Nachlesen.
    Bei jedem Update oben einen Eintrag ergänzen (v = BZ_VERSION). Ohne Punkte (p: []) erscheint kein Fenster.
    intern: true = rein technisch: kein Fenster nach dem Update, nur unter „Was ist neu“ → Technische Änderungen. */
+import {sprache, t} from './sprache.js';
 import {$, DEMO, S, esc} from './grundlagen.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {updCheck} from './geraet.js';
 import {guideGo} from './anleitung.js';
 
 export const NEWS = [
+  {
+    v: '2026.12.28.27',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'BuchZeit gibt es jetzt auch auf Englisch: ⚙ → unter „Mein Profil“ → Deutsch / English. Beim ersten Start nimmt die App die Sprache deines Browsers. Übersetzt sind schon Plan, Statistik, Einstellungen, Buch bearbeiten, Stand, Lesen, Einrichtung und Merkliste – der Rest folgt.',
+        en: 'BuchZeit is now available in English too: ⚙ → below “My profile” → Deutsch / English. On first start the app uses your browser’s language. Plan, stats, settings, editing, progress, reading, setup and wishlist are translated – the rest follows soon.',
+        go: {tab: 'set', el: '#langbox'}
+      },
+      {
+        t: 'Tabellen (⚙ → Ausgeben → Tabelle) kommen in der gewählten Sprache und lassen sich in beiden Sprachen wieder laden.',
+        en: 'Tables (⚙ → Export → table) come in the chosen language and can be loaded again in either language.'
+      }
+    ]
+  },
   {
     v: '2026.12.28.26',
     d: '2026-12-28',
@@ -751,17 +767,19 @@ export function newsHTML(L: any) {
   return L.map(
     (
       n: any
-    ) => `${L.length > 1 ? `<h4 class="nv">Version ${vName(n.v)}</h4>` : `<p class="meta">Version ${vName(n.v)}</p>`}
+    ) => `${L.length > 1 ? `<h4 class="nv">${t('nw.version', {v: vName(n.v)})}</h4>` : `<p class="meta">${t('nw.version', {v: vName(n.v)})}</p>`}
     <ul class="news">${n.p
       .map((x: any) => {
         const k = gi++;
         NEWS_GO[k] = x.go;
-        return `<li><span>${esc(x.t)}</span>${x.go ? ` <button type="button" class="lnk" data-ngo="${k}">Zeigen ›</button>` : ''}</li>`;
+        return `<li><span>${esc(newsText(x))}</span>${x.go ? ` <button type="button" class="lnk" data-ngo="${k}">${t('nw.zeigen')}</button>` : ''}</li>`;
       })
       .join('')}</ul>`
   ).join('');
 }
 export const NEWS_GO: any = [];
+/** Text eines Punkts in der gewählten Sprache (Feld je Sprache, z. B. en; sonst der deutsche Text t) @param x */
+export const newsText = (x: any): string => x[sprache()] ?? x.t;
 /* Anzeige: neue Nummern so, wie sie sind (2026.12.28.1), alte wie früher (23.12.2026-11) */
 export const vName = (v: string) => {
   const m = String(v).match(/^(\d{4})-(\d\d)-(\d\d)-(\d+)$/);
@@ -772,10 +790,10 @@ export const newsUser = (n: any) => n.p.length && !n.intern;
 export function openNews(L: any, title: string, tech: any = []) {
   NEWS_GO.length = 0;
   const T = tech.length
-    ? `<details class="ntech"><summary>Technische Änderungen</summary>${tech.map((n: any) => `<p class="meta"><b>Version ${vName(n.v)}:</b> ${esc(n.p.map((x: any) => x.t).join(' '))}</p>`).join('')}</details>`
+    ? `<details class="ntech"><summary>${t('nw.tech')}</summary>${tech.map((n: any) => `<p class="meta"><b>${t('nw.version', {v: vName(n.v)})}:</b> ${esc(n.p.map(newsText).join(' '))}</p>`).join('')}</details>`
     : '';
   openSheet2(
-    `<h3>${title}</h3>${newsHTML(L)}${T}<div class="acts"><button class="btn pri" data-close>Weiter</button></div>`
+    `<h3>${title}</h3>${newsHTML(L)}${T}<div class="acts"><button class="btn pri" data-close>${t('allg.weiter')}</button></div>`
   );
 }
 /* Nach einem Update einmal zeigen (nicht beim ersten Start, nicht im Probemodus) */
@@ -806,7 +824,7 @@ export const newsTry = (L: any, cur: string) => {
       return;
     }
     seenSet(cur);
-    openNews(L, 'Neu in dieser Version');
+    openNews(L, t('nw.neu'));
   };
   return tryOpen;
 };
@@ -814,13 +832,13 @@ export const newsTry = (L: any, cur: string) => {
 export function init() {
   document.addEventListener('click', e => {
     if (e.target.closest('#updchk')) {
-      toast('Suche nach Updates …');
+      toast(t('nw.suche'));
       updCheck(toast);
       return;
     }
     if (e.target.closest('#newsb')) {
       const L = newsRecent();
-      openNews(L, 'Was ist neu', newsTech());
+      openNews(L, t('nw.wasNeu'), newsTech());
       return;
     }
     const g = e.target.closest('[data-ngo]');

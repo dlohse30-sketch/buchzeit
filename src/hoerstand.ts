@@ -1,3 +1,4 @@
+import {datum, t} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – hoerstand */
 import {umschalterHTML} from './stand.js';
@@ -57,19 +58,19 @@ export function openStand(id?: string) {
     a.length
       ? `<optgroup label="${l}">${a.map((b: Buchartig) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('')}</optgroup>`
       : '';
-  openSheet2(`<h3>Hörstand</h3>${umschalterHTML('hoer')}
-  <label class="f" for="hsb">Buch</label>
-  <select id="hsb" class="sel">${og('Läuft', c.run)}${og('Aktueller Monat', c.now)}${og('Alle offenen Bücher', c.rest)}</select>
+  openSheet2(`<h3>${t('hs.titel')}</h3>${umschalterHTML('hoer')}
+  <label class="f" for="hsb">${t('allg.buch')}</label>
+  <select id="hsb" class="sel">${og(t('st.run'), c.run)}${og(t('hs.aktMonat'), c.now)}${og(t('hs.alleOffen'), c.rest)}</select>
   <div id="hsneu" class="hide box" style="margin-top:10px"></div>
-  <div class="acts"><span class="btn filebtn" id="hsimg">Aus Screenshot lesen<input type="file" id="hsf" accept="image/*" aria-label="Screenshot auswählen"></span></div>
+  <div class="acts"><span class="btn filebtn" id="hsimg">${t('hs.shot')}<input type="file" id="hsf" accept="image/*" aria-label="${t('hs.shotAl')}"></span></div>
   <p class="meta hide" id="hsmsg"></p>
-  <span class="lbl">Eingeben als</span>
-  <div class="seg" id="hsmode"><button type="button" class="chip" data-hm="rem" aria-pressed="true">Restzeit</button><button type="button" class="chip" data-hm="heard" aria-pressed="false">Gehört</button><button type="button" class="chip" data-hm="pct" aria-pressed="false">Prozent</button><button type="button" class="chip hide" data-hm="crem" aria-pressed="false">Rest im Sammelband</button></div>
+  <span class="lbl">${t('hs.als')}</span>
+  <div class="seg" id="hsmode"><button type="button" class="chip" data-hm="rem" aria-pressed="true">${t('hs.rest')}</button><button type="button" class="chip" data-hm="heard" aria-pressed="false">${t('hs.gehoert')}</button><button type="button" class="chip" data-hm="pct" aria-pressed="false">${t('hs.prozent')}</button><button type="button" class="chip hide" data-hm="crem" aria-pressed="false">${t('hs.restSammel')}</button></div>
   <div id="hsin" style="margin-top:10px"></div>
-  <p class="meta" id="hsdl" style="margin:10px 0 0">Gehört: <b id="hsdt">heute</b> · <button type="button" class="lnk" id="hsdch" aria-expanded="false" aria-controls="hsday">ändern</button></p>
-  <div class="seg hide" id="hsday" style="margin-top:6px">${[0, 1, 2].map(i => `<button type="button" class="chip" data-hd="${i}" aria-pressed="${i === 0}">${['Heute', 'Gestern', 'Vorgestern'][i]}</button>`).join('')}<input type="date" id="hsdate" class="sel" style="width:auto;margin:0" max="${today()}" min="${dayKeyAgo(60)}" value="${today()}" aria-label="Anderes Datum"></div>
+  <p class="meta" id="hsdl" style="margin:10px 0 0">${t('hs.gehoertAm')} <b id="hsdt">${t('hs.heute')}</b> · <button type="button" class="lnk" id="hsdch" aria-expanded="false" aria-controls="hsday">${t('f.aendern')}</button></p>
+  <div class="seg hide" id="hsday" style="margin-top:6px">${[0, 1, 2].map(i => `<button type="button" class="chip" data-hd="${i}" aria-pressed="${i === 0}">${t((['hs.Heute', 'hs.Gestern', 'hs.Vorgestern'] as const)[i])}</button>`).join('')}<input type="date" id="hsdate" class="sel" style="width:auto;margin:0" max="${today()}" min="${dayKeyAgo(60)}" value="${today()}" aria-label="${t('hs.anderesDatum')}"></div>
   <p class="big2" id="hsp" style="font-size:20px" aria-live="polite"></p>
-  <div class="acts"><button class="btn pri" id="hssave">Speichern</button><button class="btn" id="hsdone">Fertig – abhaken</button><button class="btn" data-close>Abbrechen</button></div>`);
+  <div class="acts"><button class="btn pri" id="hssave">${t('allg.speichern')}</button><button class="btn" id="hsdone">${t('hs.fertig')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
   if (first) $('#hsb').value = first;
   standInputs();
 }
@@ -81,7 +82,7 @@ export function standInputs(fill?: number) {
     el = $('#hsin');
   if (!el) return;
   if (!b) {
-    el.innerHTML = '<p class="meta">Kein offenes Buch vorhanden.</p>';
+    el.innerHTML = `<p class="meta">${t('hs.keinBuch')}</p>`;
     $('#hsp').textContent = '';
     return;
   }
@@ -108,8 +109,8 @@ export function standInputs(fill?: number) {
     );
   el.innerHTML =
     m === 'pct'
-      ? `<div class="hm"><input type="number" id="hsp1" min="0" max="100" inputmode="numeric" value="${v}" aria-label="Prozent gehört"> %</div>`
-      : `<div class="hm"><input type="number" id="hsh" min="0" inputmode="numeric" value="${Math.floor(v / 60)}" aria-label="Stunden"> Std. <input type="number" id="hsm" min="0" max="59" inputmode="numeric" value="${v % 60}" aria-label="Minuten"> Min.</div>`;
+      ? `<div class="hm"><input type="number" id="hsp1" min="0" max="100" inputmode="numeric" value="${v}" aria-label="${t('hs.prozAl')}"> %</div>`
+      : `<div class="hm"><input type="number" id="hsh" min="0" inputmode="numeric" value="${Math.floor(v / 60)}" aria-label="${t('hs.stunden')}"> ${t('e.std')} <input type="number" id="hsm" min="0" max="59" inputmode="numeric" value="${v % 60}" aria-label="${t('hs.minuten')}"> ${t('e.minP')}</div>`;
   for (const x of document.querySelectorAll('#hsmode [data-hm]'))
     x.setAttribute('aria-pressed', String(x.dataset.hm === m));
   standPrev();
@@ -131,7 +132,7 @@ export function standPrev() {
     p = $('#hsp');
   if (!b || !p) return;
   if (!b.umfang) {
-    p.textContent = 'Länge fehlt – bitte zuerst beim Buch eintragen.';
+    p.textContent = t('hs.laengeFehlt');
     return;
   }
   if (V.stand.mode === 'crem') {
@@ -139,16 +140,16 @@ export function standPrev() {
       w = colWhere(b.cid, v),
       k = colKids(b.cid),
       n = k.filter(x => x.ci < w.b.ci && x.status !== 'done').length;
-    p.textContent = `→ Buch ${w.b.ci} von ${k.length}: „${w.b.title}“, ${w.b.umfang ? Math.round((w.h / w.b.umfang) * 100) : 0} % gehört${n ? ` · ${n} ${n === 1 ? 'Buch wird' : 'Bücher werden'} abgehakt` : ''}`;
+    p.textContent = `→ ${t('hs.sammelPos', {i: w.b.ci, n: k.length, t: w.b.title, p: w.b.umfang ? Math.round((w.h / w.b.umfang) * 100) : 0})}${n ? ` · ${t(n === 1 ? 'hs.abhak1' : 'hs.abhakN', {n})}` : ''}`;
     return;
   }
   const h = standHeard(),
     r = b.umfang - h,
     cur = curK();
-  let x = `→ ${Math.round((h / b.umfang) * 100)} % gehört, noch ${hm(r)} Std.`;
+  let x = `→ ${t('hs.vorschau', {p: Math.round((h / b.umfang) * 100), x: hm(r)})}`;
   if (!V.stand.neu && kOf(b) === cur) {
     const ms = S.books.filter(y => kOf(y) === cur && y.id !== b.id);
-    x += ` · Monatsrest danach: ${fmt((sum(ms, rem) + r) / S.speed)}`;
+    x += ` · ${t('hs.monatsrest', {x: fmt((sum(ms, rem) + r) / S.speed)})}`;
   }
   p.textContent = x;
   const d = $('#hsdone');
@@ -172,8 +173,8 @@ export function standSave(done: boolean) {
     }, '');
     toast(
       r.cur
-        ? `Hörstand gespeichert: ${r.cur.title}${r.n ? ` · ${r.n} abgehakt` : ''}`
-        : `${r.n} ${r.n === 1 ? 'Buch' : 'Bücher'} abgehakt`,
+        ? `${t('hs.gesp', {t: r.cur.title})}${r.n ? ` · ${t('hs.nAbgehakt', {n: r.n})}` : ''}`
+        : t(r.n === 1 ? 'hs.abgehakt1' : 'hs.abgehaktN', {n: r.n}),
       true
     );
     closeSheet2();
@@ -185,9 +186,9 @@ export function standSave(done: boolean) {
       let x = b;
       const dy = okLogDay(V.stand.day) ? V.stand.day : today();
       if (neu) {
-        const t = new Date(),
-          y = t.getFullYear(),
-          m = t.getMonth() + 1;
+        const jetzt = new Date(),
+          y = jetzt.getFullYear(),
+          m = jetzt.getMonth() + 1;
         x = mk({...neu, year: y, month: m, order: endOrder(y, m)});
         S.books.push(x);
       }
@@ -199,7 +200,7 @@ export function standSave(done: boolean) {
         x.done = dy;
       } else x.status = h > 0 ? 'run' : 'open';
     },
-    done ? `„${b.title}“ abgehakt` : `Hörstand gespeichert: ${b.title}`
+    done ? t('m.abgehakt', {t: b.title}) : t('hs.gesp', {t: b.title})
   );
   closeSheet2();
   V.stand = null;
@@ -208,13 +209,13 @@ export async function standShot(file: File) {
   const msg = $('#hsmsg');
   if (!file || !msg) return;
   msg.classList.remove('hide');
-  msg.innerHTML = '<span class="spin"></span>Screenshot wird gelesen … (beim ersten Mal etwas länger)';
+  msg.innerHTML = `<span class="spin"></span>${t('hs.liest')}`;
   let d;
   try {
     d = await ocrStand(file);
   } catch (e) {
     if (!$('#hsmsg')) return;
-    msg.textContent = 'Der Screenshot konnte nicht gelesen werden – bitte Restzeit eintippen.';
+    msg.textContent = t('hs.nichtGelesen');
     return;
   }
   if (!V.stand || !$('#hsmsg')) return;
@@ -223,12 +224,12 @@ export async function standShot(file: File) {
     if (R0 !== null && standBook()) {
       /* Restzeit gelesen, aber kein Buchtitel (neuer Player zeigt nur das Kapitel): für das gewählte Buch übernehmen */
       const sb = standBook();
-      msg.textContent = `Restzeit gelesen: noch ${hm(R0)} Std. Den Buchtitel zeigt der Player nicht – übernommen für „${sb.title}“. Stimmt das Buch nicht, oben auswählen.`;
+      msg.textContent = t('hs.nurRest', {x: hm(R0), t: sb.title});
       V.stand.mode = 'rem';
       standInputs(Math.min(R0, sb.min || R0));
       return;
     }
-    msg.textContent = 'Kein Player erkannt – bitte Restzeit eintippen.';
+    msg.textContent = t('hs.keinPlayer');
     return;
   }
   {
@@ -247,7 +248,7 @@ export async function standShot(file: File) {
       }
       $('#hsb').value = w.b.id;
       $('#hsneu').classList.add('hide');
-      msg.textContent = `Erkannt: Sammelband „${w.b.ct}“${R !== null ? ` – noch ${hm(R)} Std. insgesamt` : ''}`;
+      msg.textContent = `${t('hs.erkSammel', {t: w.b.ct})}${R !== null ? ` – ${t('hs.nochInsg', {x: hm(R)})}` : ''}`;
       V.stand.mode = 'crem';
       standInputs(R !== null ? R : undefined);
       return;
@@ -274,26 +275,24 @@ export async function standShot(file: File) {
         if (isEst(b.note)) b.note = '';
       }, '');
     }
-    msg.textContent = `Erkannt: ${b.title}${R !== null ? ` – noch ${hm(R)} Std.` : ''}`;
+    msg.textContent = `${t('hs.erkannt', {t: b.title})}${R !== null ? ` – ${t('hs.noch', {x: hm(R)})}` : ''}`;
   } else {
-    const t = str(d.title);
+    const ti = str(d.title);
     V.stand.neu = {
-      title: t,
+      title: ti,
       author: str(d.author),
       umfang: L || (R !== null ? R : 0),
       stand: 0,
       status: 'run',
-      note: L ? '' : 'Länge fehlt'
+      note: L ? '' : t('est.fehlt')
     };
     const nb = $('#hsneu');
     nb.classList.remove('hide');
     {
-      const dp = findDup({title: t, author: str(d.author)});
-      nb.textContent = dp
-        ? `${dupText(dp)}. Beim Speichern wird es zusätzlich im aktuellen Monat als „läuft“ angelegt (z. B. zum erneuten Hören).`
-        : `„${t}“ steht noch nicht im Plan. Beim Speichern wird es im aktuellen Monat als „läuft“ angelegt.`;
+      const dp = findDup({title: ti, author: str(d.author)});
+      nb.textContent = dp ? `${dupText(dp)}. ${t('hs.dupNeu')}` : t('hs.neu', {t: ti});
     }
-    msg.textContent = 'Erkannt: ' + t;
+    msg.textContent = t('hs.erkannt', {t: ti});
   }
   V.stand.mode = 'rem';
   const sb = standBook();
@@ -303,18 +302,18 @@ export async function standShot(file: File) {
 /* Gehört am: Tag wählen */
 export const hsDayLabel = (k: string) =>
   k === dayKeyAgo(0)
-    ? 'heute'
+    ? t('hs.heute')
     : k === dayKeyAgo(1)
-      ? 'gestern'
+      ? t('hs.gestern')
       : k === dayKeyAgo(2)
-        ? 'vorgestern'
-        : 'am ' + k.split('-').reverse().join('.');
+        ? t('hs.vorgestern')
+        : t('hs.am', {d: datum(k)});
 export function hsSetDay(k: string) {
   V.stand.day = k;
   const di = $('#hsdate');
   if (di) di.value = k;
-  const t = $('#hsdt');
-  if (t) t.textContent = hsDayLabel(k);
+  const dt = $('#hsdt');
+  if (dt) dt.textContent = hsDayLabel(k);
   for (const x of document.querySelectorAll('#hsday [data-hd]'))
     x.setAttribute('aria-pressed', String(dayKeyAgo(+x.dataset.hd) === k));
 }
@@ -375,7 +374,7 @@ export function init() {
       const d = $('#hsday'),
         open = d.classList.toggle('hide') === false;
       e.target.setAttribute('aria-expanded', open);
-      e.target.textContent = open ? 'fertig' : 'ändern';
+      e.target.textContent = t(open ? 'hs.fertigKlein' : 'f.aendern');
       return;
     }
     const c = e.target.closest('[data-hd]');
@@ -386,7 +385,7 @@ export function init() {
     const k = e.target.value;
     if (!okLogDay(k)) {
       e.target.value = V.stand.day;
-      toast('Nur heute bis 60 Tage zurück');
+      toast(t('hs.nur60'));
       return;
     }
     hsSetDay(k);

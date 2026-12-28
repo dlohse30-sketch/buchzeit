@@ -351,7 +351,8 @@ export const GUIDE = [
       'Cover werden über Google Drive mit abgeglichen. In die Sicherung kommen sie nur mit dem Häkchen „Mit Covern“; eine reine Cover-Datei lädst du über „Sicherung laden“.',
       'Neu anfangen: ⚙ → ganz unten „Zurücksetzen“ (Erfolge, Plan oder alles).',
       'Einstellungen finden: ⚙ ist in Gruppen geordnet (Mein Profil, Abos, Erinnerungen, Meine Daten, Darstellung, Hilfe). Oben das Suchfeld, z. B. „Spotify“, öffnet direkt die passende Stelle.',
-      'Plan, Merkliste oder Wünsche zum Ausdrucken oder für Excel: ⚙ → Ausgeben.'
+      'Plan, Merkliste oder Wünsche zum Ausdrucken oder für Excel: ⚙ → Ausgeben.',
+      'Sprache: ⚙ → unter „Mein Profil“ → Deutsch oder English. Beim ersten Start nimmt die App die Sprache deines Browsers. Tabellen aus „Ausgeben“ lassen sich in beiden Sprachen wieder laden.'
     ]
   }
 ];

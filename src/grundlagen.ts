@@ -1,6 +1,8 @@
 /* BuchZeit – grundlagen */
 import type {Buchartig} from './typen.js';
 import {V} from './zustand.js';
+import {inAllenSprachen, locale, t, zahl} from './sprache.js';
+import type {Schluessel} from './lang/de.js';
 import {Book, WY, WM} from './modell.js';
 import {Bibliothek} from './bibliothek.js';
 import {saveLocal, schedule} from './speichern.js';
@@ -9,39 +11,35 @@ import {colBuyer} from './sammelband.js';
 export const $ = (s: string) => document.querySelector(s);
 export const esc = (s: string) =>
   String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
-export const MN = [
-  'Januar',
-  'Februar',
-  'März',
-  'April',
-  'Mai',
-  'Juni',
-  'Juli',
-  'August',
-  'September',
-  'Oktober',
-  'November',
-  'Dezember'
-];
-export const MS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+export const MN: string[] = [];
+export const MS: string[] = [];
+/* Monatsnamen aus der Sprachdatei (Etappe 20) – beim Sprachwechsel neu gefüllt */
+export function monateFuellen() {
+  MN.splice(0, 12, ...Array.from({length: 12}, (_, i) => t(('m.' + (i + 1)) as Schluessel)));
+  MS.splice(0, 12, ...Array.from({length: 12}, (_, i) => t(('ms.' + (i + 1)) as Schluessel)));
+  try {
+    quellenFuellen();
+  } catch (e) {}
+}
+monateFuellen();
 export const ST = [
-  ['open', 'Offen'],
-  ['run', 'Läuft'],
-  ['pause', 'Pausiert'],
-  ['done', 'Gehört'],
-  ['dnf', 'Abgebrochen']
+  ['open', 'st.open'],
+  ['run', 'st.run'],
+  ['pause', 'st.pause'],
+  ['done', 'st.done'],
+  ['dnf', 'st.dnf']
 ];
 export const FI = [
-  ['all', 'Alle'],
-  ['open', 'Offen'],
-  ['run', 'Läuft'],
-  ['pause', 'Pausiert'],
-  ['done', 'Gehört'],
-  ['owned', 'Vorhanden'],
-  ['aud', 'Audible'],
-  ['spo', 'Spotify'],
-  ['dnf', 'Abgebrochen'],
-  ['chk', 'Prüfen']
+  ['all', 'h.alle'],
+  ['open', 'st.open'],
+  ['run', 'st.run'],
+  ['pause', 'st.pause'],
+  ['done', 'st.done'],
+  ['owned', 'fi.owned'],
+  ['aud', 'fi.aud'],
+  ['spo', 'fi.spo'],
+  ['dnf', 'st.dnf'],
+  ['chk', 'chip.pruefen']
 ];
 /* Probemodus: Beispieldaten unter eigenem Schlüssel, nur für diese Sitzung – der eigene Plan bleibt unberührt */
 export const DEMO = (() => {
@@ -160,6 +158,11 @@ export const SRC_LESEN = [
   ['leih', 'Geliehen', 'LEI'],
   ['oth', 'Andere', 'AND']
 ];
+/* Anzeigenamen der Quellen in der gewählten Sprache (Kürzel bleiben gleich) */
+function quellenFuellen() {
+  for (const q of [...SRC, ...SRC_LESEN]) q[1] = t(('src.' + q[0]) as Schluessel);
+}
+quellenFuellen();
 /** Quellen passend zum Medium des Buchs */
 export const srcListe = (b?: Buchartig) => (b && b.medium === 'lese' ? SRC_LESEN : SRC);
 /** Eintrag der Quelle eines Buchs ([Kürzel, Name, Abkürzung]) */
@@ -192,14 +195,16 @@ export const fmt = (x: number) => {
   x = Math.round(x);
   const h = Math.floor(x / 60),
     m = x % 60;
-  return h ? (m ? `${h} Std. ${m} Min.` : `${h} Std.`) : `${m} Min.`;
+  const S_ = t('e.h'),
+    M_ = t('e.min');
+  return h ? (m ? `${h} ${S_} ${m} ${M_}` : `${h} ${S_}`) : `${m} ${M_}`;
 };
 export const hm = (x: number) => {
   x = Math.round(x);
   return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 };
-export const hrs = (x: number) => (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
-export const spT = () => S.speed.toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 2}) + '×';
+export const hrs = (x: number) => zahl(x / 60, {maximumFractionDigits: x < 600 ? 1 : 0}) + ' ' + t('e.std');
+export const spT = () => S.speed.toLocaleString(locale(), {minimumFractionDigits: 1, maximumFractionDigits: 2}) + '×';
 export const find = (id: string) => S.find(id);
 export const inMonth = (y: number, m: number) =>
   S.books.filter(b => b.year === y && b.month === m).sort((a, b) => a.order - b.order);
@@ -209,7 +214,9 @@ export const endOrder = (y: number, m: number, ex?: string) => {
     .map(b => b.order);
   return (o.length ? Math.max(...o) : 0) + 1000;
 };
-export const isEst = (n?: string) => /geschätzt|Länge fehlt/.test(n || '');
+/** Notiz einer geschätzten oder fehlenden Länge (in jeder Sprache) */
+export const isEst = (n?: string) =>
+  [...inAllenSprachen('est.geschaetzt'), ...inAllenSprachen('est.fehlt')].some(w => (n || '').includes(w));
 export const dayNum = (s: string) => {
   const [y, m, d] = s.split('-').map(Number);
   return Math.round(Date.UTC(y, m - 1, d) / 864e5);
@@ -253,7 +260,7 @@ export function issues(b: Buchartig) {
 }
 export const fdate = (s: string) => {
   const [y, m, d] = s.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('de-DE');
+  return new Date(y, m - 1, d).toLocaleDateString(locale());
 };
 
 /* ---------- Doppelte Bücher erkennen ---------- */
@@ -314,5 +321,5 @@ export const buchWort = (L: Buchartig[], n = L.length) =>
 export const laengeText = (L: Buchartig[]) => {
   const h = L.filter(b => b.medium !== 'lese').reduce((s, b) => s + (b.umfang || 0), 0),
     p = L.filter(b => b.medium === 'lese').reduce((s, b) => s + (b.umfang || 0), 0);
-  return [h ? hrs(h) : '', p ? p.toLocaleString('de-DE') + ' S.' : ''].filter(Boolean).join(' + ') || hrs(0);
+  return [h ? hrs(h) : '', p ? p.toLocaleString(locale()) + ' S.' : ''].filter(Boolean).join(' + ') || hrs(0);
 };

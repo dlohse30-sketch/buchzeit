@@ -97,10 +97,16 @@ const BROWSER = new Set([
   'CSS',
   'confirm'
 ]);
-const files = fs
-  .readdirSync(dir)
-  .filter(f => f.endsWith('.js'))
-  .sort();
+const files = [
+  ...fs.readdirSync(dir).filter(f => f.endsWith('.js')),
+  /* Sprachdateien (Etappe 20) */
+  ...(fs.existsSync(path.join(dir, 'lang'))
+    ? fs
+        .readdirSync(path.join(dir, 'lang'))
+        .filter(f => f.endsWith('.js'))
+        .map(f => 'lang/' + f)
+    : [])
+].sort();
 const exported = {};
 let fail = 0;
 const parsed = {};

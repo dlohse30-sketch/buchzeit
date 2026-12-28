@@ -1,4 +1,6 @@
 /* BuchZeit – einfach: einfacher Modus, geführte Einrichtung, erste Schritte und einmalige Hinweise */
+import type {Schluessel} from './lang/de.js';
+import {t} from './sprache.js';
 import {V} from './zustand.js';
 import {$, DEMO, MN, S, curK, esc, hm, hrs, isWish, mk, persist, serKey, simple, today} from './grundlagen.js';
 import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -37,7 +39,7 @@ export function uiRender() {
   if (hs && !document.body.classList.contains('hasser') && S.ui === 'simple' && !S.hint.ser) {
     S.hint.ser = 1;
     persist();
-    setTimeout(() => toast('Neu: der Reiter „Reihen“ – deine Reihen auf einen Blick'), 400);
+    setTimeout(() => toast(t('ob.neuReihen')), 400);
   }
   document.body.classList.toggle('hasser', hs);
   if (!si) document.body.classList.remove('advon');
@@ -45,16 +47,11 @@ export function uiRender() {
   for (const b of document.querySelectorAll('#uiseg [data-ui]'))
     b.setAttribute('aria-pressed', String(b.dataset.ui === (si ? 'simple' : 'all')));
   const ux = $('#uix');
-  if (ux)
-    ux.textContent =
-      (si
-        ? 'Das Wichtigste: Plan, Merkliste und Statistik. Der Reiter „Reihen“ erscheint von selbst, sobald zwei Bücher einer Reihe im Plan stehen.'
-        : 'Alles sichtbar: Reihen, Erfolge, ausführliche Statistik und alle Felder im Buch.') +
-      (DEMO ? ' Im Probemodus gilt die Wahl nur für das Beispiel.' : '');
+  if (ux) ux.textContent = (si ? t('ob.uixEinfach') : t('ob.uixAlle')) + (DEMO ? ' ' + t('ob.uixProbe') : '');
   const ab = $('#advb');
   if (ab) {
     const on = document.body.classList.contains('advon');
-    ab.textContent = on ? 'Weniger Einstellungen' : 'Weitere Einstellungen';
+    ab.textContent = t(on ? 'adv.weniger' : 'adv.mehr');
     ab.setAttribute('aria-expanded', on);
   }
   renderFirst();
@@ -64,9 +61,9 @@ export function uiRender() {
 /* ---------- Erste Schritte (nur im gewählten einfachen Modus) ---------- */
 export function firstSteps() {
   return [
-    ['book', 'Erstes Buch eintragen', S.books.some(b => !b.reOf)],
-    ['done', 'Ein Buch als gehört abhaken', S.books.some(b => b.status === 'done')],
-    ['save', 'Plan sichern', !!(DRV && DRV.on) || !!S.hint.bk]
+    ['book', t('fs.book'), S.books.some(b => !b.reOf)],
+    ['done', t('fs.done'), S.books.some(b => b.status === 'done')],
+    ['save', t('fs.save'), !!(DRV && DRV.on) || !!S.hint.bk]
   ];
 }
 function renderFirst() {
@@ -79,7 +76,7 @@ function renderFirst() {
     return;
   }
   el.classList.remove('hide');
-  el.innerHTML = `<b>Erste Schritte · ${n} von ${F.length}</b><ul>${F.map(([k, t, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? `<span aria-hidden="true">✓</span> ${t}` : `<button type="button" class="lnk" data-fs="${k}">○ ${t}</button>`}</li>`).join('')}</ul>`;
+  el.innerHTML = `<b>${t('fs.titel', {n, m: F.length})}</b><ul>${F.map(([k, ti, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? `<span aria-hidden="true">✓</span> ${ti}` : `<button type="button" class="lnk" data-fs="${k}">○ ${ti}</button>`}</li>`).join('')}</ul>`;
 }
 
 /* ---------- Einmalige Hinweise ---------- */
@@ -95,15 +92,7 @@ async function maybeHint() {
     V.hintDone = true;
     S.hint.drv = 'done';
     persist();
-    if (
-      await ask(
-        'Plan sichern?',
-        'Mit Google Drive ist dein Plan gesichert und auf Handy, Tablet und PC gleich. Ohne Drive: ⚙ → Sicherung → „Sicherung speichern“.',
-        'Mit Google Drive verbinden',
-        'Später'
-      )
-    )
-      driveOn();
+    if (await ask(t('ob.sichernFrage'), t('ob.sichernText'), t('ob.driveVerbinden'), t('allg.spaeter'))) driveOn();
     return;
   }
   const days = S.uiAt ? Math.round((Date.parse(today()) - Date.parse(S.uiAt)) / 864e5) : 0;
@@ -111,15 +100,7 @@ async function maybeHint() {
     V.hintDone = true;
     S.hint.more = 1;
     persist();
-    if (
-      await ask(
-        'Mehr entdecken?',
-        'BuchZeit kann noch mehr: Erfolge mit Monats-Aufgaben, ausführliche Statistik und alle Felder im Buch (Sprecher, Reihe, Notizen). Zurück geht es jederzeit in ⚙ → Ansicht.',
-        'Alle Funktionen zeigen',
-        'Später'
-      )
-    )
-      setMode('all');
+    if (await ask(t('ob.mehrFrage'), t('ob.mehrText'), t('ob.alleZeigen'), t('allg.spaeter'))) setMode('all');
   }
 }
 
@@ -127,8 +108,8 @@ async function maybeHint() {
 const OBSRC = [
   ['aud', 'Audible'],
   ['spo', 'Spotify'],
-  ['both', 'Beides'],
-  ['oth', 'Andere']
+  ['both', 'h.beides'],
+  ['oth', 'src.oth']
 ];
 function obSteps() {
   const s = ['src', 'day', 'books'];
@@ -212,93 +193,95 @@ function prevHTML() {
     .slice(0, 8)
     .map(
       ([k, e]) =>
-        `<li><span><b>${MN[k % 12]} ${Math.floor(k / 12)}</b><span class="meta">${e.n} ${e.n === 1 ? 'Buch' : 'Bücher'} · ${hrs(e.m)}</span></span></li>`
+        `<li><span><b>${MN[k % 12]} ${Math.floor(k / 12)}</b><span class="meta">${t(e.n === 1 ? 'allg.buch1' : 'allg.buchN', {n: e.n})} · ${hrs(e.m)}</span></span></li>`
     )
     .join('');
   const end = Math.max(...p.res.map((x: any) => x.k), curK());
-  return `<p class="meta">Bei ${hm(S.perDay)} Std. pro Tag verteilt „Umplanen“ deine Bücher so auf die Monate:</p><ul class="chg obprev">${rows}</ul>${g.size > 8 ? `<p class="meta">… und ${g.size - 8} weitere Monate.</p>` : ''}<p>Fertig voraussichtlich im <b>${MN[end % 12]} ${Math.floor(end / 12)}</b>.</p><p class="meta">Später geht das jederzeit wieder mit „Umplanen“ oben.</p>`;
+  return `<p class="meta">${t('ob.prevIntro', {x: hm(S.perDay)})}</p><ul class="chg obprev">${rows}</ul>${g.size > 8 ? `<p class="meta">${t('ob.prevMehr', {n: g.size - 8})}</p>` : ''}<p>${t('ob.prevEnde', {m: MN[end % 12], y: Math.floor(end / 12)})}</p><p class="meta">${t('ob.prevSpaeter')}</p>`;
 }
 function obShow() {
   const o = V.ob,
     L = obSteps(),
     i = Math.max(0, L.indexOf(o.st)),
     nb = planBooks().length + S.books.filter(isWish).length,
-    dots = `<div class="obdots" aria-label="Schritt ${i + 1} von ${L.length}">${L.map((_, j) => `<i class="${j === i ? 'on' : j < i ? 'ok' : ''}"></i>`).join('')}</div>`,
-    back = i ? '<button type="button" class="btn" id="obback">Zurück</button>' : '',
+    dots = `<div class="obdots" aria-label="${t('ob.schritt', {i: i + 1, n: L.length})}">${L.map((_, j) => `<i class="${j === i ? 'on' : j < i ? 'ok' : ''}"></i>`).join('')}</div>`,
+    back = i ? `<button type="button" class="btn" id="obback">${t('allg.zurueck')}</button>` : '',
     nav = (lbl: string, pri = true) =>
       `<div class="acts obnav"><button type="button" class="btn${pri ? ' pri' : ''}" id="obnext">${lbl}</button>${back}</div>`;
   let h = '';
   if (o.st === 'src') {
     const A = o.src === 'aud' || o.src === 'both',
       P = o.src === 'spo' || o.src === 'both';
-    h = `<h3>Willkommen bei BuchZeit</h3>${dots}<p class="tagl">Planen – Dranbleiben – Abhaken</p>
-  <details class="bcd tvd"><summary><span class="bcn">▶ Kurzes Video: Was kann BuchZeit?</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video></details>
-  <p class="meta">Dein eigener, privater Plan: Niemand sonst sieht deine Bücher (<a href="datenschutz.html">Datenschutz</a>). Ein paar kurze Fragen, dann geht es los.</p>
-  <span class="lbl">Hörst du, liest du oder beides?</span>
-  <div class="seg" id="obmed">${[
-    ['hoer', '🎧 Hören'],
-    ['lese', '📖 Lesen'],
-    ['beide', 'Beides']
-  ]
+    h = `<h3>${t('ob.willkommen')}</h3>${dots}<p class="tagl">${t('ob.tagline')}</p>
+  <details class="bcd tvd"><summary><span class="bcn">▶ ${t('ob.video')}</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="${t('ob.videoAl')}"></video></details>
+  <p class="meta">${t('ob.privat')}</p>
+  <span class="lbl">${t('ob.medFrage')}</span>
+  <div class="seg" id="obmed">${(
+    [
+      ['hoer', 'h.hoeren'],
+      ['lese', 'h.lesen'],
+      ['beide', 'h.beides']
+    ] as const
+  )
     .map(
       ([k, l]) =>
-        `<button type="button" class="chip" data-obm="${k}" aria-pressed="${k === (o.med || 'hoer')}">${l}</button>`
+        `<button type="button" class="chip" data-obm="${k}" aria-pressed="${k === (o.med || 'hoer')}">${t(l)}</button>`
     )
     .join('')}</div>
   ${
     o.med === 'lese'
       ? ''
-      : `<span class="lbl">Wo hörst du meistens?</span>
-  <div class="seg" id="obsrc">${OBSRC.map(([k, l]) => `<button type="button" class="chip" data-obs="${k}" aria-pressed="${k === o.src}">${l}</button>`).join('')}</div>`
+      : `<span class="lbl">${t('ob.woHoeren')}</span>
+  <div class="seg" id="obsrc">${OBSRC.map(([k, l]) => `<button type="button" class="chip" data-obs="${k}" aria-pressed="${k === o.src}">${t(l as Schluessel)}</button>`).join('')}</div>`
   }
-  ${o.med !== 'lese' && A ? `<div class="g2"><div><label class="f" for="obcp">Audible-Guthaben pro Monat</label><input type="number" id="obcp" min="0" max="12" inputmode="numeric" value="${o.cp}"></div><div><label class="f" for="obcn">Guthaben gerade übrig</label><input type="number" id="obcn" min="0" max="99" inputmode="numeric" value="${o.cn}"></div></div>` : ''}
-  ${o.med !== 'lese' && P ? `<label class="f" for="obspq">Spotify: Hörbuch-Stunden pro Monat</label><input type="number" id="obspq" min="0" max="200" inputmode="numeric" value="${o.spq}">` : ''}
-  ${nav('Weiter')}
-  <div class="acts"><button type="button" class="btn" data-demo>Mit Beispieldaten ausprobieren</button></div>
-  <p class="meta"><a href="#" id="obdrv">Schon auf einem anderen Gerät? Mit Google Drive verbinden</a> · <a href="#" data-guide>Anleitung</a></p>`;
+  ${o.med !== 'lese' && A ? `<div class="g2"><div><label class="f" for="obcp">${t('ob.audPro')}</label><input type="number" id="obcp" min="0" max="12" inputmode="numeric" value="${o.cp}"></div><div><label class="f" for="obcn">${t('ob.audUebrig')}</label><input type="number" id="obcn" min="0" max="99" inputmode="numeric" value="${o.cn}"></div></div>` : ''}
+  ${o.med !== 'lese' && P ? `<label class="f" for="obspq">${t('ob.spoPro')}</label><input type="number" id="obspq" min="0" max="200" inputmode="numeric" value="${o.spq}">` : ''}
+  ${nav(t('allg.weiter'))}
+  <div class="acts"><button type="button" class="btn" data-demo>${t('ob.demo')}</button></div>
+  <p class="meta"><a href="#" id="obdrv">${t('ob.schonGeraet')}</a> · <a href="#" data-guide>${t('h.anleitung')}</a></p>`;
   } else if (o.st === 'day') {
-    h = `<h3>${o.med === 'lese' ? 'Wie viel liest du?' : o.med === 'beide' ? 'Wie viel hörst und liest du?' : 'Wie viel hörst du?'}</h3>${dots}
+    h = `<h3>${t(o.med === 'lese' ? 'ob.wievielL' : o.med === 'beide' ? 'ob.wievielB' : 'ob.wievielH')}</h3>${dots}
   ${
     o.med === 'lese'
       ? ''
-      : `<label class="f" for="obt">Hören ungefähr pro Tag: <b id="obv">${hm(o.day)} Std.</b></label>
-  <input type="range" id="obt" min="15" max="300" step="15" value="${o.day}" class="rng" aria-label="Hörzeit pro Tag">`
+      : `<label class="f" for="obt">${t('ob.hoerTag')} <b id="obv">${hm(o.day)} ${t('e.std')}</b></label>
+  <input type="range" id="obt" min="15" max="300" step="15" value="${o.day}" class="rng" aria-label="${t('ob.hoerTagAl')}">`
   }
   ${
     o.med === 'hoer' || !o.med
       ? ''
-      : `<label class="f" for="obsp">Lesen ungefähr pro Tag: <b id="obspv">${o.seiten} Seiten</b></label>
-  <input type="range" id="obsp" min="5" max="150" step="5" value="${o.seiten}" class="rng" aria-label="Seiten pro Tag">`
+      : `<label class="f" for="obsp">${t('ob.leseTag')} <b id="obspv">${o.seiten} ${t('e.seiten')}</b></label>
+  <input type="range" id="obsp" min="5" max="150" step="5" value="${o.seiten}" class="rng" aria-label="${t('ob.leseTagAl')}">`
   }
-  <p class="meta">Damit verteilt die App deine Bücher auf die Monate. Nach ein paar Wochen kann sie dein echtes Tempo messen – das stellst du unter „Umplanen“ um.</p>
-  ${nav('Weiter')}`;
+  <p class="meta">${t('ob.tagInfo')}</p>
+  ${nav(t('allg.weiter'))}`;
   } else if (o.st === 'books') {
     const B = S.books.filter(b => !b.reOf).slice(-6);
-    h = `<h3>Deine ersten Bücher</h3>${dots}
-  <p class="meta">Am schnellsten: Screenshots deiner Bibliothek oder Merkliste in Audible bzw. Spotify. Die App liest Titel, Autor und Länge direkt auf deinem Gerät.</p>
-  <div class="acts"><span class="btn filebtn pri" id="obimp">Per Screenshot importieren<input type="file" id="obf" accept="image/*" multiple aria-label="Screenshots auswählen"></span><button type="button" class="btn" id="obadd">Buch eintippen</button></div>
+    h = `<h3>${t('ob.ersteBuecher')}</h3>${dots}
+  <p class="meta">${t('ob.ersteInfo')}</p>
+  <div class="acts"><span class="btn filebtn pri" id="obimp">${t('ob.import')}<input type="file" id="obf" accept="image/*" multiple aria-label="${t('ob.importAl')}"></span><button type="button" class="btn" id="obadd">${t('fab.tippen')}</button></div>
   ${
     o.add
-      ? `<div class="box obform"><label class="f" for="obtt">Titel</label><input type="text" id="obtt" autocomplete="off"><div class="g2"><div><label class="f" for="obta">Autor·in</label><input type="text" id="obta" autocomplete="off"></div><div><label class="f" for="obth">Länge (Std.)</label><input type="number" id="obth" min="0" max="200" step="0.5" inputmode="decimal"></div></div><div class="acts"><button type="button" class="btn pri" id="obtadd">Hinzufügen</button></div></div>`
+      ? `<div class="box obform"><label class="f" for="obtt">${t('f.titel')}</label><input type="text" id="obtt" autocomplete="off"><div class="g2"><div><label class="f" for="obta">${t('f.autor')}</label><input type="text" id="obta" autocomplete="off"></div><div><label class="f" for="obth">${t('csv.h.laenge')}</label><input type="number" id="obth" min="0" max="200" step="0.5" inputmode="decimal"></div></div><div class="acts"><button type="button" class="btn pri" id="obtadd">${t('fab.titel')}</button></div></div>`
       : ''
   }
-  ${nb ? `<p><b>${nb} ${nb === 1 ? 'Buch' : 'Bücher'} im Plan</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 Merkliste' : hrs(b.umfang)}</small></li>`).join('')}</ul>` : ''}
-  ${nav(nb ? 'Weiter' : 'Später', !!nb)}`;
+  ${nb ? `<p><b>${t(nb === 1 ? 'ob.imPlan1' : 'ob.imPlanN', {n: nb})}</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 ' + t('f.merkliste') : hrs(b.umfang)}</small></li>`).join('')}</ul>` : ''}
+  ${nav(t(nb ? 'allg.weiter' : 'allg.spaeter'), !!nb)}`;
   } else if (o.st === 'prev') {
-    h = `<h3>So sieht dein Plan aus</h3>${dots}${prevHTML()}
-  <div class="acts obnav"><button type="button" class="btn pri" id="obplan">Übernehmen</button><button type="button" class="btn" id="obnext">So lassen</button>${back}</div>`;
+    h = `<h3>${t('ob.soPlan')}</h3>${dots}${prevHTML()}
+  <div class="acts obnav"><button type="button" class="btn pri" id="obplan">${t('allg.uebernehmen')}</button><button type="button" class="btn" id="obnext">${t('ob.soLassen')}</button>${back}</div>`;
   } else {
-    h = `<h3>Plan sichern</h3>${dots}
-  <p>Mit <b>Google Drive</b> ist dein Plan gesichert und auf Handy, Tablet und PC gleich. Die App sieht nur ihren eigenen, versteckten Ordner – nichts sonst in deinem Drive.</p>
-  <p class="meta">Gut zu wissen: Google zeigt beim ersten Mal „Google hat diese App nicht überprüft“. Das ist bei kleinen privaten Apps üblich. Tippe dann auf „Erweitert“ und „Weiter zu …“.</p>
-  <div class="acts obnav"><button type="button" class="btn pri" id="obdrvon">Mit Google Drive verbinden</button><button type="button" class="btn" id="oblater">Später</button>${back}</div>
-  <p class="meta">Ohne Drive kannst du jederzeit in ⚙ → Sicherung eine Sicherungsdatei speichern.</p>`;
+    h = `<h3>${t('fs.save')}</h3>${dots}
+  <p>${t('ob.driveText')}</p>
+  <p class="meta">${t('ob.driveHinweis')}</p>
+  <div class="acts obnav"><button type="button" class="btn pri" id="obdrvon">${t('ob.driveVerbinden')}</button><button type="button" class="btn" id="oblater">${t('allg.spaeter')}</button>${back}</div>
+  <p class="meta">${t('ob.ohneDrive')}</p>`;
   }
   openSheet2(`<div class="ob">${h}</div>`);
 }
 function obAddBook() {
-  const t = $('#obtt').value.trim();
-  if (!t) {
+  const ti = $('#obtt').value.trim();
+  if (!ti) {
     $('#obtt').setAttribute('aria-invalid', 'true');
     $('#obtt').focus();
     return;
@@ -307,10 +290,10 @@ function obAddBook() {
     min = Math.round((+String($('#obth').value).replace(',', '.') || 0) * 60),
     k = curK();
   change(
-    () => S.books.push(mk({title: t, author: a, min, year: Math.floor(k / 12), month: (k % 12) + 1, src: S.defSrc})),
+    () => S.books.push(mk({title: ti, author: a, min, year: Math.floor(k / 12), month: (k % 12) + 1, src: S.defSrc})),
     ''
   );
-  toast(`„${t}“ hinzugefügt`);
+  toast(t('m.hinzu', {t: ti}));
   obShow();
   setTimeout(() => $('#obtt') && $('#obtt').focus(), 60);
 }
@@ -322,7 +305,7 @@ function obPlan() {
       x.b.month = (x.k % 12) + 1;
       x.b.order = (i + 1) * 10;
     });
-  }, 'Plan verteilt');
+  }, t('ob.verteilt'));
   obGo(1);
 }
 
@@ -383,11 +366,11 @@ export function init() {
       v = +e.target.value;
     if (id === 'obt') {
       V.ob.day = v;
-      $('#obv').textContent = hm(v) + ' Std.';
+      $('#obv').textContent = hm(v) + ' ' + t('e.std');
     }
     if (id === 'obsp') {
       V.ob.seiten = v;
-      $('#obspv').textContent = v + ' Seiten';
+      $('#obspv').textContent = v + ' ' + t('e.seiten');
     }
     if (id === 'obcp') V.ob.cp = Math.max(0, Math.min(12, Math.round(v) || 0));
     if (id === 'obcn') V.ob.cn = Math.max(0, Math.min(99, Math.round(v) || 0));
@@ -412,7 +395,7 @@ export function init() {
     const u = e.target.closest('[data-ui]');
     if (u) {
       setMode(u.dataset.ui);
-      toast(u.dataset.ui === 'simple' ? 'Einfache Ansicht' : 'Alle Funktionen sichtbar');
+      toast(t(u.dataset.ui === 'simple' ? 'ob.einfach' : 'ob.alleSichtbar'));
       return;
     }
     if (e.target.id === 'advb') {
@@ -426,7 +409,7 @@ export function init() {
     if (!b) return;
     const k = b.dataset.fs;
     if (k === 'book') openSheet(null);
-    else if (k === 'done') toast('Ist ein Buch fertig: im Plan auf den Kreis links neben dem Titel tippen');
+    else if (k === 'done') toast(t('fs.doneTipp'));
     else {
       V.tab = 'set';
       setTab();

@@ -1,4 +1,6 @@
 import {leseKnopf} from './lesetagebuch.js';
+import {datum, locale, t, zahl} from './sprache.js';
+import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – ansichten */
 import {Book} from './modell.js';
@@ -65,7 +67,7 @@ export function colInfo(c: any, step: number) {
     p = c.p / 60,
     pc = p ? ` (${Math.round((c.h / c.p) * 100)} %)` : '';
   const name = step === 1 ? MN[c.k % 12] + ' ' + Math.floor(c.k / 12) : c.lab.replace(/ (\d\d)$/, ' 20$1');
-  return `<b>${name}:</b> ${hm(c.h)} von ${hm(c.p)} Std. gehört${pc}${h > p + 0.05 ? ' – mehr als geplant' : ''} <button class="lnk" data-ym="${c.k}">Im Plan zeigen ›</button>`;
+  return `<b>${name}:</b> ${t('col.info', {a: hm(c.h), b: hm(c.p)})}${pc}${h > p + 0.05 ? t('col.mehr') : ''} <button class="lnk" data-ym="${c.k}">${t('allg.imPlanZeigen')}</button>`;
 }
 
 /** Leihfristen: Hinweis ab 3 Tagen vor der Rückgabe (und überfällig) */
@@ -90,10 +92,10 @@ export function rueckHinweise(): string[] {
     .sort((a, b) => a.n - b.n)
     .map(({b, n}) =>
       n < 0
-        ? `Rückgabe überfällig: „${b.title}“`
+        ? t('rueck.ueber', {t: b.title})
         : n === 0
-          ? `Heute zurückgeben: „${b.title}“`
-          : `Rückgabe in ${n} ${n === 1 ? 'Tag' : 'Tagen'}: „${b.title}“`
+          ? t('rueck.heute', {t: b.title})
+          : t(n === 1 ? 'rueck.in1' : 'rueck.inN', {n, t: b.title})
     );
 }
 /** Menge einer Bücherliste: Stunden (Hören) und Seiten (Lesen) getrennt, z. B. „12 Std. + 340 S.“ */
@@ -108,8 +110,8 @@ export function mixText(L: Buchartig[], f: (b: Buchartig) => number) {
     );
   return p
     ? h || !L.some(b => b.medium !== 'lese')
-      ? (h ? hrs(h) + ' + ' : '') + Math.round(p).toLocaleString('de-DE') + ' S.'
-      : Math.round(p) + ' S.'
+      ? (h ? hrs(h) + ' + ' : '') + Math.round(p).toLocaleString(locale()) + ' ' + t('e.s')
+      : Math.round(p) + ' ' + t('e.s')
     : hrs(h);
 }
 /** „Habe ich das schon?“: kurze Übersicht über alle Treffer (auch fertige, abgebrochene, Merkliste) */
@@ -121,24 +123,24 @@ export function schonHTML(q: string, isbn = '') {
   const T = S.books.filter(b => !b.reOf && (qHit(b, q) || (isbn && b.isbn === isbn)));
   if (!T.length) return '';
   const zeile = (b: Buchartig) => {
-    const w = b.medium === 'lese' ? 'gelesen' : 'gehört',
+    const L = b.medium === 'lese',
       re = S.books.filter(x => x.reOf === b.id && x.status === 'done').length,
       st =
         b.status === 'done'
-          ? `schon ${w}${b.done ? ' am ' + fdate(b.done) : ''}${re ? ` (und ${re}× erneut)` : ''}`
+          ? `${b.done ? t(L ? 'schon.gelesenAm' : 'schon.gehoertAm', {d: fdate(b.done)}) : t(L ? 'schon.gelesen' : 'schon.gehoert')}${re ? ` ${t('schon.erneut', {n: re})}` : ''}`
           : b.status === 'dnf'
-            ? 'abgebrochen'
+            ? t('schon.abgebrochen')
             : isWish(b)
-              ? 'auf der Merkliste'
+              ? t('schon.merkliste')
               : b.status === 'run'
-                ? `läuft gerade (${MN[b.month - 1]} ${b.year})`
-                : `steht im Plan: ${MN[b.month - 1]} ${b.year}`;
+                ? t('schon.laeuft', {m: MN[b.month - 1] + ' ' + b.year})
+                : t('schon.plan', {m: MN[b.month - 1] + ' ' + b.year});
     return `<li><b>${b.medium === 'lese' ? '📖' : '🎧'} ${esc(b.title)}</b>${b.author ? ` <small>${esc(b.author)}</small>` : ''} – ${st}</li>`;
   };
-  return `<div class="box schon"><b>Habe ich das schon?</b><ul class="dl">${T.slice(0, 6).map(zeile).join('')}</ul>${T.length > 6 ? `<p class="meta">und ${T.length - 6} weitere</p>` : ''}</div>`;
+  return `<div class="box schon"><b>${t('schon.titel')}</b><ul class="dl">${T.slice(0, 6).map(zeile).join('')}</ul>${T.length > 6 ? `<p class="meta">${t('schon.weitere', {n: T.length - 6})}</p>` : ''}</div>`;
 }
 export function renderHero() {
-  const t = new Date(),
+  const jetzt = new Date(),
     cur = curK(),
     v = ymi(view.y, view.m);
   let sp = S.speed;
@@ -148,8 +150,8 @@ export function renderHero() {
     /* Hauptzahlen in Stunden für Hörbücher; ein Monat nur mit Büchern zum Lesen zeigt Seiten */
     nurLesen = bsL.length > 0 && bsL.length === alle.length,
     bs = nurLesen ? alle : alle.filter(b => b.medium !== 'lese'),
-    F = nurLesen ? (x: number) => Math.round(x) + ' S.' : (x: number) => fmt(x),
-    Fh = nurLesen ? (x: number) => Math.round(x) + ' S.' : (x: number) => hrs(x);
+    F = nurLesen ? (x: number) => Math.round(x) + ' ' + t('e.s') : (x: number) => fmt(x),
+    Fh = nurLesen ? (x: number) => Math.round(x) + ' ' + t('e.s') : (x: number) => hrs(x);
   if (nurLesen) sp = 1;
   const P = sum(bs, planOf),
     H = sum(bs, heardOf),
@@ -161,27 +163,28 @@ export function renderHero() {
     store.mode === 'loading' && !S.books.length
       ? '…'
       : !bs.length
-        ? 'Nichts geplant'
+        ? t('hero.nichts')
         : R
           ? nurLesen
             ? F(R)
             : fmt(R / sp)
           : nurLesen
-            ? 'Alles gelesen'
-            : 'Alles gehört';
+            ? t('hero.allesGelesen')
+            : t('hero.allesGehoert');
   if (!bs.length) {
     const nx = S.books
       .filter(b => !isWish(b))
       .map(b => kOf(b))
       .filter(k => k > v)
       .sort((a, b) => a - b)[0];
-    sub = 'in diesem Monat';
-    if (nx != null) pace.push(`<button data-go="${nx}">Zu ${MN[nx % 12]} ${Math.floor(nx / 12)}</button>`);
+    sub = t('hero.inMonat');
+    if (nx != null)
+      pace.push(`<button data-go="${nx}">${t('hero.zu', {m: MN[nx % 12] + ' ' + Math.floor(nx / 12)})}</button>`);
   } else {
     const open = bs.filter(b => rem(b) > 0).length;
     sub = R
-      ? `${nurLesen ? 'noch zu lesen' : `noch zu hören${sp !== 1 ? ' bei ' + spT() : ''}`} · ${open} von ${bs.length} Büchern offen`
-      : `${bs.length} von ${bs.length} Büchern abgeschlossen`;
+      ? `${nurLesen ? t('hero.nochLesen') : sp !== 1 ? t('hero.nochHoerenBei', {x: spT()}) : t('hero.nochHoeren')} · ${t('hero.offen', {a: open, n: bs.length})}`
+      : t('hero.fertig', {n: bs.length});
   }
   $('#remsub').textContent = sub;
   $('#tfill').style.width = (P ? Math.min(100, (H / P) * 100) : 0) + '%';
@@ -190,7 +193,7 @@ export function renderHero() {
   const det = [];
   if (bs.length) {
     if (v === cur) {
-      const day = t.getDate(),
+      const day = jetzt.getDate(),
         left = dim - day + 1,
         exp = P * expFrac(cur, day, dim),
         d = H - exp;
@@ -202,14 +205,14 @@ export function renderHero() {
       );
       if (R)
         pace.push(
-          `<span class="pill">${F(R / sp / left)} pro Tag</span><span>${left} ${left === 1 ? 'Tag' : 'Tage'} übrig</span>`
+          `<span class="pill">${F(R / sp / left)} ${t('e.proTag')}</span><span>${t(left === 1 ? 'hero.tagUebrig' : 'hero.tageUebrig', {n: left})}</span>`
         );
       const diff =
         Math.abs(d) < (nurLesen ? 5 : 15)
-          ? 'genau im Plan'
-          : `${F(Math.abs(d) / sp)} ${d < 0 ? 'hinter dem' : 'vor dem'} Plan`;
+          ? t('hero.imPlan')
+          : t(d < 0 ? 'hero.hinter' : 'hero.vor', {x: F(Math.abs(d) / sp)});
       if (back) {
-        pace.push(`<span class="pill warn">Rückstand aus Vormonaten: ${F(back / sp)}</span>`);
+        pace.push(`<span class="pill warn">${t('hero.rueckstand', {x: F(back / sp)})}</span>`);
         if (R) det.push(`<span>${diff}</span>`);
       } else if (R) pace.push(`<span class="pill${d < -15 ? ' warn' : ''}">${diff}</span>`);
       if (!nurLesen)
@@ -219,32 +222,32 @@ export function renderHero() {
           if (R) {
             const gap = R - can;
             det.push(
-              `<span class="tp">Dein Tempo (${hm(pd / sp)} Std./Tag) schafft bis Monatsende ca. ${hrs(can / sp)}${gap > 30 ? ` – es fehlen ca. ${hrs(gap / sp)}` : ' – das reicht'}.</span>`
+              `<span class="tp">${t('hero.tempo', {p: hm(pd / sp), x: hrs(can / sp)})}${gap > 30 ? t('hero.fehlen', {x: hrs(gap / sp)}) : t('hero.reicht')}.</span>`
             );
           }
         } catch (e) {}
-    } else if (v > cur && R) pace.push(`<span class="pill">${F(R / sp / dim)} pro Tag</span>`);
-    else if (v < cur && R) pace.push('<span class="pill warn">Monat vorbei, noch offen</span>');
-    det.push(`<span class="tp">${Fh(H)} von ${Fh(P)} ${nurLesen ? 'gelesen' : 'gehört'}</span>`);
+    } else if (v > cur && R) pace.push(`<span class="pill">${F(R / sp / dim)} ${t('e.proTag')}</span>`);
+    else if (v < cur && R) pace.push(`<span class="pill warn">${t('hero.vorbei')}</span>`);
+    det.push(`<span class="tp">${t(nurLesen ? 'hero.vonGelesen' : 'hero.vonGehoert', {a: Fh(H), b: Fh(P)})}</span>`);
   }
   /* zweite Spur: Bücher zum Lesen neben Hörbüchern */
   if (bsL.length && !nurLesen) {
     const PL = sum(bsL, planOf),
       HL = sum(bsL, heardOf),
       RL = sum(bsL, rem),
-      tageRest = v === cur ? dim - t.getDate() + 1 : v > cur ? dim : 0;
+      tageRest = v === cur ? dim - jetzt.getDate() + 1 : v > cur ? dim : 0;
     det.push(
-      `<span class="tp lspur">📖 Lesen: ${HL} von ${PL} S.${RL ? ` · noch ${RL} S.${tageRest ? ` · ${Math.ceil(RL / tageRest)} S. pro Tag` : ''}` : ' · alles gelesen'}</span>`
+      `<span class="tp lspur">${t('hero.lesen', {a: HL, b: PL})}${RL ? ` · ${t('hero.nochS', {n: RL})}${tageRest ? ` · ${t('hero.sProTag', {n: Math.ceil(RL / tageRest)})}` : ''}` : ` · ${t('hero.allesGelesenK')}`}</span>`
     );
   }
   if (v === cur && S.books.length) {
     try {
-      const y = t.getFullYear(),
+      const y = jetzt.getFullYear(),
         yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + '')),
         ybL = yb.filter(b => b.medium === 'lese'),
         w = weekInfo();
       det.push(
-        `<span class="tp">${y}: ${yb.length} Bücher${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => (b.medium === 'lese' ? 0 : b.umfang)))}${ybL.length ? ` · ${sum(ybL, b => b.umfang).toLocaleString('de-DE')} S. gelesen` : ''}${w.has ? ` · ${w.streak} ${w.streak === 1 ? 'Woche' : 'Wochen'} auf Kurs` : ''}</span>`
+        `<span class="tp">${y}: ${t('hero.jahrBuecher', {n: yb.length})}${yb.filter(b => b.reOf).length ? ` ${t('hero.davonErneut', {n: yb.filter(b => b.reOf).length})}` : ''} · ${hrs(sum(yb, b => (b.medium === 'lese' ? 0 : b.umfang)))}${ybL.length ? ` · ${t('hero.sGelesen', {n: sum(ybL, b => b.umfang).toLocaleString(locale())})}` : ''}${w.has ? ` · ${t(w.streak === 1 ? 'hero.woche' : 'hero.wochen', {n: w.streak})}` : ''}</span>`
       );
     } catch (e) {}
   }
@@ -277,33 +280,39 @@ export function rowHTML(b: Buchartig) {
   const is = issues(b),
     wc = is.lvl === 2 ? 'w2' : 'w1';
   const len = is.noLen
-    ? `<span class="${wc}">Länge fehlt</span>`
+    ? `<span class="${wc}">${t('row.laengeFehlt')}</span>`
     : is.est
       ? `<span class="${wc}">~${Book.prototype.laenge.call(b)}</span>`
       : Book.prototype.laenge.call(b);
   const stand =
     st === 'run'
       ? b.upd
-        ? `<span class="${is.stale ? 'w2' : ''}">Stand vom ${fdate(b.upd).slice(0, 6)}</span>`
-        : '<span class="w2">Stand unbekannt</span>'
+        ? `<span class="${is.stale ? 'w2' : ''}">${t('row.standVom', {d: datum(b.upd, {day: 'numeric', month: 'numeric'})})}</span>`
+        : `<span class="w2">${t('row.standUnbekannt')}</span>`
       : '';
   const L = b.medium === 'lese';
   const meta = [
     L ? '📖' : '',
     esc(b.author),
-    L ? (b.uebers ? 'übersetzt von ' + esc(b.uebers) : '') : b.narrator ? 'gelesen von ' + esc(b.narrator) : '',
+    L
+      ? b.uebers
+        ? t('row.uebersVon', {n: esc(b.uebers)})
+        : ''
+      : b.narrator
+        ? t('row.gelesenVon', {n: esc(b.narrator)})
+        : '',
     len,
     st === 'run'
       ? L
         ? b.pct && b.umfang
           ? `bei ${Math.round((b.stand / b.umfang) * 100)} %`
           : `bei Seite ${b.stand}, noch ${rem(b)} S.`
-        : 'noch ' + hm(rem(b))
+        : t('row.noch', {x: hm(rem(b))})
       : '',
     stand,
-    st === 'run' && fertigAm(b) ? `fertig ca. ${fertigAm(b)}` : '',
-    is.over ? '<span class="w2">überfällig</span>' : '',
-    is.seq !== null ? `<span class="w2">vor Band ${String(is.seq).replace('.', ',')} geplant</span>` : ''
+    st === 'run' && fertigAm(b) ? t('row.fertigCa', {d: fertigAm(b)}) : '',
+    is.over ? `<span class="w2">${t('row.ueberfaellig')}</span>` : '',
+    is.seq !== null ? `<span class="w2">${t('row.vorBand', {n: zahl(is.seq)})}</span>` : ''
   ]
     .filter(Boolean)
     .join(' · ');
@@ -311,37 +320,35 @@ export function rowHTML(b: Buchartig) {
   const sc = srcVon(b);
   const tags =
     (sc
-      ? `<span class="tag src-${sc[0]}"${b.owned ? ` title="vorhanden" aria-label="${sc[1]}, vorhanden"` : ''}>${sc[2]}${b.owned ? ' ✓' : ''}</span>`
+      ? `<span class="tag src-${sc[0]}"${b.owned ? ` title="${t('row.vorhanden')}" aria-label="${sc[1]}, ${t('row.vorhanden')}"` : ''}>${sc[2]}${b.owned ? ' ✓' : ''}</span>`
       : b.owned
-        ? '<span class="tag">✓ vorhanden</span>'
+        ? `<span class="tag">✓ ${t('row.vorhanden')}</span>`
         : '') +
-    (b.round > 1 ? `<span class="tag">${b.round}. Mal</span>` : '') +
-    (ss && ss.total > 1 ? `<span class="tag">Reihe ${ss.done}/${ss.total}</span>` : '') +
-    (QPS.has(b.id)
-      ? '<span class="tag qtag" title="gehört zur Monatsaufgabe „Monatsplan schaffen“">🎯 Aufgabe</span>'
-      : '') +
-    (b.pinned ? '<span class="tag">fest</span>' : '') +
-    (b.gift && !b.owned ? '<span class="tag" title="auf der Wunschliste">🎁</span>' : '') +
-    (b.src === 'spo' && b.spoT === 'album' && !b.owned ? '<span class="tag">Album</span>' : '') +
-    (st === 'run' ? '<span class="tag">läuft</span>' : '') +
-    (st === 'pause' ? '<span class="tag">pausiert</span>' : '') +
-    (st === 'dnf' ? '<span class="tag">abgebrochen</span>' : '') +
+    (b.round > 1 ? `<span class="tag">${t('row.mal', {n: b.round})}</span>` : '') +
+    (ss && ss.total > 1 ? `<span class="tag">${t('row.reihe', {a: ss.done, b: ss.total})}</span>` : '') +
+    (QPS.has(b.id) ? `<span class="tag qtag" title="${t('row.aufgabeTitel')}">🎯 ${t('row.aufgabe')}</span>` : '') +
+    (b.pinned ? `<span class="tag">${t('row.fest')}</span>` : '') +
+    (b.gift && !b.owned ? `<span class="tag" title="${t('row.aufWunschliste')}">🎁</span>` : '') +
+    (b.src === 'spo' && b.spoT === 'album' && !b.owned ? `<span class="tag">${t('row.album')}</span>` : '') +
+    (st === 'run' ? `<span class="tag">${t('row.laeuft')}</span>` : '') +
+    (st === 'pause' ? `<span class="tag">${t('row.pausiert')}</span>` : '') +
+    (st === 'dnf' ? `<span class="tag">${t('row.abgebrochen')}</span>` : '') +
     (b.rating ? '<span class="tag">' + '★'.repeat(b.rating) + '</span>' : '');
-  return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? 'Wieder als offen markieren' : L ? 'Als gelesen abhaken' : 'Als gehört abhaken'}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covOf(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covOf(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : `<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">${L ? '📖' : '🎧'}</span></span>`) : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? '<button class="stb" data-stand>Stand</button>' : ''}</div>`;
+  return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="${t('row.verschieben')}">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? t('row.wiederOffen') : L ? t('row.abhakenL') : t('row.abhakenH')}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covOf(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covOf(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : `<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">${L ? '📖' : '🎧'}</span></span>`) : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? `<button class="stb" data-stand>${t('h.standb')}</button>` : ''}</div>`;
 }
 /** Monat mit beiden Medien: kompakte Zwischenüberschriften „🎧 Hörbücher · 3 · noch 23 Std.“ / „📖 Lesen · 1 · noch 352 S.“ (Etappe 19) */
 export function gruppenHTML(shown: Buchartig[]) {
   const H = shown.filter(b => b.medium !== 'lese'),
     Le = shown.filter(b => b.medium === 'lese');
   if (!H.length || !Le.length) return shown.map(rowHTML).join('');
-  const kopf = (t: string, L: Buchartig[], z: string) =>
-    `<div class="mg">${t} · ${L.length}${z ? ' · ' + z : ''}</div>`;
+  const kopf = (ti: string, L: Buchartig[], z: string) =>
+    `<div class="mg">${ti} · ${L.length}${z ? ' · ' + z : ''}</div>`;
   const rH = sum(H, rem),
     rL = sum(Le, rem);
   return (
-    kopf('🎧 Hörbücher', H, rH ? 'noch ' + hrs(rH) : 'fertig') +
+    kopf(t('mg.hoer'), H, rH ? t('row.noch', {x: hrs(rH)}) : t('mg.fertig')) +
     H.map(rowHTML).join('') +
-    kopf('📖 Lesen', Le, rL ? `noch ${Math.round(rL).toLocaleString('de-DE')} S.` : 'fertig') +
+    kopf(t('mg.lese'), Le, rL ? t('hero.nochS', {n: Math.round(rL).toLocaleString(locale())}) : t('mg.fertig')) +
     Le.map(rowHTML).join('')
   );
 }
@@ -350,8 +357,8 @@ export function renderList() {
   if (!S.books.some(b => !isWish(b))) {
     const busy = store.mode === 'loading';
     el.innerHTML = busy
-      ? `<div class="empty"><h2>Wird geladen …</h2><p>Dein gespeicherter Stand wird abgerufen.</p></div>`
-      : `<div class="empty"><h2>Deine BuchZeit</h2><p class="tagl">Planen – Dranbleiben – Abhaken</p><p>Hier planst du deine Hörbücher nach Monaten, hakst sie ab und siehst, wie viel du noch hören musst. Dein Plan ist privat – niemand sonst sieht ihn.</p><div class="acts"><button class="btn pri" id="obopen">Jetzt einrichten</button></div></div>`;
+      ? `<div class="empty"><h2>${t('leer.laden')}</h2><p>${t('leer.ladenText')}</p></div>`
+      : `<div class="empty"><h2>${t('leer.titel')}</h2><p class="tagl">${t('h.planen_dranbleiben_abhaken')}</p><p>${t('leer.text')}</p><div class="acts"><button class="btn pri" id="obopen">${t('leer.los')}</button></div></div>`;
     return;
   }
   const cur = curK();
@@ -361,7 +368,7 @@ export function renderList() {
   {
     const n = S.books.filter(b => !isWish(b) && issues(b).lvl > 0).length,
       c = document.querySelector('#chips [data-f="chk"]');
-    if (c) c.textContent = n ? `Prüfen ${n}` : 'Prüfen';
+    if (c) c.textContent = n ? `${t('chip.pruefen')} ${n}` : t('chip.pruefen');
   }
   const filt = V.filter !== 'all' || !!V.query.trim();
   let h = '';
@@ -369,7 +376,7 @@ export function renderList() {
     const q = V.query.trim().toLowerCase(),
       nw = q ? wishList().filter(b => qHit(b, q)).length : 0;
     if (nw)
-      h += `<button class="add qwish" id="qwish">${nw} ${nw === 1 ? 'Treffer' : 'Treffer'} auf der Merkliste ›</button>`;
+      h += `<button class="add qwish" id="qwish">${t(nw === 1 ? 'liste.treffer1' : 'liste.trefferN', {n: nw})}</button>`;
     h += schonHTML(q);
   }
   const from = filt || V.showPast || first >= cur ? first : cur;
@@ -398,38 +405,41 @@ export function renderList() {
           shown = mb.filter(match);
         if (filt && !shown.length) continue;
         const R = sum(mb, rem);
-        h += `<div class="m${k === cur ? ' now' : ''}" id="m-${my}-${mm}"><div class="mh"><b>${MN[mm - 1]}${k === cur ? '<span class="tag">aktuell</span>' : ''}</b><span>${
+        h += `<div class="m${k === cur ? ' now' : ''}" id="m-${my}-${mm}"><div class="mh"><b>${MN[mm - 1]}${k === cur ? `<span class="tag">${t('liste.aktuell')}</span>` : ''}</b><span>${
           mb.length
             ? mixText(mb, planOf) +
-              ' geplant · ' +
+              ' ' +
+              t('liste.geplant') +
+              ' · ' +
               (R
                 ? mixText(mb, rem) +
-                  ' offen' +
+                  ' ' +
+                  t('liste.offen') +
                   (S.speed !== 1 && mb.some(b => b.medium !== 'lese' && rem(b))
                     ? ` (${hrs(
                         sum(
                           mb.filter(b => b.medium !== 'lese'),
                           rem
                         ) / S.speed
-                      )} real)`
+                      )} ${t('liste.real')})`
                     : '')
-                : 'fertig')
-            : 'noch leer'
-        }</span></div>${monthBadges(k)}${gruppenHTML(shown)}${filt ? '' : `<button class="add" data-ym="${my}-${mm}">+ Buch im ${MN[mm - 1]}</button>`}</div>`;
+                : t('mg.fertig'))
+            : t('liste.leer')
+        }</span></div>${monthBadges(k)}${gruppenHTML(shown)}${filt ? '' : `<button class="add" data-ym="${my}-${mm}">${t('liste.buchIm', {m: MN[mm - 1]})}</button>`}</div>`;
       }
     h += '</div>';
   }
-  el.innerHTML = h || '<p class="meta" style="padding:20px 0">Keine Treffer.</p>';
+  el.innerHTML = h || `<p class="meta" style="padding:20px 0">${t('liste.keine')}</p>`;
 }
 
 /* ---------- Statistik ---------- */
 export let sp: any;
 export const MODES = [
-  ['month', 'Monat'],
-  ['quarter', 'Quartal'],
-  ['year', 'Jahr'],
-  ['all', 'Gesamt'],
-  ['custom', 'Zeitraum']
+  ['month', 'stat.monat'],
+  ['quarter', 'stat.quartal'],
+  ['year', 'stat.jahr'],
+  ['all', 'stat.gesamt'],
+  ['custom', 'stat.zeitraum']
 ];
 export const ymStr = (k: number) => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
 export const ymParse = (s: any) => {
@@ -472,7 +482,7 @@ export function cmpHTML(B: Book[] | Buchartig[], Bp: Book[] | Buchartig[], pa: n
     };
   const H = (v: number) => Math.round(v / 60) + ' Std.',
     N = (v: any) => String(v),
-    R = (v: number) => v.toLocaleString('de-DE', {maximumFractionDigits: 1});
+    R = (v: number) => v.toLocaleString(locale(), {maximumFractionDigits: 1});
   return `<div class="cmp"><div class="cmh"><span></span><b>jetzt</b><b>${pa === pb ? mShort(pa) : mShort(pa) + '–' + mShort(pb)}</b><b>Diff.</b></div>
   <div><span>Gehört</span><b>${H(c.h)}</b><b>${H(p.h)}</b>${dl(c.h, p.h, H)}</div>
   <div><span>Geplant</span><b>${H(c.p)}</b><b>${H(p.p)}</b>${dl(c.p, p.p, H)}</div>
@@ -489,11 +499,14 @@ export function statMedium(): 'hoer' | 'lese' | 'beide' {
 function medStatHTML(sm: string) {
   if (!S.books.some(b => b.medium === 'lese')) return '';
   return `<div class="seg" id="smed" role="group" aria-label="Medium">${[
-    ['hoer', '🎧 Hören'],
-    ['lese', '📖 Lesen'],
-    ['beide', 'Beides']
+    ['hoer', 'h.hoeren'],
+    ['lese', 'h.lesen'],
+    ['beide', 'h.beides']
   ]
-    .map(([k, l]) => `<button type="button" class="chip" data-smed="${k}" aria-pressed="${k === sm}">${l}</button>`)
+    .map(
+      ([k, l]) =>
+        `<button type="button" class="chip" data-smed="${k}" aria-pressed="${k === sm}">${t(l as Schluessel)}</button>`
+    )
     .join('')}</div>`;
 }
 /** Kacheln für „Beides“: Bücher zusammen, Stunden und Seiten getrennt, Format */
@@ -505,7 +518,7 @@ export function beideHTML(BA: Buchartig[]) {
   return `<div class="kp">
     <div><b>${fertig.length} / ${BA.length}</b><span>Bücher fertig (gehört und gelesen)</span></div>
     <div><b>${Math.round(sum(H, heardOf) / 60)} Std.</b><span>gehört von ${Math.round(sum(H, planOf) / 60)} Std.</span></div>
-    <div><b>${sum(Le, heardOf).toLocaleString('de-DE')} S.</b><span>gelesen von ${sum(Le, planOf).toLocaleString('de-DE')} S.</span></div>
+    <div><b>${sum(Le, heardOf).toLocaleString(locale())} S.</b><span>gelesen von ${sum(Le, planOf).toLocaleString(locale())} S.</span></div>
     <div><b>${fmtZ.druck} · ${fmtZ.ebook} · ${fmtZ.hoer}</b><span>fertig: gedruckt · E-Book · Hörbuch</span></div></div>`;
 }
 /** fertige Bücher nach Format */
@@ -519,38 +532,38 @@ export function formatZahlen(fertig: Buchartig[]) {
 export function renderStats() {
   const el = $('#vstats');
   if (!S.books.some(b => !isWish(b))) {
-    el.innerHTML = '<p class="meta" style="padding:24px 0">Noch keine Bücher im Plan.</p>';
+    el.innerHTML = `<p class="meta" style="padding:24px 0">${t('stat.keine')}</p>`;
     return;
   }
   const tabs = [
-    ['ov', 'Überblick'],
-    ['ver', 'Verlauf'],
-    ['vt', 'Verteilung'],
-    ['hl', 'Highlights']
+    ['ov', t('stat.ov')],
+    ['ver', t('stat.ver')],
+    ['vt', t('stat.vt')],
+    ['hl', t('stat.hl')]
   ];
   const few = simple() && !V.statAll;
   if (few && !['ov', 'hl'].includes(statSub)) statSub = 'ov';
   const tabHTML = `<div class="asub" role="tablist">${tabs
     .filter(([k]) => !few || k === 'ov' || k === 'hl')
     .map(
-      ([k, t]) =>
-        `<button role="tab" aria-selected="${statSub === k}" class="${statSub === k ? 'on' : ''}" data-ssub="${k}">${t}</button>`
+      ([k, ti]) =>
+        `<button role="tab" aria-selected="${statSub === k}" class="${statSub === k ? 'on' : ''}" data-ssub="${k}">${ti}</button>`
     )
-    .join('')}${few ? '<button type="button" class="lnk smore" data-sall>Mehr Auswertungen</button>' : ''}</div>`;
+    .join('')}${few ? `<button type="button" class="lnk smore" data-sall>${t('stat.mehr')}</button>` : ''}</div>`;
   if (statSub === 'hl') {
     el.innerHTML = tabHTML + hlHTML();
     return;
   }
   const [a, b, label] = range(),
     m = sp.mode;
-  let ctl = `<div class="chips" id="smode">${MODES.map(([k, l]) => `<button class="chip" data-sm="${k}" aria-pressed="${k === m}">${l}</button>`).join('')}</div>`;
+  let ctl = `<div class="chips" id="smode">${MODES.map(([k, l]) => `<button class="chip" data-sm="${k}" aria-pressed="${k === m}">${t(l as Schluessel)}</button>`).join('')}</div>`;
   if (m === 'month' || m === 'quarter' || m === 'year')
-    ctl += `<div class="snav"><button class="ib2" data-step="-1" aria-label="Zurück">‹</button><b>${esc(label)}</b><button class="ib2" data-step="1" aria-label="Weiter">›</button></div>`;
+    ctl += `<div class="snav"><button class="ib2" data-step="-1" aria-label="${t('allg.zurueck')}">‹</button><b>${esc(label)}</b><button class="ib2" data-step="1" aria-label="${t('allg.weiter')}">›</button></div>`;
   else if (m === 'custom')
-    ctl += `<div class="g2 snav2"><label>Von<input type="month" id="sfrom" value="${ymStr(a)}"></label><label>Bis<input type="month" id="sto" value="${ymStr(b)}"></label></div>`;
+    ctl += `<div class="g2 snav2"><label>${t('stat.von')}<input type="month" id="sfrom" value="${ymStr(a)}"></label><label>${t('stat.bis')}<input type="month" id="sto" value="${ymStr(b)}"></label></div>`;
   else ctl += `<div class="snav"><b>${esc(label)}</b></div>`;
   if (m !== 'all')
-    ctl += `<label class="chk"><input type="checkbox" id="scmp"${sp.cmp ? ' checked' : ''}> Mit vorherigem Zeitraum vergleichen</label>`;
+    ctl += `<label class="chk"><input type="checkbox" id="scmp"${sp.cmp ? ' checked' : ''}> ${t('stat.vergleich')}</label>`;
   /* Medium (Etappe 14b): Hören, Lesen oder beides – Minuten und Seiten werden nie zusammengezählt */
   const SM = statMedium(),
     L = SM === 'lese',
@@ -562,8 +575,9 @@ export function renderStats() {
     BA = S.books.filter(imZeitraum),
     /* „Beides“: Kacheln über alle Bücher, Diagramme und Listen über die Hörbücher */
     B = BA.filter(passt),
-    Z = (x: number) => (L ? `${Math.round(x).toLocaleString('de-DE')} S.` : `${Math.round(x / 60)} Std.`),
-    ZF = (x: number) => (L ? `${Math.round(x).toLocaleString('de-DE')} Seiten` : fmt(x)),
+    Z = (x: number) =>
+      L ? `${Math.round(x).toLocaleString(locale())} ${t('e.s')}` : `${Math.round(x / 60)} ${t('e.std')}`,
+    ZF = (x: number) => (L ? `${Math.round(x).toLocaleString(locale())} ${t('e.seiten')}` : fmt(x)),
     spd = L ? 1 : S.speed;
   ctl = medStatHTML(SM) + ctl;
   const pa = a - (b - a + 1),
@@ -576,7 +590,7 @@ export function renderStats() {
           })
         : null;
   if (!B.length && !(SM === 'beide' && BA.length)) {
-    el.innerHTML = ctl + tabHTML + '<p class="meta" style="padding:20px 0">Keine Bücher in diesem Zeitraum.</p>';
+    el.innerHTML = ctl + tabHTML + `<p class="meta" style="padding:20px 0">${t('stat.keineZeitraum')}</p>`;
     return;
   }
   const P = sum(B, planOf),
@@ -588,24 +602,25 @@ export function renderStats() {
     avg = rated.length ? sum(rated, x => x.rating) / rated.length : 0;
   const start = new Date(Math.floor(a / 12), a % 12, 1),
     end = new Date(Math.floor(b / 12), (b % 12) + 1, 0),
-    t = new Date();
-  const td = new Date(t.getFullYear(), t.getMonth(), t.getDate()),
+    jetzt = new Date();
+  const td = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate()),
     day = 864e5;
   let fc;
-  if (!R) fc = `In diesem Zeitraum ist alles ${L ? 'gelesen' : 'gehört'}.`;
+  if (!R) fc = t(L ? 'fc.allesL' : 'fc.allesH');
   else if (td < start) {
     const days = Math.round((+end - +start) / day) + 1;
-    fc = `Der Zeitraum beginnt am ${start.toLocaleDateString('de-DE')}. Dafür brauchst du im Schnitt ${ZF(P / spd / days)} pro Tag.`;
-  } else if (td > end) fc = `Der Zeitraum ist vorbei. Offen geblieben sind ${ZF(R / spd)}.`;
+    fc = t('fc.beginnt', {d: start.toLocaleDateString(locale()), x: ZF(P / spd / days)});
+  } else if (td > end) fc = t('fc.vorbei', {x: ZF(R / spd)});
   else {
     const gone = Math.round((+td - +start) / day) + 1,
       left = Math.round((+end - +td) / day) + 1,
       pace = H / gone,
       need = R / spd / left;
-    let x = `Bis zum ${end.toLocaleDateString('de-DE')} brauchst du noch ${ZF(need)} pro Tag.`;
+    let x = t('fc.bis', {d: end.toLocaleDateString(locale()), x: ZF(need)});
     if (pace > 0) {
       const fin = new Date(td.getTime() + (R / pace) * day);
-      x += ` Bei deinem bisherigen Tempo von ${ZF(pace / spd)} pro Tag wärst du am ${fin.toLocaleDateString('de-DE')} fertig, ${fin <= end ? 'also rechtzeitig' : 'also zu spät'}.`;
+      x +=
+        ' ' + t(fin <= end ? 'fc.tempoOk' : 'fc.tempoSpaet', {x: ZF(pace / spd), d: fin.toLocaleDateString(locale())});
     }
     fc = x;
   }
@@ -613,18 +628,18 @@ export function renderStats() {
   let rows = '',
     rt;
   if (span === 1) {
-    rt = 'Bücher';
+    rt = t('stat.buecher');
     rows = B.slice()
       .sort((x, y) => x.order - y.order)
       .map(x => {
         const h = heardOf(x),
           p = x.umfang || 1;
-        return `<button class="br wide" data-bid="${esc(x.id)}"><span>${esc(x.title)}</span><span class="t"><i style="width:${Math.min(100, (h / p) * 100)}%"></i></span><em>${L ? `${h} / ${x.umfang} S.` : `${hm(h)} / ${hm(x.umfang)}`}</em></button>`;
+        return `<button class="br wide" data-bid="${esc(x.id)}"><span>${esc(x.title)}</span><span class="t"><i style="width:${Math.min(100, (h / p) * 100)}%"></i></span><em>${L ? `${h} / ${x.umfang} ${t('e.s')}` : `${hm(h)} / ${hm(x.umfang)}`}</em></button>`;
       })
       .join('');
   } else {
     const step = span <= 24 ? 1 : 3;
-    rt = step === 1 ? 'Monate' : 'Quartale';
+    rt = t(step === 1 ? 'stat.monate' : 'stat.quartale');
     const cols = [];
     for (let k = a - (step === 3 ? a % 3 : 0); k <= b; k += step) {
       const qb = B.filter(x => {
@@ -646,11 +661,11 @@ export function renderStats() {
     }
     const mx = Math.max(1, ...cols.map(c => Math.max(c.p, c.h)));
     const sel = cols.find(c => c.k === colSel);
-    rows = `<div class="cols" style="--n:${cols.length}">${cols.map(c => `<button class="col${c.k === colSel ? ' on' : ''}" data-colk="${c.k}" aria-pressed="${c.k === colSel}" aria-label="${c.lab}: ${Z(c.h)} von ${Z(c.p)}"><em>${L ? Math.round(c.h) : Math.round(c.h / 60)}</em><span class="cb"><i class="cp" style="height:${(c.p / mx) * 100}%"></i><i class="ch" style="height:${(c.h / mx) * 100}%"></i></span><small>${c.lab}</small></button>`).join('')}</div><p class="colsel" aria-live="polite">${sel ? colInfo(sel, step) : 'Säule antippen zeigt die genauen Werte.'}</p><p class="meta">Säule hell: geplant · dunkel: ${L ? 'gelesen (Seiten)' : 'gehört (Std.)'}</p>`;
+    rows = `<div class="cols" style="--n:${cols.length}">${cols.map(c => `<button class="col${c.k === colSel ? ' on' : ''}" data-colk="${c.k}" aria-pressed="${c.k === colSel}" aria-label="${c.lab}: ${t('stat.von2', {a: Z(c.h), b: Z(c.p)})}"><em>${L ? Math.round(c.h) : Math.round(c.h / 60)}</em><span class="cb"><i class="cp" style="height:${(c.p / mx) * 100}%"></i><i class="ch" style="height:${(c.h / mx) * 100}%"></i></span><small>${c.lab}</small></button>`).join('')}</div><p class="colsel" aria-live="polite">${sel ? colInfo(sel, step) : t('stat.saeule')}</p><p class="meta">${t(L ? 'stat.legendeL' : 'stat.legendeH')}</p>`;
   }
   const au: Record<string, any> = {};
   for (const x of B) {
-    const n = (x.author || 'Unbekannt').replace(/\s+/g, ' ');
+    const n = (x.author || t('stat.unbekannt')).replace(/\s+/g, ' ');
     au[n] = (au[n] || 0) + planOf(x);
   }
   const top = Object.entries(au)
@@ -663,7 +678,7 @@ export function renderStats() {
     .slice(0, 20);
   const lim = (h: string, html: string) => {
     const n = (html.match(/class="br/g) || []).length;
-    return `${h}<div class="lim${n > 3 ? '' : ' all'}">${html}</div>${n > 3 ? `<button class="lnk limb">Alle ${n} anzeigen</button>` : ''}`;
+    return `${h}<div class="lim${n > 3 ? '' : ' all'}">${html}</div>${n > 3 ? `<button class="lnk limb">${t('stat.alleN', {n})}</button>` : ''}`;
   };
   const nh = narHTML(B),
     ni = nh.indexOf('</h2>') + 5,
@@ -674,40 +689,46 @@ export function renderStats() {
     body = beideHTML(BA) + ausgabenHTML(a, b, SM) + `<div class="fc">${esc(fc)}</div>${heatHTML()}`;
   else if (statSub === 'ov')
     body = `<div class="kp">
-    <div><b>${Z(H)}</b><span>${L ? 'gelesen' : 'gehört'} von ${Z(P)} (${P ? Math.round((H / P) * 100) : 0} %)</span></div>
-    <div><b>${done.length} / ${B.length}</b><span>Bücher fertig${done.filter(x => x.reOf).length ? ` (davon ${done.filter(x => x.reOf).length} erneut)` : ''}${dnf ? `, ${dnf} abgebrochen` : ''}</span></div>
-    <div><b>${Z(R / spd)}</b><span>${L ? 'noch zu lesen' : `noch zu hören${S.speed !== 1 ? ' bei ' + spT() : ''}`}</span></div>
-    <div><b>${avg ? avg.toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' ★' : '–'}</b><span>Ø Bewertung${rated.length ? ` aus ${rated.length}` : ''}</span></div></div>
+    <div><b>${Z(H)}</b><span>${t(L ? 'kp.gelesenVon' : 'kp.gehoertVon', {x: Z(P), p: P ? Math.round((H / P) * 100) : 0})}</span></div>
+    <div><b>${done.length} / ${B.length}</b><span>${t('kp.fertig')}${done.filter(x => x.reOf).length ? ` ${t('hero.davonErneut', {n: done.filter(x => x.reOf).length})}` : ''}${dnf ? `, ${t('kp.abgebrochen', {n: dnf})}` : ''}</span></div>
+    <div><b>${Z(R / spd)}</b><span>${L ? t('hero.nochLesen') : S.speed !== 1 ? t('hero.nochHoerenBei', {x: spT()}) : t('hero.nochHoeren')}</span></div>
+    <div><b>${avg ? avg.toLocaleString(locale(), {maximumFractionDigits: 1}) + ' ★' : '–'}</b><span>${t('kp.bewertung')}${rated.length ? ` ${t('kp.aus', {n: rated.length})}` : ''}</span></div></div>
     ${ausgabenHTML(a, b, SM)}
     ${Bp ? cmpHTML(B, Bp, pa, pb) : ''}
     <div class="fc">${esc(fc)}</div>
-    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">Monatsrückblick ansehen</button><button class="btn" data-mcard="${a}">Als Bild</button></div>` : ''}
-    ${m === 'year' ? `<div class="acts"><button class="btn" data-ycard="${Math.floor(a / 12)}">Jahresrückblick als Bild</button></div>` : ''}
+    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button><button class="btn" data-mcard="${a}">${t('allg.alsBild')}</button></div>` : ''}
+    ${m === 'year' ? `<div class="acts"><button class="btn" data-ycard="${Math.floor(a / 12)}">${t('stat.jahrBild')}</button></div>` : ''}
     ${heatHTML()}`;
   else if (statSub === 'ver')
     body = `<h2>${rt}</h2>${rows}
     ${tempoHTML()}
     ${achHTML()}
-    <details class="bcd"><summary><span class="bcn">Fertig ${L ? 'gelesen' : 'gehört'}</span><span class="meta">${done.length} ${done.length === 1 ? 'Buch' : 'Bücher'}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + '★'.repeat(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : '<p class="meta">In diesem Zeitraum noch nichts abgehakt.</p>'}</details>`;
+    <details class="bcd"><summary><span class="bcn">${t(L ? 'stat.fertigL' : 'stat.fertigH')}</span><span class="meta">${t(done.length === 1 ? 'allg.buch1' : 'allg.buchN', {n: done.length})}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + '★'.repeat(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : `<p class="meta">${t('stat.nichts')}</p>`}</details>`;
   else
-    body = `${wdHTML(a, b)}${lim(`<h2>Genres${Bp ? ' <small class="meta">(vorher)</small>' : ''}</h2>`, genreBars(B, Bp))}
+    body = `${wdHTML(a, b)}${lim(`<h2>${t('h.st_genres')}${Bp ? ` <small class="meta">${t('stat.vorher')}</small>` : ''}</h2>`, genreBars(B, Bp))}
     ${lim(
-      `<h2>Quellen${Bp ? ' <small class="meta">(vorher)</small>' : ''}</h2>`,
+      `<h2>${t('stat.quellen')}${Bp ? ` <small class="meta">${t('stat.vorher')}</small>` : ''}</h2>`,
       keyBars(
         B,
         Bp,
-        (x: any) => srcName(x.src) || 'Ohne Quelle',
+        (x: any) => srcName(x.src) || t('stat.ohneQuelle'),
         (n: string) => {
           const s = SRC.find(x => x[1] === n);
           return s && (s[0] === 'aud' || s[0] === 'spo') ? `data-src="${s[0]}"` : '';
         }
       )
     )}
-    ${lim(`<h2>${L ? 'Meistgelesene' : 'Meistgehörte'} Autorinnen und Autoren</h2>`, top.map(([n, v]) => `<${n === 'Unbekannt' ? 'div' : 'button'} class="br wide"${n === 'Unbekannt' ? '' : ` data-q="${esc(n)}"`}><span>${esc(n)}</span><span class="t"><i style="width:${(v / mx) * 100}%"></i></span><em>${Math.round(v / 60)} Std.</em></${n === 'Unbekannt' ? 'div' : 'button'}>`).join(''))}
+    ${lim(`<h2>${t(L ? 'stat.autorenL' : 'stat.autorenH')}</h2>`, top.map(([n, v]) => `<${n === t('stat.unbekannt') ? 'div' : 'button'} class="br wide"${n === t('stat.unbekannt') ? '' : ` data-q="${esc(n)}"`}><span>${esc(n)}</span><span class="t"><i style="width:${(v / mx) * 100}%"></i></span><em>${Math.round(v / 60)} ${t('e.std')}</em></${n === t('stat.unbekannt') ? 'div' : 'button'}>`).join(''))}
     ${narS}`;
   el.innerHTML = ctl + tabHTML + body;
 }
 
+/* Filter-Chips über dem Plan (bei Sprachwechsel neu) */
+export function chipsZeigen() {
+  $('#chips').innerHTML = FI.map(
+    ([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === V.filter}">${t(l as Schluessel)}</button>`
+  ).join('');
+}
 /* ---------- Einstellungen ---------- */
 export function renderSet() {
   if ($('#pcov')) $('#pcov').checked = S.pcov !== false;
@@ -727,33 +748,29 @@ export function renderSet() {
   } catch (e) {}
   $('#spd').value = S.speed;
   $('#spdv').textContent = spT();
-  const m = [
-    'Gespeichert auf diesem Gerät',
-    'Deine Daten bleiben in diesem Browser. Speichere ab und zu eine Sicherung – oder verbinde Google Drive, dann sind sie zusätzlich in deinem Drive und auf allen Geräten.'
-  ];
+  const m = [t('stt.geraet'), t('stt.geraetText')];
   if (typeof DRV !== 'undefined' && DRV.on) {
-    m[0] = 'Gespeichert auf diesem Gerät und in Google Drive';
-    m[1] =
-      'Jede Änderung wird nach kurzer Zeit mit der Datei in deinem Drive abgeglichen. Andere Geräte holen sich den Stand beim Öffnen.';
+    m[0] = t('stt.drive');
+    m[1] = t('stt.driveText');
   }
   $('#stt').textContent = m[0];
   $('#sttx').textContent = m[1];
   try {
-    const sv = (id: string, t: string) => {
+    const sv = (id: string, x: string) => {
       const e = $('#' + id);
-      if (e) e.textContent = t;
+      if (e) e.textContent = x;
     };
     sv('sv_spd', spT());
     let cs = '';
     try {
       cs = credSum().short;
     } catch (e) {}
-    sv('sv_src', `Guthaben ${S.cred.n} · ${cs}`);
+    sv('sv_src', `${t('sv.guthaben', {n: S.cred.n})} · ${cs}`);
     sv('sv_pace', ($('#pacev').textContent || '').split('≈')[0].replace(/\s+/g, ' ').trim().slice(0, 32));
     const gm = S.books.filter(b => !b.genre && !b.reOf).length;
-    sv('sv_gn', gm ? `${gm} ohne Genre` : 'vollständig');
-    sv('sv_stt', typeof driveLine === 'function' ? driveLine() : 'nur auf diesem Gerät');
-    sv('sv_gam', S.gam !== false ? 'an' : 'aus');
+    sv('sv_gn', gm ? t('sv.ohneGenre', {n: gm}) : t('sv.vollstaendig'));
+    sv('sv_stt', typeof driveLine === 'function' ? driveLine() : t('sv.nurGeraet'));
+    sv('sv_gam', S.gam !== false ? t('allg.an') : t('allg.aus'));
   } catch (e) {}
 }
 
@@ -858,9 +875,7 @@ export function init() {
     V.medF = c.dataset.mf;
     render();
   });
-  $('#chips').innerHTML = FI.map(
-    ([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === V.filter}">${l}</button>`
-  ).join('');
+  chipsZeigen();
   sp = {mode: 'year', k: ymi(T.getFullYear(), T.getMonth() + 1), from: null, to: null};
   $('#vstats').addEventListener('click', (e: any) => {
     const smd = e.target.closest('[data-smed]');

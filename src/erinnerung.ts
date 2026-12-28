@@ -2,6 +2,7 @@
    Leihfrist, Spotify-Kontingent vor der Erneuerung, Audible-Guthaben. Die Liste der nächsten Wochen liegt im Cache
    „bz-erinnern“; Android-Chrome weckt den Service Worker (periodicsync, nur als installierte App). Beim Öffnen der App
    prüft sie selbst noch einmal – das klappt überall, auch auf dem iPhone. */
+import {locale} from './sprache.js';
 import {$, S, fdate, persist, rem, spoPlus, today} from './grundlagen.js';
 import {toast} from './fenster.js';
 import {credPlan, credPaused} from './quellen.js';
@@ -27,7 +28,7 @@ const plus = (t: string, n: number) => {
 };
 const std = (m: number) => {
   const h = Math.round(m / 6) / 10;
-  return h.toLocaleString('de-DE') + ' Std.';
+  return h.toLocaleString(locale()) + ' Std.';
 };
 
 /** alle Erinnerungen der nächsten Wochen @param heute JJJJ-MM-TT */

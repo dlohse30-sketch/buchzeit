@@ -1,6 +1,7 @@
 /* BuchZeit – lesetimer: Lese-Timer Start/Stopp → Seiten pro Stunde (Etappe 17).
    Der laufende Timer liegt nur auf dem Gerät (localStorage), die Sitzungen (Tag, Seiten, Minuten) in der Bibliothek
    und gehen mit Sicherung und Drive mit. Aus den letzten Sitzungen misst die App das Lesetempo (S.leseTempo.sph). */
+import {t} from './sprache.js';
 import {S, esc, find, persist, today} from './grundlagen.js';
 import {toast} from './fenster.js';
 
@@ -37,7 +38,7 @@ export function starten(id: string) {
   if (!b) return;
   setzen({id, start: Date.now(), s0: b.stand});
   anzeigen();
-  toast(`⏱ Lese-Timer läuft – „${b.title}“`);
+  toast(`⏱ ${t('lt.laeuft', {t: b.title})}`);
 }
 /** Timer anhalten; gibt Buch und Minuten zurück (oder null) */
 export function anhalten(jetzt = Date.now()) {
@@ -72,8 +73,8 @@ export function anzeigen() {
       h = Math.floor(sek / 3600),
       mm = Math.floor((sek % 3600) / 60),
       ss = sek % 60;
-    k.innerHTML = `⏱ ${h ? h + ':' + String(mm).padStart(2, '0') : mm}:${String(ss).padStart(2, '0')} · <b>Stopp</b>`;
-    k.setAttribute('aria-label', `Lese-Timer für „${esc((find(o.id) || {title: ''}).title)}“ anhalten`);
+    k.innerHTML = `⏱ ${h ? h + ':' + String(mm).padStart(2, '0') : mm}:${String(ss).padStart(2, '0')} · <b>${t('lt.stopp')}</b>`;
+    k.setAttribute('aria-label', t('lt.anhaltenAl', {t: esc((find(o.id) || {title: ''}).title)}));
   };
   k.classList.remove('hide');
   mal();
@@ -86,9 +87,9 @@ export function timerHTML(id: string) {
     n = (S.leseSitz || []).filter(x => x.m >= 5 && x.s > 0).length;
   return `<div class="ltw">${
     o && o.id === id
-      ? `<button type="button" class="btn" id="ltstop">⏱ Timer anhalten (${minutenSeit(o)} Min.)</button>`
+      ? `<button type="button" class="btn" id="ltstop">⏱ ${t('lt.anhalten', {m: minutenSeit(o)})}</button>`
       : o
-        ? `<p class="meta">⏱ Der Timer läuft gerade für „${esc((find(o.id) || {title: ''}).title)}“.</p>`
-        : `<button type="button" class="btn" id="ltstart" data-lt="${esc(id)}">⏱ Lese-Timer starten</button>`
-  }<p class="meta">Lesetempo: ${sph} Seiten pro Stunde${n ? ` (gemessen aus ${n} ${n === 1 ? 'Sitzung' : 'Sitzungen'})` : ' (Schätzung – der Timer misst es genauer)'}</p></div>`;
+        ? `<p class="meta">⏱ ${t('lt.anderes', {t: esc((find(o.id) || {title: ''}).title)})}</p>`
+        : `<button type="button" class="btn" id="ltstart" data-lt="${esc(id)}">⏱ ${t('lt.starten')}</button>`
+  }<p class="meta">${t('lt.tempo', {n: sph})}${n ? ` ${t(n === 1 ? 'lt.gemessen1' : 'lt.gemessenN', {n})}` : ` ${t('lt.schaetzung')}`}</p></div>`;
 }

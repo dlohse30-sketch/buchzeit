@@ -3,6 +3,7 @@
 import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {icsText} from './kalender.js';
 import {codeAus, openSuche} from './scanner.js';
+import {erkennen, setzeSprache, sprache, t as tr} from './sprache.js';
 import {erinnerungen, faellig, pruefen} from './erinnerung.js';
 import {ankunft, ankunftAusfuehren, baldListe, folgen, naechsterBand} from './pullliste.js';
 import {anhalten, laufend, sitzungEintragen, sphAus, starten} from './lesetimer.js';
@@ -28,7 +29,7 @@ import {
 } from './wunsch.js';
 import {computePlan} from './tempo.js';
 import {fromWish, toWish} from './merkliste.js';
-import {WK, isWish, spoNeed, view, wishList} from './grundlagen.js';
+import {MN, WK, fmt, isWish, spoNeed, view, wishList} from './grundlagen.js';
 import {serSet, seriesList} from './reihen.js';
 import {pauseText, qState, setPause} from './aufgaben.js';
 import {importCsv, outCsv, outList} from './bearbeiten.js';
@@ -221,6 +222,12 @@ export function init() {
     leseEintragen,
     icsText,
     codeAus,
+    erkennen,
+    setzeSprache,
+    sprache,
+    tr,
+    fmt,
+    MN,
     erinnerungen,
     ankunft,
     anhalten,

@@ -22,34 +22,34 @@
 <body>
 
 <header id="hero"><div class="wrap">
-  <div class="bar1"><h1>BuchZeit<small>Planen – Dranbleiben – Abhaken</small></h1><button class="ib tb" id="standb" aria-label="Stand eintragen: Hörstand oder heute gelesen">Stand</button><button class="ib tb" id="replanb">Umplanen</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled>↶</button></div>
-  <div class="mnav"><button class="ib" id="prev" aria-label="Vorheriger Monat">‹</button><button id="mname">…</button><button class="ib" id="next" aria-label="Nächster Monat">›</button></div>
+  <div class="bar1"><h1>BuchZeit<small data-i18n="h.planen_dranbleiben_abhaken">Planen – Dranbleiben – Abhaken</small></h1><button class="ib tb" id="standb" aria-label="Stand eintragen: Hörstand oder heute gelesen" data-i18n="h.standb" data-i18n-al="h.standb_al">Stand</button><button class="ib tb" id="replanb" data-i18n="h.replanb">Umplanen</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled data-i18n-al="h.undo_al">↶</button></div>
+  <div class="mnav"><button class="ib" id="prev" aria-label="Vorheriger Monat" data-i18n-al="h.prev_al">‹</button><button id="mname">…</button><button class="ib" id="next" aria-label="Nächster Monat" data-i18n-al="h.next_al">›</button></div>
   <div class="big" id="rem">…</div>
   <p class="sub" id="remsub">wird geladen</p>
   <div class="track"><i id="tfill" style="width:0"></i><u id="tmark" class="hide"></u></div>
   <div class="pace" id="pace"></div>
   <div class="nxtrow"><button class="nxt hide" id="nextb"></button><button class="nxt achb hide" id="achb"></button></div>
   <div class="fsb hide" id="fsb"></div>
-  <details id="hdet" class="hdet"><summary>Details</summary><div class="pace" id="pace2"></div></details>
-  <div class="hint hide" id="hint"><p id="hintx"></p><div class="acts"><button id="hintgo">Vorschau ansehen</button><button id="hintno">Später</button></div></div>
+  <details id="hdet" class="hdet"><summary data-i18n="h.details">Details</summary><div class="pace" id="pace2"></div></details>
+  <div class="hint hide" id="hint"><p id="hintx"></p><div class="acts"><button id="hintgo" data-i18n="h.hintgo">Vorschau ansehen</button><button id="hintno" data-i18n="h.hintno">Später</button></div></div>
 </div></header>
 
 <nav class="tabs"><div class="wrap" role="tablist">
-  <button role="tab" id="tab-plan" aria-controls="vplan" data-tab="plan" aria-selected="true">Plan</button>
-  <button role="tab" id="tab-wish" aria-controls="vwish" data-tab="wish" aria-selected="false" aria-label="Merkliste" title="Merkliste" class="tgear">🔖</button>
-  <button role="tab" id="tab-stats" aria-controls="vstats" data-tab="stats" aria-selected="false">Statistik</button>
-  <button role="tab" id="tab-series" aria-controls="vser" data-tab="series" aria-selected="false">Reihen</button>
-  <button role="tab" id="tab-ach" aria-controls="vach" data-tab="ach" aria-selected="false">Erfolge</button>
-  <button role="tab" id="tab-set" aria-controls="vset" data-tab="set" aria-selected="false" aria-label="Einstellungen" title="Einstellungen" class="tgear">⚙</button>
+  <button role="tab" id="tab-plan" aria-controls="vplan" data-tab="plan" aria-selected="true" data-i18n="h.tab_plan">Plan</button>
+  <button role="tab" id="tab-wish" aria-controls="vwish" data-tab="wish" aria-selected="false" aria-label="Merkliste" title="Merkliste" class="tgear" data-i18n-al="h.tab_wish_al">🔖</button>
+  <button role="tab" id="tab-stats" aria-controls="vstats" data-tab="stats" aria-selected="false" data-i18n="h.tab_stats">Statistik</button>
+  <button role="tab" id="tab-series" aria-controls="vser" data-tab="series" aria-selected="false" data-i18n="h.tab_series">Reihen</button>
+  <button role="tab" id="tab-ach" aria-controls="vach" data-tab="ach" aria-selected="false" data-i18n="h.tab_ach">Erfolge</button>
+  <button role="tab" id="tab-set" aria-controls="vset" data-tab="set" aria-selected="false" aria-label="Einstellungen" title="Einstellungen" class="tgear" data-i18n-al="h.tab_set_al">⚙</button>
 </div></nav>
 
 <main class="wrap">
   <section id="vplan" role="tabpanel" aria-labelledby="tab-plan">
     <div class="tools">
-      <input type="search" id="q" placeholder="Titel, Autor, Sprecher suchen" aria-label="Suchen">
-      <div class="seg hide" id="medf" role="group" aria-label="Medium"><button type="button" class="chip" data-mf="all" aria-pressed="true">Alle</button><button type="button" class="chip" data-mf="hoer" aria-pressed="false">🎧 Hören</button><button type="button" class="chip" data-mf="lese" aria-pressed="false">📖 Lesen</button></div>
+      <input type="search" id="q" placeholder="Titel, Autor, Sprecher suchen" aria-label="Suchen" data-i18n-ph="h.q_ph" data-i18n-al="h.q_al">
+      <div class="seg hide" id="medf" role="group" aria-label="Medium" data-i18n-al="h.medf_al"><button type="button" class="chip" data-mf="all" aria-pressed="true" data-i18n="h.alle">Alle</button><button type="button" class="chip" data-mf="hoer" aria-pressed="false" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-mf="lese" aria-pressed="false" data-i18n="h.lesen">📖 Lesen</button></div>
       <div class="chips" id="chips"></div>
-      <span class="btn filebtn imp" id="impb">Screenshot importieren<input type="file" id="impf" accept="image/*" multiple aria-label="Screenshots auswählen"></span>
+      <span class="btn filebtn imp" id="impb"><span data-i18n="h.impb">Screenshot importieren</span><input type="file" id="impf" accept="image/*" multiple aria-label="Screenshots auswählen" data-i18n-al="h.impf_al"></span>
     </div>
     <div id="list"></div>
   </section>
@@ -60,136 +60,137 @@
   <section id="vach" class="vs hide" role="tabpanel" aria-labelledby="tab-ach"></section>
 
   <section id="vset" class="vs set hide" role="tabpanel" aria-labelledby="tab-set">
-    <h2>Einstellungen</h2>
-    <input type="search" id="setq" class="setq" placeholder="Einstellung suchen, z. B. Spotify" aria-label="Einstellungen durchsuchen" autocomplete="off">
-    <p class="meta hide" id="setqn">Nichts gefunden.</p>
-    <details class="setd" id="profd"><summary><span class="st">Mein Profil</span><span class="sv" id="sv_prof"></span></summary><div class="sdb">
-    <div class="box uibox" id="uibox"><b>Ansicht</b><div class="seg" id="uiseg" role="group" aria-label="Ansicht"><button type="button" class="chip" data-ui="simple" aria-pressed="false">Einfach</button><button type="button" class="chip" data-ui="all" aria-pressed="false">Alle Funktionen</button></div><p class="meta" id="uix"></p></div>
-    <div class="box" id="medbox"><b>Ich höre und lese</b><div class="seg" id="defmed" role="group" aria-label="Hören, Lesen oder beides"><button type="button" class="chip" data-defmed="hoer" aria-pressed="false">🎧 Hören</button><button type="button" class="chip" data-defmed="lese" aria-pressed="false">📖 Lesen</button><button type="button" class="chip" data-defmed="beide" aria-pressed="false">Beides</button></div><p class="meta">Bestimmt, was neue Bücher sind und welche Einstellungen du siehst. Nichts wird gelöscht.</p></div>
-    <h4 class="sh" id="sh_tempo">Tempo und Umplanen <span class="sv" id="sv_pace"></span></h4>
+    <h2 data-i18n="h.einstellungen">Einstellungen</h2>
+    <input type="search" id="setq" class="setq" placeholder="Einstellung suchen, z. B. Spotify" aria-label="Einstellungen durchsuchen" autocomplete="off" data-i18n-ph="h.setq_ph" data-i18n-al="h.setq_al">
+    <p class="meta hide" id="setqn" data-i18n="h.setqn">Nichts gefunden.</p>
+    <details class="setd" id="profd"><summary><span class="st" data-i18n="h.mein_profil">Mein Profil</span><span class="sv" id="sv_prof"></span></summary><div class="sdb">
+    <div class="box uibox" id="uibox"><b data-i18n="h.ansicht">Ansicht</b><div class="seg" id="uiseg" role="group" aria-label="Ansicht" data-i18n-al="h.uiseg_al"><button type="button" class="chip" data-ui="simple" aria-pressed="false" data-i18n="h.einfach">Einfach</button><button type="button" class="chip" data-ui="all" aria-pressed="false" data-i18n="h.alle_funktionen">Alle Funktionen</button></div><p class="meta" id="uix"></p></div>
+    <div class="box" id="medbox"><b data-i18n="h.ich_hoere_und">Ich höre und lese</b><div class="seg" id="defmed" role="group" aria-label="Hören, Lesen oder beides" data-i18n-al="h.defmed_al"><button type="button" class="chip" data-defmed="hoer" aria-pressed="false" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-defmed="lese" aria-pressed="false" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-defmed="beide" aria-pressed="false" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.bestimmt_was_neue">Bestimmt, was neue Bücher sind und welche Einstellungen du siehst. Nichts wird gelöscht.</p></div>
+    <h4 class="sh" id="sh_tempo"><span data-i18n="h.st_tempo">Tempo und Umplanen</span> <span class="sv" id="sv_pace"></span></h4>
     <div class="box"><b id="pacev">…</b><p class="meta" id="pacex"></p></div>
-    <div class="acts"><button class="btn pri" id="replan">Tempo einstellen und umplanen</button></div>
-    <p class="meta">Wähle gemessenes Tempo (mit Korrektur), einen eigenen Wert pro Tag oder ein Zieldatum, dazu Monatsfaktoren für Ferien. Offene Bücher werden in ihrer Reihenfolge ab heute neu auf die Monate verteilt. Gehörte und als „fest“ markierte Bücher bleiben, wo sie sind. Du siehst vorher eine Vorschau.</p>
+    <div class="acts"><button class="btn pri" id="replan" data-i18n="h.replan">Tempo einstellen und umplanen</button></div>
+    <p class="meta" data-i18n="h.waehle_gemessenes_tempo">Wähle gemessenes Tempo (mit Korrektur), einen eigenen Wert pro Tag oder ein Zieldatum, dazu Monatsfaktoren für Ferien. Offene Bücher werden in ihrer Reihenfolge ab heute neu auf die Monate verteilt. Gehörte und als „fest“ markierte Bücher bleiben, wo sie sind. Du siehst vorher eine Vorschau.</p>
 
-    <h4 class="sh hoeronly">Hörgeschwindigkeit <span class="sv" id="sv_spd"></span></h4>
+    <h4 class="sh hoeronly"><span data-i18n="h.st_spd">Hörgeschwindigkeit</span> <span class="sv" id="sv_spd"></span></h4>
     <div class="hoeronly">
-    <div class="spd"><input type="range" id="spd" min="0.8" max="2.5" step="0.05" aria-label="Hörgeschwindigkeit"><b id="spdv">1,0×</b></div>
-    <p class="meta">Alle Restzeiten und das Tagespensum werden durch diesen Wert geteilt. Die Buchlängen in der Liste bleiben die Originallängen.</p>
+    <div class="spd"><input type="range" id="spd" min="0.8" max="2.5" step="0.05" aria-label="Hörgeschwindigkeit" data-i18n-al="h.spd_al"><b id="spdv">1,0×</b></div>
+    <p class="meta" data-i18n="h.alle_restzeiten_und">Alle Restzeiten und das Tagespensum werden durch diesen Wert geteilt. Die Buchlängen in der Liste bleiben die Originallängen.</p>
 
     </div>
-    <h4 class="sh">Erfolge <span class="sv" id="sv_gam"></span></h4>
-    <label class="chk"><input type="checkbox" id="gamon" checked> Erfolge aktiv (Feiern, Monats-Aufgaben und Joker)</label>
+    <h4 class="sh"><span data-i18n="h.st_erfolge">Erfolge</span> <span class="sv" id="sv_gam"></span></h4>
+    <label class="chk"><input type="checkbox" id="gamon" checked> <span data-i18n="h.gamon">Erfolge aktiv (Feiern, Monats-Aufgaben und Joker)</span></label>
     <p class="meta" id="gpzst"></p>
-    <div id="qmedw" class="hide"><span class="lbl">Monatsaufgaben für</span><div class="seg" id="qmed" role="group" aria-label="Monatsaufgaben für"><button type="button" class="chip" data-qmed="hoer">🎧 Hören</button><button type="button" class="chip" data-qmed="lese">📖 Lesen</button><button type="button" class="chip" data-qmed="beide">Beides</button></div><p class="meta">Eine Änderung gilt ab dem nächsten Monat – die Aufgaben des laufenden Monats bleiben, wie sie sind.</p></div>
-    <p class="meta">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
+    <div id="qmedw" class="hide"><span class="lbl" data-i18n="h.monatsaufgaben_fuer">Monatsaufgaben für</span><div class="seg" id="qmed" role="group" aria-label="Monatsaufgaben für" data-i18n-al="h.qmed_al"><button type="button" class="chip" data-qmed="hoer" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-qmed="lese" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-qmed="beide" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.eine_aenderung_gilt">Eine Änderung gilt ab dem nächsten Monat – die Aufgaben des laufenden Monats bleiben, wie sie sind.</p></div>
+    <p class="meta" data-i18n="h.ausschalten_pausiert_die">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
 
     </div></details>
-    <h3 class="sgrp hoeronly adv">Abos &amp; Kontingente</h3>
-    <details class="setd hoeronly adv" id="srcd"><summary><span class="st">Audible und Spotify</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
+    <div class="box langbox" id="langbox"><b data-i18n="set.sprache">Sprache</b><div class="seg" id="langseg" role="group" aria-label="Sprache"></div><p class="meta" data-i18n="set.spracheInfo">Die App erkennt beim ersten Start die Sprache deines Browsers.</p></div>
+    <h3 class="sgrp hoeronly adv" data-i18n="h.abos_amp_kontingente">Abos &amp; Kontingente</h3>
+    <details class="setd hoeronly adv" id="srcd"><summary><span class="st" data-i18n="h.audible_und_spotify">Audible und Spotify</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
     <div id="srcset"></div>
     </div></details>
-    <h3 class="sgrp adv">Erinnerungen &amp; Extras</h3>
-    <details class="setd adv" id="erinw"><summary><span class="st">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
-      <label class="chk"><input type="checkbox" id="erinan"> Erinnerungen aufs Handy</label>
+    <h3 class="sgrp adv" data-i18n="h.erinnerungen_amp_extras">Erinnerungen &amp; Extras</h3>
+    <details class="setd adv" id="erinw"><summary><span class="st" data-i18n="h.erinnerungen">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
+      <label class="chk"><input type="checkbox" id="erinan"> <span data-i18n="h.erinan">Erinnerungen aufs Handy</span></label>
       <div class="erinl">
-        <label class="chk"><input type="checkbox" id="erin_rueck" checked> Leihfrist (2 Tage vorher und am Tag)</label>
-        <label class="chk"><input type="checkbox" id="erin_spo" checked> Spotify: 3 Tage vor der Erneuerung, wenn noch Stunden offen sind</label>
-        <label class="chk"><input type="checkbox" id="erin_aud" checked> Audible: neues Guthaben und übriges Guthaben zum Monatsende</label>
-        <label class="chk"><input type="checkbox" id="erin_abo" checked> Neue Bände von Reihen, denen du folgst (am Erscheinungstag)</label>
+        <label class="chk"><input type="checkbox" id="erin_rueck" checked> <span data-i18n="h.erin_rueck">Leihfrist (2 Tage vorher und am Tag)</span></label>
+        <label class="chk"><input type="checkbox" id="erin_spo" checked> <span data-i18n="h.erin_spo">Spotify: 3 Tage vor der Erneuerung, wenn noch Stunden offen sind</span></label>
+        <label class="chk"><input type="checkbox" id="erin_aud" checked> <span data-i18n="h.erin_aud">Audible: neues Guthaben und übriges Guthaben zum Monatsende</span></label>
+        <label class="chk"><input type="checkbox" id="erin_abo" checked> <span data-i18n="h.erin_abo">Neue Bände von Reihen, denen du folgst (am Erscheinungstag)</span></label>
       </div>
       <p class="meta" id="erininfo">Ohne Server: Die App prüft beim Öffnen. Als installierte App in Chrome auf Android kommen die Mitteilungen auch, wenn die App zu ist (etwa einmal am Tag). Auf dem iPhone erinnert die App beim Öffnen – für feste Termine nimm „In den Kalender“ bei der Leihfrist.</p>
     </div></details>
-    <h3 class="sgrp">Meine Daten</h3>
-    <details class="setd"><summary><span class="st">Speichern</span><span class="sv" id="sv_stt"></span></summary><div class="sdb">
+    <h3 class="sgrp" data-i18n="h.meine_daten">Meine Daten</h3>
+    <details class="setd"><summary><span class="st" data-i18n="h.speichern">Speichern</span><span class="sv" id="sv_stt"></span></summary><div class="sdb">
     <div class="box"><b id="stt">…</b><p class="meta" id="sttx"></p></div>
     <div id="drvbox"></div>
     </div></details>
-    <details class="setd"><summary><span class="st">Sicherung</span></summary><div class="sdb">
-    <p class="meta">Speichere ab und zu eine Sicherungsdatei auf deinem Handy. Mit ihr kannst du jeden Stand wiederherstellen.</p>
+    <details class="setd"><summary><span class="st" data-i18n="h.sicherung">Sicherung</span></summary><div class="sdb">
+    <p class="meta" data-i18n="h.speichere_ab_und">Speichere ab und zu eine Sicherungsdatei auf deinem Handy. Mit ihr kannst du jeden Stand wiederherstellen.</p>
     <div class="acts" style="margin-top:10px">
-    <label class="chk" style="flex-basis:100%"><input type="checkbox" id="dlcov"> Mit Covern (größere Datei)</label>
-    <button class="btn pri" id="dl">Sicherung speichern</button>
-    <button class="btn" id="cp">Als Text kopieren</button>
-    <span class="btn filebtn">Sicherung laden<input type="file" id="fi" accept=".json,application/json,text/plain" aria-label="Sicherungsdatei laden"></span>
+    <label class="chk" style="flex-basis:100%"><input type="checkbox" id="dlcov"> <span data-i18n="h.dlcov">Mit Covern (größere Datei)</span></label>
+    <button class="btn pri" id="dl" data-i18n="h.dl">Sicherung speichern</button>
+    <button class="btn" id="cp" data-i18n="h.cp">Als Text kopieren</button>
+    <span class="btn filebtn"><span data-i18n="h.fi">Sicherung laden</span><input type="file" id="fi" accept=".json,application/json,text/plain" aria-label="Sicherungsdatei laden" data-i18n-al="h.fi_al"></span>
     </div>
-    <textarea id="tx" class="hide" aria-label="Sicherung als Text" placeholder="Sicherungstext hier einfügen"></textarea>
-    <div class="acts"><button class="btn" id="txload">Sicherung aus Text laden</button></div>
+    <textarea id="tx" class="hide" aria-label="Sicherung als Text" placeholder="Sicherungstext hier einfügen" data-i18n-ph="h.tx_ph" data-i18n-al="h.tx_al"></textarea>
+    <div class="acts"><button class="btn" id="txload" data-i18n="h.txload">Sicherung aus Text laden</button></div>
     </div></details>
-    <details class="setd" id="impd"><summary><span class="st">Importieren</span><span class="sv">Screenshot, Text, Tabelle, andere Apps</span></summary><div class="sdb">
-    <p class="meta" id="impinfo">Screenshots aus deiner Hörbuch-App (Bibliothek, Merkzettel, Detailseite, Player) werden direkt auf deinem Gerät gelesen (Texterkennung). Danach siehst du eine Vorschau und entscheidest, was übernommen wird. Beim ersten Mal lädt die Texterkennung einmalig ihre Sprachdaten.</p>
-    <div class="acts"><span class="btn filebtn" id="impb2">Screenshots auswählen<input type="file" id="impf2" accept="image/*" multiple aria-label="Screenshots auswählen"></span><button class="btn" id="pasteb">Text einfügen</button></div>
-    <p class="meta">„Text einfügen“: Auf Android kannst du in einem Screenshot oder mit Google Lens Text markieren und kopieren und ihn hier einfügen.</p>
+    <details class="setd" id="impd"><summary><span class="st" data-i18n="h.importieren">Importieren</span><span class="sv" data-i18n="h.screenshot_text_tabelle">Screenshot, Text, Tabelle, andere Apps</span></summary><div class="sdb">
+    <p class="meta" id="impinfo" data-i18n="h.impinfo">Screenshots aus deiner Hörbuch-App (Bibliothek, Merkzettel, Detailseite, Player) werden direkt auf deinem Gerät gelesen (Texterkennung). Danach siehst du eine Vorschau und entscheidest, was übernommen wird. Beim ersten Mal lädt die Texterkennung einmalig ihre Sprachdaten.</p>
+    <div class="acts"><span class="btn filebtn" id="impb2"><span data-i18n="h.impf2">Screenshots auswählen</span><input type="file" id="impf2" accept="image/*" multiple aria-label="Screenshots auswählen" data-i18n-al="h.impf2_al"></span><button class="btn" id="pasteb" data-i18n="h.pasteb">Text einfügen</button></div>
+    <p class="meta" data-i18n="h.text_einfuegen_auf">„Text einfügen“: Auf Android kannst du in einem Screenshot oder mit Google Lens Text markieren und kopieren und ihn hier einfügen.</p>
 
-    <div class="acts"><span class="btn filebtn">Tabelle laden<input type="file" id="inc" accept=".csv,text/csv,text/plain" aria-label="Tabelle laden"></span></div>
-    <p class="meta">„Tabelle laden“ übernimmt Änderungen aus einer zuvor ausgegebenen und in Excel bearbeiteten Tabelle (als CSV gespeichert). Bücher werden über den Titel zugeordnet, neue Zeilen werden als neue Bücher angelegt, Bücher ohne Zeile bleiben unverändert. Die Spalte „Bereich“ entscheidet: „Merkliste“ legt ein Buch auf die Merkliste, „Wunsch“ setzt Reihenfolge und Auswahl der Wunschliste aus der Spalte „Liste“ – Wünsche ohne Zeile sind in dieser Liste dann nicht mehr dabei.</p>
-    <p class="meta">Auch aus anderen Apps: Die Export-Datei (CSV) aus <b>Goodreads</b>, <b>StoryGraph</b> oder <b>League of Comic Geeks</b> erkennt die App von selbst. Vorher zeigt sie „schon vorhanden · neu · geändert“; doppelte Bücher legt sie nicht an und überschreibt nichts, was du selbst eingetragen hast.</p>
+    <div class="acts"><span class="btn filebtn"><span data-i18n="h.inc">Tabelle laden</span><input type="file" id="inc" accept=".csv,text/csv,text/plain" aria-label="Tabelle laden" data-i18n-al="h.inc_al"></span></div>
+    <p class="meta" data-i18n="h.tabelle_laden_uebernimmt">„Tabelle laden“ übernimmt Änderungen aus einer zuvor ausgegebenen und in Excel bearbeiteten Tabelle (als CSV gespeichert). Bücher werden über den Titel zugeordnet, neue Zeilen werden als neue Bücher angelegt, Bücher ohne Zeile bleiben unverändert. Die Spalte „Bereich“ entscheidet: „Merkliste“ legt ein Buch auf die Merkliste, „Wunsch“ setzt Reihenfolge und Auswahl der Wunschliste aus der Spalte „Liste“ – Wünsche ohne Zeile sind in dieser Liste dann nicht mehr dabei.</p>
+    <p class="meta" data-i18n-html="h.auch_aus_anderen">Auch aus anderen Apps: Die Export-Datei (CSV) aus <b data-i18n="h.goodreads">Goodreads</b>, <b data-i18n="h.storygraph">StoryGraph</b> oder <b data-i18n="h.league_of_comic">League of Comic Geeks</b> erkennt die App von selbst. Vorher zeigt sie „schon vorhanden · neu · geändert“; doppelte Bücher legt sie nicht an und überschreibt nichts, was du selbst eingetragen hast.</p>
     </div></details>
-    <details class="setd" id="outd"><summary><span class="st">Ausgeben</span><span class="sv">Plan, Merkliste, Wünsche</span></summary><div class="sdb">
-    <p class="meta">Als Liste zum Ausdrucken (im Browser öffnen, dann drucken oder als PDF speichern) oder als Tabelle für Excel. Wähle zuerst, was ausgegeben wird.</p>
-    <div class="seg" id="outw" role="group" aria-label="Was ausgeben" style="margin-top:10px">
-    <button type="button" class="chip" data-ow="plan" aria-pressed="true">Plan</button><button type="button" class="chip" data-ow="wish" aria-pressed="false">Merkliste</button><button type="button" class="chip" data-ow="gift" aria-pressed="false">🎁 Wünsche</button><button type="button" class="chip" data-ow="all" aria-pressed="false">Alles</button>
+    <details class="setd" id="outd"><summary><span class="st" data-i18n="h.ausgeben">Ausgeben</span><span class="sv" data-i18n="h.plan_merkliste_wuensche">Plan, Merkliste, Wünsche</span></summary><div class="sdb">
+    <p class="meta" data-i18n="h.als_liste_zum">Als Liste zum Ausdrucken (im Browser öffnen, dann drucken oder als PDF speichern) oder als Tabelle für Excel. Wähle zuerst, was ausgegeben wird.</p>
+    <div class="seg" id="outw" role="group" aria-label="Was ausgeben" style="margin-top:10px" data-i18n-al="h.outw_al">
+    <button type="button" class="chip" data-ow="plan" aria-pressed="true" data-i18n="h.plan">Plan</button><button type="button" class="chip" data-ow="wish" aria-pressed="false" data-i18n="h.merkliste">Merkliste</button><button type="button" class="chip" data-ow="gift" aria-pressed="false" data-i18n="h.wuensche">🎁 Wünsche</button><button type="button" class="chip" data-ow="all" aria-pressed="false" data-i18n="h.alles">Alles</button>
     </div>
-    <label class="hide sf" id="outglw" style="margin-top:10px">Wunschliste <select id="outgl" aria-label="Wunschliste"></select></label>
-    <label class="chk" style="margin-top:8px"><input type="checkbox" id="outcov"> Mit Covern (nur Liste)</label>
+    <label class="hide sf" id="outglw" style="margin-top:10px"><span data-i18n="h.outglw">Wunschliste</span> <select id="outgl" aria-label="Wunschliste" data-i18n-al="h.outgl_al"></select></label>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="outcov"> <span data-i18n="h.outcov">Mit Covern (nur Liste)</span></label>
     <div class="acts" style="margin-top:10px">
-    <button class="btn" id="outl">Als Liste (Druck)</button>
-    <button class="btn" id="outc">Als Tabelle (Excel)</button>
+    <button class="btn" id="outl" data-i18n="h.outl">Als Liste (Druck)</button>
+    <button class="btn" id="outc" data-i18n="h.outc">Als Tabelle (Excel)</button>
     </div>
 
 
 
     </div></details>
-    <h3 class="sgrp adv">Darstellung</h3>
-    <details class="setd adv"><summary><span class="st">Darstellung</span><span class="sv">Cover, Erzählen, Genres</span></summary><div class="sdb">
-    <label class="chk"><input type="checkbox" id="pcov"> Cover im Plan zeigen</label>
-    <label class="chk"><input type="checkbox" id="tellask"> Nach einem geschenkten Buch ans Erzählen erinnern</label>
-    <p class="meta">Cover übernimmt die App beim Import einer Detailseite oder im Buch mit „Cover aus Screenshot“. Ohne Cover steht ein Platzhalter da.</p>
+    <h3 class="sgrp adv" data-i18n="h.darstellung">Darstellung</h3>
+    <details class="setd adv"><summary><span class="st" data-i18n="h.darstellung">Darstellung</span><span class="sv" data-i18n="h.cover_erzaehlen_genres">Cover, Erzählen, Genres</span></summary><div class="sdb">
+    <label class="chk"><input type="checkbox" id="pcov"> <span data-i18n="h.pcov">Cover im Plan zeigen</span></label>
+    <label class="chk"><input type="checkbox" id="tellask"> <span data-i18n="h.tellask">Nach einem geschenkten Buch ans Erzählen erinnern</span></label>
+    <p class="meta" data-i18n="h.cover_uebernimmt_die">Cover übernimmt die App beim Import einer Detailseite oder im Buch mit „Cover aus Screenshot“. Ohne Cover steht ein Platzhalter da.</p>
 
-    <h4 class="sh">Genres <span class="sv" id="sv_gn"></span></h4>
-    <p class="meta" id="gninfo">Das Genre trägst du beim Bearbeiten eines Buchs ein. Oben siehst du, ob noch Genres fehlen.</p>
+    <h4 class="sh"><span data-i18n="h.st_genres">Genres</span> <span class="sv" id="sv_gn"></span></h4>
+    <p class="meta" id="gninfo" data-i18n="h.gninfo">Das Genre trägst du beim Bearbeiten eines Buchs ein. Oben siehst du, ob noch Genres fehlen.</p>
 
     </div></details>
-    <h3 class="sgrp adv">Hilfe</h3>
-    <details class="setd adv" id="setguide"><summary><span class="st">Anleitung</span><span class="sv">alle Funktionen</span></summary><div class="sdb">
-    <p class="meta">Was BuchZeit kann und wie es geht. Tippe auf einen Bereich für die Schritte, „Zeigen“ führt direkt an die Stelle.</p>
+    <h3 class="sgrp adv" data-i18n="h.hilfe">Hilfe</h3>
+    <details class="setd adv" id="setguide"><summary><span class="st" data-i18n="h.anleitung">Anleitung</span><span class="sv" data-i18n="h.alle_funktionen2">alle Funktionen</span></summary><div class="sdb">
+    <p class="meta" data-i18n="h.was_buchzeit_kann">Was BuchZeit kann und wie es geht. Tippe auf einen Bereich für die Schritte, „Zeigen“ führt direkt an die Stelle.</p>
     
     <div id="guide"></div>
     </div></details>
-    <details class="setd adv" id="setvid"><summary><span class="st">Was kann BuchZeit?</span><span class="sv">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video><p class="meta">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide>Anleitung</a>.</p></div></details>
-    <details class="setd adv"><summary><span class="st">Ausprobieren</span><span class="sv">mit Beispieldaten</span></summary><div class="sdb">
-    <p class="meta">Die App mit Beispieldaten ansehen: 26 Bücher, Reihen, Hörkalender und Erfolge. Dein eigener Plan bleibt dabei unberührt, nichts wird mit Google Drive abgeglichen. „Beenden“ im orangen Band oben bringt deinen Plan zurück.</p>
-    <div class="acts"><button class="btn pri" data-demo>Mit Beispieldaten ausprobieren</button></div>
+    <details class="setd adv" id="setvid"><summary><span class="st" data-i18n="h.was_kann_buchzeit">Was kann BuchZeit?</span><span class="sv" data-i18n="h.video_145">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?" data-i18n-al="h.video_was_kann_al"></video><p class="meta" data-i18n-html="h.ein_kurzer_rundgang">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide data-i18n="h.anleitung">Anleitung</a>.</p></div></details>
+    <details class="setd adv"><summary><span class="st" data-i18n="h.ausprobieren">Ausprobieren</span><span class="sv" data-i18n="h.mit_beispieldaten">mit Beispieldaten</span></summary><div class="sdb">
+    <p class="meta" data-i18n="h.die_app_mit">Die App mit Beispieldaten ansehen: 26 Bücher, Reihen, Hörkalender und Erfolge. Dein eigener Plan bleibt dabei unberührt, nichts wird mit Google Drive abgeglichen. „Beenden“ im orangen Band oben bringt deinen Plan zurück.</p>
+    <div class="acts"><button class="btn pri" data-demo data-i18n="h.mit_beispieldaten_ausprobier">Mit Beispieldaten ausprobieren</button></div>
     </div></details>
-    <details class="setd adv"><summary><span class="st">Als App auf den Startbildschirm</span></summary><div class="sdb">
+    <details class="setd adv"><summary><span class="st" data-i18n="h.als_app_auf">Als App auf den Startbildschirm</span></summary><div class="sdb">
     <ol class="howto">
-      <li>BuchZeit in <b>Chrome</b> öffnen.</li>
-      <li>Oben rechts auf <b>⋮</b> tippen.</li>
-      <li><b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b> wählen und bestätigen.</li>
+      <li data-i18n-html="h.buchzeit_in_chrome">BuchZeit in <b data-i18n="h.chrome">Chrome</b> öffnen.</li>
+      <li data-i18n-html="h.oben_rechts_auf">Oben rechts auf <b>⋮</b> tippen.</li>
+      <li data-i18n-html="h.app_installieren_bzw"><b data-i18n="h.app_installieren">App installieren</b> bzw. <b data-i18n="h.zum_startbildschirm_hinzufue">Zum Startbildschirm hinzufügen</b> wählen und bestätigen.</li>
     </ol>
-    <p class="meta">Danach startet BuchZeit wie eine App, ohne Adresszeile, und funktioniert auch offline. Auf dem iPhone: in Safari auf „Teilen“ und „Zum Home-Bildschirm“.</p>
+    <p class="meta" data-i18n="h.danach_startet_buchzeit">Danach startet BuchZeit wie eine App, ohne Adresszeile, und funktioniert auch offline. Auf dem iPhone: in Safari auf „Teilen“ und „Zum Home-Bildschirm“.</p>
     </div></details>
-    <div class="acts adv"><button type="button" class="btn" id="obagain">Einrichtung wiederholen</button></div>
+    <div class="acts adv"><button type="button" class="btn" id="obagain" data-i18n="h.obagain">Einrichtung wiederholen</button></div>
     <div class="acts advw"><button type="button" class="btn" id="advb" aria-expanded="false">Weitere Einstellungen</button></div>
-    <details class="setd gefahr adv" id="rsd"><summary><span class="st">Zurücksetzen</span><span class="sv">Erfolge, Plan, alles</span></summary><div class="sdb">
-    <div class="box" id="rsbox"><b>Zurücksetzen</b><p class="meta">Vorher wird automatisch eine Sicherungsdatei gespeichert.</p>
-      <div class="rsl"><button class="btn" data-rs="a">Erfolge zurücksetzen</button><span class="meta">Aufgaben, Joker und Serie beginnen neu. Bücher bleiben.</span></div>
-      <div class="rsl"><button class="btn" data-rs="p">Plan leeren</button><span class="meta">Bücher, Hörkalender und Erfolge weg. Einstellungen bleiben.</span></div>
-      <div class="rsl"><button class="btn del" data-rs="x">Alles zurücksetzen</button><span class="meta">Wie neu installiert.</span></div>
+    <details class="setd gefahr adv" id="rsd"><summary><span class="st" data-i18n="h.zuruecksetzen">Zurücksetzen</span><span class="sv" data-i18n="h.erfolge_plan_alles">Erfolge, Plan, alles</span></summary><div class="sdb">
+    <div class="box" id="rsbox"><b data-i18n="h.zuruecksetzen">Zurücksetzen</b><p class="meta" data-i18n="h.vorher_wird_automatisch">Vorher wird automatisch eine Sicherungsdatei gespeichert.</p>
+      <div class="rsl"><button class="btn" data-rs="a" data-i18n="h.erfolge_zuruecksetzen">Erfolge zurücksetzen</button><span class="meta" data-i18n="h.aufgaben_joker_und">Aufgaben, Joker und Serie beginnen neu. Bücher bleiben.</span></div>
+      <div class="rsl"><button class="btn" data-rs="p" data-i18n="h.plan_leeren">Plan leeren</button><span class="meta" data-i18n="h.buecher_hoerkalender_und">Bücher, Hörkalender und Erfolge weg. Einstellungen bleiben.</span></div>
+      <div class="rsl"><button class="btn del" data-rs="x" data-i18n="h.alles_zuruecksetzen">Alles zurücksetzen</button><span class="meta" data-i18n="h.wie_neu_installiert">Wie neu installiert.</span></div>
     </div>
     </div></details>
-    <p class="meta setfoot" id="appver">Version <span id="vno"></span> · <button type="button" class="lnk" id="updchk">Nach Updates suchen</button> · <button type="button" class="lnk" id="newsb">Was ist neu</button></p>
+    <p class="meta setfoot" id="appver"><span data-i18n="h.version">Version</span> <span id="vno"></span> · <button type="button" class="lnk" id="updchk" data-i18n="h.updchk">Nach Updates suchen</button> · <button type="button" class="lnk" id="newsb" data-i18n="h.newsb">Was ist neu</button></p>
   </section>
 </main>
-<footer class="wrap foot"><a href="info.html">Über BuchZeit</a> · <a href="datenschutz.html">Datenschutz</a></footer>
-<noscript><p style="padding:20px;text-align:center">BuchZeit – Dein Lese- und Hörplan: Hörbücher nach Monaten planen, dranbleiben, abhaken. Zum Benutzen bitte JavaScript einschalten. <a href="info.html">Mehr über BuchZeit</a></p></noscript>
+<footer class="wrap foot"><a href="info.html" data-i18n="h.ueber_buchzeit">Über BuchZeit</a> · <a href="datenschutz.html" data-i18n="h.datenschutz">Datenschutz</a></footer>
+<noscript><p style="padding:20px;text-align:center" data-i18n-html="h.buchzeit_dein_lese">BuchZeit – Dein Lese- und Hörplan: Hörbücher nach Monaten planen, dranbleiben, abhaken. Zum Benutzen bitte JavaScript einschalten. <a href="info.html" data-i18n="h.mehr_ueber_buchzeit">Mehr über BuchZeit</a></p></noscript>
 
-<button id="ltim" class="ltim hide" type="button" aria-label="Lese-Timer anhalten"></button>
-<button id="fab" aria-label="Hinzufügen: Buch oder Hörstand">+</button>
+<button id="ltim" class="ltim hide" type="button" aria-label="Lese-Timer anhalten" data-i18n-al="h.ltim_al"></button>
+<button id="fab" aria-label="Hinzufügen: Buch oder Hörstand" data-i18n-al="h.fab_al">+</button>
 
-<div class="ov hide" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-label="Buch" id="shc"></div></div>
+<div class="ov hide" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-label="Buch" id="shc" data-i18n-al="h.shc_al"></div></div>
 <div class="ov hide" id="cf"><div class="sh" role="alertdialog" aria-modal="true" aria-labelledby="cft"><h3 id="cft"></h3><p class="meta" id="cfm"></p><div class="acts"><button class="btn pri" id="cfok">OK</button><button class="btn" id="cfno">Abbrechen</button></div></div></div>
-<div class="ov hide" id="ov2"><div class="sh" role="dialog" aria-modal="true" aria-label="Vorschau" id="sh2"></div></div>
-<div id="toast" class="hide" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Rückgängig</button></div>
+<div class="ov hide" id="ov2"><div class="sh" role="dialog" aria-modal="true" aria-label="Vorschau" id="sh2" data-i18n-al="h.sh2_al"></div></div>
+<div id="toast" class="hide" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo" data-i18n="h.tundo">Rückgängig</button></div>
 
 <script src="version.js"></script>
 <script type="module" src="js/main.js"></script>
