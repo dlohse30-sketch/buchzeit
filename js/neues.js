@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.9',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 7: Alle Teilen-Bilder haben eine gemeinsame Grundlage (Karte), und die Teilen-Fenster (Danke, Erzählen, Wunschliste, Rückblick) teilen sich „Kopieren, Teilen, Speichern“.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.8',
     d: '2026-12-28',
     intern: true,

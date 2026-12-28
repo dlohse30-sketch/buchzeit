@@ -9,8 +9,8 @@ import {V} from './zustand.js';
 import {$, MN, S, esc, fdate, find, isWish, kOf, persist, qHit, store, today} from './grundlagen.js';
 import {SP, change} from './speichern.js';
 import {Book, Wunschliste} from './modell.js';
-import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
-import {PF} from './plattform.js';
+import {TeilenFenster, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
+import {Karte} from './karte.js';
 import {splitNar} from './reihen.js';
 import {renderWish, wishPlanSheet} from './merkliste.js';
 
@@ -198,34 +198,14 @@ export async function giftImages(L, o) {
 }
 export function giftPage(B, p, np, o, n, foot) {
   const H = Math.max(760, 300 + B.reduce((s, [, r]) => s + r.h + 14, 0) + foot),
-    c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#2b2d7c');
-  g.addColorStop(1, '#17183f');
-  x.fillStyle = g;
-  x.fillRect(0, 0, W, H);
-  x.fillStyle = '#ff6a4d';
-  x.globalAlpha = 0.18;
-  x.beginPath();
-  x.arc(W - 90, 110, 240, 0, Math.PI * 2);
-  x.fill();
-  x.globalAlpha = 1;
-  x.fillStyle = '#ff6a4d';
-  x.font = `800 34px ${F}`;
-  x.fillText('BUCHZEIT', 72, 110);
-  x.fillStyle = '#fff';
-  x.font = `800 80px ${F}`;
-  x.fillText('Meine Hörbuch-Wünsche', 72, 205, W - 144);
-  x.fillStyle = 'rgba(255,255,255,.75)';
-  x.font = `600 34px ${F}`;
-  x.fillText(
-    `Stand ${fdate(today())} · ${n} ${n === 1 ? 'Buch' : 'Bücher'}${np > 1 ? ` · Seite ${p + 1} von ${np}` : ''}`,
-    72,
-    262
-  );
+    K = new Karte(W, H)
+      .hintergrund()
+      .kopf(
+        'Meine Hörbuch-Wünsche',
+        `Stand ${fdate(today())} · ${n} ${n === 1 ? 'Buch' : 'Bücher'}${np > 1 ? ` · Seite ${p + 1} von ${np}` : ''}`,
+        {gross: 80, klein: 60}
+      ),
+    x = K.x;
   let y = 300;
   for (const [, r, i] of B) {
     x.fillStyle = 'rgba(255,255,255,.1)';
@@ -270,28 +250,24 @@ export function giftPage(B, p, np, o, n, foot) {
     x.font = `700 30px ${F}`;
     x.fillText('Bitte genau diese Ausgabe – gleiche Sprecherin bzw. gleicher Sprecher.', 72, H - 110, W - 144);
   }
-  x.fillStyle = 'rgba(255,255,255,.5)';
-  x.font = `600 26px ${F}`;
-  x.fillText('Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken', 72, H - 60);
-  return new Promise(r => c.toBlob(r, 'image/png'));
+  K.fuss();
+  return K.blob();
 }
 
 /* ---------- Teilen-Fenster ---------- */
-export let gimg = [];
 export function giftShare(lid) {
   const L = S.books.filter(giftOpen);
   if (!L.length) {
     toast('Noch keine Wünsche – im Buch „🎁 Auf meiner Wunschliste“ anhaken');
     return;
   }
-  sheetOnly('gsh');
-  V.gsh = true;
+  const f = new TeilenFenster('gsh');
   V.glEdit = lid === '__new' || !glLists().length ? 'new' : null;
   if (lid && glGet(lid)) {
     S.glCur = lid;
     persist();
   }
-  openSheet2(`<h3>Wunschliste teilen</h3>
+  f.oeffnen(`<h3>Wunschliste teilen</h3>
   <div id="glbox"></div>
   <div id="gmain">
   <div id="gimgs" class="gimgs"><p><span class="spin"></span></p></div>
@@ -371,18 +347,12 @@ export function giftRefresh() {
   gTimer = setTimeout(async () => {
     const bl = await giftImages(L, S.gopt);
     if (!V.gsh) return;
-    for (const u of gimg) URL.revokeObjectURL(u.url);
-    gimg = bl.filter(Boolean).map((b, i) => ({
-      blob: b,
-      url: URL.createObjectURL(b),
-      file: `wunschliste${bl.length > 1 ? '-' + (i + 1) : ''}.png`
-    }));
-    $('#gimgs').innerHTML = gimg
-      .map(
-        (g, i) =>
-          `<img src="${g.url}" class="cardimg" alt="Wunschliste als Bild${gimg.length > 1 ? ', Seite ' + (i + 1) : ''}">`
-      )
-      .join('');
+    V.gsh.setzeBilder(bl.map((b, i) => ({blob: b, file: `wunschliste${bl.length > 1 ? '-' + (i + 1) : ''}.png`})));
+    const G = V.gsh.bilder;
+    $('#gimgs').innerHTML = G.map(
+      (g, i) =>
+        `<img src="${g.url}" class="cardimg" alt="Wunschliste als Bild${G.length > 1 ? ', Seite ' + (i + 1) : ''}">`
+    ).join('');
   }, 250);
 }
 /* Reihenfolge fürs Teilen festhalten (alle aktuellen Wünsche nummeriert) */
@@ -505,9 +475,9 @@ export function thankShare(name) {
   const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
   if (!g) return;
   const open = g.L.filter(b => !b.thankAt);
-  sheetOnly('tsh');
-  V.tsh = {n: g.n, sel: new Set((open.length ? open : g.L).map(b => b.id)), q: open.length ? 'open' : 'all'};
-  openSheet2(`<h3>💝 Danke, ${esc(g.n)}!</h3>
+  const f = new TeilenFenster('tsh');
+  Object.assign(f, {n: g.n, sel: new Set((open.length ? open : g.L).map(b => b.id)), q: open.length ? 'open' : 'all'});
+  f.oeffnen(`<h3>💝 Danke, ${esc(g.n)}!</h3>
   <div id="timg" class="gimgs"><p><span class="spin"></span></p></div>
   <label class="f" for="tgreet">Anrede</label><input type="text" id="tgreet" maxlength="120" value="${esc(thankGreet(g.n))}">
   <pre class="ttext" id="ttext"></pre>
@@ -542,7 +512,7 @@ export function thankRefresh() {
   tTimer = setTimeout(async () => {
     if (!V.tsh || !$('#timg')) return;
     if (!L.length) {
-      V.tsh.blob = null;
+      V.tsh.setzeBilder([]);
       $('#timg').innerHTML = '<p class="meta">Kein Buch ausgewählt.</p>';
       return;
     }
@@ -556,10 +526,7 @@ export function thankRefresh() {
       blob = await drawCard(o);
     } catch (e) {}
     if (!V.tsh || !$('#timg')) return;
-    if (V.tsh.url) URL.revokeObjectURL(V.tsh.url);
-    V.tsh.blob = blob;
-    V.tsh.file = o.file;
-    V.tsh.url = blob ? URL.createObjectURL(blob) : '';
+    V.tsh.setzeBilder([{blob, file: o.file}]);
     $('#timg').innerHTML = blob
       ? `<img src="${V.tsh.url}" alt="Danke-Bild" class="cardimg">`
       : '<p class="meta">Das Bild ist hier nicht möglich – der Text geht trotzdem.</p>';
@@ -641,59 +608,17 @@ export function tellText(name, L, stars = true) {
 }
 /* eigenes Bild mit Cover, Titel und Sternen */
 export async function tellCard(name, L, stars = true) {
-  try {
-    await document.fonts.ready;
-  } catch (e) {}
-  const W = 1080,
-    H = 1350,
-    c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const x = c.getContext('2d'),
-    F = 'Manrope, system-ui, sans-serif';
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#2b2d7c');
-  g.addColorStop(1, '#17183f');
-  x.fillStyle = g;
-  x.fillRect(0, 0, W, H);
-  x.fillStyle = '#ff6a4d';
-  x.globalAlpha = 0.18;
-  x.beginPath();
-  x.arc(W - 90, 110, 240, 0, Math.PI * 2);
-  x.fill();
-  x.globalAlpha = 1;
-  const fit = (t, max) => {
-    t = String(t);
-    if (x.measureText(t).width <= max) return t;
-    while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1);
-    return t + '…';
-  };
-  const cover = (img, cx, cy, sz) => {
-    x.save();
-    x.beginPath();
-    x.roundRect ? x.roundRect(cx, cy, sz, sz, 24) : x.rect(cx, cy, sz, sz);
-    x.clip();
-    if (img) x.drawImage(img, cx, cy, sz, sz);
-    else {
-      x.fillStyle = 'rgba(255,255,255,.12)';
-      x.fillRect(cx, cy, sz, sz);
-      x.font = `${Math.round(sz * 0.4)}px ${F}`;
-      x.textAlign = 'center';
-      x.fillStyle = '#fff';
-      x.fillText('🎧', cx + sz / 2, cy + sz * 0.62);
-      x.textAlign = 'left';
-    }
-    x.restore();
-  };
-  x.fillStyle = '#ff6a4d';
-  x.font = `800 34px ${F}`;
-  x.fillText('BUCHZEIT', 72, 110);
-  x.fillStyle = '#fff';
-  x.font = `800 76px ${F}`;
-  x.fillText(fit(L.length === 1 ? 'Fertig gehört!' : `${L.length} Geschenke gehört!`, W - 144), 72, 205);
-  x.fillStyle = 'rgba(255,255,255,.75)';
-  x.font = `600 38px ${F}`;
-  x.fillText(fit(`Für ${name} – danke für ${L.length === 1 ? 'dieses Hörbuch' : 'diese Hörbücher'}`, W - 144), 72, 262);
+  await Karte.schrift();
+  const K = new Karte()
+      .hintergrund()
+      .kopf(
+        L.length === 1 ? 'Fertig gehört!' : `${L.length} Geschenke gehört!`,
+        `Für ${name} – danke für ${L.length === 1 ? 'dieses Hörbuch' : 'diese Hörbücher'}`,
+        {gross: 76, klein: 56}
+      ),
+    {x, W, F} = K,
+    fit = (t, max) => K.fit(t, max),
+    cover = (img, cx, cy, sz) => K.cover(img, cx, cy, sz);
   const imgs = await Promise.all(L.slice(0, 4).map(b => (covOf(b.id) ? loadImg(covOf(b.id)) : null)));
   if (L.length === 1) {
     const b = L[0],
@@ -738,10 +663,8 @@ export async function tellCard(name, L, stars = true) {
       x.fillText(`und ${L.length - 4} weitere`, 72, 320 + 4 * (sz + gap) + 20);
     }
   }
-  x.fillStyle = 'rgba(255,255,255,.55)';
-  x.font = `600 28px ${F}`;
-  x.fillText(fit(`Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`, W - 144), 72, H - 64);
-  return new Promise(r => c.toBlob(r, 'image/png'));
+  K.fuss(fdate(today()));
+  return K.blob();
 }
 let elTimer = 0;
 export function tellShare(name, id = '') {
@@ -749,9 +672,9 @@ export function tellShare(name, id = '') {
     C = tellCands(name, first);
   if (!C.length) return toast('Noch kein gehörtes Geschenk zum Erzählen.');
   const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
-  sheetOnly('tel');
-  V.tel = {n: g.n, sel: id && C.some(b => b.id === id) ? first : new Set([C[0].id]), stars: true, ed: false};
-  openSheet2(`<h3>💬 ${esc(g.n)} erzählen</h3>
+  const f = new TeilenFenster('tel');
+  Object.assign(f, {n: g.n, sel: id && C.some(b => b.id === id) ? first : new Set([C[0].id]), stars: true, ed: false});
+  f.oeffnen(`<h3>💬 ${esc(g.n)} erzählen</h3>
   <div id="eimg" class="gimgs"><p><span class="spin"></span></p></div>
   <label class="chk"><input type="checkbox" id="estars" checked> Sterne zeigen</label>
   <label class="f" for="etext">Nachricht <button type="button" class="lnk hide" id="eredo">neu erstellen</button></label>
@@ -782,7 +705,7 @@ export function tellRefresh(txt = true) {
   elTimer = setTimeout(async () => {
     if (!V.tel || !$('#eimg')) return;
     if (!L.length) {
-      V.tel.blob = null;
+      V.tel.setzeBilder([]);
       $('#eimg').innerHTML = '<p class="meta">Kein Buch ausgewählt.</p>';
       return;
     }
@@ -791,10 +714,7 @@ export function tellRefresh(txt = true) {
       blob = await tellCard(t.n, L, t.stars);
     } catch (e) {}
     if (!V.tel || !$('#eimg')) return;
-    if (V.tel.url) URL.revokeObjectURL(V.tel.url);
-    V.tel.blob = blob;
-    V.tel.file = `buchzeit-erzaehlt-${String(t.n).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}.png`;
-    V.tel.url = blob ? URL.createObjectURL(blob) : '';
+    V.tel.setzeBilder([{blob, file: `buchzeit-erzaehlt-${String(t.n).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}.png`}]);
     $('#eimg').innerHTML = blob
       ? `<img src="${V.tel.url}" alt="Bild: fertig gehört" class="cardimg">`
       : '<p class="meta">Das Bild ist hier nicht möglich – der Text geht trotzdem.</p>';
@@ -907,27 +827,10 @@ export function init() {
       }
       if (e.target.id === 'ecopy' || e.target.id === 'eshare' || e.target.id === 'esave') {
         if (!t.sel.size) return toast('Erst mindestens ein Buch auswählen');
-        const text = $('#etext').value,
-          blob = t.blob;
-        let ok = false;
-        if (e.target.id === 'ecopy')
-          try {
-            await PF.kopierenOderFehler(text);
-            toast('Text kopiert');
-            ok = true;
-          } catch (x) {
-            toast('Kopieren nicht möglich');
-          }
-        if (e.target.id === 'esave' && blob)
-          try {
-            await PF.speichern(t.file, blob);
-            ok = true;
-          } catch (x) {}
-        if (e.target.id === 'eshare') {
-          const r = await PF.teilen({text, files: blob ? [PF.bildDatei(blob, t.file)] : []});
-          if (r === 'kopiert') toast('Teilen geht hier nicht – Text kopiert');
-          ok = r === 'geteilt' || r === 'kopiert';
-        }
+        const ok = await t.aktion(
+          {ecopy: 'kopieren', esave: 'speichern', eshare: 'teilen'}[e.target.id],
+          $('#etext').value
+        );
         if (ok) tellDone();
         return;
       }
@@ -956,27 +859,10 @@ export function init() {
         const g = gotGroups(0).find(x => x.n.toLowerCase() === V.tsh.n.toLowerCase()),
           L = g ? g.L.filter(b => V.tsh.sel.has(b.id)) : [];
         if (!L.length) return toast('Erst mindestens ein Buch auswählen');
-        const text = thankText(V.tsh.n, L),
-          blob = V.tsh.blob;
-        let ok = false;
-        if (e.target.id === 'tcopy')
-          try {
-            await PF.kopierenOderFehler(text);
-            toast('Text kopiert');
-            ok = true;
-          } catch (x) {
-            toast('Kopieren nicht möglich');
-          }
-        if (e.target.id === 'tsave' && blob)
-          try {
-            await PF.speichern(V.tsh.file, blob);
-            ok = true;
-          } catch (x) {}
-        if (e.target.id === 'tshare') {
-          const r = await PF.teilen({text, files: blob ? [PF.bildDatei(blob, V.tsh.file)] : []});
-          if (r === 'kopiert') toast('Teilen geht hier nicht – Text kopiert');
-          ok = r === 'geteilt' || r === 'kopiert';
-        }
+        const ok = await V.tsh.aktion(
+          {tcopy: 'kopieren', tsave: 'speichern', tshare: 'teilen'}[e.target.id],
+          thankText(V.tsh.n, L)
+        );
         if (ok) thankDone();
         return;
       }
@@ -1121,27 +1007,10 @@ export function init() {
     }
     const L = giftList(lid),
       text = giftText(L, S.gopt);
-    let done = false;
-    if (e.target.id === 'gcopy') {
-      try {
-        await PF.kopierenOderFehler(text);
-        toast('Text kopiert – in WhatsApp einfügen');
-        done = true;
-      } catch (x) {
-        toast('Kopieren nicht möglich');
-      }
-    }
-    if (e.target.id === 'gsave')
-      for (const g of gimg)
-        try {
-          await PF.speichern(g.file, g.blob);
-          done = true;
-        } catch (x) {}
-    if (e.target.id === 'gshare') {
-      const r = await PF.teilen({text, files: gimg.map(g => PF.bildDatei(g.blob, g.file))});
-      if (r === 'kopiert') toast('Teilen geht hier nicht – Text wurde kopiert');
-      done = r === 'geteilt' || r === 'kopiert';
-    }
+    const done = await V.gsh.aktion({gcopy: 'kopieren', gsave: 'speichern', gshare: 'teilen'}[e.target.id], text, {
+      kopiert: 'Text kopiert – in WhatsApp einfügen',
+      ohneTeilen: 'Teilen geht hier nicht – Text wurde kopiert'
+    });
     if (
       done &&
       (await ask(

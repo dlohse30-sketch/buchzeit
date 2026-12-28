@@ -1,5 +1,8 @@
-/* BuchZeit – fenster: Zusatzfenster öffnen/schließen, Meldungen (toast) und Rückfragen (ask) */
+/* BuchZeit – fenster: Zusatzfenster öffnen/schließen, Meldungen (toast) und Rückfragen (ask).
+   Etappe 7: Klasse Fenster (ein Zusatzfenster mit eigenem Zustand) und TeilenFenster
+   (Bild + Text mit „Kopieren / Teilen / Speichern“ an einer Stelle). Ältere Fenster nutzen noch openSheet2/sheetOnly. */
 import {V} from './zustand.js';
+import {PF} from './plattform.js';
 import {$} from './grundlagen.js';
 import {renderHero} from './ansichten.js';
 export function openSheet2(html) {
@@ -11,24 +14,13 @@ export function openSheet2(html) {
 }
 /* Nur ein Zusatzfenster-Zustand ist aktiv: sheetOnly(k) setzt alle anderen zurück */
 export function sheetOnly(k) {
+  const v = /** @type {Record<string, any>} */ (V);
+  for (const x of Object.keys(v)) if (x !== k && v[x] instanceof Fenster) v[x].aufraeumen();
   if (k !== 'cal' && typeof V.calOpen !== 'undefined') V.calOpen = false;
   if (k !== 'imp') V.imp = null;
   if (k !== 'again') V.again = null;
   if (k !== 'ob') V.ob = null;
-  if (k !== 'card') {
-    if (V.card && V.card.url) URL.revokeObjectURL(V.card.url);
-    V.card = null;
-  }
   if (k !== 'stand') V.stand = null;
-  if (k !== 'gsh') V.gsh = false;
-  if (k !== 'tsh' && V.tsh) {
-    if (V.tsh.url) URL.revokeObjectURL(V.tsh.url);
-    V.tsh = null;
-  }
-  if (k !== 'tel' && V.tel) {
-    if (V.tel.url) URL.revokeObjectURL(V.tel.url);
-    V.tel = null;
-  }
   if (k !== 'rp' && V.rp) {
     V.rp = false;
     V.rpD = null;
@@ -71,4 +63,88 @@ export function ask(t, m, ok, no) {
     $('#cfno').onclick = () => done(false);
     $('#cfok').focus();
   });
+}
+
+/* ---------- Fenster als Objekte ---------- */
+/* Ein Zusatzfenster mit eigenem Zustand; es liegt unter V[key], solange es offen ist. */
+export class Fenster {
+  /** @param {string} key */
+  constructor(key) {
+    this.key = key;
+  }
+  /** öffnen (schließt den Zustand anderer Fenster) @param {string} html */
+  oeffnen(html) {
+    const alt = /** @type {Record<string, any>} */ (V)[this.key];
+    if (alt instanceof Fenster && alt !== this) alt.aufraeumen();
+    sheetOnly(this.key);
+    /** @type {Record<string, any>} */ (V)[this.key] = this;
+    openSheet2(html);
+    return this;
+  }
+  /* Zustand freigeben (beim Schließen oder wenn ein anderes Fenster aufgeht) */
+  aufraeumen() {
+    const v = /** @type {Record<string, any>} */ (V);
+    if (v[this.key] === this) v[this.key] = null;
+  }
+  schliessen() {
+    closeSheet2();
+  }
+  /** Ist dieses Fenster noch das offene? */
+  offen() {
+    return /** @type {Record<string, any>} */ (V)[this.key] === this;
+  }
+}
+/* Fenster mit Bild(ern) und Text zum Kopieren, Teilen und Speichern */
+export class TeilenFenster extends Fenster {
+  /** @param {string} key */
+  constructor(key) {
+    super(key);
+    /** @type {{blob: Blob, file: string, url: string}[]} */
+    this.bilder = [];
+  }
+  /** erstes Bild (für Fenster mit nur einem Bild) */
+  get blob() {
+    return this.bilder[0] ? this.bilder[0].blob : null;
+  }
+  get url() {
+    return this.bilder[0] ? this.bilder[0].url : '';
+  }
+  get file() {
+    return this.bilder[0] ? this.bilder[0].file : '';
+  }
+  /** Bilder setzen (alte Vorschau-Adressen werden freigegeben) @param {{blob: Blob|null, file: string}[]} L */
+  setzeBilder(L) {
+    for (const b of this.bilder) URL.revokeObjectURL(b.url);
+    this.bilder = L.filter(b => b.blob).map(b => ({
+      blob: /** @type {Blob} */ (b.blob),
+      file: b.file,
+      url: URL.createObjectURL(b.blob)
+    }));
+  }
+  aufraeumen() {
+    this.setzeBilder([]);
+    super.aufraeumen();
+  }
+  /** „Kopieren“, „Teilen“ oder „Speichern“ ausführen; true, wenn etwas weggegangen ist
+   * @param {'kopieren'|'teilen'|'speichern'} art @param {string} text
+   * @param {{kopiert?: string, ohneTeilen?: string}} [m] Meldungen */
+  async aktion(art, text, m = {}) {
+    if (art === 'kopieren') {
+      const ok = await PF.kopieren(text);
+      toast(ok ? m.kopiert || 'Text kopiert' : 'Kopieren nicht möglich');
+      return ok;
+    }
+    if (art === 'speichern') {
+      let ok = false;
+      for (const b of this.bilder)
+        try {
+          await PF.speichern(b.file, b.blob);
+          ok = true;
+        } catch (e) {}
+      return ok;
+    }
+    const r = await PF.teilen({text, files: this.bilder.map(b => PF.bildDatei(b.blob, b.file))});
+    if (r === 'kopiert') toast(m.ohneTeilen || 'Teilen geht hier nicht – Text kopiert');
+    return r === 'geteilt' || r === 'kopiert';
+  }
 }

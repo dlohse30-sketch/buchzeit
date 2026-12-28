@@ -2,10 +2,11 @@
 import {logFixApply} from './grundlagen.js';
 import {okLogDay} from './erfolge.js';
 import {persist} from './grundlagen.js';
-import {closeSheet2} from './fenster.js';
+import {TeilenFenster, closeSheet2} from './fenster.js';
 import {render} from './ansichten.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
+import {Karte} from './karte.js';
 import {$, MN, MS, S, dayNum, dimK, esc, facK, fdate, hm, hrs, kOf, planOf, serKey, today, ymi} from './grundlagen.js';
 import {openSheet2, sheetOnly, toast} from './fenster.js';
 import {ymStr} from './ansichten.js';
@@ -219,45 +220,10 @@ export function keyBars(B, Bp, kf, lf) {
 }
 /* ---------- Rückblick als Bild ---------- */
 export async function drawCard(o) {
-  try {
-    await document.fonts.ready;
-  } catch (e) {}
-  const W = 1080,
-    H = 1350,
-    c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const x = c.getContext('2d'),
-    F = 'Manrope, system-ui, sans-serif';
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#2b2d7c');
-  g.addColorStop(1, '#17183f');
-  x.fillStyle = g;
-  x.fillRect(0, 0, W, H);
-  x.fillStyle = '#ff6a4d';
-  x.beginPath();
-  x.arc(W - 90, 110, 240, 0, Math.PI * 2);
-  x.globalAlpha = 0.18;
-  x.fill();
-  x.globalAlpha = 1;
-  const fit = (t, max) => {
-    t = String(t);
-    if (x.measureText(t).width <= max) return t;
-    while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1);
-    return t + '…';
-  };
-  x.fillStyle = '#ff6a4d';
-  x.font = `800 34px ${F}`;
-  x.fillText('BUCHZEIT', 72, 110);
-  x.fillStyle = '#fff';
-  /* Überschrift: erst kleiner setzen, erst dann kürzen */
-  let ts = 92;
-  x.font = `800 ${ts}px ${F}`;
-  while (ts > 64 && x.measureText(String(o.title)).width > W - 144) x.font = `800 ${(ts -= 4)}px ${F}`;
-  x.fillText(fit(o.title, W - 144), 72, 215);
-  x.fillStyle = 'rgba(255,255,255,.75)';
-  x.font = `600 38px ${F}`;
-  x.fillText(fit(o.sub, W - 144), 72, 272);
+  await Karte.schrift();
+  const K = new Karte().hintergrund().kopf(o.title, o.sub),
+    {x, W, H, F} = K,
+    fit = (t, max) => K.fit(t, max);
   const bw = (W - 144 - 28) / 2,
     bh = 170;
   o.kpis.slice(0, 4).forEach(([v, l], i) => {
@@ -331,8 +297,8 @@ export async function drawCard(o) {
   }
   x.fillStyle = 'rgba(255,255,255,.5)';
   x.font = `600 26px ${F}`;
-  x.fillText(o.foot || '', 72, H - 60);
-  return new Promise(r => c.toBlob(r, 'image/png'));
+  x.fillText(fit(o.foot || '', W - 144), 72, H - 60);
+  return K.blob();
 }
 export function monthCard(k) {
   const bm = doneByMonth(S.books),
@@ -421,12 +387,11 @@ export async function showCard(o) {
     );
     return;
   }
-  if (V.card && V.card.url) URL.revokeObjectURL(V.card.url);
-  const url = URL.createObjectURL(blob);
-  sheetOnly('card');
-  V.card = {blob, file: o.file, url};
+  const f = new TeilenFenster('card');
+  f.setzeBilder([{blob, file: o.file}]);
+  const url = f.url;
   const canShare = PF.kannDateienTeilen([PF.bildDatei(blob, o.file)]);
-  openSheet2(`<h3>${esc(o.title)}</h3><img src="${url}" alt="Rückblick als Bild" class="cardimg">
+  f.oeffnen(`<h3>${esc(o.title)}</h3><img src="${url}" alt="Rückblick als Bild" class="cardimg">
   <p class="meta">Tipp: Lange auf das Bild drücken, um es zu speichern oder zu teilen.</p>
   <div class="acts">${canShare ? '<button class="btn pri" id="cdshare">Teilen</button>' : ''}<button class="btn${canShare ? '' : ' pri'}" id="cdsave">Speichern</button><button class="btn" data-close>Schließen</button></div>`);
 }
@@ -477,9 +442,7 @@ export function init() {
     });
   $('#sh2').addEventListener('click', async e => {
     if (!V.card) return;
-    if (e.target.id === 'cdshare') {
-      await PF.teilen({files: [PF.bildDatei(V.card.blob, V.card.file)]});
-    }
+    if (e.target.id === 'cdshare') await V.card.aktion('teilen', '');
     if (e.target.id === 'cdsave') {
       try {
         await PF.speichern(V.card.file, V.card.blob);
