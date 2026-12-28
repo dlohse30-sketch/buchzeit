@@ -446,3 +446,4 @@ body.simple:not(.advon) .setd.adv{display:none}
 .wcnt{margin:6px 0}
 .qwish{border-style:solid;color:var(--accink);font-weight:700}
 .upd .bkb{display:flex;gap:6px}.upd button.sec{background:rgba(255,255,255,.16);color:#fff}
+.foot{text-align:center;font-size:13px;padding:8px 0 calc(40px + env(safe-area-inset-bottom))}.foot a{color:inherit;opacity:.75}
