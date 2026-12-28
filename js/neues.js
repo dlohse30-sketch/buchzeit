@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.6',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Aufgeräumt: Reste vom alten Namen „Hörplan“ auf dem Gerät und die alten Dateien in Google Drive sind entfernt.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.5',
     d: '2026-12-28',
     p: [

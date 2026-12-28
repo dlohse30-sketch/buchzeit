@@ -15,9 +15,8 @@ export const GCID = '535487701591-t4bm2dkoacmr5o3a8kpo2ur1td3tcq6c.apps.googleus
 export const DSCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 export const DFILE = 'buchzeit.json',
   CFILE = 'buchzeit-cover.json'; /* Cover: eigene Datei, damit der Abgleich des Plans klein und schnell bleibt */
-/* bis Dezember 2026 (Name „Hörplan“): werden beim ersten Abgleich gelesen und in die neuen Dateien übernommen */
-export const DFILE_ALT = 'hoerplan.json',
-  CFILE_ALT = 'hoerplan-cover.json';
+/* Dateien vom alten Namen „Hörplan“: werden nach einem erfolgreichen Abgleich einmal gelöscht */
+export const ALT_FILES = ['hoerplan.json', 'hoerplan-cover.json'];
 export const dget = k => {
   try {
     return localStorage.getItem(k);
@@ -140,6 +139,17 @@ export async function dWrite(id, body) {
   return r.json();
 }
 
+/* Alte Drive-Dateien (Name „Hörplan“) endgültig löschen – nur nach erfolgreichem Abgleich mit buchzeit.json */
+export async function altWeg() {
+  try {
+    for (const n of ALT_FILES) {
+      const f = await dFind(n);
+      if (f) await dfetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, {method: 'DELETE'});
+    }
+    dset('bzAltWeg', '1');
+  } catch (e) {}
+}
+
 /* ---------- Cover abgleichen (eigene Datei) ---------- */
 export async function covSync() {
   let id = dget('bzCovId'),
@@ -156,18 +166,6 @@ export async function covSync() {
   if (!meta) {
     meta = await dFind(CFILE);
     if (meta) id = meta.id;
-    else {
-      /* Umzug: Cover aus der alten Datei übernehmen, danach entsteht die neue */
-      const alt = await dFind(CFILE_ALT);
-      if (alt) {
-        const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${alt.id}?alt=media`);
-        let d = null;
-        try {
-          d = JSON.parse(await r.text());
-        } catch (e) {}
-        if (d && d.c && typeof d.c === 'object') changed = await covMerge(d.c);
-      }
-    }
   }
   if (meta && String(meta.version) !== ver) {
     const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${meta.id}?alt=media`);
@@ -313,16 +311,6 @@ export async function driveSync(interactive) {
     let changed = false,
       write = localDirty;
     let adopted = false;
-    if (!meta && !DRV.force) {
-      /* Umzug vom alten Namen: hoerplan.json lesen und zusammenführen, danach entsteht buchzeit.json */
-      const alt = await dFind(DFILE_ALT);
-      if (alt) {
-        const rem = await dRead(alt.id);
-        const before = JSON.stringify([S.books, S.log, extraOut(), paceOut(), S.speed]);
-        driveMerge(rem);
-        changed = JSON.stringify([S.books, S.log, extraOut(), paceOut(), S.speed]) !== before;
-      }
-    }
     if (!meta || DRV.force) {
       write = true;
     } else if (String(meta.version) !== String(DRV.ver) || !DRV.init) {
@@ -373,6 +361,7 @@ export async function driveSync(interactive) {
     DRV.msg = '';
     SP.gesichert(); /* ein erfolgreicher Abgleich zählt als Sicherung */
     bkCheck();
+    if (DRV.fid && dget('bzAltWeg') !== '1') altWeg();
     DRV.fails = 0;
     DRV.slow = false;
     saveLocal();

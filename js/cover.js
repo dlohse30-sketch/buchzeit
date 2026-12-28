@@ -9,59 +9,21 @@ export const CSIZE = 160,
 /* ---------- Speicher ---------- */
 export const COV = new Map(); /* id → {d: Daten-URL ('' = gelöscht), t: Zeit} */
 let dbP = null;
-/* Umzug vom alten Namen „Hörplan“: Cover aus dem alten Bildspeicher in den neuen kopieren (einmalig, der alte bleibt liegen) */
-/** @param {IDBDatabase} db */
-function covUmzug(db) {
-  return new Promise(ok => {
-    try {
-      const r = indexedDB.open('hoerplan-cover', 1);
-      let leer = false;
-      r.onupgradeneeded = () => {
-        /* gab es nicht: nichts zu übernehmen */
-        leer = true;
-        r.result.createObjectStore('c');
-      };
-      r.onerror = () => ok(0);
-      r.onsuccess = () => {
-        const alt = r.result;
-        if (leer) {
-          alt.close();
-          indexedDB.deleteDatabase('hoerplan-cover');
-          return ok(0);
-        }
-        const rq = alt.transaction('c', 'readonly').objectStore('c').getAll(),
-          kq = alt.transaction('c', 'readonly').objectStore('c').getAllKeys();
-        Promise.all([
-          new Promise(a => (rq.onsuccess = () => a(rq.result))),
-          new Promise(a => (kq.onsuccess = () => a(kq.result)))
-        ]).then(([V, K]) => {
-          const tx = db.transaction('c', 'readwrite'),
-            st = tx.objectStore('c');
-          K.forEach((k, i) => st.put(V[i], k));
-          tx.oncomplete = () => {
-            alt.close();
-            ok(K.length);
-          };
-          tx.onerror = () => ok(0);
-        });
-      };
-    } catch (e) {
-      ok(0);
-    }
-  });
-}
 export function covDb() {
   if (!dbP)
     dbP = new Promise((ok, no) => {
       try {
         /* Probemodus: eigener Bildspeicher, damit Beispiel-Cover nie zu deinen echten kommen */
         const r = indexedDB.open(DEMO ? 'buchzeit-cover-demo' : 'buchzeit-cover', 1);
-        let neu = false;
-        r.onupgradeneeded = () => {
-          r.result.createObjectStore('c');
-          neu = true;
+        r.onupgradeneeded = () => r.result.createObjectStore('c');
+        r.onsuccess = () => {
+          /* alten Bildspeicher vom Namen „Hörplan“ entfernen (der neue ist jetzt offen) */
+          if (!DEMO)
+            try {
+              indexedDB.deleteDatabase('hoerplan-cover');
+            } catch (e) {}
+          ok(r.result);
         };
-        r.onsuccess = () => (neu && !DEMO ? covUmzug(r.result).then(() => ok(r.result)) : ok(r.result));
         r.onerror = () => no(r.error);
       } catch (e) {
         no(e);

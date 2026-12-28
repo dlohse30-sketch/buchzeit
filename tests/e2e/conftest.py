@@ -68,6 +68,10 @@ class DriveMock:
                 self.files[fid] = body
             self.vers[fid] = self.vers.get(fid, 0) + 1
             return ok({'id': fid, 'version': str(self.vers[fid])})
+        if 'drive/v3/files' in u and m == 'DELETE':
+            fid = re.search(r'/files/(F\d)', u).group(1)
+            self.files.pop(fid, None)
+            return route.fulfill(status=204, body='')
         if 'drive/v3/files' in u:
             mm = re.search(r'/files/(F\d)', u)
             if mm:

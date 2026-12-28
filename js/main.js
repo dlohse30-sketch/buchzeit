@@ -1,5 +1,5 @@
 /* BuchZeit – main: lädt alle Teile und startet sie in fester Reihenfolge (init) */
-import './umzug.js'; /* zuerst: gespeicherte Werte vom alten Namen „Hörplan“ übernehmen */
+import './aufraeumen.js'; /* zuerst: Reste vom alten Namen „Hörplan“ entfernen */
 import './text.js'; /* wird nur geladen (kein init) */
 import './ocr.js'; /* wird nur geladen (kein init) */
 import * as m_geraet from './geraet.js';
