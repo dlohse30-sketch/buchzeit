@@ -1,13 +1,14 @@
 /* BuchZeit – fenster: Zusatzfenster öffnen/schließen, Meldungen (toast) und Rückfragen (ask).
    Etappe 7: Klasse Fenster (ein Zusatzfenster mit eigenem Zustand) und TeilenFenster
    (Bild + Text mit „Kopieren / Teilen / Speichern“ an einer Stelle). Ältere Fenster nutzen noch openSheet2/sheetOnly. */
+import {t} from './sprache.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {$} from './grundlagen.js';
 import {renderHero} from './ansichten.js';
 export function openSheet2(html: string) {
   $('#sh2').innerHTML =
-    '<div class="shxw"><button type="button" class="shx" data-close aria-label="Fenster schließen">✕</button></div>' +
+    `<div class="shxw"><button type="button" class="shx" data-close aria-label="${t('allg.schliessen')}">✕</button></div>` +
     html;
   $('#ov2').classList.remove('hide');
   document.body.style.overflow = 'hidden';
@@ -134,7 +135,7 @@ export class TeilenFenster extends Fenster {
   ) {
     if (art === 'kopieren') {
       const ok = await PF.kopieren(text);
-      toast(ok ? m.kopiert || 'Text kopiert' : 'Kopieren nicht möglich');
+      toast(ok ? m.kopiert || t('fn.kopiert') : t('fn.nichtKopiert'));
       return ok;
     }
     if (art === 'speichern') {
@@ -147,7 +148,7 @@ export class TeilenFenster extends Fenster {
       return ok;
     }
     const r = await PF.teilen({text, files: this.bilder.map(b => PF.bildDatei(b.blob, b.file))});
-    if (r === 'kopiert') toast(m.ohneTeilen || 'Teilen geht hier nicht – Text kopiert');
+    if (r === 'kopiert') toast(m.ohneTeilen || t('fn.ohneTeilen'));
     return r === 'geteilt' || r === 'kopiert';
   }
 }

@@ -313,13 +313,13 @@ export const dayKeyAgo = (n: number) => {
 export const medienArt = (L: Buchartig[]): 'hoer' | 'lese' | 'beide' =>
   L.length && L.every(b => b.medium === 'lese') ? 'lese' : L.some(b => b.medium === 'lese') ? 'beide' : 'hoer';
 /** „gehört“ / „gelesen“ / „geschafft“ */
-export const getan = (L: Buchartig[]) => ({hoer: 'gehört', lese: 'gelesen', beide: 'geschafft'})[medienArt(L)];
+export const getan = (L: Buchartig[]) => t(('gt.' + medienArt(L)) as Schluessel);
 /** „Hörbuch“/„Hörbücher“ bzw. „Buch“/„Bücher“ */
 export const buchWort = (L: Buchartig[], n = L.length) =>
-  medienArt(L) === 'hoer' ? (n === 1 ? 'Hörbuch' : 'Hörbücher') : n === 1 ? 'Buch' : 'Bücher';
+  t(medienArt(L) === 'hoer' ? (n === 1 ? 'bw.hb1' : 'bw.hbN') : n === 1 ? 'bw.b1' : 'bw.bN');
 /** Länge einer Liste: Stunden für Hörbücher, Seiten für Bücher zum Lesen – getrennt */
 export const laengeText = (L: Buchartig[]) => {
   const h = L.filter(b => b.medium !== 'lese').reduce((s, b) => s + (b.umfang || 0), 0),
     p = L.filter(b => b.medium === 'lese').reduce((s, b) => s + (b.umfang || 0), 0);
-  return [h ? hrs(h) : '', p ? p.toLocaleString(locale()) + ' S.' : ''].filter(Boolean).join(' + ') || hrs(0);
+  return [h ? hrs(h) : '', p ? p.toLocaleString(locale()) + ' ' + t('e.s') : ''].filter(Boolean).join(' + ') || hrs(0);
 };

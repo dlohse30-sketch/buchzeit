@@ -1,5 +1,6 @@
 /* BuchZeit – pullliste: Reihen folgen, „Bald erscheint“, neue Bände am Erscheinungstag auf Merkliste/Wunschliste (Etappe 16).
    Erscheinungsdaten kommen aus dem Buch („Erscheint am“) oder aus dem Import (League of Comic Geeks) – ohne Server. */
+import {t} from './sprache.js';
 import {S, esc, fdate, kOf, serKey, serNum, today, ymi} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import type {Book} from './modell.js';
@@ -19,9 +20,7 @@ export function folgen(k: string, abo: Abo) {
       const alt = S.serSt[k] || {st: '', t: 0};
       S.serSt[k] = abo ? {...alt, abo, t: Date.now()} : {st: alt.st, t: Date.now()};
     },
-    abo
-      ? `Du folgst „${k}“ – neue Bände kommen am Erscheinungstag auf die ${abo === 'merk' ? 'Merkliste' : 'Wunschliste'}`
-      : `„${k}“: nicht mehr folgen`
+    abo ? t(abo === 'merk' ? 'pl.folgtM' : 'pl.folgtW', {k}) : t('pl.nichtMehr', {k})
   );
 }
 const offen = (b: Book) => !b.reOf && b.status !== 'done' && b.status !== 'dnf';
@@ -59,8 +58,8 @@ export function ankunftAusfuehren(heute = today()) {
   }, '');
   toast(
     L.length === 1
-      ? `🆕 Erschienen: „${L[0].title}“ – jetzt auf der ${aboVon(serKey(L[0])) === 'wunsch' ? 'Wunschliste' : 'Merkliste'}`
-      : `🆕 ${L.length} neue Bände erschienen – jetzt auf Merkliste bzw. Wunschliste`
+      ? `🆕 ${t(aboVon(serKey(L[0])) === 'wunsch' ? 'pl.erschW' : 'pl.erschM', {t: L[0].title})}`
+      : `🆕 ${t('pl.erschN', {n: L.length})}`
   );
   return L;
 }
@@ -82,21 +81,21 @@ export function naechsterBand(k: string) {
 export function baldHTML(heute = today()) {
   const L = baldListe(heute).slice(0, 12);
   if (!L.length) return '';
-  return `<div class="box bald"><b>Bald erscheint</b><ul class="dl">${L.map(
+  return `<div class="box bald"><b>${t('pl.bald')}</b><ul class="dl">${L.map(
     b =>
-      `<li><span class="bd">${fdate(b.rel)}</span> <b>${esc(b.title)}</b>${aboVon(serKey(b)) ? ' <span class="meta">🔔</span>' : ''}<button type="button" class="lnk" data-relics="${esc(b.id)}" aria-label="In den Kalender: ${esc(b.title)}">📅</button></li>`
-  ).join('')}</ul>${L.length >= 12 ? '<p class="meta">… und weitere</p>' : ''}</div>`;
+      `<li><span class="bd">${fdate(b.rel)}</span> <b>${esc(b.title)}</b>${aboVon(serKey(b)) ? ' <span class="meta">🔔</span>' : ''}<button type="button" class="lnk" data-relics="${esc(b.id)}" aria-label="${t('pl.kalender', {t: esc(b.title)})}">📅</button></li>`
+  ).join('')}</ul>${L.length >= 12 ? `<p class="meta">${t('pl.weitere')}</p>` : ''}</div>`;
 }
 /** Auswahl „Folgen“ und „＋ Nächster Band“ in einer Reihe @param k */
 export function aboHTML(k: string) {
   const a = aboVon(k);
-  return `<label class="sf abo">🔔 <select data-abo="${esc(k)}" aria-label="Reihe folgen: ${esc(k)}"><option value=""${a ? '' : ' selected'}>Nicht folgen</option><option value="merk"${a === 'merk' ? ' selected' : ''}>Folgen → Merkliste</option><option value="wunsch"${a === 'wunsch' ? ' selected' : ''}>Folgen → Wunschliste</option></select></label>${a ? `<button class="lnk" data-nband="${esc(k)}">＋ Nächster Band angekündigt</button>` : ''}`;
+  return `<label class="sf abo">🔔 <select data-abo="${esc(k)}" aria-label="${t('pl.folgenAl', {k: esc(k)})}"><option value=""${a ? '' : ' selected'}>${t('pl.nicht')}</option><option value="merk"${a === 'merk' ? ' selected' : ''}>${t('pl.folgenM')}</option><option value="wunsch"${a === 'wunsch' ? ' selected' : ''}>${t('pl.folgenW')}</option></select></label>${a ? `<button class="lnk" data-nband="${esc(k)}">＋ ${t('pl.naechster')}</button>` : ''}`;
 }
 export function relIcs(id: string) {
   const b = S.books.find(x => x.id === id);
   if (!b || !b.rel) return;
   icsSpeichern(`erscheint-${b.title.replace(/[^\wäöüÄÖÜß-]+/g, '-').slice(0, 40)}`, {
-    titel: `🆕 Erscheint: ${b.title}`,
+    titel: `🆕 ${t('pl.erscheint', {t: b.title})}`,
     datum: b.rel,
     text: b.series ? `Reihe ${b.series}` : 'BuchZeit',
     vorher: 0,

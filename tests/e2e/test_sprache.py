@@ -65,3 +65,18 @@ def test_sprachwahl_auch_im_einfachen_modus(app):
     pg.click('#langseg [data-lang=en]'); pg.wait_for_timeout(150)
     assert pg.ev("bz.sprache()") == 'en'
     assert not pg.errors
+
+
+def test_ansichten_auf_englisch(app):
+    """Plan, Merkliste, Wunschliste, Erfolge und Reihen zeichnen sich auf Englisch ohne Fehler und ohne deutsche Reste."""
+    pg = app()
+    add_books(pg, [{'id': 'a', 'title': 'Band Eins', 'series': 'Saga 1', 'umfang': 600, 'status': 'done', 'done': pg.ev("bz.today()"), **ym(pg, 0)},
+                   {'id': 'b', 'title': 'Band Zwei', 'series': 'Saga 2', 'umfang': 600, **ym(pg, 1)}])
+    pg.ev("bz.setzeSprache('en')")
+    for tab, sec, wort, nicht in [('ach', 'ach', 'Level', 'Stufe'), ('series', 'ser', 'series', 'Reihen'), ('wish', 'wish', 'Wishlist', 'Merkliste'), ('stats', 'stats', 'Overview', 'Überblick')]:
+        pg.ev(f"bz.showTab('{tab}')"); pg.wait_for_timeout(100)
+        txt = pg.ev(f"document.querySelector('#v{sec}').innerText")
+        assert wort in txt, (tab, txt[:300])
+        assert nicht not in txt, (tab, txt[:300])
+    pg.ev("bz.setzeSprache('de')")
+    assert not pg.errors

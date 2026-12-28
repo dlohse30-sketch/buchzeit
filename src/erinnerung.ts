@@ -2,7 +2,7 @@
    Leihfrist, Spotify-Kontingent vor der Erneuerung, Audible-Guthaben. Die Liste der nächsten Wochen liegt im Cache
    „bz-erinnern“; Android-Chrome weckt den Service Worker (periodicsync, nur als installierte App). Beim Öffnen der App
    prüft sie selbst noch einmal – das klappt überall, auch auf dem iPhone. */
-import {locale} from './sprache.js';
+import {locale, t} from './sprache.js';
 import {$, S, fdate, persist, rem, spoPlus, today} from './grundlagen.js';
 import {toast} from './fenster.js';
 import {credPlan, credPaused} from './quellen.js';
@@ -43,16 +43,16 @@ export function erinnerungen(heute = today()): Erinnerung[] {
           key: `rueck:${b.id}:${b.rueck}:v`,
           tag: plus(b.rueck, -2),
           bis: plus(b.rueck, -1),
-          titel: '📚 Rückgabe in 2 Tagen',
-          text: `„${b.title}“ muss bis ${fdate(b.rueck)} zurück.`,
+          titel: '📚 ' + t('er.rueck2'),
+          text: t('er.rueck2Text', {t: b.title, d: fdate(b.rueck)}),
           art: 'rueck'
         });
         out.push({
           key: `rueck:${b.id}:${b.rueck}:h`,
           tag: b.rueck,
           bis: plus(b.rueck, 1),
-          titel: '📚 Heute zurückgeben',
-          text: `„${b.title}“ ist heute fällig.`,
+          titel: '📚 ' + t('er.heute'),
+          text: t('er.heuteText', {t: b.title}),
           art: 'rueck'
         });
       }
@@ -71,12 +71,12 @@ export function erinnerungen(heute = today()): Erinnerung[] {
           key: `abo:${b.id}:${b.rel}`,
           tag: b.rel,
           bis: plus(b.rel, 2),
-          titel: '🆕 Neu erschienen',
-          text: `„${b.title}“ ist heute erschienen – liegt jetzt auf der ${aboVon(serKey(b)) === 'wunsch' ? 'Wunschliste' : 'Merkliste'}.`,
+          titel: '🆕 ' + t('er.neu'),
+          text: t(aboVon(serKey(b)) === 'wunsch' ? 'er.neuW' : 'er.neuM', {t: b.title}),
           art: 'abo'
         });
-  const t = new Date(heute + 'T12:00:00'),
-    letzter = iso(new Date(t.getFullYear(), t.getMonth() + 1, 0));
+  const jt = new Date(heute + 'T12:00:00'),
+    letzter = iso(new Date(jt.getFullYear(), jt.getMonth() + 1, 0));
   /* Spotify: 3 Tage vor der Erneuerung, wenn im Kontingent noch geplante Stunden offen sind */
   if (E.spo && S.spoQ > 0) {
     const k = curK(),
@@ -85,7 +85,7 @@ export function erinnerungen(heute = today()): Erinnerung[] {
         .reduce((a, b) => a + rem(b), 0);
     let neu = letzter;
     if (S.spoDay) {
-      const d = new Date(t.getFullYear(), t.getMonth(), S.spoDay);
+      const d = new Date(jt.getFullYear(), jt.getMonth(), S.spoDay);
       if (iso(d) <= heute) d.setMonth(d.getMonth() + 1);
       neu = iso(d);
     }
@@ -94,21 +94,21 @@ export function erinnerungen(heute = today()): Erinnerung[] {
         key: `spo:${neu}`,
         tag: plus(neu, -3),
         bis: neu,
-        titel: '🎧 Spotify-Kontingent',
-        text: `Noch ${std(offen)} im Plan – dein Kontingent ${S.spoDay ? 'erneuert sich' : 'endet'} am ${fdate(neu)}.`,
+        titel: '🎧 ' + t('er.spo'),
+        text: t(S.spoDay ? 'er.spoTextN' : 'er.spoTextE', {x: std(offen), d: fdate(neu)}),
         art: 'spo'
       });
   }
   /* Audible: neues Guthaben am Monatsersten; übriges Guthaben 3 Tage vor Monatsende */
   if (E.aud && S.cred && S.cred.per > 0) {
-    const erster = iso(new Date(t.getFullYear(), t.getMonth() + 1, 1));
+    const erster = iso(new Date(jt.getFullYear(), jt.getMonth() + 1, 1));
     if (!credPaused(curK() + 1))
       out.push({
         key: `aud:neu:${erster}`,
         tag: erster,
         bis: plus(erster, 2),
-        titel: '🎧 Neues Audible-Guthaben',
-        text: 'Ein neuer Monat – schau, welches Buch du dir holst.',
+        titel: '🎧 ' + t('er.audNeu'),
+        text: t('er.audNeuText'),
         art: 'aud'
       });
     const r = credPlan(1)[0];
@@ -117,8 +117,8 @@ export function erinnerungen(heute = today()): Erinnerung[] {
         key: `aud:rest:${letzter}`,
         tag: plus(letzter, -3),
         bis: letzter,
-        titel: '🎧 Audible-Guthaben übrig',
-        text: `Du hast noch ${r.bal} Guthaben, für die im Plan nichts mehr ansteht.`,
+        titel: '🎧 ' + t('er.audRest'),
+        text: t('er.audRestText', {n: r.bal}),
         art: 'aud'
       });
   }
@@ -208,11 +208,7 @@ export async function erinAnmelden(): Promise<string> {
       hinter = true;
     }
   } catch (e) {}
-  return !erlaubt
-    ? 'Mitteilungen sind nicht erlaubt – die App erinnert dich dann beim Öffnen.'
-    : hinter
-      ? 'Erinnerungen kommen auch, wenn die App zu ist (etwa einmal am Tag).'
-      : 'Erinnerungen kommen beim Öffnen der App. Im Hintergrund geht es nur als installierte App in Chrome auf Android.';
+  return !erlaubt ? t('er.nichtErlaubt') : hinter ? t('er.hinter') : t('er.oeffnen');
 }
 export function erinZeigen() {
   const w = document.getElementById('erinw');

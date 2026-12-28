@@ -307,7 +307,7 @@ export const hsDayLabel = (k: string) =>
       ? t('hs.gestern')
       : k === dayKeyAgo(2)
         ? t('hs.vorgestern')
-        : t('hs.am', {d: datum(k)});
+        : t('hs.am', {d: datum(k, {day: '2-digit', month: '2-digit', year: 'numeric'})});
 export function hsSetDay(k: string) {
   V.stand.day = k;
   const di = $('#hsdate');

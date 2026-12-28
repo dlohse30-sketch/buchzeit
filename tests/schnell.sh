@@ -11,4 +11,5 @@ node tests/rechnen.test.mjs || exit 1
 node tests/typen.test.mjs || exit 1
 node tests/store.test.mjs || exit 1
 node tests/neues.test.mjs || exit 1
+node tests/schatten.test.cjs || exit 1
 echo 'Schnelle Prüfung: alles grün'

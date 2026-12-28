@@ -9,6 +9,21 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.28',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Englisch, Teil 2: Wunschliste mit Teilen, Danke und Erzählen, Erfolge mit Stufen, Abzeichen und Monatsaufgaben, Reihen, Erinnerungen, Abos, Tempo und Umplanen sowie der Screenshot-Import sind jetzt übersetzt.',
+        en: 'English, part 2: gift list with sharing, thanks and telling, achievements with levels, badges and monthly tasks, series, reminders, subscriptions, pace and rescheduling and the screenshot import are now translated.',
+        go: {tab: 'ach'}
+      },
+      {
+        t: 'Nachrichten für WhatsApp (Wunschliste, Danke, Erzählen) kommen in der gewählten Sprache.',
+        en: 'Messages for WhatsApp (gift list, thanks, telling) come in the chosen language.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.27',
     d: '2026-12-28',
     p: [

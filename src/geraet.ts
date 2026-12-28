@@ -1,22 +1,23 @@
 /* BuchZeit – geraet: Offline-Speicher (Service Worker), Hinweis auf neue Version, „Nach Updates suchen“ */
 /* Service-Worker-Anmeldung und Anzeige „Neue Version verfügbar“ (für „Nach Updates suchen“) */
+import {t} from './sprache.js';
 let REG: ServiceWorkerRegistration = null,
   OFFER: ((w: any, now?: boolean) => Promise<void>) | ((arg0: any, arg1: boolean) => any) = null;
 export async function updCheck(say: (t: string) => void) {
-  if (!REG) return say('Updates gibt es in der installierten App bzw. online im Browser.');
-  if (!navigator.onLine) return say('Keine Internetverbindung – später noch einmal versuchen.');
+  if (!REG) return say(t('up.keinReg'));
+  if (!navigator.onLine) return say(t('up.offline'));
   try {
     await REG.update();
   } catch (e) {
-    return say('Prüfen gerade nicht möglich – später noch einmal versuchen.');
+    return say(t('up.nicht'));
   }
   if (REG.waiting) return OFFER && OFFER(REG.waiting, true);
   const w = REG.installing;
   if (w) {
-    say('Neue Version gefunden – wird geladen …');
+    say(t('up.gefunden'));
     return;
   }
-  say('Du hast die neueste Version.');
+  say(t('up.neueste'));
 }
 
 /* ---------- App installierbar und offline; Hinweis auf neue Version ---------- */
@@ -58,12 +59,12 @@ export function init() {
               const b = document.createElement('div');
               b.className = 'upd';
               b.id = 'swupd';
-              b.innerHTML = '<span>Neue Version verfügbar</span><button>Aktualisieren</button>';
+              b.innerHTML = `<span>${t('up.verfuegbar')}</span><button>${t('up.aktualisieren')}</button>`;
               b.querySelector('button').onclick = () => {
                 /* immer den aktuell wartenden Service Worker nehmen (der gemerkte kann inzwischen überholt sein);
                    lädt die Seite nicht von selbst neu, nach kurzer Zeit selbst neu laden */
                 const btn = b.querySelector('button');
-                btn.textContent = 'Wird geladen …';
+                btn.textContent = t('up.laedt');
                 btn.disabled = true;
                 quiet = false;
                 wollen = true;

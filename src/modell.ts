@@ -59,10 +59,10 @@ export class Hoeren extends Medium {
     super('hoer', 'Hören', '🎧');
   }
   get einheit() {
-    return 'Min.';
+    return t('e.minP');
   }
   get verb() {
-    return 'hören';
+    return t('vb.hoeren');
   }
   /** Hörminuten bei der eingestellten Geschwindigkeit @param x @param t */
   minuten(x: number, t?: {speed?: number}) {
@@ -72,13 +72,13 @@ export class Hoeren extends Medium {
   /** Minuten → „45 Min.“ bzw. „12 Std.“ @param x */
   menge(x: number) {
     x = Math.max(0, Math.round(x || 0));
-    if (x < 60) return x + ' Min.';
+    if (x < 60) return x + ' ' + t('e.minP');
     return (x / 60).toLocaleString(locale(), {maximumFractionDigits: x < 600 ? 1 : 0}) + ' ' + t('e.std');
   }
   /** Länge als „12:30 Std.“ (wie bisher in Listen) @param x */
   laenge(x: number) {
     x = Math.round(x || 0);
-    return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0') + ' Std.';
+    return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0') + ' ' + t('e.std');
   }
   get proTag() {
     return {min: 15, max: 300, step: 15, std: 90};
@@ -89,10 +89,10 @@ export class Lesen extends Medium {
     super('lese', 'Lesen', '📖');
   }
   get einheit() {
-    return 'S.';
+    return t('e.s');
   }
   get verb() {
-    return 'lesen';
+    return t('vb.lesen');
   }
   /* übliches Lesetempo, solange keins gemessen oder eingestellt ist */
   get seitenProStunde() {

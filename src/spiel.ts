@@ -1,5 +1,6 @@
+import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
-import {locale} from './sprache.js';
+import {datum, locale, t} from './sprache.js';
 import type {Book} from './modell.js';
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
 import {isWish, simple} from './grundlagen.js';
@@ -36,8 +37,15 @@ export const MAMMUT_MIN = 100 * 60;
 /* Stufen (Etappe 9): Leiter aus [ab Stunden, Name]; von(h) sagt, wo man steht */
 export class Stufen {
   leiter: [number, string][];
-  constructor(leiter: [number, string][]) {
+  pre: string;
+  /** @param leiter [ab, Name] @param pre Schlüssel-Vorsilbe der Namen in der Sprachdatei (lv / ll) */
+  constructor(leiter: [number, string][], pre = '') {
     this.leiter = leiter;
+    this.pre = pre;
+  }
+  /** Name der Stufe i (ab 0) in der gewählten Sprache */
+  name(i: number) {
+    return this.pre ? t((this.pre + '.' + (i + 1)) as Schluessel) : this.leiter[i][1];
   }
   get anzahl() {
     return this.leiter.length;
@@ -50,15 +58,15 @@ export class Stufen {
     const nx = L[i + 1];
     return {
       n: i + 1,
-      name: L[i][1],
+      name: this.name(i),
       from: L[i][0],
       to: nx ? nx[0] : null,
-      nextName: nx ? nx[1] : null,
+      nextName: nx ? this.name(i + 1) : null,
       p: nx ? (h - L[i][0]) / (nx[0] - L[i][0]) : 1
     };
   }
 }
-export const STUFEN = new Stufen(LEVELS);
+export const STUFEN = new Stufen(LEVELS, 'lv');
 /** Lese-Stufen (Etappe 14b): ab gelesenen Seiten */
 export const LESE_LEVELS: [number, string][] = [
   [0, 'Erste Seiten'],
@@ -74,7 +82,7 @@ export const LESE_LEVELS: [number, string][] = [
   [150000, 'Buchgelehrter'],
   [250000, 'Lese-Legende']
 ];
-export const LESE_STUFEN = new Stufen(LESE_LEVELS);
+export const LESE_STUFEN = new Stufen(LESE_LEVELS, 'll');
 /** gelesene Seiten (fertige Bücher zum Lesen) */
 export const seitenGelesen = () => totalDone(S.books, 'lese');
 export const hatLesen = () => S.books.some(b => b.medium === 'lese');
@@ -141,48 +149,56 @@ export function achAll() {
     nb = done.length,
     A: Abzeichen[] = [];
 
-  const add: (id: string, cat: string, t: string, x: string, ok: any, p: number, pt?: string) => number = (
+  const add: (id: string, cat: string, ti: string, x: string, ok: any, p: number, pt?: string) => number = (
     id,
     cat,
-    t,
+    ti,
     x,
     ok,
     p,
     pt
-  ) => A.push(new Abzeichen(id, cat, t, x, ok, p, pt));
+  ) => A.push(new Abzeichen(id, cat, ti, x, ok, p, pt));
   for (const m of [25, 50, 100, 250, 500, 1000, 2000, 3000, 5000])
     add(
       'h' + m,
       'Ausdauer',
-      `${fmtN(m)} Stunden`,
-      `${fmtN(m)} Std. insgesamt gehört`,
+      t('az.stunden', {n: fmtN(m)}),
+      t('az.stundenX', {n: fmtN(m)}),
       h >= m,
       h / m,
-      `noch ${fmtN(Math.ceil(m - h))} Std.`
+      t('az.nochStd', {n: fmtN(Math.ceil(m - h))})
     );
   for (const m of [10, 25, 50, 100, 200])
-    add('b' + m, 'Bücher', `${m} Bücher`, `${m} Bücher abgeschlossen`, nb >= m, nb / m, `noch ${m - nb}`);
+    add(
+      'b' + m,
+      'Bücher',
+      t('allg.buchN', {n: m}),
+      t('az.buecherX', {n: m}),
+      nb >= m,
+      nb / m,
+      t('az.noch', {n: m - nb})
+    );
   const SH = seriesHours(),
     fin = SH.filter(s => s.nd === s.n);
   for (const m of [3, 10, 25])
     add(
       'rs' + m,
       'Reihen',
-      `Reihen-Sammler ${m}`,
-      `${m} Reihen vollständig gehört`,
+      t('az.rs', {n: m}),
+      t('az.rsX', {n: m}),
       fin.length >= m,
       fin.length / m,
-      `noch ${m - fin.length}`
+      t('az.noch', {n: m - fin.length})
     );
   for (const s of SH.sort((a, b) => b.nd / b.n - a.nd / a.n || a.k.localeCompare(b.k, 'de')))
     add(
       'r:' + s.k,
       'Reihen',
-      `${s.k} vollendet`,
-      `Alle ${s.n} Bände gehört`,
+      t('az.vollendet', {k: s.k}),
+      t('az.alleBaende', {n: s.n}),
       s.nd === s.n,
       s.nd / s.n,
-      `${s.nd} / ${s.n} Bände`
+      t('az.baende', {a: s.nd, b: s.n})
     );
   for (const s of SH.filter(x => x.total >= MAMMUT_MIN))
     for (const q of [25, 50, 75, 100])
@@ -190,10 +206,10 @@ export function achAll() {
         `m:${s.k}:${q}`,
         'Mammut',
         `${s.k}: ${q} %`,
-        `${q} % der ${Math.round(s.total / 60)} Std. gehört`,
+        t('az.mamX', {q, h: Math.round(s.total / 60)}),
         s.done >= (s.total * q) / 100,
         s.done / ((s.total * q) / 100),
-        `${Math.round((s.done / s.total) * 100)} % von ${q} %`
+        t('az.mamP', {p: Math.round((s.done / s.total) * 100), q})
       );
   /* Plan-Treue */
   const byK: Record<string, any> = {};
@@ -213,11 +229,11 @@ export function achAll() {
     add(
       'pm' + m,
       'Plan-Treue',
-      `${m === 1 ? 'Monat' : m + ' Monate'} geschafft`,
-      `${m === 1 ? 'Ein Monat' : m + ' Monate'} komplett gehört`,
+      t(m === 1 ? 'az.pm1' : 'az.pmN', {n: m}),
+      t(m === 1 ? 'az.pm1X' : 'az.pmNX', {n: m}),
       fullK.length >= m,
       fullK.length / m,
-      `noch ${m - fullK.length}`
+      t('az.noch', {n: m - fullK.length})
     );
   const qs: Record<string, any> = {};
   for (const k of Object.keys(byK).map(Number)) {
@@ -233,25 +249,17 @@ export function achAll() {
     add(
       'pq' + m,
       'Plan-Treue',
-      `${m === 1 ? 'Quartal' : m + ' Quartale'} geschafft`,
-      `${m === 1 ? 'Ein Quartal' : m + ' Quartale'} komplett gehört`,
+      t(m === 1 ? 'az.pq1' : 'az.pqN', {n: m}),
+      t(m === 1 ? 'az.pq1X' : 'az.pqNX', {n: m}),
       fullQ >= m,
       fullQ / m,
-      `noch ${m - fullQ}`
+      t('az.noch', {n: m - fullQ})
     );
   /* Wochen-Serie */
   const w = weekInfo(),
     wb = Math.max(w.best || 0, w.streak || 0);
   for (const m of [4, 8, 12, 26, 52])
-    add(
-      'w' + m,
-      'Wochen-Serie',
-      `${m} Wochen auf Kurs`,
-      `${m} Wochen in Folge im Ziel`,
-      wb >= m,
-      wb / m,
-      `Bestwert ${wb} von ${m}`
-    );
+    add('w' + m, 'Wochen-Serie', t('az.w', {n: m}), t('az.wX', {n: m}), wb >= m, wb / m, t('az.best', {a: wb, b: m}));
   /* Vielfalt */
   const gq: Record<string, any> = {},
     kq: Record<string, any> = {};
@@ -263,67 +271,35 @@ export function achAll() {
   }
   const gmax = Math.max(0, ...Object.values(gq).map(s => s.size)),
     kn = Object.keys(kq).length;
-  add(
-    'gw',
-    'Vielfalt',
-    'Genre-Wanderer',
-    '4 verschiedene Genres in einem Quartal',
-    gmax >= 4,
-    gmax / 4,
-    `bisher ${gmax} von 4`
-  );
+  add('gw', 'Vielfalt', t('az.gw'), t('az.gwX'), gmax >= 4, gmax / 4, t('az.bisher', {a: gmax, b: 4}));
   for (const m of [1, 4, 8])
     add(
       'kq' + m,
       'Vielfalt',
-      `Klassiker-Quartal${m > 1 ? ' ×' + m : ''}`,
-      `In ${m === 1 ? 'einem Quartal' : m + ' Quartalen'} einen Klassiker gehört`,
+      `${t('az.kq')}${m > 1 ? ' ×' + m : ''}`,
+      t(m === 1 ? 'az.kq1X' : 'az.kqNX', {n: m}),
       kn >= m,
       kn / m,
-      `noch ${m - kn}`
+      t('az.noch', {n: m - kn})
     );
   const en = done.some(b => b.lang === 'en');
-  add(
-    'en',
-    'Vielfalt',
-    'Sprachwechsel',
-    'Ein englisches Hörbuch abgeschlossen',
-    en,
-    en ? 1 : 0,
-    'noch kein englisches Hörbuch'
-  );
+  add('en', 'Vielfalt', t('az.en'), t('az.enX'), en, en ? 1 : 0, t('az.enP'));
   /* Besondere */
   const mx = Math.max(0, ...done.map(b => b.umfang || 0));
-  add(
-    'mar',
-    'Besondere',
-    'Marathon',
-    'Ein Buch über 40 Std. abgeschlossen',
-    mx >= 2400,
-    mx / 2400,
-    `längstes bisher ${hm(mx)} Std.`
-  );
+  add('mar', 'Besondere', t('az.mar'), t('az.marX'), mx >= 2400, mx / 2400, t('az.marP', {x: hm(mx)}));
   const re = done.some(b => b.reOf || b.round > 1);
-  add(
-    're',
-    'Besondere',
-    'Wiederhörer',
-    'Ein Buch zum zweiten Mal gehört',
-    re,
-    re ? 1 : 0,
-    'noch kein Buch erneut gehört'
-  );
+  add('re', 'Besondere', t('az.re'), t('az.reX'), re, re ? 1 : 0, t('az.reP'));
   const nc: Record<string, any> = {};
   for (const b of done) for (const n of splitNar(b.narrator)) nc[n] = (nc[n] || 0) + 1;
   const nTop = Object.entries(nc).sort((a, b) => b[1] - a[1])[0];
   add(
     'ls',
     'Besondere',
-    'Lieblingsstimme',
-    '5 Bücher mit derselben Stimme',
+    t('az.ls'),
+    t('az.lsX'),
     nTop && nTop[1] >= 5,
     nTop ? nTop[1] / 5 : 0,
-    nTop ? `${esc(nTop[0])}: ${nTop[1]} von 5` : 'noch keine Sprecher eingetragen'
+    nTop ? `${esc(nTop[0])}: ${t('az.von', {a: nTop[1], b: 5})}` : t('az.lsP')
   );
   /* Lesen (nur, wenn es Bücher zum Lesen gibt) */
   if (hatLesen()) {
@@ -334,31 +310,31 @@ export function achAll() {
       add(
         'lp' + m,
         'Lesen',
-        `${fmtN(m)} Seiten`,
-        `${fmtN(m)} Seiten insgesamt gelesen`,
+        t('az.seiten', {n: fmtN(m)}),
+        t('az.seitenX', {n: fmtN(m)}),
         sp >= m,
         sp / m,
-        `noch ${fmtN(Math.max(0, m - sp))} S.`
+        t('az.nochS', {n: fmtN(Math.max(0, m - sp))})
       );
     for (const m of [1, 5, 10, 25, 50])
       add(
         'lb' + m,
         'Lesen',
-        m === 1 ? 'Erstes Buch gelesen' : `${m} Bücher gelesen`,
-        `${m === 1 ? 'Ein Buch' : m + ' Bücher'} zu Ende gelesen`,
+        t(m === 1 ? 'az.lb1' : 'az.lbN', {n: m}),
+        t(m === 1 ? 'az.lb1X' : 'az.lbNX', {n: m}),
         nl >= m,
         nl / m,
-        `noch ${Math.max(0, m - nl)}`
+        t('az.noch', {n: Math.max(0, m - nl)})
       );
     for (const m of [7, 30, 100])
       add(
         'ls' + m,
         'Lesen',
-        `${m} Tage in Folge`,
-        `An ${m} Tagen hintereinander gelesen`,
+        t('az.lt', {n: m}),
+        t('az.ltX', {n: m}),
         se.beste >= m,
         se.beste / m,
-        `Bestwert ${se.beste} von ${m}`
+        t('az.best', {a: se.beste, b: m})
       );
   }
   /* Monats-Aufgaben */
@@ -368,21 +344,21 @@ export function achAll() {
       add(
         'qm' + m,
         'Monats-Aufgaben',
-        m === 1 ? 'Monat gemeistert' : `${m} Monate gemeistert`,
-        `${m === 1 ? 'Einen Monat' : m + ' Monate'} alle Aufgaben geschafft`,
+        t(m === 1 ? 'az.qm1' : 'az.qmN', {n: m}),
+        t(m === 1 ? 'az.qm1X' : 'az.qmNX', {n: m}),
         H.gem >= m,
         H.gem / m,
-        `bisher ${H.gem}`
+        t('az.bisher1', {n: H.gem})
       );
     for (const m of [3, 6, 12])
       add(
         'qs' + m,
         'Monats-Aufgaben',
-        `${m} Monate in Folge`,
-        `${m} Monate in Folge gemeistert`,
+        t('az.qs', {n: m}),
+        t('az.qsX', {n: m}),
         H.best >= m,
         H.best / m,
-        `Bestwert ${H.best} von ${m}`
+        t('az.best', {a: H.best, b: m})
       );
   } catch (e) {}
   return A;
@@ -403,15 +379,14 @@ export function achSync(silent: boolean) {
     lk = 'lvl' + lv.n;
   if (!S.ach[lk]) {
     S.ach[lk] = td;
-    if (lv.n > 1) neu.push({id: lk, cat: 'Stufe', t: `Stufe ${lv.n}: ${lv.name}`, x: 'Neue Hörer-Stufe erreicht.'});
+    if (lv.n > 1) neu.push({id: lk, cat: 'Stufe', t: t('sp.stufe', {n: lv.n, x: lv.name}), x: t('sp.neuH')});
   }
   if (hatLesen()) {
     const ll = LESE_STUFEN.von(seitenGelesen()),
       lk2 = 'llvl' + ll.n;
     if (!S.ach[lk2]) {
       S.ach[lk2] = td;
-      if (ll.n > 1)
-        neu.push({id: lk2, cat: 'Stufe', t: `Lese-Stufe ${ll.n}: ${ll.name}`, x: 'Neue Lese-Stufe erreicht.'});
+      if (ll.n > 1) neu.push({id: lk2, cat: 'Stufe', t: t('sp.leseStufe', {n: ll.n, x: ll.name}), x: t('sp.neuL')});
     }
   }
   if (neu.length) {
@@ -435,7 +410,7 @@ export function achEvents() {
     ev = [];
   if (lv) ev.push({t: lv.t, x: lv.x});
   if (bd.length)
-    ev.push({t: bd.length === 1 ? 'Neues Abzeichen' : `${bd.length} neue Abzeichen`, x: bd.map(a => a.t).join(' · ')});
+    ev.push({t: t(bd.length === 1 ? 'sp.abz1' : 'sp.abzN', {n: bd.length}), x: bd.map(a => a.t).join(' · ')});
   return qe.concat(ev);
 }
 /* Erfolge-Tab */
@@ -451,12 +426,12 @@ export const CATS = [
   'Besondere'
 ];
 export function badge(a: any) {
-  return `<div class="bdg${a.ok ? ' on' : ''}" title="${esc(a.x)}"><b aria-hidden="true">${a.ok ? '★' : '☆'}</b><span class="bt">${esc(a.t)}</span><span class="bx">${a.ok ? (S.ach && /^\d{4}-/.test(S.ach[a.id] || '') ? 'seit ' + S.ach[a.id].split('-').reverse().join('.') : 'erreicht') : a.pt}</span>${a.ok ? '' : `<i class="bp"><i style="width:${Math.round(a.p * 100)}%"></i></i>`}</div>`;
+  return `<div class="bdg${a.ok ? ' on' : ''}" title="${esc(a.x)}"><b aria-hidden="true">${a.ok ? '★' : '☆'}</b><span class="bt">${esc(a.t)}</span><span class="bx">${a.ok ? (S.ach && /^\d{4}-/.test(S.ach[a.id] || '') ? t('sp.seit', {d: datum(S.ach[a.id], {day: '2-digit', month: '2-digit', year: 'numeric'})}) : t('sp.erreicht')) : a.pt}</span>${a.ok ? '' : `<i class="bp"><i style="width:${Math.round(a.p * 100)}%"></i></i>`}</div>`;
 }
 export let achSub = 'ov';
-export const stars = (n: number, t: number) => {
-  const m = Math.min(t, 10);
-  const f = Math.round((n / t) * m);
+export const stars = (n: number, tot: number) => {
+  const m = Math.min(tot, 10);
+  const f = Math.round((n / tot) * m);
   return '★'.repeat(f) + '☆'.repeat(m - f);
 };
 /* Karte mit der Lese-Stufe (nur mit Büchern zum Lesen) */
@@ -465,9 +440,9 @@ export function leseStufeHTML() {
   const s = seitenGelesen(),
     l = LESE_STUFEN.von(s),
     se = serieAus(S.leseLog, today());
-  return `<div class="lvl lvll"><div class="lvlh"><span class="lvln">📖 Lese-Stufe ${l.n}</span><b>${l.name}</b></div>
+  return `<div class="lvl lvll"><div class="lvlh"><span class="lvln">📖 ${t('sp.leseStufeN', {n: l.n})}</span><b>${l.name}</b></div>
     <div class="lvlt"><i style="width:${l.p * 100}%"></i></div>
-    <p class="meta">${fmtN(s)} Seiten gelesen${l.to ? ` · noch ${fmtN(l.to - s)} S. bis Stufe ${l.n + 1}: ${l.nextName}` : ' · höchste Stufe erreicht'}${se.aktuell > 1 ? ` · ${se.aktuell} Tage in Folge gelesen` : ''}</p></div>`;
+    <p class="meta">${t('sp.seitenGel', {n: fmtN(s)})}${l.to ? ` · ${t('sp.nochS', {n: fmtN(l.to - s), i: l.n + 1, x: l.nextName})}` : ` · ${t('sp.hoechste')}`}${se.aktuell > 1 ? ` · ${t('sp.tageFolge', {n: se.aktuell})}` : ''}</p></div>`;
 }
 export function renderAch() {
   if (S.ach === null) achSync(true);
@@ -476,21 +451,21 @@ export function renderAch() {
     A = achAll(),
     got = A.filter(a => a.ok).length;
   const tabs = [
-    ['ov', 'Übersicht'],
-    ['bd', `Abzeichen ${got}/${A.length}`],
-    ['mam', 'Mammut']
+    ['ov', t('sp.uebersicht')],
+    ['bd', `${t('sp.abzeichen')} ${got}/${A.length}`],
+    ['mam', t('cat.Mammut')]
   ];
   let body = '';
   if (achSub === 'ov') {
     const near = A.filter(a => a.nah)
       .sort((a, b) => b.p - a.p)
       .slice(0, 3);
-    body = `<div class="lvl"><div class="lvlh"><span class="lvln">Stufe ${lv.n}</span><b>${lv.name}</b></div>
+    body = `<div class="lvl"><div class="lvlh"><span class="lvln">${t('sp.stufeN', {n: lv.n})}</span><b>${lv.name}</b></div>
     <div class="lvlt"><i style="width:${lv.p * 100}%"></i></div>
-    <p class="meta">${Math.round(h)} Std. gehört${lv.to ? ` · noch ${fmtN(Math.ceil(lv.to - h))} Std. bis Stufe ${lv.n + 1}: ${lv.nextName}` : ' · höchste Stufe erreicht'}</p></div>
+    <p class="meta">${t('sp.stdGeh', {n: Math.round(h)})}${lv.to ? ` · ${t('sp.nochStd', {n: fmtN(Math.ceil(lv.to - h)), i: lv.n + 1, x: lv.nextName})}` : ` · ${t('sp.hoechste')}`}</p></div>
     ${leseStufeHTML()}
     ${questHTML()}
-    ${near.length ? `<h3 class="bcat">Bald erreichbar</h3><div class="bgrid">${near.map(badge).join('')}</div><button class="lnk" data-asub="bd">Alle Abzeichen ansehen</button>` : ''}`;
+    ${near.length ? `<h3 class="bcat">${t('sp.bald')}</h3><div class="bgrid">${near.map(badge).join('')}</div><button class="lnk" data-asub="bd">${t('sp.alleAbz')}</button>` : ''}`;
   } else if (achSub === 'bd') {
     for (const c of CATS) {
       let L = A.filter(a => a.cat === c);
@@ -498,12 +473,11 @@ export function renderAch() {
       if (c === 'Reihen') {
         const hide = L.filter(a => a.id.startsWith('r:') && !a.ok && a.p === 0);
         L = L.filter(a => !hide.includes(a));
-        if (hide.length)
-          more = `<p class="meta">Dazu ${hide.length} weitere Reihen, die noch nicht angefangen sind.</p>`;
+        if (hide.length) more = `<p class="meta">${t('sp.weitereReihen', {n: hide.length})}</p>`;
       }
       if (!L.length) continue;
       const n = L.filter(a => a.ok).length;
-      body += `<details class="bcd"><summary><span class="bcn">${c}</span><span class="bcs" aria-hidden="true">${stars(n, L.length)}</span><span class="meta">${n} / ${L.length}</span></summary><div class="bgrid">${L.map(badge).join('')}</div>${more}</details>`;
+      body += `<details class="bcd"><summary><span class="bcn">${t(('cat.' + c) as Schluessel)}</span><span class="bcs" aria-hidden="true">${stars(n, L.length)}</span><span class="meta">${n} / ${L.length}</span></summary><div class="bgrid">${L.map(badge).join('')}</div>${more}</details>`;
     }
   } else {
     const SH = seriesHours()
@@ -514,19 +488,19 @@ export function renderAch() {
       wait = SH.filter(s => s.done === 0);
     const bar = (s: any) => {
       const p = s.done / s.total;
-      return `<div class="mam"><div class="mamh"><b>${esc(s.k)}</b><span class="meta">${s.nd} / ${s.n} Bände · ${Math.round(s.done / 60)} / ${Math.round(s.total / 60)} Std.</span></div>
+      return `<div class="mam"><div class="mamh"><b>${esc(s.k)}</b><span class="meta">${t('az.baende', {a: s.nd, b: s.n})} · ${Math.round(s.done / 60)} / ${Math.round(s.total / 60)} ${t('e.std')}</span></div>
       <div class="mamt"><i style="width:${p * 100}%"></i>${[25, 50, 75].map(q => `<u style="left:${q}%" class="${p * 100 >= q ? 'ok' : ''}"></u>`).join('')}</div>
       <div class="mamq">${[25, 50, 75, 100].map(q => `<span class="${p * 100 >= q ? 'ok' : ''}">${p * 100 >= q ? '★' : '☆'} ${q} %</span>`).join('')}</div></div>`;
     };
-    body = `<p class="meta">Reihen mit mehr als 100 Std. – mit Zwischenzielen bei 25, 50 und 75 %.</p>
-    ${fin.length ? `<p class="mfin"><b>Geschafft:</b> ${fin.map(s => esc(s.k)).join(', ')}</p>` : ''}
-    ${run.length ? run.map(bar).join('') : '<p class="meta">Gerade läuft keine Mammut-Reihe.</p>'}
-    ${wait.length ? `<details class="bcd"><summary><span class="bcn">Noch nicht begonnen</span><span class="meta">${wait.length}</span></summary>${wait.map(bar).join('')}</details>` : ''}`;
+    body = `<p class="meta">${t('sp.mamInfo')}</p>
+    ${fin.length ? `<p class="mfin"><b>${t('sp.geschafft')}</b> ${fin.map(s => esc(s.k)).join(', ')}</p>` : ''}
+    ${run.length ? run.map(bar).join('') : `<p class="meta">${t('sp.keineMam')}</p>`}
+    ${wait.length ? `<details class="bcd"><summary><span class="bcn">${t('sp.nichtBeg')}</span><span class="meta">${wait.length}</span></summary>${wait.map(bar).join('')}</details>` : ''}`;
   }
-  $('#vach').innerHTML = `<h2>Erfolge</h2>
-  <div class="asub" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${achSub === k}" class="${achSub === k ? 'on' : ''}" data-asub="${k}">${t}</button>`).join('')}</div>
+  $('#vach').innerHTML = `<h2>${t('h.st_erfolge')}</h2>
+  <div class="asub" role="tablist">${tabs.map(([k, ti]) => `<button role="tab" aria-selected="${achSub === k}" class="${achSub === k ? 'on' : ''}" data-asub="${k}">${ti}</button>`).join('')}</div>
   ${body}
-  ${S.gam ? '' : '<p class="meta">Feier-Fenster und Hinweise sind in ⚙ ausgeschaltet.</p>'}`;
+  ${S.gam ? '' : `<p class="meta">${t('sp.aus')}</p>`}`;
 }
 
 /* Anreißer im Kopfbereich */
@@ -548,8 +522,8 @@ export function renderAchTeaser() {
     lv = levelOf(h);
   el.classList.remove('hide');
   /* Etappe 19: kompakt neben „Als Nächstes“ – Name nur für Bildschirmleser */
-  el.innerHTML = `<span>⭐ <b>${lv.n}</b>${questTeaser().replace(' · Aufgaben ', ' · ✓ ')}<span class="sr"> – Stufe ${lv.n}, ${lv.name}${questTeaser()} – Erfolge öffnen</span></span><span class="achbt" aria-hidden="true"><i style="width:${lv.p * 100}%"></i></span>`;
-  el.title = `Stufe ${lv.n} · ${lv.name}${questTeaser()}`;
+  el.innerHTML = `<span>⭐ <b>${lv.n}</b>${questTeaser().replace(' · ' + t('qa.aufgaben') + ' ', ' · ✓ ')}<span class="sr"> – ${t('sp.stufeN', {n: lv.n})}, ${lv.name}${questTeaser()} – ${t('sp.oeffnen')}</span></span><span class="achbt" aria-hidden="true"><i style="width:${lv.p * 100}%"></i></span>`;
+  el.title = `${t('sp.stufeN', {n: lv.n})} · ${lv.name}${questTeaser()}`;
 }
 
 /* Ansicht „Erfolge“ (Etappe 8) */
@@ -580,12 +554,7 @@ export function qMedZeigen() {
   if (da && !S.qMed && S.gam && store.mode !== 'loading' && !V.qMedFrage && !window.__bzNoFrage && !DEMO) {
     V.qMedFrage = true;
     setTimeout(async () => {
-      const ja = await ask(
-        'Monatsaufgaben auch fürs Lesen?',
-        'Du hast jetzt Bücher zum Lesen im Plan. Sollen die Monatsaufgaben ab nächstem Monat Hören und Lesen enthalten? (Ändern: ⚙ → Mein Profil → Erfolge)',
-        'Hören und Lesen',
-        'Nur Hören'
-      );
+      const ja = await ask(t('sp.qFrage'), t('sp.qText'), t('sp.qBeide'), t('sp.qNurH'));
       S.qMed = ja ? 'beide' : 'hoer';
       persist();
       qMedZeigen();
@@ -608,7 +577,7 @@ export function init() {
     S.qMed = m;
     persist();
     render();
-    toast(`Monatsaufgaben ab nächstem Monat: ${m === 'hoer' ? 'Hören' : m === 'lese' ? 'Lesen' : 'Hören und Lesen'}`);
+    toast(t('sp.qAb', {x: t(m === 'hoer' ? 'pr.hoeren' : m === 'lese' ? 'pr.lesen' : 'sp.qBeide')}));
   });
   $('#gamon').addEventListener('change', (e: any) => {
     try {

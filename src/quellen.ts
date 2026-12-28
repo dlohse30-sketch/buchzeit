@@ -1,5 +1,5 @@
 /* BuchZeit – quellen */
-import {locale} from './sprache.js';
+import {locale, t} from './sprache.js';
 import {$, S, SRC, audBuy, curK, kOf, persist, spoNeed} from './grundlagen.js';
 import {int} from './modell.js';
 import {preisAus, preisFeld} from './ausgaben.js';
@@ -23,16 +23,16 @@ export function credPlan(n: number) {
 }
 export function monthBadges(k: number) {
   if (k < curK()) return '';
-  let t = '';
+  let tx = '';
   const sp = spoNeed(k);
   if (sp)
-    t += `<span class="mb${sp > S.spoQ * 60 ? ' warn' : ''}">Spotify ${Math.round(sp / 60)}/${S.spoQ} Std.${k === curK() && S.spoDay ? ` · neu am ${S.spoDay}.` : ''}</span>`;
+    tx += `<span class="mb${sp > S.spoQ * 60 ? ' warn' : ''}">Spotify ${Math.round(sp / 60)}/${S.spoQ} ${t('e.std')}${k === curK() && S.spoDay ? ` · ${t('qu.neuAm', {d: S.spoDay})}` : ''}</span>`;
   const need = S.books.filter(b => kOf(b) === k && audBuy(b)).length;
   if (need) {
     const r = credPlan(k - curK() + 1).find(x => x.k === k);
-    t += `<span class="mb${r && r.bal < 0 ? ' warn' : ''}">Audible: ${need} kaufen${r ? ` · Guthaben danach ${r.bal}` : ''}</span>`;
+    tx += `<span class="mb${r && r.bal < 0 ? ' warn' : ''}">Audible: ${t('qu.kaufen', {n: need})}${r ? ` · ${t('qu.danach', {n: r.bal})}` : ''}</span>`;
   }
-  return t ? `<div class="mbs">${t}</div>` : '';
+  return tx ? `<div class="mbs">${tx}</div>` : '';
 }
 export function credSum() {
   const rows = credPlan(12),
@@ -43,11 +43,7 @@ export function credSum() {
     neg,
     last,
     spo,
-    short: neg
-      ? neg.k === curK()
-        ? 'Guthaben reicht diesen Monat nicht'
-        : `reicht bis ${mShort(neg.k - 1)}`
-      : 'reicht 12 Monate'
+    short: neg ? (neg.k === curK() ? t('qu.reichtNicht') : t('qu.reichtBis', {m: mShort(neg.k - 1)})) : t('qu.reicht12')
   };
 }
 export function credSumHTML() {
@@ -57,10 +53,15 @@ export function credSumHTML() {
     const miss = -c.last.bal,
       mo = Math.max(1, c.last.k - c.neg.k + 1);
     L.push(
-      `Dein Audible-Guthaben ${c.neg.k === curK() ? 'reicht schon diesen Monat nicht' : `reicht bis <b>${mLabel(c.neg.k - 1)}</b>`}. Bis ${mLabel(c.last.k)} fehlen <b>${miss} Guthaben</b> – etwa ${(miss / mo).toLocaleString(locale(), {maximumFractionDigits: 1})} zusätzliche pro Monat oder mehr Bücher über Spotify.`
+      t(c.neg.k === curK() ? 'qu.sumNicht' : 'qu.sumBis', {
+        m: mLabel(c.neg.k - 1),
+        l: mLabel(c.last.k),
+        n: miss,
+        x: (miss / mo).toLocaleString(locale(), {maximumFractionDigits: 1})
+      })
     );
-  } else L.push('Dein Audible-Guthaben reicht für die nächsten 12 Monate.');
-  if (c.spo) L.push(`Spotify: In ${c.spo} ${c.spo === 1 ? 'Monat' : 'Monaten'} liegt der Plan über ${S.spoQ} Std.`);
+  } else L.push(t('qu.sum12'));
+  if (c.spo) L.push(t(c.spo === 1 ? 'qu.spo1' : 'qu.spoN', {n: c.spo, h: S.spoQ}));
   return `<div class="box csum">${L.map(x => `<p>${x}</p>`).join('')}</div>`;
 }
 export const pzOpts = (sel: number, none: string, from?: number) => {
@@ -75,31 +76,29 @@ export const pzOpts = (sel: number, none: string, from?: number) => {
 };
 export function srcSetHTML() {
   const rows = credPlan(12).filter(r => r.need || r.spo);
-  return `<div class="g2"><div><label class="f" for="cq">Spotify-Stunden pro Monat</label><select id="cq" class="sel">${[
-    12, 27
-  ]
+  return `<div class="g2"><div><label class="f" for="cq">${t('qu.cq')}</label><select id="cq" class="sel">${[12, 27]
     .concat(S.spoQ !== 12 && S.spoQ !== 27 ? [S.spoQ] : [])
     .map(
       v =>
-        `<option value="${v}"${v === S.spoQ ? ' selected' : ''}>${v} Std.${v === 27 ? ' (mit Hörbücher+)' : ''}</option>`
+        `<option value="${v}"${v === S.spoQ ? ' selected' : ''}>${v} ${t('e.std')}${v === 27 ? ` (${t('qu.mitPlus')})` : ''}</option>`
     )
     .join('')}</select></div>
-  <div><label class="f" for="cday">Spotify-Stunden erneuern sich am</label><select id="cday" class="sel"><option value="0">– nicht angegeben –</option>${Array.from(
+  <div><label class="f" for="cday">${t('qu.cday')}</label><select id="cday" class="sel"><option value="0">– ${t('qu.ohneAngabe')} –</option>${Array.from(
     {length: 31},
     (_, i) => i + 1
   )
-    .map(d => `<option value="${d}"${d === S.spoDay ? ' selected' : ''}>${d}. des Monats</option>`)
+    .map(d => `<option value="${d}"${d === S.spoDay ? ' selected' : ''}>${t('qu.tag', {d})}</option>`)
     .join('')}</select></div></div>
-  <p class="meta">Zum Spotify-Kontingent zählen nur Bücher, die im Buch als „Hörbuch+“ markiert sind – nicht „Album“ und nicht „Gekauft“.${S.spoDay ? ` Geplant wird weiter nach Kalendermonaten; dein Kontingent erneuert sich am ${S.spoDay}.` : ''}</p>
-  <div class="g2"><div><label class="f" for="cdef">Quelle für neue Bücher</label><select id="cdef" class="sel">${SRC.map(([k, l]) => `<option value="${k}"${k === S.defSrc ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>
-  <div class="g2"><div><label class="f" for="cn">Audible-Guthaben jetzt</label><input type="number" id="cn" class="sel" min="0" max="99" inputmode="numeric" value="${S.cred.n}"></div>
-  <div><label class="f" for="cp">Neue Guthaben pro Monat</label><input type="number" id="cp" class="sel" min="0" max="12" inputmode="numeric" value="${S.cred.per}"></div></div>
-  <div class="g2"><div><label class="f" for="cpa">Audible-Abo pausiert ab</label><select id="cpa" class="sel">${pzOpts(S.cpz.a, '– keine Pause –')}</select></div>
-  <div><label class="f" for="cpb">bis einschließlich</label><select id="cpb" class="sel"${S.cpz.a < 0 ? ' disabled' : ''}>${pzOpts(S.cpz.b >= 0 ? S.cpz.b : S.cpz.a, '–', S.cpz.a)}</select></div></div>
-  <div class="g2"><div><label class="f" for="kaud">Audible-Abo pro Monat <small>(freiwillig)</small></label><input type="text" id="kaud" class="sel" inputmode="decimal" placeholder="z. B. 9,95" value="${preisFeld(S.kosten.aud)}"></div>
-  <div><label class="f" for="kspo">Spotify pro Monat <small>(freiwillig)</small></label><input type="text" id="kspo" class="sel" inputmode="decimal" placeholder="z. B. 10,99" value="${preisFeld(S.kosten.spo)}"></div></div>
-  <p class="meta">Mit den Abo-Kosten zeigt die Statistik unter „Überblick“ deine Ausgaben – zusammen mit den Preisen, die du bei einzelnen Büchern einträgst.</p>
-  ${credSumHTML()}${rows.length ? `<details class="bcd"><summary><span class="bcn">Monate anzeigen</span><span class="meta">${rows.length}</span></summary><ul class="dl">${rows.map(r => `<li><span>${mLabel(r.k)}</span><small>${r.need ? `<span class="${r.bal < 0 ? 'w2' : ''}">${r.need} kaufen · Guthaben ${r.bal}</span>` : ''}${r.need && r.spo ? ' · ' : ''}${r.spo ? `<span class="${r.spo > S.spoQ * 60 ? 'w2' : ''}">Spotify ${Math.round(r.spo / 60)}/${S.spoQ} Std.</span>` : ''}</small></li>`).join('')}</ul></details>` : '<p class="meta">In den nächsten 12 Monaten ist nichts zu kaufen und keine Spotify-Zeit geplant.</p>'}`;
+  <p class="meta">${t('qu.info')}${S.spoDay ? ' ' + t('qu.info2', {d: S.spoDay}) : ''}</p>
+  <div class="g2"><div><label class="f" for="cdef">${t('qu.cdef')}</label><select id="cdef" class="sel">${SRC.map(([k, l]) => `<option value="${k}"${k === S.defSrc ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>
+  <div class="g2"><div><label class="f" for="cn">${t('qu.cn')}</label><input type="number" id="cn" class="sel" min="0" max="99" inputmode="numeric" value="${S.cred.n}"></div>
+  <div><label class="f" for="cp">${t('qu.cp')}</label><input type="number" id="cp" class="sel" min="0" max="12" inputmode="numeric" value="${S.cred.per}"></div></div>
+  <div class="g2"><div><label class="f" for="cpa">${t('qu.cpa')}</label><select id="cpa" class="sel">${pzOpts(S.cpz.a, '– ' + t('qu.keinePause') + ' –')}</select></div>
+  <div><label class="f" for="cpb">${t('qu.cpb')}</label><select id="cpb" class="sel"${S.cpz.a < 0 ? ' disabled' : ''}>${pzOpts(S.cpz.b >= 0 ? S.cpz.b : S.cpz.a, '–', S.cpz.a)}</select></div></div>
+  <div class="g2"><div><label class="f" for="kaud">${t('qu.kaud')} <small>(${t('qu.frei')})</small></label><input type="text" id="kaud" class="sel" inputmode="decimal" placeholder="${t('qu.kaudPh')}" value="${preisFeld(S.kosten.aud)}"></div>
+  <div><label class="f" for="kspo">${t('qu.kspo')} <small>(${t('qu.frei')})</small></label><input type="text" id="kspo" class="sel" inputmode="decimal" placeholder="${t('qu.kspoPh')}" value="${preisFeld(S.kosten.spo)}"></div></div>
+  <p class="meta">${t('qu.kostenInfo')}</p>
+  ${credSumHTML()}${rows.length ? `<details class="bcd"><summary><span class="bcn">${t('qu.monate')}</span><span class="meta">${rows.length}</span></summary><ul class="dl">${rows.map(r => `<li><span>${mLabel(r.k)}</span><small>${r.need ? `<span class="${r.bal < 0 ? 'w2' : ''}">${t('qu.kaufen', {n: r.need})} · ${t('sv.guthaben', {n: r.bal})}</span>` : ''}${r.need && r.spo ? ' · ' : ''}${r.spo ? `<span class="${r.spo > S.spoQ * 60 ? 'w2' : ''}">Spotify ${Math.round(r.spo / 60)}/${S.spoQ} ${t('e.std')}</span>` : ''}</small></li>`).join('')}</ul></details>` : `<p class="meta">${t('qu.nichts')}</p>`}`;
 }
 
 export function init() {

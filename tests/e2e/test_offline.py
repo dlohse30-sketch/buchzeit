@@ -25,7 +25,7 @@ def copy_url(tmp_path):
 
 def test_offline_und_update(browser, copy_url):
     url, d = copy_url
-    ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, locale='de-DE')
     ctx.add_init_script('window.__bzSW = true')
     ctx.route(re.compile(r'https://.*'), lambda r: r.fulfill(status=200, body=''))
     pg = ctx.new_page()

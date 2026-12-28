@@ -1,4 +1,5 @@
 /* BuchZeit – speichern */
+import {t} from './sprache.js';
 import {speedLog} from './verlauf.js';
 import {DEMO, curK, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -151,18 +152,14 @@ export class Speicher {
       );
       if (V.full) {
         V.full = false;
-        toast('Speichern klappt wieder');
+        toast(t('sp2.wieder'));
       }
       return true;
     } catch (e) {
       /* Speicher voll (QuotaExceededError): sichtbar warnen statt still Daten zu verlieren */
       if (!V.full) {
         V.full = true;
-        ask(
-          'Speicher auf dem Gerät ist voll',
-          'Deine letzten Änderungen konnten nicht auf diesem Gerät gespeichert werden. Exportiere jetzt eine Sicherung (Einstellungen → Sicherung) und gib im Browser Speicher frei. Lösche dabei keine Websitedaten von BuchZeit.',
-          'Verstanden'
-        );
+        ask(t('sp2.vollT'), t('sp2.vollText'), t('sp2.verstanden'));
       }
       return false;
     }
@@ -226,7 +223,9 @@ export class Speicher {
       try {
         const q = achEvents();
         if (q.length)
-          extra = q.map(e => (e.q ? 'Aufgabe geschafft: ' + e.x : e.draw != null ? e.t : e.t + ': ' + e.x)).join(' · ');
+          extra = q
+            .map(e => (e.q ? t('sp2.aufgabe') + ' ' + e.x : e.draw != null ? e.t : e.t + ': ' + e.x))
+            .join(' · ');
         const d = q.find(e => e.draw != null);
         if (d)
           setTimeout(() => {
@@ -303,7 +302,7 @@ export class Speicher {
     }
     this.diffWrite(before);
     render();
-    toast('Rückgängig gemacht');
+    toast(t('sp2.undo'));
   }
   schedule() {
     clearTimeout(V.ftimer);
@@ -339,16 +338,16 @@ export function bkCheck() {
   }
   const drv = !!(DRV && DRV.on),
     n = SP.bk.n,
-    t = `${n} ${n === 1 ? 'Änderung' : 'Änderungen'} noch nicht ${drv ? 'in Google Drive ' : ''}gesichert`;
+    tx = t(n === 1 ? (drv ? 'sp2.bkD1' : 'sp2.bk1') : drv ? 'sp2.bkDN' : 'sp2.bkN', {n});
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'bkbar';
     bar.className = 'upd';
     bar.setAttribute('role', 'status');
-    bar.innerHTML = `<span></span><span class="bkb"><button type="button" id="bkgo">${drv ? 'Jetzt abgleichen' : 'Sicherung speichern'}</button><button type="button" id="bklater" class="sec">Später</button></span>`;
+    bar.innerHTML = `<span></span><span class="bkb"><button type="button" id="bkgo">${t(drv ? 'sp2.abgleichen' : 'sp2.sichern')}</button><button type="button" id="bklater" class="sec">${t('allg.spaeter')}</button></span>`;
     document.body.appendChild(bar);
   }
-  bar.querySelector('span').textContent = t;
+  bar.querySelector('span').textContent = tx;
 }
 export const schedule = () => SP.schedule();
 export const flush = () => SP.flush();

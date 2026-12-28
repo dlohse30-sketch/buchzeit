@@ -1,3 +1,4 @@
+import {t} from './sprache.js';
 import {tagesWerte} from './bibliothek.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – drive: Abgleich über Google Drive (versteckter App-Ordner).
@@ -351,25 +352,20 @@ export async function driveSync(interactive: boolean) {
     const c = e && e.code;
     if (c === 'auth') {
       DRV.st = 'auth';
-      DRV.msg =
-        'Nicht abgeglichen: Die Google-Anmeldung gilt nur etwa eine Stunde. Deine Änderungen bleiben auf dem Gerät. Zum Abgleichen „Bei Google anmelden“ tippen – nach 48 Stunden oder 20 Änderungen erinnert die App.';
+      DRV.msg = t('dr.auth');
     } else if (c === 'http' && e.status === 403) {
       DRV.st = 'err';
-      DRV.msg = 'Google hat den Zugriff abgelehnt.';
+      DRV.msg = t('dr.403');
     } else if (c === 'bad') {
       /* nichts überschreiben – die Person entscheidet */
       DRV.st = 'bad';
-      DRV.msg =
-        'Die Datei in Google Drive ist beschädigt und lässt sich nicht lesen. Deine Daten auf diesem Gerät sind sicher. Du kannst sie mit „Diesen Stand hochladen“ ersetzen.';
+      DRV.msg = t('dr.bad');
     } else {
       /* keine Verbindung, Serverfehler oder Drosselung: mit wachsendem Abstand erneut versuchen (bis 15 Minuten) */
       DRV.fails = (DRV.fails || 0) + 1;
       DRV.slow = c === 'busy';
       DRV.st = 'off';
-      DRV.msg =
-        c === 'busy'
-          ? 'Google Drive ist gerade ausgelastet – neuer Versuch in Kürze. Deine Änderungen bleiben auf dem Gerät.'
-          : 'Keine Verbindung zu Google Drive – Änderungen bleiben auf dem Gerät und werden später abgeglichen.';
+      DRV.msg = c === 'busy' ? t('dr.busy') : t('dr.off');
       driveSchedule(Math.min(15 * 60000, (c === 'busy' ? 30000 : 60000) * 2 ** (DRV.fails - 1)));
     }
   } finally {
@@ -386,7 +382,7 @@ export async function driveSync(interactive: boolean) {
 }
 export function driveOn() {
   if (DEMO) {
-    toast('Im Probemodus nicht möglich');
+    toast(t('dr.probe'));
     return;
   }
   DRV.on = true;
@@ -409,7 +405,7 @@ export function driveOff() {
   try {
     renderSet();
   } catch (e) {}
-  toast('Google Drive getrennt – die Daten bleiben auf diesem Gerät');
+  toast(t('dr.getrennt'));
 }
 
 /* ---------- Anzeige ---------- */
@@ -418,15 +414,15 @@ export const hhmm = (t: string | number | Date) => {
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 };
 export function driveLine() {
-  if (!DRV.on) return 'nur auf diesem Gerät';
+  if (!DRV.on) return t('sv.nurGeraet');
   return (
     (
       {
-        sync: 'gleicht ab …',
-        ok: 'Google Drive · ' + (DRV.last ? hhmm(DRV.last) : 'verbunden'),
-        auth: 'Google Drive · nicht abgeglichen',
+        sync: t('dr.sync'),
+        ok: 'Google Drive · ' + (DRV.last ? hhmm(DRV.last) : t('dr.verbunden')),
+        auth: 'Google Drive · ' + t('dr.nichtAbg'),
         off: 'Google Drive · offline',
-        err: 'Google Drive · Fehler',
+        err: 'Google Drive · ' + t('dr.fehler'),
         idle: 'Google Drive'
       } as any
     )[DRV.st] || 'Google Drive'
@@ -435,12 +431,11 @@ export function driveLine() {
 export function renderDrive() {
   const box = $('#drvbox');
   if (box) {
-    if (DEMO)
-      box.innerHTML = `<div class="box"><b>Google Drive</b><p class="meta">Im Probemodus ist der Abgleich aus – die Beispieldaten landen nicht in deinem Drive.</p></div>`;
+    if (DEMO) box.innerHTML = `<div class="box"><b>Google Drive</b><p class="meta">${t('dr.probeInfo')}</p></div>`;
     else if (!DRV.on)
-      box.innerHTML = `<div class="box"><b>Google Drive</b><p class="meta">Deine Daten als Datei im versteckten App-Ordner deines Google Drive – so sind Handy, Tablet und PC auf demselben Stand. Die App sieht nur diesen Ordner, nichts sonst in deinem Drive.</p><div class="acts"><button class="btn pri" id="drvon">Mit Google Drive verbinden</button></div></div>`;
+      box.innerHTML = `<div class="box"><b>Google Drive</b><p class="meta">${t('dr.info')}</p><div class="acts"><button class="btn pri" id="drvon">${t('ob.driveVerbinden')}</button></div></div>`;
     else
-      box.innerHTML = `<div class="box"><b>Google Drive verbunden</b><p class="meta">${esc(DRV.msg || (DRV.st === 'sync' ? 'Gleiche gerade ab …' : DRV.last ? 'Zuletzt abgeglichen um ' + hhmm(DRV.last) + ' Uhr.' : ''))}</p><div class="acts"><button class="btn${DRV.st === 'auth' ? ' pri' : ''}" id="drvsync">${DRV.st === 'auth' ? 'Bei Google anmelden' : 'Jetzt abgleichen'}</button>${DRV.st === 'bad' ? '<button class="btn" id="drvup">Diesen Stand hochladen</button>' : ''}<button class="btn" id="drvoff">Trennen</button></div></div>`;
+      box.innerHTML = `<div class="box"><b>${t('dr.verbundenT')}</b><p class="meta">${esc(DRV.msg || (DRV.st === 'sync' ? t('dr.gleicheAb') : DRV.last ? t('dr.zuletzt', {x: hhmm(DRV.last)}) : ''))}</p><div class="acts"><button class="btn${DRV.st === 'auth' ? ' pri' : ''}" id="drvsync">${t(DRV.st === 'auth' ? 'dr.anmelden' : 'sp2.abgleichen')}</button>${DRV.st === 'bad' ? `<button class="btn" id="drvup">${t('dr.hochladen')}</button>` : ''}<button class="btn" id="drvoff">${t('dr.trennen')}</button></div></div>`;
   }
   /* keine Anmelde-Leiste mehr: Anmelden nur bei Bedarf (Jetzt abgleichen, Hinweis „noch nicht gesichert“) */
 }
@@ -474,18 +469,13 @@ export function init() {
     if (id === 'drvon') driveOn();
     else if (id === 'drvsync') driveSync(true);
     else if (id === 'drvup')
-      ask(
-        'Drive-Datei ersetzen?',
-        'Die beschädigte Datei in Google Drive wird durch den Stand dieses Geräts ersetzt.',
-        'Ersetzen'
-      ).then(ok => {
+      ask(t('dr.ersetzenF'), t('dr.ersetzenT'), t('m.ersetzen')).then(ok => {
         if (!ok) return;
         DRV.force = true;
         driveSync(true);
       });
     else if (id === 'drvoff') {
-      if (confirm('Google Drive trennen? Deine Daten bleiben auf diesem Gerät und in deinem Drive erhalten.'))
-        driveOff();
+      if (confirm(t('dr.trennenF'))) driveOff();
     }
   });
   document.addEventListener('visibilitychange', () => {

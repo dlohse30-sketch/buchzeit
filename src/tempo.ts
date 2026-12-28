@@ -1,3 +1,4 @@
+import {locale, t, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – tempo */
@@ -71,9 +72,9 @@ export function fertigAm(b: Buchartig): string {
   if (!(d > 0)) return '';
   const tage = Math.ceil(r / d);
   if (tage > 365) return '';
-  const t = new Date();
-  t.setDate(t.getDate() + tage - 1);
-  return `${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.`;
+  const jt = new Date();
+  jt.setDate(jt.getDate() + tage - 1);
+  return new Intl.DateTimeFormat(locale(), {day: '2-digit', month: '2-digit'}).format(jt);
 }
 export function requiredD(G: number) {
   const top = computePlan(1440);
@@ -95,19 +96,19 @@ export function paceDay(): any {
 }
 export function paceDay0(): any {
   const mp = measurePace();
-  if (C().pm === 'own') return {d: C().perDay * S.speed, label: `eigener Wert: ${hm(C().perDay)} Std. pro Tag`};
+  if (C().pm === 'own') return {d: C().perDay * S.speed, label: t('tp.eigen', {x: hm(C().perDay)})};
   if (C().pm === 'goal') {
     const G: any = C().goal >= 0 ? C().goal : computePlan(mp.d).endOld,
       r = requiredD(G);
-    if (r) return {d: r, label: `Zieldatum ${mLabel(G)}: ${hm(r / S.speed)} Std. pro Tag nötig`, goal: G};
-    return {d: mp.d, label: `Zieldatum ${mLabel(G)} nicht erreichbar – gemessenes Tempo`, goal: G, fail: true};
+    if (r) return {d: r, label: t('tp.ziel', {m: mLabel(G), x: hm(r / S.speed)}), goal: G};
+    return {d: mp.d, label: t('tp.zielNicht', {m: mLabel(G)}), goal: G, fail: true};
   }
   const d = mp.d * (1 + C().corr / 100);
   return {
     d,
     label: mp.measured
-      ? `gemessen über ${C().paceWin} Monat${C().paceWin > 1 ? 'e' : ''}${C().corr ? ` ${C().corr > 0 ? '+' : '−'}${Math.abs(C().corr)} %` : ''}`
-      : 'noch zu wenig Daten – 40 Std. pro Monat angenommen',
+      ? `${t(C().paceWin > 1 ? 'tp.gemessenN' : 'tp.gemessen1', {n: C().paceWin})}${C().corr ? ` ${C().corr > 0 ? '+' : '−'}${Math.abs(C().corr)} %` : ''}`
+      : t('tp.wenig'),
     measured: mp.measured
   };
 }
@@ -119,10 +120,10 @@ export const wishCred = (b: Book) =>
   b.src === 'aud' && !b.owned && !(b.cid && S.books.some(x => x.cid === b.cid && x !== b && !isWish(x)));
 
 export function computePlan(dIn?: number, opt?: any): any {
-  const t = new Date(),
+  const jt = new Date(),
     cur = curK(),
     dim = dimK(cur),
-    left = dim - t.getDate() + 1;
+    left = dim - jt.getDate() + 1;
   const d: any = dIn ?? paceDay().d,
     pinRem: Record<string, any> = {},
     pinM = {} as Record<string, Record<number, number>>,
@@ -264,32 +265,31 @@ export function renderHint0() {
   if (!S.books.length || store.mode === 'loading') return;
   const p = computePlan();
   if (!p.moved.length || S.dismissed === p.cur) return;
-  const t = new Date(),
-    dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  const jt = new Date(),
+    dim = new Date(jt.getFullYear(), jt.getMonth() + 1, 0).getDate();
   const bs = S.books.filter(b => kOf(b) === p.cur),
     P0 = sum(bs, planOf),
     H0 = sum(bs, heardOf),
-    behind = P0 * expFrac(p.cur, t.getDate(), dim) - H0;
+    behind = P0 * expFrac(p.cur, jt.getDate(), dim) - H0;
   let msg = '';
-  if (p.backlog > 600) msg = `Aus früheren Monaten sind noch ${fmt(p.backlog / S.speed)} offen.`;
-  else if (behind > 600) msg = `Du liegst in diesem Monat ${fmt(behind / S.speed)} hinter dem Plan.`;
+  if (p.backlog > 600) msg = t('tp.backlog', {x: fmt(p.backlog / S.speed)});
+  else if (behind > 600) msg = t('tp.hinter', {x: fmt(behind / S.speed)});
   else {
-    const left = dim - t.getDate() + 1,
+    const left = dim - jt.getDate() + 1,
       R0 = sum(bs, rem),
       pd = p.d * facK(p.cur);
-    if (R0 && R0 / left > 1.3 * pd)
-      msg = `Das Pensum (${hm(R0 / left / S.speed)} Std./Tag) liegt deutlich über deinem Tempo (${hm(pd / S.speed)} Std./Tag).`;
+    if (R0 && R0 / left > 1.3 * pd) msg = t('tp.pensum', {a: hm(R0 / left / S.speed), b: hm(pd / S.speed)});
   }
   if (!msg && Math.abs(p.endNew - p.endOld) >= 2)
-    msg = `Dein Plan passt nicht zu deinem Tempo (${hm(p.d / S.speed)} Std. pro Tag): Planende wäre ${mLabel(p.endNew)} statt ${mLabel(p.endOld)}.`;
+    msg = t('tp.passtNicht', {x: hm(p.d / S.speed), a: mLabel(p.endNew), b: mLabel(p.endOld)});
   if (!msg) return;
-  $('#hintx').textContent = msg + ' Plan anpassen?';
+  $('#hintx').textContent = msg + ' ' + t('tp.anpassen');
   el.classList.remove('hide');
 }
 export const rpChanged = () => V.rp && V.rpD && JSON.stringify(V.rpD) !== V.rp0;
 
 export const FACS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-export const fx = (v: number) => '×' + String(v).replace('.', ',');
+export const fx = (v: number) => '×' + zahl(v);
 export function previewReplan() {
   sheetOnly('rp');
   const cur = curK();
@@ -307,30 +307,30 @@ export function previewReplan() {
     (n, i) =>
       `<label class="sf"><span>${n}</span><select data-seas="${i + 1}">${FACS.map(v => `<option value="${v}"${(+C().seas[i + 1] || 1) === v ? ' selected' : ''}>${fx(v)}</option>`).join('')}</select></label>`
   ).join('');
-  openSheet2(`<h3>Plan an dein Tempo anpassen</h3>
-  <div class="seg" id="rpmode"><button type="button" class="chip" data-pm="meas">Gemessen</button><button type="button" class="chip" data-pm="own">Eigener Wert</button><button type="button" class="chip" data-pm="goal">Zieldatum</button></div>
+  openSheet2(`<h3>${t('tp.titel')}</h3>
+  <div class="seg" id="rpmode"><button type="button" class="chip" data-pm="meas">${t('tp.mMeas')}</button><button type="button" class="chip" data-pm="own">${t('tp.mOwn')}</button><button type="button" class="chip" data-pm="goal">${t('tp.mGoal')}</button></div>
   <div data-pane="meas">
-    <label class="f" for="rpw">Tempo messen über</label>
-    <select id="rpw" class="sel">${Array.from({length: 12}, (_, i) => `<option value="${i + 1}">die letzten ${i + 1} Monat${i ? 'e' : ''}</option>`).join('')}</select>
-    <label class="f" for="rpc">Korrektur: <span id="rpcv"></span></label>
-    <input type="range" id="rpc" min="-20" max="20" step="5" class="rng" aria-label="Korrektur in Prozent">
+    <label class="f" for="rpw">${t('tp.messen')}</label>
+    <select id="rpw" class="sel">${Array.from({length: 12}, (_, i) => `<option value="${i + 1}">${t(i ? 'tp.letzteN' : 'tp.letzte1', {n: i + 1})}</option>`).join('')}</select>
+    <label class="f" for="rpc">${t('tp.korrektur')} <span id="rpcv"></span></label>
+    <input type="range" id="rpc" min="-20" max="20" step="5" class="rng" aria-label="${t('tp.korrAl')}">
   </div>
   <div data-pane="own">
-    <label class="f" for="rpo">Hörzeit pro Tag: <span id="rpov"></span></label>
-    <input type="range" id="rpo" min="15" max="300" step="15" class="rng" aria-label="Hörzeit pro Tag">
+    <label class="f" for="rpo">${t('tp.hoerTag')} <span id="rpov"></span></label>
+    <input type="range" id="rpo" min="15" max="300" step="15" class="rng" aria-label="${t('ob.hoerTagAl')}">
   </div>
   <div data-pane="goal">
-    <label class="f" for="rpg">Plan fertig bis</label>
+    <label class="f" for="rpg">${t('tp.fertigBis')}</label>
     <input type="month" id="rpg" class="sel" min="${gmin}" value="${gv}">
   </div>
-  <details class="box sd"><summary>Monatsfaktoren (z. B. Ferien) <span id="rpsn" class="meta"></span></summary>
-    <p class="meta">In Monaten mit ×1,5 planst du anderthalbmal so viel, mit ×0,5 halb so viel.</p>
+  <details class="box sd"><summary>${t('tp.faktoren')} <span id="rpsn" class="meta"></span></summary>
+    <p class="meta">${t('tp.faktorInfo')}</p>
     <div class="sg">${seas}</div></details>
-  <label class="f" for="rpgap">Abstand zwischen Bänden einer Reihe</label>
-  <select id="rpgap" class="sel"><option value="0">kein Abstand nötig</option><option value="1">mindestens 1 anderes Buch dazwischen</option><option value="2">mindestens 2 andere Bücher dazwischen</option></select>
-  ${wishList().length ? `<label class="chk"><input type="checkbox" id="rpfill"${C().fill ? ' checked' : ''}> Lücken aus der Merkliste füllen</label><p class="meta">Hat ein Monat ab dem nächsten noch mindestens 3 Std. frei, kommt das oberste passende Buch der Merkliste dazu – unter Beachtung von Reihenfolge, Audible-Guthaben und Spotify-Kontingent.</p>` : ''}
+  <label class="f" for="rpgap">${t('tp.abstand')}</label>
+  <select id="rpgap" class="sel"><option value="0">${t('tp.gap0')}</option><option value="1">${t('tp.gap1')}</option><option value="2">${t('tp.gap2')}</option></select>
+  ${wishList().length ? `<label class="chk"><input type="checkbox" id="rpfill"${C().fill ? ' checked' : ''}> ${t('tp.fill')}</label><p class="meta">${t('tp.fillInfo')}</p>` : ''}
   <div id="rpout"></div>
-  <div class="acts"><button class="btn pri" id="rpgo">Übernehmen</button><button class="btn" data-close>Abbrechen</button></div>`);
+  <div class="acts"><button class="btn pri" id="rpgo">${t('allg.uebernehmen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
   $('#rpw').value = String(C().paceWin);
   $('#rpc').value = C().corr;
   $('#rpo').value = C().perDay;
@@ -344,49 +344,47 @@ export function rpUpdate() {
   for (const x of document.querySelectorAll('[data-pane]')) x.classList.toggle('hide', x.dataset.pane !== C().pm);
   const mp = measurePace();
   $('#rpcv').textContent = (C().corr > 0 ? '+' : C().corr < 0 ? '−' : '±') + Math.abs(C().corr) + ' %';
-  $('#rpov').textContent = `${hm(C().perDay)} Std. ≈ ${hrs(C().perDay * 30.44)} pro Monat`;
+  $('#rpov').textContent = t('tp.rpov', {a: hm(C().perDay), b: hrs(C().perDay * 30.44)});
   const ns = Object.values(C().seas).filter(v => +v !== 1).length;
-  $('#rpsn').textContent = ns ? `(${ns} gesetzt)` : '';
+  $('#rpsn').textContent = ns ? t('tp.gesetzt', {n: ns}) : '';
   const pd = paceDay(),
     p = computePlan(pd.d, {fill: !!C().fill && wishList().length > 0, skip: V.rpX});
-  let head = `<p class="meta">Tempo: <b>${hm(pd.d / S.speed)} Std. pro Tag</b> ≈ ${hrs(pd.d * 30.44)} pro Monat · ${esc(pd.label)}</p>`;
+  let head = `<p class="meta">${t('tp.head', {a: hm(pd.d / S.speed), b: hrs(pd.d * 30.44)})} · ${esc(pd.label)}</p>`;
   if (C().pm === 'meas' && mp.measured && C().corr)
-    head += `<p class="meta">Ohne Korrektur: ${hm(mp.d / S.speed)} Std. pro Tag</p>`;
-  if (C().pm === 'goal' && !pd.fail && pd.d / S.speed > 300)
-    head += `<p class="meta w1">Das sind mehr als 5 Std. pro Tag.</p>`;
-  if (C().pm === 'goal' && pd.fail)
-    head += `<p class="meta w1">Das Ziel ist nicht erreichbar, weil feste Bücher später liegen. Gezeigt wird dein gemessenes Tempo.</p>`;
+    head += `<p class="meta">${t('tp.ohneKorr', {x: hm(mp.d / S.speed)})}</p>`;
+  if (C().pm === 'goal' && !pd.fail && pd.d / S.speed > 300) head += `<p class="meta w1">${t('tp.mehr5')}</p>`;
+  if (C().pm === 'goal' && pd.fail) head += `<p class="meta w1">${t('tp.zielFail')}</p>`;
   const ch = rpChanged(),
     go = $('#rpgo');
   const ro = p.res.some((x: any, i: number) => x.b.order !== (i + 1) * 10);
   const gapNote = p.gapMiss
-    ? `<p class="meta w1">Der Abstand zwischen Bänden ließ sich bei ${p.gapMiss} ${p.gapMiss === 1 ? 'Buch' : 'Büchern'} nicht einhalten – es gibt zu wenige andere Bücher. Sie stehen am Ende.</p>`
+    ? `<p class="meta w1">${t(p.gapMiss === 1 ? 'tp.gapMiss1' : 'tp.gapMissN', {n: p.gapMiss})}</p>`
     : '';
   const fillHTML =
     C().fill && wishList().length
       ? p.fill.length || V.rpX.size
-        ? `<h4>Aus der Merkliste</h4><ul class="chg fill">${p.fill.map((f: any) => `<li><label class="chk"><input type="checkbox" checked data-rpx="${esc(f.b.id)}"> <span><b>${esc(f.b.title)}</b><span class="meta">Merkliste → ${mShort(f.k)}</span></span></label></li>`).join('')}${[
+        ? `<h4>${t('tp.ausMerk')}</h4><ul class="chg fill">${p.fill.map((f: any) => `<li><label class="chk"><input type="checkbox" checked data-rpx="${esc(f.b.id)}"> <span><b>${esc(f.b.title)}</b><span class="meta">${t('f.merkliste')} → ${mShort(f.k)}</span></span></label></li>`).join('')}${[
             ...V.rpX
           ]
             .map(id => find(id))
             .filter(Boolean)
             .map(
               b =>
-                `<li><label class="chk"><input type="checkbox" data-rpx="${esc(b.id)}"> <span><b>${esc(b.title)}</b><span class="meta">bleibt auf der Merkliste</span></span></label></li>`
+                `<li><label class="chk"><input type="checkbox" data-rpx="${esc(b.id)}"> <span><b>${esc(b.title)}</b><span class="meta">${t('tp.bleibt')}</span></span></label></li>`
             )
             .join('')}</ul>`
-        : '<p class="meta">Keine Lücke ab 3 Std., in die ein Buch der Merkliste passt.</p>'
+        : `<p class="meta">${t('tp.keineLuecke')}</p>`
       : '';
   head += gapNote;
   if (!p.moved.length) {
     $('#rpout').innerHTML =
-      head + `<div class="big2">Dein Plan passt schon</div><p>Planende: <b>${mLabel(p.endOld)}</b></p>` + fillHTML;
+      head + `<div class="big2">${t('tp.passt')}</div><p>${t('tp.ende')} <b>${mLabel(p.endOld)}</b></p>` + fillHTML;
     go.disabled = !ch && !ro;
-    go.textContent = ch ? 'Nur Tempo speichern' : 'Übernehmen';
+    go.textContent = t(ch ? 'tp.nurTempo' : 'allg.uebernehmen');
     return;
   }
   go.disabled = false;
-  go.textContent = 'Übernehmen';
+  go.textContent = t('allg.uebernehmen');
   const mv = p.moved.filter((x: any) => !x.fill),
     list = mv
       .slice(0, 12)
@@ -398,13 +396,13 @@ export function rpUpdate() {
   $('#rpout').innerHTML =
     head +
     (mv.length
-      ? `<div class="big2">${mv.length} ${mv.length === 1 ? 'Buch verschiebt' : 'Bücher verschieben'} sich</div>
-  <p>Planende: <b>${mLabel(p.endOld)}</b> → <b>${mLabel(p.endNew)}</b></p>
-  <ul class="chg">${list}</ul>${mv.length > 12 ? `<p class="meta">… und ${mv.length - 12} weitere.</p>` : ''}`
-      : `<div class="big2">Dein Plan passt schon</div><p>Planende: <b>${mLabel(p.endOld)}</b></p>`) +
+      ? `<div class="big2">${t(mv.length === 1 ? 'tp.verschiebt1' : 'tp.verschiebtN', {n: mv.length})}</div>
+  <p>${t('tp.ende')} <b>${mLabel(p.endOld)}</b> → <b>${mLabel(p.endNew)}</b></p>
+  <ul class="chg">${list}</ul>${mv.length > 12 ? `<p class="meta">${t('tp.undWeitere', {n: mv.length - 12})}</p>` : ''}`
+      : `<div class="big2">${t('tp.passt')}</div><p>${t('tp.ende')} <b>${mLabel(p.endOld)}</b></p>`) +
     fillHTML +
     `
-  <p class="meta">Gehörte und als „fest“ markierte Bücher bleiben. Mit ↶ kannst du alles rückgängig machen.</p>`;
+  <p class="meta">${t('tp.bleiben')}</p>`;
 }
 export function rpSave() {
   rpUpdate();
@@ -412,20 +410,18 @@ export function rpSave() {
 
 export function renderSetPace() {
   const pd = paceDay();
-  $('#pacev').textContent = `${hm(pd.d / S.speed)} Std. pro Tag ≈ ${hrs(pd.d * 30.44)} pro Monat`;
+  $('#pacev').textContent = t('tp.pacev', {a: hm(pd.d / S.speed), b: hrs(pd.d * 30.44)});
   const ns = Object.values(S.seas).filter(v => +v !== 1).length;
   $('#pacex').textContent =
-    pd.label.charAt(0).toUpperCase() + pd.label.slice(1) + (ns ? ` · ${ns} Monatsfaktor${ns > 1 ? 'en' : ''}` : '');
+    pd.label.charAt(0).toUpperCase() +
+    pd.label.slice(1) +
+    (ns ? ` · ${t(ns > 1 ? 'tp.faktorN' : 'tp.faktor1', {n: ns})}` : '');
 }
 
 export function init() {
   $('#ov2').addEventListener('click', async (e: any) => {
     if (e.target.id === 'ov2' || e.target.closest('[data-close]')) {
-      if (
-        rpChanged() &&
-        !(await ask('Änderungen verwerfen?', 'Deine Tempo-Einstellungen wurden noch nicht übernommen.', 'Verwerfen'))
-      )
-        return;
+      if (rpChanged() && !(await ask(t('tp.verwerfenF'), t('tp.verwerfenT'), t('tp.verwerfen')))) return;
       closeSheet2();
     }
   });
@@ -462,8 +458,8 @@ export function init() {
           });
         },
         q.moved.length
-          ? `Plan angepasst: ${q.moved.length - q.fill.length} Bücher verschoben${q.fill.length ? ` · ${q.fill.length} aus der Merkliste` : ''}`
-          : 'Tempo gespeichert'
+          ? `${t('tp.angepasst', {n: q.moved.length - q.fill.length})}${q.fill.length ? ` · ${t('tp.ausMerkN', {n: q.fill.length})}` : ''}`
+          : t('tp.gespeichert')
       );
       S.dismissed = -1;
       persist();

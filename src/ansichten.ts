@@ -381,7 +381,7 @@ export function renderList() {
   }
   const from = filt || V.showPast || first >= cur ? first : cur;
   if (!filt && first < cur)
-    h += `<button class="add" id="past">${V.showPast ? 'Vergangene Monate ausblenden' : `Vergangene Monate anzeigen (${MS[first % 12]} ${Math.floor(first / 12)} – ${MS[(cur - 1) % 12]} ${Math.floor((cur - 1) / 12)})`}</button>`;
+    h += `<button class="add" id="past">${V.showPast ? t('pl2.ausblenden') : t('pl2.anzeigen', {a: `${MS[first % 12]} ${Math.floor(first / 12)}`, b: `${MS[(cur - 1) % 12]} ${Math.floor((cur - 1) / 12)}`})}</button>`;
   const lo = from - (from % 3);
   for (let qs = lo; qs <= hi; qs += 3) {
     const y = Math.floor(qs / 12),

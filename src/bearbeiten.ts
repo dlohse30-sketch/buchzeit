@@ -1458,15 +1458,15 @@ export function init() {
     if (f) importText(await f.text());
   });
   $('#txload').addEventListener('click', () => {
-    const t = $('#tx');
-    if (t.classList.contains('hide') || !t.value.trim()) {
-      t.value = '';
-      t.classList.remove('hide');
-      t.focus();
+    const el = $('#tx');
+    if (el.classList.contains('hide') || !el.value.trim()) {
+      el.value = '';
+      el.classList.remove('hide');
+      el.focus();
       toast(t('m.sichEinfuegen'));
       return;
     }
-    importText(t.value);
+    importText(el.value);
   });
   const OWN: Record<string, string> = {plan: 'plan', wish: 'merkliste', gift: 'wuensche', all: 'alles'};
   $('#outw').addEventListener('click', (e: any) => {

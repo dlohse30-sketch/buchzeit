@@ -39,7 +39,7 @@ export async function runImport(files: string | any[]) {
   if (!files.length) return;
   const pics = [...files].slice(0, OCR_MAX);
   openSheet2(
-    `<h3>Screenshot wird gelesen</h3><p><span class="spin"></span>Texterkennung liest ${pics.length === 1 ? 'den Screenshot' : pics.length + ' Screenshots'} … Beim ersten Mal werden die Sprachdaten geladen, das kann etwas dauern.</p><div class="acts"><button class="btn" data-close id="impstop">Abbrechen</button></div>`
+    `<h3>${t('im.liest')}</h3><p><span class="spin"></span>${t(pics.length === 1 ? 'im.liest1' : 'im.liestN', {n: pics.length})}</p><div class="acts"><button class="btn" data-close id="impstop">${t('allg.abbrechen')}</button></div>`
   );
   const ctl = new AbortController();
   $('#impstop').onclick = () => ctl.abort();
@@ -52,7 +52,7 @@ export async function runImport(files: string | any[]) {
       return;
     }
     openSheet2(
-      `<h3>Import nicht möglich</h3><p>Der Screenshot konnte nicht gelesen werden. Bitte noch einmal versuchen oder „Text einfügen“ nutzen.</p><div class="acts"><button class="btn" data-close>Schließen</button></div>`
+      `<h3>${t('im.nicht')}</h3><p>${t('im.nichtText')}</p><div class="acts"><button class="btn" data-close>${t('sh.schliessen')}</button></div>`
     );
     return;
   }
@@ -68,7 +68,7 @@ export function buildImport(items: any) {
         kind: 'pr',
         rem: Math.max(0, Math.round(+it.playerRem)),
         d: [],
-        title: 'Restzeit aus der Player-Leiste'
+        title: t('im.prTitel')
       });
   for (const it of items) {
     if (!it || typeof it !== 'object') continue;
@@ -89,18 +89,18 @@ export function buildImport(items: any) {
         let pos = null;
         if (it.finished === true && k.some(x => x.status !== 'done')) {
           pos = colTot(cid);
-          d.push('alle Bücher als gehört abhaken');
+          d.push(t('im.alleAbhaken'));
         } else if (R !== null) {
           const p0 = Math.max(0, colTot(cid) - R);
           if (Math.abs(p0 - colPos(cid)) > 1) {
             pos = p0;
             const w = colWhere(cid, R);
-            d.push(`Fortschritt: Buch ${w.b.ci} von ${k.length} („${w.b.title}“)`);
+            d.push(t('im.fortBuch', {i: w.b.ci, n: k.length, t: w.b.title}));
           }
         }
         const own = typeof it.owned === 'boolean' && it.owned && !k.some(x => x.owned);
-        if (own) d.push('als vorhanden markieren');
-        rows.push({kind: d.length ? 'col' : 'same', cid, pos, own, d, title: f.ct + ' (Sammelband)'});
+        if (own) d.push(t('im.vorhanden'));
+        rows.push({kind: d.length ? 'col' : 'same', cid, pos, own, d, title: f.ct + ' (' + t('im.sammelband') + ')'});
         continue;
       }
     }
@@ -132,7 +132,7 @@ export function buildImport(items: any) {
         p.stand = tot;
         p.done = today();
         p.upd = today();
-        d.push('als gehört abhaken');
+        d.push(t('im.abhaken'));
       } else if (R !== null && b.status !== 'done') {
         const h = Math.max(0, tot - R);
         if (Math.abs(h - b.stand) > 1) {
@@ -140,29 +140,29 @@ export function buildImport(items: any) {
           p.upd = today();
           p.status = h >= tot ? 'done' : h > 0 ? 'run' : 'open';
           if (p.status === 'done') p.done = today();
-          d.push(`Fortschritt: noch ${hm(Math.min(R, tot))} Std.`);
+          d.push(t('im.fortNoch', {x: hm(Math.min(R, tot))}));
         }
       }
       if (own !== null && own !== b.owned) {
         p.owned = own;
-        d.push(own ? 'als vorhanden markieren' : 'nicht mehr als vorhanden markieren');
+        d.push(t(own ? 'im.vorhanden' : 'im.nichtVorhanden'));
       }
       if (it.narrator && !b.narrator) {
         p.narrator = str(it.narrator);
-        d.push('Sprecher: ' + p.narrator);
+        d.push(t('im.sprecher', {x: p.narrator}));
       }
       if (it.series && !b.series) {
         p.series = str(it.series);
-        d.push('Reihe: ' + p.series);
+        d.push(t('im.reihe', {x: p.series}));
       }
       {
         const a = it.app === 'spotify' ? 'spo' : it.app === 'audible' ? 'aud' : '';
         if (a && a !== b.src) {
           p.src = a;
-          d.push('Quelle: ' + srcName(a));
+          d.push(t('im.quelle', {x: srcName(a)}));
         }
       }
-      if (it.cov && !covOf(b.id)) d.push('Cover');
+      if (it.cov && !covOf(b.id)) d.push(t('im.cover'));
       rows.push({
         kind: d.length ? 'upd' : 'same',
         b,
@@ -196,7 +196,11 @@ export function buildImport(items: any) {
         kind: 'new',
         n,
         d: [
-          [str(it.author), L ? hm(L) + ' Std.' : 'Länge unbekannt', fin ? 'gehört' : own ? 'vorhanden' : '']
+          [
+            str(it.author),
+            L ? hm(L) + ' ' + t('e.std') : t('im.laengeUnb'),
+            fin ? t('stn.done') : own ? t('im.vorh') : ''
+          ]
             .filter(Boolean)
             .join(' · ')
         ],
@@ -211,29 +215,29 @@ export function buildImport(items: any) {
     same = rows.length - act.length;
   if (!rows.length) {
     openSheet2(
-      `<h3>Nichts erkannt</h3><p>Auf dem Screenshot wurde kein Hörbuch gefunden.</p><p class="meta">Am besten klappt es mit der Detailseite eines Buchs (Titel, „Hörbuch · 30h 6m“, Von / Gesprochen von) oder mit der Bibliotheksliste. Im Vollbild-Player steht der Titel oft nur auf dem Cover – den erkennt die App nur, wenn das Buch schon im Plan ist.</p>${window.lastOcrText ? `<details class="bcd"><summary><span class="bcn">Erkannter Text anzeigen</span></summary><pre class="ocrt">${esc(window.lastOcrText.trim().slice(0, 3000))}</pre></details>` : ''}<div class="acts"><button class="btn" data-close>Schließen</button></div>`
+      `<h3>${t('im.nichts')}</h3><p>${t('im.nichtsText')}</p><p class="meta">${t('im.nichtsTipp')}</p>${window.lastOcrText ? `<details class="bcd"><summary><span class="bcn">${t('im.text')}</span></summary><pre class="ocrt">${esc(window.lastOcrText.trim().slice(0, 3000))}</pre></details>` : ''}<div class="acts"><button class="btn" data-close>${t('sh.schliessen')}</button></div>`
     );
     return;
   }
   const li = rows
     .map((r, i) =>
       r.kind === 'pr'
-        ? `<li class="prq"><input type="checkbox" checked data-i="${i}" class="hide" aria-hidden="true"><span><b><span class="k">fragen</span>Restzeit aus der Player-Leiste</b><span class="meta">${hm(r.rem)} Std. verbleibend – der Titel in der Leiste war nicht lesbar. Zu welchem Buch gehört sie?</span><select class="sel" data-pr="${i}" aria-label="Buch für die Restzeit"><option value="">– keinem Buch zuordnen –</option>${prCands()
+        ? `<li class="prq"><input type="checkbox" checked data-i="${i}" class="hide" aria-hidden="true"><span><b><span class="k">${t('im.fragen')}</span>${t('im.prTitel')}</b><span class="meta">${t('im.prText', {x: hm(r.rem)})}</span><select class="sel" data-pr="${i}" aria-label="${t('im.prAl')}"><option value="">– ${t('im.keinem')} –</option>${prCands()
             .map(
               b =>
-                `<option value="${esc(b.id)}">${esc(b.title)}${b.status === 'pause' ? ' (pausiert)' : ''} · noch ${hm(rem(b))} Std.</option>`
+                `<option value="${esc(b.id)}">${esc(b.title)}${b.status === 'pause' ? ` (${t('stn.pause')})` : ''} · ${t('hs.noch', {x: hm(rem(b))})}</option>`
             )
             .join('')}</select></span></li>`
         : r.kind === 'same'
           ? ''
-          : `<li><input type="checkbox" checked data-i="${i}" aria-label="Übernehmen"><span><b><span class="k${r.kind === 'new' ? ' n' : ''}">${r.kind === 'new' ? 'neu' : 'ändern'}</span>${esc(r.title)}</b><span class="meta">${r.d.map(esc).join(' · ')}</span>${r.kind === 'new' ? `<label class="colchk"><input type="checkbox" data-col="${i}"> Sammelband – aufteilen</label>` : ''}${r.cov ? covPick(i, r.cov) : ''}</span></li>`
+          : `<li><input type="checkbox" checked data-i="${i}" aria-label="${t('allg.uebernehmen')}"><span><b><span class="k${r.kind === 'new' ? ' n' : ''}">${t(r.kind === 'new' ? 'im.neu' : 'im.aendern')}</span>${esc(r.title)}</b><span class="meta">${r.d.map(esc).join(' · ')}</span>${r.kind === 'new' ? `<label class="colchk"><input type="checkbox" data-col="${i}"> ${t('im.aufteilen')}</label>` : ''}${r.cov ? covPick(i, r.cov) : ''}</span></li>`
     )
     .join('');
   const hasNew = rows.some(r => r.kind === 'new' && r.n.status !== 'done');
-  openSheet2(`<h3>Vorschau</h3><p class="meta">${rows.filter(r => r.kind !== 'pr').length} Bücher erkannt${same ? `, ${same} davon schon aktuell` : ''}. Prüfe die Liste und übernimm, was stimmt.</p>
-  ${act.length ? `<ul class="chg">${li}</ul>` : '<p>Alles ist schon auf dem neuesten Stand.</p>'}
-  ${hasNew ? `<label class="f" for="impwhere">Neue Bücher einplanen</label><select id="impwhere" class="sel"><option value="end">am Ende des Plans</option><option value="cur">im aktuellen Monat</option><option value="wish">🔖 auf die Merkliste</option></select><p class="meta hide" id="impwn">Begonnene und gehörte Bücher kommen trotzdem in den Plan.</p>` : ''}
-  <div class="acts">${act.length ? '<button class="btn pri" id="impgo">Übernehmen</button>' : ''}<button class="btn" data-close>${act.length ? 'Abbrechen' : 'Schließen'}</button></div>`);
+  openSheet2(`<h3>${t('im.vorschau')}</h3><p class="meta">${t('im.erkannt', {n: rows.filter(r => r.kind !== 'pr').length})}${same ? `, ${t('im.aktuell', {n: same})}` : ''}. ${t('im.pruefe')}</p>
+  ${act.length ? `<ul class="chg">${li}</ul>` : `<p>${t('im.alles')}</p>`}
+  ${hasNew ? `<label class="f" for="impwhere">${t('im.wohin')}</label><select id="impwhere" class="sel"><option value="end">${t('im.ende')}</option><option value="cur">${t('im.aktMonat')}</option><option value="wish">🔖 ${t('im.merk')}</option></select><p class="meta hide" id="impwn">${t('im.trotzdem')}</p>` : ''}
+  <div class="acts">${act.length ? `<button class="btn pri" id="impgo">${t('allg.uebernehmen')}</button>` : ''}<button class="btn" data-close>${t(act.length ? 'allg.abbrechen' : 'sh.schliessen')}</button></div>`);
   if (act.length) $('#impgo').onclick = applyImport;
   if ($('#impwhere'))
     $('#impwhere').onchange = (e: any) =>
@@ -318,7 +322,7 @@ export function applyImport() {
     if (id) covSet(id, covCut(r.cov.img, r.cov.r));
   });
   closeSheet2();
-  toast(n ? `${n} ${n === 1 ? 'Änderung' : 'Änderungen'} übernommen` : 'Nichts übernommen', !!n);
+  toast(n ? t(n === 1 ? 'im.ueb1' : 'im.uebN', {n}) : t('im.nichtsUeb'), !!n);
   if (colIds.length) {
     V.colQueue = colIds;
     colNext();
@@ -327,7 +331,7 @@ export function applyImport() {
 /* ---------- Text einfügen (z. B. aus Google Lens kopiert) ---------- */
 export function openPaste() {
   openSheet2(
-    `<h3>Text einfügen</h3><p class="meta">Kopierten Text aus deiner Hörbuch-App hier einfügen. Erkannt werden Titel, „Von …“, Längen wie „15h 28min“ und Restzeiten wie „4h 23min übrig“.</p><textarea class="pastea" id="pastet" placeholder="Text hier einfügen" aria-label="Kopierter Text"></textarea><div class="acts"><button class="btn pri" id="pastego">Auswerten</button><button class="btn" data-close>Abbrechen</button></div>`
+    `<h3>${t('im.einfuegen')}</h3><p class="meta">${t('im.einfInfo')}</p><textarea class="pastea" id="pastet" placeholder="${t('im.einfPh')}" aria-label="${t('im.einfAl')}"></textarea><div class="acts"><button class="btn pri" id="pastego">${t('im.auswerten')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`
   );
 }
 
@@ -338,10 +342,10 @@ export function init() {
       return;
     }
     if (e.target.id === 'pastego') {
-      const t = ($('#pastet') || {}).value || '';
-      const items = parseBooksText(t, S.books);
+      const tx = ($('#pastet') || {}).value || '';
+      const items = parseBooksText(tx, S.books);
       if (!items.length) {
-        toast('Im Text wurde kein Buch erkannt');
+        toast(t('im.keinBuch'));
         return;
       }
       buildImport(items);

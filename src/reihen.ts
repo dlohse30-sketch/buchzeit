@@ -1,3 +1,4 @@
+import {t, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – reihen */
 import {aboHTML, baldHTML} from './pullliste.js';
@@ -61,11 +62,10 @@ export function narHTML(B: Buchartig[]) {
       .sort((a, b) => b[1].m - a[1].m)
       .slice(0, 8),
     mx = top.length ? top[0][1].m || 1 : 1;
-  const ttl = `<h2>${H ? 'Meistgehörte' : 'Geplante'} Sprecherinnen und Sprecher</h2>`;
-  if (!top.length)
-    return `${ttl}<p class="meta">Bei den Büchern in diesem Zeitraum ist noch kein Sprecher eingetragen.</p>`;
-  return `${ttl}${top.map(([n, v]) => `<button class="br wide" data-nar="${esc(n)}" aria-label="${esc(n)}: alle Bücher im Plan zeigen"><span>${esc(n)} <small class="meta">(${v.c})</small></span><span class="t"><i style="width:${(v.m / mx) * 100}%"></i></span><em>${Math.round(v.m / 60)} Std.</em></button>`).join('')}
-  <p class="meta">In Klammern: Anzahl der Bücher. Antippen zeigt alle Bücher mit dieser Stimme im Plan.${none ? ` ${none} ${none === 1 ? 'Buch' : 'Bücher'} in diesem Zeitraum ohne Sprecher.` : ''}</p>`;
+  const ttl = `<h2>${t(H ? 'rh.sprH' : 'rh.sprP')}</h2>`;
+  if (!top.length) return `${ttl}<p class="meta">${t('rh.keinSpr')}</p>`;
+  return `${ttl}${top.map(([n, v]) => `<button class="br wide" data-nar="${esc(n)}" aria-label="${esc(n)}: ${t('rh.alleZeigen')}"><span>${esc(n)} <small class="meta">(${v.c})</small></span><span class="t"><i style="width:${(v.m / mx) * 100}%"></i></span><em>${Math.round(v.m / 60)} ${t('e.std')}</em></button>`).join('')}
+  <p class="meta">${t('rh.sprInfo')}${none ? ` ${t('rh.ohneSpr', {x: t(none === 1 ? 'allg.buch1' : 'allg.buchN', {n: none})})}` : ''}</p>`;
 }
 export function showInPlan(q: any) {
   V.tab = 'plan';
@@ -186,31 +186,31 @@ export function serRow(s: any) {
     nb = s.nextB,
     n = nb && serNum(nb),
     warn = [
-      s.gaps.length ? `Band ${s.gaps.slice(0, 3).join(', ')}${s.gaps.length > 3 ? ' …' : ''} fehlt im Plan` : '',
-      s.seq ? `Reihenfolge prüfen (${s.seq})` : ''
+      s.gaps.length ? t('rh.fehlt', {x: `${s.gaps.slice(0, 3).join(', ')}${s.gaps.length > 3 ? ' …' : ''}`}) : '',
+      s.seq ? t('rh.reihenfolge', {x: s.seq}) : ''
     ].filter(Boolean);
   const sh = s.st
     ? s.st === 'pause'
-      ? 'pausiert'
-      : 'beendet'
+      ? t('stn.pause')
+      : t('rh.beendet')
     : nb
       ? isWish(nb)
-        ? 'Merkliste'
-        : `${nb.status === 'run' ? 'läuft' : 'weiter'} ${MS[nb.month - 1]} ${String(nb.year).slice(2)}`
+        ? t('f.merkliste')
+        : `${t(nb.status === 'run' ? 'stn.run' : 'rh.weiter')} ${MS[nb.month - 1]} ${String(nb.year).slice(2)}`
       : s.lastDone
-        ? 'fertig ' + s.lastDone.slice(5, 7) + '/' + s.lastDone.slice(2, 4)
+        ? t('rh.fertig', {x: s.lastDone.slice(5, 7) + '/' + s.lastDone.slice(2, 4)})
         : '';
-  return `<details class="srow"><summary><span class="sn">${esc(s.k)}${warn.length ? ' <span class="w2" aria-label="mit Hinweis">!</span>' : ''}</span><span class="t"><i style="width:${pct}%"></i></span><span class="ss">${s.done}/${s.total}${sh ? ' · ' + sh : ''}</span></summary>
-  <div class="sd"><span class="meta">${s.done} von ${s.total} gehört${s.open ? ` · noch ${hrs(s.rem)}` : ''}${s.wish ? ` · ${s.wish} auf der Merkliste` : ''} · ${s.owned} von ${s.total} vorhanden</span>
-  ${nb ? `<span class="nx">${nb.status === 'run' ? 'Läuft' : 'Als Nächstes'}: <b>${n >= 0 && !isNaN(n) ? 'Band ' + String(n).replace('.', ',') + ' – ' : ''}${esc(nb.title)}</b> · ${isWish(nb) ? 'auf der Merkliste' : MN[nb.month - 1] + ' ' + nb.year}</span>` : ''}
-  ${s.st ? `<span class="meta">${s.st === 'pause' ? 'Reihe pausiert – keine Hinweise und kein „Als Nächstes“.' : 'Reihe beendet – keine Hinweise mehr.'}</span>` : ''}
+  return `<details class="srow"><summary><span class="sn">${esc(s.k)}${warn.length ? ` <span class="w2" aria-label="${t('rh.mitHinweis')}">!</span>` : ''}</span><span class="t"><i style="width:${pct}%"></i></span><span class="ss">${s.done}/${s.total}${sh ? ' · ' + sh : ''}</span></summary>
+  <div class="sd"><span class="meta">${t('rh.gehoert', {a: s.done, b: s.total})}${s.open ? ` · ${t('rh.noch', {x: hrs(s.rem)})}` : ''}${s.wish ? ` · ${t('rh.aufMerk', {n: s.wish})}` : ''} · ${t('rh.vorhanden', {a: s.owned, b: s.total})}</span>
+  ${nb ? `<span class="nx">${t(nb.status === 'run' ? 'st.run' : 'rh.alsNaechstes')}: <b>${n >= 0 && !isNaN(n) ? t('rh.band', {n: zahl(n)}) + ' – ' : ''}${esc(nb.title)}</b> · ${isWish(nb) ? t('rh.aufDerMerk') : MN[nb.month - 1] + ' ' + nb.year}</span>` : ''}
+  ${s.st ? `<span class="meta">${t(s.st === 'pause' ? 'rh.pausiertInfo' : 'rh.beendetInfo')}</span>` : ''}
   ${warn.length ? `<span class="meta w2">${warn.join(' · ')}</span>` : ''}
   <div class="acts">${aboHTML(s.k)}</div>
-  <div class="acts"><button class="lnk" data-ser="${esc(s.k)}">Reihe im Plan zeigen</button>${
+  <div class="acts"><button class="lnk" data-ser="${esc(s.k)}">${t('rh.imPlan')}</button>${
     s.st
-      ? `<button class="lnk" data-sst="" data-sk="${esc(s.k)}">${s.st === 'pause' ? 'Fortsetzen' : 'Wieder aufnehmen'}</button>`
+      ? `<button class="lnk" data-sst="" data-sk="${esc(s.k)}">${t(s.st === 'pause' ? 'rh.fortsetzen' : 'rh.wieder')}</button>`
       : s.open + s.wish
-        ? `<button class="lnk" data-sst="pause" data-sk="${esc(s.k)}">Pausieren</button><button class="lnk" data-sst="end" data-sk="${esc(s.k)}">Beenden</button>`
+        ? `<button class="lnk" data-sst="pause" data-sk="${esc(s.k)}">${t('rh.pausieren')}</button><button class="lnk" data-sst="end" data-sk="${esc(s.k)}">${t('rh.beenden')}</button>`
         : ''
   }</div></div></details>`;
 }
@@ -219,14 +219,14 @@ export function renderSeries() {
     G = [0, 1, 2, 3].map(g => L.filter(s => s.grp === g));
   if (serSub === null || serSub > 3) serSub = G[0].length ? 0 : G[1].length ? 1 : 3;
   const warns = L.filter(s => s.gaps.length || s.seq).length,
-    names = ['Laufend', 'Geplant', 'Pausiert', 'Abgeschlossen'];
+    names = [t('rh.g0'), t('rh.g1'), t('rh.g2'), t('rh.g3')];
   $('#vser').innerHTML =
-    `<h2>Reihen</h2><p class="meta">${L.length} Reihen${warns ? ` · <span class="w2">${warns} mit Hinweis (!)</span>` : ''}. Antippen klappt eine Reihe auf.</p>${baldHTML()}
+    `<h2>${t('cat.Reihen')}</h2><p class="meta">${t('rh.nReihen', {n: L.length})}${warns ? ` · <span class="w2">${t('rh.nHinweis', {n: warns})}</span>` : ''}. ${t('rh.antippen')}</p>${baldHTML()}
   ${
     L.length
-      ? `<div class="asub" role="tablist">${names.map((t, i) => (i === 2 && !G[2].length && serSub !== 2 ? '' : `<button role="tab" aria-selected="${serSub === i}" class="${serSub === i ? 'on' : ''}" data-rsub="${i}">${t} ${G[i].length}</button>`)).join('')}</div>
-  ${G[serSub].length ? G[serSub].map(serRow).join('') : '<p class="meta">Keine Reihen in dieser Gruppe.</p>'}`
-      : '<p class="meta">Noch keine Reihen. Trage beim Bearbeiten eines Buchs eine Reihe mit Bandnummer ein, z. B. „Sturmlicht-Chroniken 3“.</p>'
+      ? `<div class="asub" role="tablist">${names.map((nm, i) => (i === 2 && !G[2].length && serSub !== 2 ? '' : `<button role="tab" aria-selected="${serSub === i}" class="${serSub === i ? 'on' : ''}" data-rsub="${i}">${nm} ${G[i].length}</button>`)).join('')}</div>
+  ${G[serSub].length ? G[serSub].map(serRow).join('') : `<p class="meta">${t('rh.keineGruppe')}</p>`}`
+      : `<p class="meta">${t('rh.keine')}</p>`
   }`;
 }
 
@@ -242,13 +242,13 @@ export function serAsk(k: string, st: string) {
     return;
   }
   serPend = {k, st};
-  openSheet2(`<h3>„${esc(k)}“ ${st === 'pause' ? 'pausieren' : 'beenden'}</h3>
-  <p class="meta">${P.length === 1 ? 'Ein Band ist' : P.length + ' Bände sind'} noch eingeplant (${esc(
+  openSheet2(`<h3>${t(st === 'pause' ? 'rh.pausierenT' : 'rh.beendenT', {k: esc(k)})}</h3>
+  <p class="meta">${t(P.length === 1 ? 'rh.eingeplant1' : 'rh.eingeplantN', {n: P.length})} (${esc(
     P.map(b => b.title)
       .slice(0, 3)
       .join(', ')
-  )}${P.length > 3 ? ' …' : ''}). Was soll damit passieren?</p>
-  <div class="acts col"><button class="btn pri" data-ssa="wish">🔖 Auf die Merkliste</button><button class="btn" data-ssa="keep">Im Plan lassen</button><button class="btn del" data-ssa="del">Aus dem Plan löschen</button><button class="btn" data-close>Abbrechen</button></div>`);
+  )}${P.length > 3 ? ' …' : ''}). ${t('rh.wasDamit')}</p>
+  <div class="acts col"><button class="btn pri" data-ssa="wish">🔖 ${t('f.aufMerk')}</button><button class="btn" data-ssa="keep">${t('rh.lassen')}</button><button class="btn del" data-ssa="del">${t('rh.loeschen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
 }
 export function serSet(k: any, st: string, what: string) {
   const P = serPlanned(k);
@@ -262,7 +262,7 @@ export function serSet(k: any, st: string, what: string) {
         S.entfernen(b => ids.has(b.id));
       }
     },
-    `Reihe „${k}“ ${!st ? 'wieder aktiv' : st === 'pause' ? 'pausiert' : 'beendet'}${st && what === 'wish' ? ' · Bände auf der Merkliste' : st && what === 'del' ? ' · Bände gelöscht' : ''}`
+    `${t(!st ? 'rh.tAktiv' : st === 'pause' ? 'rh.tPause' : 'rh.tEnde', {k})}${st && what === 'wish' ? ' · ' + t('rh.tMerk') : st && what === 'del' ? ' · ' + t('rh.tDel') : ''}`
   );
 }
 
@@ -283,7 +283,7 @@ export function renderNext() {
   }
   el.classList.remove('hide');
   el.dataset.id = b.id;
-  el.innerHTML = `Als Nächstes: <b>${esc(b.title)}</b> · ${MS[b.month - 1]} ${b.year}<span class="sr"> – im Plan zeigen</span>`;
+  el.innerHTML = `${t('rh.alsNaechstes')}: <b>${esc(b.title)}</b> · ${MS[b.month - 1]} ${b.year}<span class="sr"> – ${t('rh.imPlanZeigen')}</span>`;
 }
 
 /* Ansicht „Reihen“ (Etappe 8): zeichnet sich selbst und nimmt ihre Klicks entgegen */
