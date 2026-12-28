@@ -52,6 +52,7 @@ def test_offline_und_update(browser, copy_url):
     (d / 'version.js').write_text(re.sub(r"BZ_VERSION = '[^']+'", "BZ_VERSION = '2099.01.01.1'", v))
     pg.click('#updchk')
     pg.wait_for_selector('.upd', timeout=15000)
+    pg.wait_for_timeout(1500); pg.evaluate('bz.closeSheet2()')   # ein Fenster der Monatsaufgaben (Wahl) darf nicht im Weg sein
     pg.click('.upd button')
     pg.wait_for_function("document.querySelector('#vno') && document.querySelector('#vno').textContent.includes('2099.01.01.1')", timeout=15000)
     assert pg.evaluate("bz.S.books.some(b=>b.id==='o1')")              # Daten bleiben beim Update erhalten

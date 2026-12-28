@@ -131,7 +131,7 @@ def app(browser, base_url, drive):
     def make(width=390, height=844, time=None):
         ctx = browser.new_context(viewport={'width': width, 'height': height}, timezone_id='Europe/Moscow', locale='de-DE')
         ctx.route(re.compile(r'https://.*'), drive.handle)
-        ctx.add_init_script('window.__bzNoBk = true')   # Hinweis „noch nicht gesichert“ nur in seinem eigenen Test
+        ctx.add_init_script('window.__bzNoBk = true; window.__bzNoFrage = true')   # Hinweis „noch nicht gesichert“ nur in seinem eigenen Test
         pg = ctx.new_page()
         if time:                       # vorgestellte Uhr: Datum der App steuern (pg.clock.set_system_time …)
             pg.clock.install(time=time)

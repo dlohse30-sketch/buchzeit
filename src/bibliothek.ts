@@ -36,6 +36,7 @@ export class Bibliothek {
   ach: Record<string, string>;
   gam: boolean;
   qst: Record<string, any>;
+  /** Monatsaufgaben für Hören, Lesen oder beides ('' = noch nicht gewählt) */ qMed: '' | 'hoer' | 'lese' | 'beide';
   gpz: {on: boolean; at: number; t: number};
   spoDay: number;
   serSt: Record<string, {st: string; t: number}>;
@@ -86,6 +87,7 @@ export class Bibliothek {
     this.ach = null as Record<string, string> | null;
     this.gam = true;
     this.qst = {} as Record<string, any>;
+    this.qMed = '';
     this.gpz = {on: false, at: 0, t: 0};
     /* Tag, an dem sich das Spotify-Kontingent erneuert (0 = nicht angegeben) */
     this.spoDay = 0;
@@ -182,6 +184,7 @@ export class Bibliothek {
       this.log = o;
     }
     if (d.leseLog && typeof d.leseLog === 'object') this.leseLog = tagesWerte(d.leseLog);
+    if (['hoer', 'lese', 'beide'].includes(d.qMed)) this.qMed = d.qMed;
     if (Number.isInteger(+d.recap)) this.recap = +d.recap;
     const q = +d.spoQ;
     if (q >= 0 && q <= 200) this.spoQ = Math.round(q);
@@ -324,6 +327,7 @@ export class Bibliothek {
     return {
       log: this.log,
       ...(Object.keys(this.leseLog).length ? {leseLog: this.leseLog} : {}),
+      ...(this.qMed ? {qMed: this.qMed} : {}),
       recap: this.recap,
       spoQ: this.spoQ,
       defSrc: this.defSrc,

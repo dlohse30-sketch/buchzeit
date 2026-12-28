@@ -46,9 +46,13 @@ import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
 import {openStand} from './hoerstand.js';
 import {
+  QT,
   Aufgabe,
   aufgabenVon,
+  qCreate,
   qEval,
+  qMedOf,
+  qMedWahl,
   qKey,
   qLab,
   qTarget,
@@ -58,7 +62,7 @@ import {
   questEnsure,
   questEvents
 } from './aufgaben.js';
-import {Abzeichen, STUFEN, Stufen, achAll} from './spiel.js';
+import {Abzeichen, LESE_STUFEN, STUFEN, Stufen, achAll} from './spiel.js';
 import {DRV, driveLine, driveOff, driveOn, driveSync} from './drive.js';
 import {demoEnd, demoStart, openReset} from './probe.js';
 import {colKids, colPseudo, colTot, openSplit} from './sammelband.js';
@@ -120,6 +124,7 @@ export function init() {
     aufgabenVon,
     Abzeichen,
     STUFEN,
+    LESE_STUFEN,
     Stufen,
     achAll,
     qLab,
@@ -127,6 +132,10 @@ export function init() {
     questEvents,
     qTasks,
     qEval,
+    qCreate,
+    QT,
+    qMedOf,
+    qMedWahl,
     qPlanBooks,
     qSave,
     qKey,

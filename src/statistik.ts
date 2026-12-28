@@ -102,3 +102,23 @@ export function leseTempoAus(log: Record<string, number>, heute: string, monate 
   const tage = erster === Infinity ? 0 : h - erster + 1;
   return {d: tage ? summe / tage : 0, gemessen: tage >= minTage && summe > 0, tage};
 }
+/** Lesetage-Serie: Tage in Folge mit Einträgen; aktuell zählt auch, wenn heute noch nichts eingetragen ist (bis gestern) */
+export function serieAus(log: Record<string, number>, heute: string) {
+  const tage = Object.keys(log)
+    .filter(k => log[k] > 0)
+    .map(tagNr)
+    .sort((x, y) => x - y);
+  let beste = 0,
+    lauf = 0,
+    vor = -2;
+  for (const t of tage) {
+    lauf = t === vor + 1 ? lauf + 1 : 1;
+    beste = Math.max(beste, lauf);
+    vor = t;
+  }
+  const h = tagNr(heute),
+    hat = new Set(tage);
+  let aktuell = 0;
+  for (let t = hat.has(h) ? h : h - 1; hat.has(t); t--) aktuell++;
+  return {aktuell, beste};
+}

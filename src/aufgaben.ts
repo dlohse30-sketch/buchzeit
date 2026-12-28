@@ -32,7 +32,7 @@ import {computePlan} from './tempo.js';
 import {dkey} from './erfolge.js';
 import {splitNar} from './reihen.js';
 import {rulesBody} from './anleitung.js';
-export const QT: Record<string, {t: string; x: string; m?: number}> = {
+export const QT: Record<string, {t: string; x: string; m?: number; lese?: number}> = {
   plan: {t: 'Monatsplan schaffen', x: 'Alle Bücher hören, die zu Beginn für diesen Monat geplant waren'},
   hrs: {t: 'Stundenziel', x: 'So viele Stunden in diesem Monat hören', m: 1},
   days: {t: 'Hörtage', x: 'An so vielen Tagen hören', m: 1},
@@ -40,8 +40,19 @@ export const QT: Record<string, {t: string; x: string; m?: number}> = {
   long: {t: 'Langer Atem', x: 'An einem einzigen Tag so lange hören', m: 1},
   early: {t: 'Früh dran', x: 'Bis zum 15. einen Teil des Monatsplans hören', m: 1},
   voice: {t: 'Neue Stimme', x: 'Ein Buch mit einer Stimme abschließen, die du noch nicht gehört hast'},
-  en: {t: 'Auf Englisch', x: 'Ein englisches Hörbuch abschließen'}
+  en: {t: 'Auf Englisch', x: 'Ein englisches Hörbuch abschließen'},
+  /* Lesen (Etappe 14b) */
+  lpg: {t: 'Seitenziel', x: 'So viele Seiten in diesem Monat lesen', m: 1, lese: 1},
+  ldays: {t: 'Lesetage', x: 'An so vielen Tagen lesen', m: 1, lese: 1},
+  llong: {t: 'Lesemarathon', x: 'An einem einzigen Tag so viele Seiten lesen', m: 1, lese: 1},
+  learly: {t: 'Früh dran beim Lesen', x: 'Bis zum 15. einen Teil der Lese-Spur lesen', m: 1, lese: 1},
+  ldone: {t: 'Buch zu Ende', x: 'Ein Buch zum Lesen abschließen', lese: 1}
 };
+/** Medium einer Aufgabenart */
+export const qMedOf = (t: string): 'hoer' | 'lese' | '' => (t === 'plan' ? '' : QT[t] && QT[t].lese ? 'lese' : 'hoer');
+/** wofür die Monatsaufgaben gelten (Einstellung; ohne Bücher zum Lesen immer Hören) */
+export const qMedWahl = (): 'hoer' | 'lese' | 'beide' =>
+  !S.books.some(b => b.medium === 'lese') ? 'hoer' : S.qMed === 'lese' || S.qMed === 'beide' ? S.qMed : 'hoer';
 export const JXN: Record<string, string> = {b: 'Tausch-Joker', s: 'Rettungs-Joker', g: 'Serien-Joker'};
 export const LVN = ['normal', 'schwer', 'extrem'];
 export const JN: Record<string, string> = {b: 'Bronze', s: 'Silber', g: 'Gold'};
@@ -64,13 +75,13 @@ export const dAdd = (s: string, n: number) => {
   return dkey(new Date(y, m - 1, d + n));
 };
 export const dShort = (s: any) => s.split('-').reverse().slice(0, 2).join('.') + '.';
-export function logRange(a: string | number, b: string | number) {
+export function logRange(a: string | number, b: string | number, log: Record<string, number> = S.log) {
   let sum = 0,
     days = 0,
     max = 0;
-  for (const k in S.log)
+  for (const k in log)
     if (k >= a && k <= b) {
-      const v = S.log[k];
+      const v = log[k];
       sum += v;
       if (v > 0) days++;
       if (v > max) max = v;
@@ -127,6 +138,20 @@ export function qBase(c: string) {
   return {avg: Math.round(avg), sh: Math.round(sh * 100) / 100};
 }
 /* Ziel einer Aufgabe je Stufe (Minuten bzw. Tage) */
+/* Grundlage fürs Lesen: Seiten pro Tag und Anteil der Lesetage in den 90 Tagen vor c (sonst eingestelltes Tempo) */
+export function qBaseL(c: string) {
+  const from = dAdd(c, -90),
+    to = dAdd(c, -1),
+    ks = Object.keys(S.leseLog)
+      .filter(k => k >= from && k <= to)
+      .sort();
+  if (ks.length) {
+    const span = dayNum(to) - dayNum(ks[0]) + 1,
+      r = logRange(from, to, S.leseLog);
+    if (span >= 14) return {avg: Math.round(r.sum / span), sh: Math.round((r.days / span) * 100) / 100};
+  }
+  return {avg: S.leseTempo.perDay || 30, sh: 0.6};
+}
 export function qTarget(q: any, t: string, l: number) {
   if (!q.v) {
     if (t === 'hrs') return q.tg.hrs * 60;
@@ -136,6 +161,10 @@ export function qTarget(q: any, t: string, l: number) {
     return 1;
   }
   const F = QC.F[l - 1] || QC.F[0];
+  if (t === 'lpg') return Math.max(30, Math.round(((q.avgL || 30) * q.per * F) / 10) * 10);
+  if (t === 'ldays') return Math.min(Math.floor(q.per * 0.95), Math.max(3, Math.ceil((q.shL || 0.6) * q.per * F)));
+  if (t === 'llong') return [40, 60, 80][l - 1];
+  if (t === 'learly') return Math.max(20, Math.round((q.RL || 0) * [0.5, 0.6, 0.7][l - 1]));
   if (t === 'hrs') return Math.max(3, Math.round((q.avg * q.per * F) / 60)) * 60;
   if (t === 'days') return Math.min(Math.floor(q.per * 0.95), Math.max(3, Math.ceil(q.sh * q.per * F)));
   if (t === 'long') return [180, 240, 300][l - 1];
@@ -149,6 +178,10 @@ export function qLab(q: any, x: any) {
   if (x.t === 'days') return `An ${T} Tagen ${tun}`;
   if (x.t === 'long') return `An einem Tag ${T / 60} Std. ${tun}`;
   if (x.t === 'early') return `Bis zum 15.: ${hm(T)} Std.`;
+  if (x.t === 'lpg') return `${T} Seiten lesen`;
+  if (x.t === 'ldays') return `An ${T} Tagen lesen`;
+  if (x.t === 'llong') return `An einem Tag ${T} Seiten lesen`;
+  if (x.t === 'learly') return `Bis zum 15.: ${T} Seiten`;
   return QT[x.t].t;
 }
 export const qKey = (x: any) => x.t + ':' + x.l;
@@ -156,25 +189,48 @@ export function qCreate(k: number) {
   const td = today(),
     c = kStart(k) > td ? kStart(k) : td,
     per = dayNum(kEnd(k)) - dayNum(c) + 1;
-  const mb = S.books.filter(b => !b.reOf && kOf(b) === k && (isOpen(b) || (b.status === 'done' && b.done >= c)));
+  /* Medium (Etappe 14b): gilt ab dem Monat, für den die Aufgaben erstellt werden */
+  const med = qMedWahl(),
+    mitH = med !== 'lese',
+    mitL = med !== 'hoer',
+    zaehlt = (b: Buchartig) => (b.medium === 'lese' ? mitL : mitH);
+  const mb = S.books.filter(
+    b => !b.reOf && kOf(b) === k && zaehlt(b) && (isOpen(b) || (b.status === 'done' && b.done >= c))
+  );
   const open = mb.filter(isOpen),
+    openH = open.filter(b => b.medium !== 'lese'),
+    openL = open.filter(b => b.medium === 'lese'),
     nb = narBefore(c),
     B = qBase(c),
-    R = Math.round(sum(open, rem));
-  const el = ['hrs', 'days', 'long'];
-  if (+c.slice(8) <= 5 && open.length) el.push('early');
-  if (open.some(b => b.series && serNum(b) > 1)) el.push('ser');
-  if (open.some(b => splitNar(b.narrator).some((n: string) => !nb.has(n.toLowerCase())))) el.push('voice');
-  if (open.some(isEn)) el.push('en');
-  const pl = mb.length ? (R <= B.avg * per ? 1 : R <= B.avg * per * 1.3 ? 2 : 3) : 1;
-  const fixed = mb.length ? {t: 'plan', l: pl} : {t: 'hrs', l: 1};
+    BL = qBaseL(c),
+    R = Math.round(sum(openH, rem)),
+    RL = Math.round(sum(openL, rem));
+  const el: string[] = [];
+  if (mitH) {
+    el.push('hrs', 'days', 'long');
+    if (+c.slice(8) <= 5 && openH.length) el.push('early');
+    if (openH.some(b => b.series && serNum(b) > 1)) el.push('ser');
+    if (openH.some(b => splitNar(b.narrator).some((n: string) => !nb.has(n.toLowerCase())))) el.push('voice');
+    if (openH.some(isEn)) el.push('en');
+  }
+  if (mitL) {
+    el.push('lpg', 'ldays', 'llong');
+    if (+c.slice(8) <= 5 && openL.length) el.push('learly');
+    if (openL.length) el.push('ldone');
+  }
+  const stufe = (r: number, avg: number) => (r <= avg * per ? 1 : r <= avg * per * 1.3 ? 2 : 3);
+  const pl = mb.length ? Math.max(mitH ? stufe(R, B.avg) : 1, mitL ? stufe(RL, BL.avg) : 1) : 1;
+  const fixed = mb.length ? {t: 'plan', l: pl} : {t: mitH ? 'hrs' : 'lpg', l: 1};
   const pool = seedShuffle(
     el.filter(t => t !== fixed.t),
     k
   );
   const sec = pool[0],
     secL = QT[sec].m ? 1 + Math.floor(hash(k, 77) * 2) : 1;
-  const rest = pool.slice(1),
+  /* „Beides“: höchstens eine Mengenaufgabe je Medium – Angebote ohne Mengenaufgabe des Mediums der zweiten Aufgabe */
+  const rest = pool
+      .slice(1)
+      .filter((t: string) => !(med === 'beide' && QT[sec].m && QT[t].m && qMedOf(t) === qMedOf(sec))),
     meas = rest.filter((t: any) => QT[t].m),
     off: any[] = [];
   for (const l of [3, 2]) {
@@ -191,6 +247,7 @@ export function qCreate(k: number) {
     R,
     avg: B.avg,
     sh: B.sh,
+    ...(mitL ? {med, RL, avgL: BL.avg, shL: BL.sh} : {}),
     ids: mb.map(b => b.id),
     a: [fixed, {t: sec, l: secL}],
     off,
@@ -267,6 +324,21 @@ export function qEval(q: any, k: number, x: any) {
     ok = S.books.some(y => doneIn(y) && splitNar(y.narrator).some((n: string) => !nb.has(n.toLowerCase())));
     v = ok ? 1 : 0;
     txt = ok ? 'geschafft' : 'noch keine neue Stimme';
+  } else if (x.t === 'lpg' || x.t === 'ldays' || x.t === 'llong') {
+    const r2 = logRange(a, b, S.leseLog),
+      m = x.t === 'lpg' ? r2.sum : x.t === 'ldays' ? r2.days : r2.max;
+    ok = m >= T;
+    v = m / T;
+    txt = x.t === 'lpg' ? `${m} / ${T} Seiten` : x.t === 'ldays' ? `${m} / ${T} Tage` : `bester Tag ${m} Seiten`;
+  } else if (x.t === 'learly') {
+    const m = logRange(a, dAdd(kStart(k), 14), S.leseLog).sum;
+    ok = m >= T;
+    v = m / T;
+    txt = `${m} / ${T} Seiten`;
+  } else if (x.t === 'ldone') {
+    ok = S.books.some(y => doneIn(y) && y.medium === 'lese');
+    v = ok ? 1 : 0;
+    txt = ok ? 'geschafft' : 'noch kein Buch zu Ende gelesen';
   } else if (x.t === 'en') {
     ok = S.books.some(y => doneIn(y) && isEn(y));
     v = ok ? 1 : 0;
@@ -633,8 +705,10 @@ export function swapOpts(q: any, k: number, p: number) {
     cur = T[p],
     used = new Set(T.map((x: any) => x.t)),
     c = [];
-  const el = ['hrs', 'days', 'long'];
-  if (q.v && +q.c.slice(8) <= 5 && q.R) el.push('early');
+  const med = q.med || 'hoer',
+    el = med === 'lese' ? [] : ['hrs', 'days', 'long'];
+  if (med !== 'lese' && q.v && +q.c.slice(8) <= 5 && q.R) el.push('early');
+  if (med !== 'hoer') el.push('lpg', 'ldays', 'llong');
   for (const t of el) if (!used.has(t)) for (let l = Math.max(1, cur.l); l <= 3; l++) c.push({t, l});
   for (const t of ['ser', 'voice', 'en'])
     if (!used.has(t) && cur.l <= 1 && q.off.concat(q.a).some((x: any) => x.t === t)) c.push({t, l: 1});
@@ -754,7 +828,7 @@ export function questHTML() {
   const rows = T.map((x: any, p: any) => {
     const e = x.bewerten(k);
     const sw = q.v && q.ch != null && !e.ok && x.t !== 'plan' && st.inv.b > 0 && m.st !== 'gem';
-    return `<div class="qrow${e.ok ? ' ok' : ''}"><b aria-hidden="true">${e.ok ? '✓' : '○'}</b><div><div class="qt">${esc(x.text())}${q.v ? ` <span class="qlv l${x.l}">${LVN[x.l - 1]}</span>` : ''}</div><div class="meta">${x.t === 'hrs' || x.t === 'days' ? '' : esc(x.art.x) + ' · '}${esc(e.txt)}</div><i class="bp"><i style="width:${Math.round(e.v * 100)}%"></i></i>${x.t === 'plan' ? qPlanList(q, k) : ''}${sw ? `<button class="lnk" data-qswo="${p}">Mit Bronze tauschen</button>` : ''}</div></div>`;
+    return `<div class="qrow${e.ok ? ' ok' : ''}"><b aria-hidden="true">${e.ok ? '✓' : '○'}</b><div><div class="qt">${esc(x.text())}${q.v ? ` <span class="qlv l${x.l}">${LVN[x.l - 1]}</span>` : ''}</div><div class="meta">${['hrs', 'days', 'lpg', 'ldays'].includes(x.t) ? '' : esc(x.art.x) + ' · '}${esc(e.txt)}</div><i class="bp"><i style="width:${Math.round(e.v * 100)}%"></i></i>${x.t === 'plan' ? qPlanList(q, k) : ''}${sw ? `<button class="lnk" data-qswo="${p}">Mit Bronze tauschen</button>` : ''}</div></div>`;
   }).join('');
   const choose =
     q.v && q.ch == null && T.length < 3

@@ -7,7 +7,24 @@ import {ask} from './fenster.js';
 import {covOf} from './cover.js';
 import {openSheet} from './bearbeiten.js';
 import {V} from './zustand.js';
-import {$, MN, S, esc, fdate, find, isWish, kOf, persist, qHit, store, today} from './grundlagen.js';
+import {
+  $,
+  MN,
+  S,
+  buchWort,
+  esc,
+  fdate,
+  find,
+  getan,
+  isWish,
+  kOf,
+  laengeText,
+  medienArt,
+  persist,
+  qHit,
+  store,
+  today
+} from './grundlagen.js';
 import {SP, change} from './speichern.js';
 import {Book, Wunschliste} from './modell.js';
 import {TeilenFenster, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -101,7 +118,7 @@ export function giftDetails(b: Book, o: Record<string, any>) {
 }
 export function giftText(L: Book[], o: Record<string, any>) {
   const d = today().slice(8, 10) + '.' + today().slice(5, 7) + '.';
-  let t = `🎁 Meine Hörbuch-Wünsche (Stand ${d})\n`;
+  let t = `🎁 Meine ${medienArt(L) === 'hoer' ? 'Hörbuch-' : 'Buch-'}Wünsche (Stand ${d})\n`;
   L.forEach((b: Book, i: number) => {
     t += `\n${i + 1}. ${b.title}${b.author ? ' – ' + b.author : ''}`;
     const x = giftDetails(b, o);
@@ -202,7 +219,7 @@ export function giftPage(B: any, p: number, np: number, o: Record<string, any>, 
     K = new Karte(W, H)
       .hintergrund()
       .kopf(
-        'Meine Hörbuch-Wünsche',
+        `Meine ${medienArt(B.map((x: [Buchartig, unknown]) => x[0])) === 'hoer' ? 'Hörbuch-' : 'Buch-'}Wünsche`,
         `Stand ${fdate(today())} · ${n} ${n === 1 ? 'Buch' : 'Bücher'}${np > 1 ? ` · Seite ${p + 1} von ${np}` : ''}`,
         {gross: 80, klein: 60}
       ),
@@ -450,11 +467,14 @@ export function thankCard(name: string, y = 0, ids: any = null) {
   return {
     file: `buchzeit-danke-${String(name).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}${y ? '-' + y : ''}.png`,
     title: `Danke, ${g ? g.n : name}!`,
-    sub: `Diese Hörbücher hast du mir geschenkt${y ? ' · ' + y : ''}`,
+    sub: `Diese ${buchWort(L, 2)} hast du mir geschenkt${y ? ' · ' + y : ''}`,
     kpis: [
-      [String(L.length), L.length === 1 ? 'Hörbuch' : 'Hörbücher'],
-      [Math.round(L.reduce((s: any, b: Buchartig) => s + (b.umfang || 0), 0) / 60) + ' Std.', 'zum Hören'],
-      [`${done.length} / ${L.length}`, 'schon gehört'],
+      [String(L.length), buchWort(L)],
+      [
+        laengeText(L),
+        medienArt(L) === 'hoer' ? 'zum Hören' : medienArt(L) === 'lese' ? 'zum Lesen' : 'zum Hören und Lesen'
+      ],
+      [`${done.length} / ${L.length}`, 'schon ' + getan(L)],
       [best ? '★'.repeat(best) : '–', 'beste Bewertung']
     ],
     list: L.map((b: Buchartig) => `${b.title}${b.author ? ' – ' + b.author : ''}${b.status === 'done' ? '  ✓' : ''}`),
@@ -602,7 +622,7 @@ export function tellHTML(q = '') {
     g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.open.length ? g.open.length + ' offen' : 'alles erzählt'}${g.told.length ? ' · ' + g.told.length + ' erzählt' : ''}</small></span>${g.open.length ? `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 Erzählen</button>` : ''}</div>
     <div class="wl">${[...g.open, ...g.told].map(row).join('')}</div></div>`
   ).join('')}
-  ${none.length ? `<p class="meta">Noch nichts gehört: ${none.map(g => `${esc(g.n)} (${g.L.length} ${g.L.length === 1 ? 'Geschenk' : 'Geschenke'})`).join(', ')}.</p>` : ''}
+  ${none.length ? `<p class="meta">Noch nichts ${getan(none.flatMap((g: {L: Buchartig[]}) => g.L))}: ${none.map(g => `${esc(g.n)} (${g.L.length} ${g.L.length === 1 ? 'Geschenk' : 'Geschenke'})`).join(', ')}.</p>` : ''}
   <p class="meta">Nach dem Abhaken eines geschenkten Buchs fragt die App von selbst. Im Buch lässt sich „erzählt“ auch von Hand setzen oder zurücknehmen.</p>`;
 }
 export function tellText(name: string, L: any, stars = true) {
@@ -610,7 +630,7 @@ export function tellText(name: string, L: any, stars = true) {
   const t = L.map(
     (b: Buchartig) => `„${b.title}“${stars && b.rating && L.length > 1 ? ' (' + starStr(b.rating) + ')' : ''}`
   );
-  let s = `${thankGreet(name)}\n\nich habe ${andList(t)} fertig gehört`;
+  let s = `${thankGreet(name)}\n\nich habe ${andList(t)} fertig ${getan(L)}`;
   s += L.length === 1 && stars && L[0].rating ? ` – ${starStr(L[0].rating)}.` : '.';
   const th = L.filter((b: Buchartig) => (b.thought || '').trim());
   if (L.length === 1 && th.length) s += `\n\nMir hat besonders gefallen: ${th[0].thought.trim()}`;
@@ -624,8 +644,8 @@ export async function tellCard(name: string, L: any, stars = true) {
   const K = new Karte()
       .hintergrund()
       .kopf(
-        L.length === 1 ? 'Fertig gehört!' : `${L.length} Geschenke gehört!`,
-        `Für ${name} – danke für ${L.length === 1 ? 'dieses Hörbuch' : 'diese Hörbücher'}`,
+        L.length === 1 ? `Fertig ${getan(L)}!` : `${L.length} Geschenke ${getan(L)}!`,
+        `Für ${name} – danke für ${L.length === 1 ? 'dieses ' + buchWort(L) : 'diese ' + buchWort(L)}`,
         {gross: 76, klein: 56}
       ),
     {x, W, F} = K,
@@ -733,7 +753,7 @@ export function tellRefresh(txt = true) {
     if (!V.tel || !$('#eimg')) return;
     V.tel.setzeBilder([{blob, file: `buchzeit-erzaehlt-${String(t.n).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}.png`}]);
     $('#eimg').innerHTML = blob
-      ? `<img src="${V.tel.url}" alt="Bild: fertig gehört" class="cardimg">`
+      ? `<img src="${V.tel.url}" alt="Bild: fertig ${V.tel && V.tel.L ? getan(V.tel.L) : 'gehört'}" class="cardimg">`
       : '<p class="meta">Das Bild ist hier nicht möglich – der Text geht trotzdem.</p>';
   }, 120);
 }

@@ -154,5 +154,12 @@ test('leseTempoAus: zu wenige Tage → nicht gemessen; alte Einträge zählen ni
   assert.equal(ST.leseTempoAus({'2025-01-01': 500}, '2026-12-20').tage, 0);
 });
 
+test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
+  const log = {'2026-12-01': 5, '2026-12-02': 5, '2026-12-03': 5, '2026-12-10': 5, '2026-12-18': 5, '2026-12-19': 5};
+  assert.deepEqual(ST.serieAus(log, '2026-12-20'), {aktuell: 2, beste: 3});
+  assert.deepEqual(ST.serieAus({...log, '2026-12-20': 1}, '2026-12-20'), {aktuell: 3, beste: 3});
+  assert.deepEqual(ST.serieAus({}, '2026-12-20'), {aktuell: 0, beste: 0});
+});
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

@@ -187,7 +187,9 @@ export const GUIDE = [
       'Quellen fürs Lesen: Kindle, Bücherei, Gekauft, Geliehen oder Andere.',
       'Hörbücher und Bücher zum Lesen werden nie zusammengezählt: Minuten bleiben Minuten, Seiten bleiben Seiten.',
       'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan filtert „Alle / Hören / Lesen“.',
-      'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.'
+      'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.',
+      'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge).',
+      'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.'
     ]
   },
   {

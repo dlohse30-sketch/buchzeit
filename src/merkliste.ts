@@ -4,7 +4,7 @@ import type {Buchartig} from './typen.js';
 import {Book, WM, WY} from './modell.js';
 import {glLists, gotHTML, isGot, tellHTML, tellOpen, tellShare, thankShare} from './wunsch.js';
 import {giftOrdered, glDup, glNone} from './wunsch.js';
-import {fdate, qHit} from './grundlagen.js';
+import {fdate, laengeText, qHit} from './grundlagen.js';
 import {covImg} from './cover.js';
 import {giftDetails} from './wunsch.js';
 import {giftList, giftShare, giftWhere} from './wunsch.js';
@@ -32,7 +32,7 @@ import {change} from './speichern.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {openSheet} from './bearbeiten.js';
 import {mLabel} from './ansichten.js';
-import {paceDay} from './tempo.js';
+import {lesePace, paceDay} from './tempo.js';
 
 /* ---------- Verschieben ---------- */
 export const wishEnd = () => {
@@ -118,9 +118,18 @@ export function renderWish() {
   const el = $('#vwish');
   if (!el) return;
   const L = wishList(),
-    tot = sum(L, b => b.umfang),
+    tot = sum(
+      L.filter(b => b.medium !== 'lese'),
+      b => b.umfang
+    ),
     d = paceDay().d || 60,
-    mo = tot / (d * 30.44);
+    mo =
+      tot / (d * 30.44) +
+      sum(
+        L.filter(b => b.medium === 'lese'),
+        b => b.umfang
+      ) /
+        ((lesePace().d || 30) * 30.44);
   const cur = curK(),
     G = giftOrdered();
   const nGot = S.books.filter(isGot).length;
@@ -156,7 +165,7 @@ export function renderWish() {
     return;
   }
   el.innerHTML = `<h2>Merkliste</h2>${seg}
-  <p class="meta">${L.length ? `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} · ${hrs(tot)} · bei deinem Tempo etwa ${mo < 1 ? 'ein Monat oder weniger' : mo.toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' Monate'}` : 'Bücher, die du irgendwann hören möchtest – ohne festen Monat. Sie zählen nicht im Plan, in der Statistik und bei den Erfolgen.'}</p>
+  <p class="meta">${L.length ? `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} · ${laengeText(L)} · bei deinem Tempo etwa ${mo < 1 ? 'ein Monat oder weniger' : mo.toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' Monate'}` : 'Bücher, die du irgendwann hören möchtest – ohne festen Monat. Sie zählen nicht im Plan, in der Statistik und bei den Erfolgen.'}</p>
   <div class="acts"><button class="btn pri" id="wadd">＋ Buch auf die Merkliste</button></div>
   ${L.length ? `${wqBox()}<div class="chips" id="wfi">${WFI.map(([k, t]) => `<button class="chip" data-wf="${k}" aria-pressed="${k === (V.wf || 'all')}">${t}</button>`).join('')}</div><div id="wres">${wishRes()}</div><p class="meta">Oben steht, was du am liebsten als Nächstes hören möchtest. „Lücken füllen“ beim Umplanen nimmt Bücher von oben.</p>` : ''}
   <details class="bcd"><summary><span class="bcn">Bücher aus dem Plan hierher verschieben</span></summary>

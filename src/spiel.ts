@@ -4,12 +4,13 @@ import type {Book} from './modell.js';
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {Ansicht} from './ansicht.js';
-import {$, S, esc, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
+import {$, DEMO, S, esc, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
 import {saveLocal, schedule} from './speichern.js';
+import {ask, toast} from './fenster.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
 import {weekInfo} from './erfolge.js';
-import {totalDone} from './statistik.js';
+import {serieAus, totalDone} from './statistik.js';
 import {splitNar} from './reihen.js';
 import {qHist, questEvents, questHTML, questPopup, questTeaser, setPause} from './aufgaben.js';
 /** Stufen: ab Stunden, Name */
@@ -57,6 +58,25 @@ export class Stufen {
   }
 }
 export const STUFEN = new Stufen(LEVELS);
+/** Lese-Stufen (Etappe 14b): ab gelesenen Seiten */
+export const LESE_LEVELS: [number, string][] = [
+  [0, 'Erste Seiten'],
+  [1000, 'Seitenwender'],
+  [2500, 'Leseratte'],
+  [5000, 'Kapitelfresser'],
+  [10000, 'Bücherstapler'],
+  [20000, 'Vielleser'],
+  [35000, 'Bibliotheksgast'],
+  [50000, 'Seitenmeister'],
+  [75000, 'Weltenleser'],
+  [100000, 'Lesechampion'],
+  [150000, 'Buchgelehrter'],
+  [250000, 'Lese-Legende']
+];
+export const LESE_STUFEN = new Stufen(LESE_LEVELS);
+/** gelesene Seiten (fertige Bücher zum Lesen) */
+export const seitenGelesen = () => totalDone(S.books, 'lese');
+export const hatLesen = () => S.books.some(b => b.medium === 'lese');
 export const levelOf = (h: number) => STUFEN.von(h);
 export const fmtN = (n: number) => n.toLocaleString('de-DE');
 /* Reihen mit Stunden (ohne Wiederholungen) */
@@ -304,6 +324,42 @@ export function achAll() {
     nTop ? nTop[1] / 5 : 0,
     nTop ? `${esc(nTop[0])}: ${nTop[1]} von 5` : 'noch keine Sprecher eingetragen'
   );
+  /* Lesen (nur, wenn es Bücher zum Lesen gibt) */
+  if (hatLesen()) {
+    const sp = seitenGelesen(),
+      nl = done.filter(b => b.medium === 'lese').length,
+      se = serieAus(S.leseLog, today());
+    for (const m of [1000, 5000, 10000, 25000, 50000, 100000])
+      add(
+        'lp' + m,
+        'Lesen',
+        `${fmtN(m)} Seiten`,
+        `${fmtN(m)} Seiten insgesamt gelesen`,
+        sp >= m,
+        sp / m,
+        `noch ${fmtN(Math.max(0, m - sp))} S.`
+      );
+    for (const m of [1, 5, 10, 25, 50])
+      add(
+        'lb' + m,
+        'Lesen',
+        m === 1 ? 'Erstes Buch gelesen' : `${m} Bücher gelesen`,
+        `${m === 1 ? 'Ein Buch' : m + ' Bücher'} zu Ende gelesen`,
+        nl >= m,
+        nl / m,
+        `noch ${Math.max(0, m - nl)}`
+      );
+    for (const m of [7, 30, 100])
+      add(
+        'ls' + m,
+        'Lesen',
+        `${m} Tage in Folge`,
+        `An ${m} Tagen hintereinander gelesen`,
+        se.beste >= m,
+        se.beste / m,
+        `Bestwert ${se.beste} von ${m}`
+      );
+  }
   /* Monats-Aufgaben */
   try {
     const H = qHist();
@@ -348,6 +404,15 @@ export function achSync(silent: boolean) {
     S.ach[lk] = td;
     if (lv.n > 1) neu.push({id: lk, cat: 'Stufe', t: `Stufe ${lv.n}: ${lv.name}`, x: 'Neue Hörer-Stufe erreicht.'});
   }
+  if (hatLesen()) {
+    const ll = LESE_STUFEN.von(seitenGelesen()),
+      lk2 = 'llvl' + ll.n;
+    if (!S.ach[lk2]) {
+      S.ach[lk2] = td;
+      if (ll.n > 1)
+        neu.push({id: lk2, cat: 'Stufe', t: `Lese-Stufe ${ll.n}: ${ll.name}`, x: 'Neue Lese-Stufe erreicht.'});
+    }
+  }
   if (neu.length) {
     V.setDirty = true;
     saveLocal();
@@ -376,6 +441,7 @@ export function achEvents() {
 export const CATS = [
   'Ausdauer',
   'Bücher',
+  'Lesen',
   'Reihen',
   'Monats-Aufgaben',
   'Plan-Treue',
@@ -392,6 +458,16 @@ export const stars = (n: number, t: number) => {
   const f = Math.round((n / t) * m);
   return '★'.repeat(f) + '☆'.repeat(m - f);
 };
+/* Karte mit der Lese-Stufe (nur mit Büchern zum Lesen) */
+export function leseStufeHTML() {
+  if (!hatLesen()) return '';
+  const s = seitenGelesen(),
+    l = LESE_STUFEN.von(s),
+    se = serieAus(S.leseLog, today());
+  return `<div class="lvl lvll"><div class="lvlh"><span class="lvln">📖 Lese-Stufe ${l.n}</span><b>${l.name}</b></div>
+    <div class="lvlt"><i style="width:${l.p * 100}%"></i></div>
+    <p class="meta">${fmtN(s)} Seiten gelesen${l.to ? ` · noch ${fmtN(l.to - s)} S. bis Stufe ${l.n + 1}: ${l.nextName}` : ' · höchste Stufe erreicht'}${se.aktuell > 1 ? ` · ${se.aktuell} Tage in Folge gelesen` : ''}</p></div>`;
+}
 export function renderAch() {
   if (S.ach === null) achSync(true);
   const h = totalDone(S.books) / 60,
@@ -411,6 +487,7 @@ export function renderAch() {
     body = `<div class="lvl"><div class="lvlh"><span class="lvln">Stufe ${lv.n}</span><b>${lv.name}</b></div>
     <div class="lvlt"><i style="width:${lv.p * 100}%"></i></div>
     <p class="meta">${Math.round(h)} Std. gehört${lv.to ? ` · noch ${fmtN(Math.ceil(lv.to - h))} Std. bis Stufe ${lv.n + 1}: ${lv.nextName}` : ' · höchste Stufe erreicht'}</p></div>
+    ${leseStufeHTML()}
     ${questHTML()}
     ${near.length ? `<h3 class="bcat">Bald erreichbar</h3><div class="bgrid">${near.map(badge).join('')}</div><button class="lnk" data-asub="bd">Alle Abzeichen ansehen</button>` : ''}`;
   } else if (achSub === 'bd') {
@@ -490,12 +567,45 @@ export class ErfolgeAnsicht extends Ansicht {
       window.scrollTo({top: (document.querySelector('nav.tabs') as HTMLElement).offsetTop});
   }
 }
+/* Einstellung „Monatsaufgaben für“ zeigen (nur mit Büchern zum Lesen) und einmal nachfragen, wenn das erste dazukommt */
+export function qMedZeigen() {
+  const da = S.books.some(b => b.medium === 'lese'),
+    w = $('#qmedw');
+  if (w) w.classList.toggle('hide', !da);
+  for (const x of document.querySelectorAll('#qmed [data-qmed]'))
+    x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.qmed === (S.qMed || 'hoer')));
+  if (da && !S.qMed && S.gam && store.mode !== 'loading' && !V.qMedFrage && !window.__bzNoFrage && !DEMO) {
+    V.qMedFrage = true;
+    setTimeout(async () => {
+      const ja = await ask(
+        'Monatsaufgaben auch fürs Lesen?',
+        'Du hast jetzt Bücher zum Lesen im Plan. Sollen die Monatsaufgaben ab nächstem Monat Hören und Lesen enthalten? (Ändern: ⚙ → Erfolge)',
+        'Hören und Lesen',
+        'Nur Hören'
+      );
+      S.qMed = ja ? 'beide' : 'hoer';
+      persist();
+      qMedZeigen();
+    }, 800);
+  }
+}
 export function init() {
   $('#achb').addEventListener('click', () => {
     V.tab = 'ach';
     setTab();
     render();
     window.scrollTo({top: document.querySelector('nav.tabs').offsetTop, behavior: 'smooth'});
+  });
+  /* Monatsaufgaben für Hören, Lesen oder beides (Etappe 14b) */
+  document.addEventListener('click', (e: MouseEvent) => {
+    const c = (e.target as HTMLElement).closest('[data-qmed]') as HTMLElement | null;
+    if (!c) return;
+    const m = c.dataset.qmed as 'hoer' | 'lese' | 'beide';
+    if (S.qMed === m) return;
+    S.qMed = m;
+    persist();
+    render();
+    toast(`Monatsaufgaben ab nächstem Monat: ${m === 'hoer' ? 'Hören' : m === 'lese' ? 'Lesen' : 'Hören und Lesen'}`);
   });
   $('#gamon').addEventListener('change', (e: any) => {
     try {

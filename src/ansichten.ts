@@ -46,7 +46,7 @@ import {achHTML, maybeRecap, serStats, weekInfo} from './erfolge.js';
 import {genreBars, heatHTML, keyBars} from './auswertung.js';
 import {credSum, monthBadges, srcSetHTML} from './quellen.js';
 import {ReihenAnsicht, narHTML, renderNext} from './reihen.js';
-import {ErfolgeAnsicht, renderAchTeaser} from './spiel.js';
+import {ErfolgeAnsicht, qMedZeigen, renderAchTeaser} from './spiel.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -373,6 +373,41 @@ export function cmpHTML(B: Book[] | Buchartig[], Bp: Book[] | Buchartig[], pa: n
 }
 export let statSub = 'ov';
 export const setStatSub = (k: string) => (statSub = k);
+/* Statistik: welches Medium (nur wählbar, wenn es Bücher zum Lesen gibt) */
+export function statMedium(): 'hoer' | 'lese' | 'beide' {
+  if (!S.books.some(b => b.medium === 'lese')) return 'hoer';
+  return V.statMed === 'lese' || V.statMed === 'beide' ? V.statMed : 'hoer';
+}
+function medStatHTML(sm: string) {
+  if (!S.books.some(b => b.medium === 'lese')) return '';
+  return `<div class="seg" id="smed" role="group" aria-label="Medium">${[
+    ['hoer', '🎧 Hören'],
+    ['lese', '📖 Lesen'],
+    ['beide', 'Beides']
+  ]
+    .map(([k, l]) => `<button type="button" class="chip" data-smed="${k}" aria-pressed="${k === sm}">${l}</button>`)
+    .join('')}</div>`;
+}
+/** Kacheln für „Beides“: Bücher zusammen, Stunden und Seiten getrennt, Format */
+export function beideHTML(BA: Buchartig[]) {
+  const fertig = BA.filter(x => x.status === 'done'),
+    H = BA.filter(x => x.medium !== 'lese'),
+    Le = BA.filter(x => x.medium === 'lese'),
+    fmtZ = formatZahlen(fertig);
+  return `<div class="kp">
+    <div><b>${fertig.length} / ${BA.length}</b><span>Bücher fertig (gehört und gelesen)</span></div>
+    <div><b>${Math.round(sum(H, heardOf) / 60)} Std.</b><span>gehört von ${Math.round(sum(H, planOf) / 60)} Std.</span></div>
+    <div><b>${sum(Le, heardOf).toLocaleString('de-DE')} S.</b><span>gelesen von ${sum(Le, planOf).toLocaleString('de-DE')} S.</span></div>
+    <div><b>${fmtZ.druck} · ${fmtZ.ebook} · ${fmtZ.hoer}</b><span>fertig: gedruckt · E-Book · Hörbuch</span></div></div>`;
+}
+/** fertige Bücher nach Format */
+export function formatZahlen(fertig: Buchartig[]) {
+  return {
+    druck: fertig.filter(x => x.medium === 'lese' && x.fmt !== 'ebook').length,
+    ebook: fertig.filter(x => x.medium === 'lese' && x.fmt === 'ebook').length,
+    hoer: fertig.filter(x => x.medium !== 'lese').length
+  };
+}
 export function renderStats() {
   const el = $('#vstats');
   if (!S.books.some(b => !isWish(b))) {
@@ -408,20 +443,31 @@ export function renderStats() {
   else ctl += `<div class="snav"><b>${esc(label)}</b></div>`;
   if (m !== 'all')
     ctl += `<label class="chk"><input type="checkbox" id="scmp"${sp.cmp ? ' checked' : ''}> Mit vorherigem Zeitraum vergleichen</label>`;
-  const B = S.books.filter(x => {
-    const k = kOf(x);
-    return k >= a && k <= b && !isWish(x);
-  });
+  /* Medium (Etappe 14b): Hören, Lesen oder beides – Minuten und Seiten werden nie zusammengezählt */
+  const SM = statMedium(),
+    L = SM === 'lese',
+    passt = (x: Buchartig) => (SM === 'lese' ? x.medium === 'lese' : x.medium !== 'lese'),
+    imZeitraum = (x: Buchartig) => {
+      const k = kOf(x);
+      return k >= a && k <= b && !isWish(x);
+    },
+    BA = S.books.filter(imZeitraum),
+    /* „Beides“: Kacheln über alle Bücher, Diagramme und Listen über die Hörbücher */
+    B = BA.filter(passt),
+    Z = (x: number) => (L ? `${Math.round(x).toLocaleString('de-DE')} S.` : `${Math.round(x / 60)} Std.`),
+    ZF = (x: number) => (L ? `${Math.round(x).toLocaleString('de-DE')} Seiten` : fmt(x)),
+    spd = L ? 1 : S.speed;
+  ctl = medStatHTML(SM) + ctl;
   const pa = a - (b - a + 1),
     pb = a - 1,
     Bp =
       sp.cmp && m !== 'all'
         ? S.books.filter(x => {
             const k = kOf(x);
-            return k >= pa && k <= pb && !isWish(x);
+            return k >= pa && k <= pb && !isWish(x) && passt(x);
           })
         : null;
-  if (!B.length) {
+  if (!B.length && !(SM === 'beide' && BA.length)) {
     el.innerHTML = ctl + tabHTML + '<p class="meta" style="padding:20px 0">Keine Bücher in diesem Zeitraum.</p>';
     return;
   }
@@ -438,20 +484,20 @@ export function renderStats() {
   const td = new Date(t.getFullYear(), t.getMonth(), t.getDate()),
     day = 864e5;
   let fc;
-  if (!R) fc = 'In diesem Zeitraum ist alles gehört.';
+  if (!R) fc = `In diesem Zeitraum ist alles ${L ? 'gelesen' : 'gehört'}.`;
   else if (td < start) {
     const days = Math.round((+end - +start) / day) + 1;
-    fc = `Der Zeitraum beginnt am ${start.toLocaleDateString('de-DE')}. Dafür brauchst du im Schnitt ${fmt(P / S.speed / days)} pro Tag.`;
-  } else if (td > end) fc = `Der Zeitraum ist vorbei. Offen geblieben sind ${fmt(R / S.speed)}.`;
+    fc = `Der Zeitraum beginnt am ${start.toLocaleDateString('de-DE')}. Dafür brauchst du im Schnitt ${ZF(P / spd / days)} pro Tag.`;
+  } else if (td > end) fc = `Der Zeitraum ist vorbei. Offen geblieben sind ${ZF(R / spd)}.`;
   else {
     const gone = Math.round((+td - +start) / day) + 1,
       left = Math.round((+end - +td) / day) + 1,
       pace = H / gone,
-      need = R / S.speed / left;
-    let x = `Bis zum ${end.toLocaleDateString('de-DE')} brauchst du noch ${fmt(need)} pro Tag.`;
+      need = R / spd / left;
+    let x = `Bis zum ${end.toLocaleDateString('de-DE')} brauchst du noch ${ZF(need)} pro Tag.`;
     if (pace > 0) {
       const fin = new Date(td.getTime() + (R / pace) * day);
-      x += ` Bei deinem bisherigen Tempo von ${fmt(pace / S.speed)} pro Tag wärst du am ${fin.toLocaleDateString('de-DE')} fertig, ${fin <= end ? 'also rechtzeitig' : 'also zu spät'}.`;
+      x += ` Bei deinem bisherigen Tempo von ${ZF(pace / spd)} pro Tag wärst du am ${fin.toLocaleDateString('de-DE')} fertig, ${fin <= end ? 'also rechtzeitig' : 'also zu spät'}.`;
     }
     fc = x;
   }
@@ -465,7 +511,7 @@ export function renderStats() {
       .map(x => {
         const h = heardOf(x),
           p = x.umfang || 1;
-        return `<button class="br wide" data-bid="${esc(x.id)}"><span>${esc(x.title)}</span><span class="t"><i style="width:${Math.min(100, (h / p) * 100)}%"></i></span><em>${hm(h)} / ${hm(x.umfang)}</em></button>`;
+        return `<button class="br wide" data-bid="${esc(x.id)}"><span>${esc(x.title)}</span><span class="t"><i style="width:${Math.min(100, (h / p) * 100)}%"></i></span><em>${L ? `${h} / ${x.umfang} S.` : `${hm(h)} / ${hm(x.umfang)}`}</em></button>`;
       })
       .join('');
   } else {
@@ -492,7 +538,7 @@ export function renderStats() {
     }
     const mx = Math.max(1, ...cols.map(c => Math.max(c.p, c.h)));
     const sel = cols.find(c => c.k === colSel);
-    rows = `<div class="cols" style="--n:${cols.length}">${cols.map(c => `<button class="col${c.k === colSel ? ' on' : ''}" data-colk="${c.k}" aria-pressed="${c.k === colSel}" aria-label="${c.lab}: ${Math.round(c.h / 60)} von ${Math.round(c.p / 60)} Std."><em>${Math.round(c.h / 60)}</em><span class="cb"><i class="cp" style="height:${(c.p / mx) * 100}%"></i><i class="ch" style="height:${(c.h / mx) * 100}%"></i></span><small>${c.lab}</small></button>`).join('')}</div><p class="colsel" aria-live="polite">${sel ? colInfo(sel, step) : 'Säule antippen zeigt die genauen Werte.'}</p><p class="meta">Säule hell: geplant · dunkel: gehört (Std.)</p>`;
+    rows = `<div class="cols" style="--n:${cols.length}">${cols.map(c => `<button class="col${c.k === colSel ? ' on' : ''}" data-colk="${c.k}" aria-pressed="${c.k === colSel}" aria-label="${c.lab}: ${Z(c.h)} von ${Z(c.p)}"><em>${L ? Math.round(c.h) : Math.round(c.h / 60)}</em><span class="cb"><i class="cp" style="height:${(c.p / mx) * 100}%"></i><i class="ch" style="height:${(c.h / mx) * 100}%"></i></span><small>${c.lab}</small></button>`).join('')}</div><p class="colsel" aria-live="polite">${sel ? colInfo(sel, step) : 'Säule antippen zeigt die genauen Werte.'}</p><p class="meta">Säule hell: geplant · dunkel: ${L ? 'gelesen (Seiten)' : 'gehört (Std.)'}</p>`;
   }
   const au: Record<string, any> = {};
   for (const x of B) {
@@ -516,11 +562,12 @@ export function renderStats() {
     np = nh.lastIndexOf('<p class="meta">');
   const narS = np > ni ? lim(nh.slice(0, ni), nh.slice(ni, np)) + nh.slice(np) : nh;
   let body = '';
-  if (statSub === 'ov')
+  if (statSub === 'ov' && SM === 'beide') body = beideHTML(BA) + `<div class="fc">${esc(fc)}</div>${heatHTML()}`;
+  else if (statSub === 'ov')
     body = `<div class="kp">
-    <div><b>${Math.round(H / 60)} Std.</b><span>gehört von ${Math.round(P / 60)} Std. (${P ? Math.round((H / P) * 100) : 0} %)</span></div>
+    <div><b>${Z(H)}</b><span>${L ? 'gelesen' : 'gehört'} von ${Z(P)} (${P ? Math.round((H / P) * 100) : 0} %)</span></div>
     <div><b>${done.length} / ${B.length}</b><span>Bücher fertig${done.filter(x => x.reOf).length ? ` (davon ${done.filter(x => x.reOf).length} erneut)` : ''}${dnf ? `, ${dnf} abgebrochen` : ''}</span></div>
-    <div><b>${Math.round(R / S.speed / 60)} Std.</b><span>noch zu hören${S.speed !== 1 ? ' bei ' + spT() : ''}</span></div>
+    <div><b>${Z(R / spd)}</b><span>${L ? 'noch zu lesen' : `noch zu hören${S.speed !== 1 ? ' bei ' + spT() : ''}`}</span></div>
     <div><b>${avg ? avg.toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' ★' : '–'}</b><span>Ø Bewertung${rated.length ? ` aus ${rated.length}` : ''}</span></div></div>
     ${Bp ? cmpHTML(B, Bp, pa, pb) : ''}
     <div class="fc">${esc(fc)}</div>
@@ -531,7 +578,7 @@ export function renderStats() {
     body = `<h2>${rt}</h2>${rows}
     ${tempoHTML()}
     ${achHTML()}
-    <details class="bcd"><summary><span class="bcn">Fertig gehört</span><span class="meta">${done.length} ${done.length === 1 ? 'Buch' : 'Bücher'}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + '★'.repeat(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : '<p class="meta">In diesem Zeitraum noch nichts abgehakt.</p>'}</details>`;
+    <details class="bcd"><summary><span class="bcn">Fertig ${L ? 'gelesen' : 'gehört'}</span><span class="meta">${done.length} ${done.length === 1 ? 'Buch' : 'Bücher'}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + '★'.repeat(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : '<p class="meta">In diesem Zeitraum noch nichts abgehakt.</p>'}</details>`;
   else
     body = `${wdHTML(a, b)}${lim(`<h2>Genres${Bp ? ' <small class="meta">(vorher)</small>' : ''}</h2>`, genreBars(B, Bp))}
     ${lim(
@@ -546,7 +593,7 @@ export function renderStats() {
         }
       )
     )}
-    ${lim('<h2>Meistgehörte Autorinnen und Autoren</h2>', top.map(([n, v]) => `<${n === 'Unbekannt' ? 'div' : 'button'} class="br wide"${n === 'Unbekannt' ? '' : ` data-q="${esc(n)}"`}><span>${esc(n)}</span><span class="t"><i style="width:${(v / mx) * 100}%"></i></span><em>${Math.round(v / 60)} Std.</em></${n === 'Unbekannt' ? 'div' : 'button'}>`).join(''))}
+    ${lim(`<h2>${L ? 'Meistgelesene' : 'Meistgehörte'} Autorinnen und Autoren</h2>`, top.map(([n, v]) => `<${n === 'Unbekannt' ? 'div' : 'button'} class="br wide"${n === 'Unbekannt' ? '' : ` data-q="${esc(n)}"`}><span>${esc(n)}</span><span class="t"><i style="width:${(v / mx) * 100}%"></i></span><em>${Math.round(v / 60)} Std.</em></${n === 'Unbekannt' ? 'div' : 'button'}>`).join(''))}
     ${narS}`;
   el.innerHTML = ctl + tabHTML + body;
 }
@@ -643,6 +690,7 @@ export function render() {
   try {
     leseKnopf();
     medFilterZeigen();
+    qMedZeigen();
   } catch (e) {}
   $('#undo').disabled = !undoStack.length;
   try {
@@ -702,6 +750,12 @@ export function init() {
   ).join('');
   sp = {mode: 'year', k: ymi(T.getFullYear(), T.getMonth() + 1), from: null, to: null};
   $('#vstats').addEventListener('click', (e: any) => {
+    const smd = e.target.closest('[data-smed]');
+    if (smd) {
+      V.statMed = smd.dataset.smed;
+      renderStats();
+      return;
+    }
     if (e.target.closest('[data-sall]')) {
       V.statAll = true;
       renderStats();

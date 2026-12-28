@@ -16,6 +16,7 @@ declare global {
     lastOcrText?: string;
     bz?: any;
     __bzNoBk?: boolean;
+    __bzNoFrage?: boolean;
   }
   const google: any;
   const Tesseract: any;

@@ -8,6 +8,20 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.21',
+    d: '2026-12-28',
+    p: [
+      {t: 'Statistik für Hören, Lesen oder beides – Stunden und Seiten getrennt, dazu „gedruckt · E-Book · Hörbuch“.'},
+      {
+        t: 'Eigene Lese-Stufen (von „Erste Seiten“ bis „Lese-Legende“) und neue Abzeichen fürs Lesen, auch für Lesetage in Folge.'
+      },
+      {t: 'Danke- und Erzählen-Texte, Wunschlisten und Merkliste sprechen jetzt auch von gelesenen Büchern.'},
+      {
+        t: 'Monatsaufgaben auch fürs Lesen: ⚙ → Erfolge → „Monatsaufgaben für“ Hören, Lesen oder beides (gilt ab nächstem Monat). Neu sind z. B. Seitenziel, Lesetage und „Buch zu Ende“.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.20',
     d: '2026-12-28',
     p: [

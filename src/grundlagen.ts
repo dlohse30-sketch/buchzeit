@@ -300,3 +300,19 @@ export const dayKeyAgo = (n: number) => {
   t.setDate(t.getDate() - n);
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
+
+/* ---------- Wortwahl je Medium (Etappe 14b) ---------- */
+/** Art einer Bücherliste: nur Hörbücher, nur Bücher zum Lesen oder gemischt */
+export const medienArt = (L: Buchartig[]): 'hoer' | 'lese' | 'beide' =>
+  L.length && L.every(b => b.medium === 'lese') ? 'lese' : L.some(b => b.medium === 'lese') ? 'beide' : 'hoer';
+/** „gehört“ / „gelesen“ / „geschafft“ */
+export const getan = (L: Buchartig[]) => ({hoer: 'gehört', lese: 'gelesen', beide: 'geschafft'})[medienArt(L)];
+/** „Hörbuch“/„Hörbücher“ bzw. „Buch“/„Bücher“ */
+export const buchWort = (L: Buchartig[], n = L.length) =>
+  medienArt(L) === 'hoer' ? (n === 1 ? 'Hörbuch' : 'Hörbücher') : n === 1 ? 'Buch' : 'Bücher';
+/** Länge einer Liste: Stunden für Hörbücher, Seiten für Bücher zum Lesen – getrennt */
+export const laengeText = (L: Buchartig[]) => {
+  const h = L.filter(b => b.medium !== 'lese').reduce((s, b) => s + (b.umfang || 0), 0),
+    p = L.filter(b => b.medium === 'lese').reduce((s, b) => s + (b.umfang || 0), 0);
+  return [h ? hrs(h) : '', p ? p.toLocaleString('de-DE') + ' S.' : ''].filter(Boolean).join(' + ') || hrs(0);
+};
