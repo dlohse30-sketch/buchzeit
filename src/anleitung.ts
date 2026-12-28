@@ -122,7 +122,7 @@ export const GUIDE = [
       'Schon auf einem anderen Gerät? In der Einrichtung „Mit Google Drive verbinden“ tippen – dein Plan kommt dann von dort.',
       'Zum Umsehen ohne eigene Daten: ⚙ → Ausprobieren. Dein Plan bleibt dabei unberührt.',
       'Nach jedem Update zeigt die App, was neu ist. Nachlesen: ⚙ → Anleitung → „Was ist neu?“ (rein technische Änderungen stehen dort zusammengeklappt). Updates kommen von selbst; sofort prüfen: ⚙ ganz unten → „Nach Updates suchen“. Die Versionsnummer lautet Jahr.Monat.Tag.Nummer.',
-      'Als App auf dem Startbildschirm startet BuchZeit schneller und läuft auch offline: ⚙ → Als App auf den Startbildschirm.'
+      'Als App auf dem Startbildschirm startet BuchZeit schneller und läuft auch offline: ⚙ → Als App auf den Startbildschirm. Symbol gedrückt halten: Kurzbefehle zu Plan, Merkliste und Statistik.'
     ]
   },
   {

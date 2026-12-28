@@ -43,3 +43,17 @@ def test_laenge_je_medium(app):
     pg = app()
     assert pg.ev("hp.Book.prototype.laenge.call({umfang: 750, medium: 'hoer'})") == '12:30 Std.'
     assert pg.ev("hp.Book.prototype.laenge.call({umfang: 1240, medium: 'lese'})") == '1.240 S.'
+
+
+def test_kurzbefehl_oeffnet_reiter(app, base_url):
+    """Store-Vorbereitung: ein Kurzbefehl (./?tab=wish) öffnet die App direkt im Reiter; die Adresse wird wieder sauber."""
+    pg = app()
+    pg.goto(base_url + '?tab=wish')
+    pg.wait_for_function('window.hp && window.hp.S')
+    pg.wait_for_timeout(300)
+    assert pg.ev('hp.V.tab') == 'wish'
+    assert not pg.ev("document.getElementById('vwish').classList.contains('hide')")
+    assert '?' not in pg.url
+    pg.goto(base_url + '?tab=quatsch')
+    pg.wait_for_function('window.hp && window.hp.S')
+    assert pg.ev('hp.V.tab') == 'plan'

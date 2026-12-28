@@ -1,13 +1,25 @@
 {
+  "id": "./",
   "name": "BuchZeit – Dein Lese- und Hörplan",
   "short_name": "BuchZeit",
   "description": "Dein Lese- und Hörplan: Bücher planen, dranbleiben, abhaken.",
   "lang": "de",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#f6f5fb",
   "theme_color": "#2d2a7a",
+  "categories": [
+    "books",
+    "productivity",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -24,6 +36,77 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Plan",
+      "short_name": "Plan",
+      "description": "Dein Monatsplan",
+      "url": "./?tab=plan",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Merkliste",
+      "short_name": "Merkliste",
+      "description": "Bücher ohne festen Monat",
+      "url": "./?tab=wish",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Statistik",
+      "short_name": "Statistik",
+      "description": "Gehört und gelesen im Überblick",
+      "url": "./?tab=stats",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "media/info/plan.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Monatsplan mit Fortschritt"
+    },
+    {
+      "src": "media/info/merkliste.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Merkliste"
+    },
+    {
+      "src": "media/info/statistik.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Statistik"
+    },
+    {
+      "src": "media/info/erfolge.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Erfolge und Monatsaufgaben"
     }
   ]
 }

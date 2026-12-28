@@ -8,6 +8,15 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.17',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Kurzbefehle: Halte das BuchZeit-Symbol auf dem Startbildschirm gedrückt – dann geht es direkt zu Plan, Merkliste oder Statistik.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.16',
     d: '2026-12-28',
     intern: true,

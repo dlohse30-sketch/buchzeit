@@ -1,7 +1,11 @@
 /* BuchZeit – die eine Stelle für Versionsnummer und Dateiliste.
    Bei jedem Update hier die Version erhöhen (Datum-laufende Nummer). Neue Dateien in „files“ eintragen,
    damit sie offline verfügbar sind. Gelesen von sw.js (Offline-Speicher) und von der App (Anzeige in ⚙). */
-self.HP_VERSION = '2026.12.28.16';
+self.HP_VERSION = '2026.12.28.17';
+/* ganze Zahl für App-Stores (Android versionCode): JJJJMMTTnn, z. B. 2026.12.28.17 → 2026122817 (höchstens 99 Versionen am Tag) */
+self.HP_CODE = +self.HP_VERSION.split('.')
+  .map((x, i) => (i === 3 ? x.padStart(2, '0') : x))
+  .join('');
 self.HP_FILES = [
   './',
   'index.html',

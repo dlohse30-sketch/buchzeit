@@ -17,6 +17,7 @@ const OHNE = new Set([
   '.pytest_cache',
   'README.md',
   'dist',
+  'docs',
   'src',
   'tests',
   'tsconfig.json',

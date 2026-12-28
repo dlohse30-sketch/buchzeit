@@ -7,4 +7,5 @@ node tests/lint.test.mjs || exit 1
 node tests/parser.test.mjs || exit 1
 node tests/rechnen.test.mjs || exit 1
 node tests/typen.test.mjs || exit 1
+node tests/store.test.mjs || exit 1
 python3 -m pytest -q tests/e2e "$@"
