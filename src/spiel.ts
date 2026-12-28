@@ -13,6 +13,7 @@ import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
 import {weekInfo} from './erfolge.js';
 import {serieAus, totalDone} from './statistik.js';
+import {jahreszielHTML} from './entdecken.js';
 import {splitNar} from './reihen.js';
 import {qHist, questEvents, questHTML, questPopup, questTeaser, setPause} from './aufgaben.js';
 /** Stufen: ab Stunden, Name */
@@ -454,6 +455,7 @@ export function renderAch() {
     body = `<div class="lvl"><div class="lvlh"><span class="lvln">${t('sp.stufeN', {n: lv.n})}</span><b>${lv.name}</b></div>
     <div class="lvlt"><i style="width:${lv.p * 100}%"></i></div>
     <p class="meta">${t('sp.stdGeh', {n: Math.round(h)})}${lv.to ? ` · ${t('sp.nochStd', {n: fmtN(Math.ceil(lv.to - h)), i: lv.n + 1, x: lv.nextName})}` : ` · ${t('sp.hoechste')}`}</p></div>
+    ${jahreszielHTML()}
     ${leseStufeHTML()}
     ${questHTML()}
     ${near.length ? `<h3 class="bcat">${t('sp.bald')}</h3><div class="bgrid">${near.map(badge).join('')}</div><button class="lnk" data-asub="bd">${t('sp.alleAbz')}</button>` : ''}`;

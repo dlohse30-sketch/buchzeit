@@ -1,5 +1,5 @@
 import type {Schluessel} from './lang/de.js';
-import {datum, inAllenSprachen, sprache, t, tn, zahl} from './sprache.js';
+import {datum, inAllenSprachen, locale, sprache, t, tn, zahl} from './sprache.js';
 import {leseBuecher, leseSheet} from './lesetagebuch.js';
 import {icsSpeichern} from './kalender.js';
 import {fremdImport, quelleErkennen} from './fremdimport.js';
@@ -7,7 +7,7 @@ import {spotifyImport} from './spotifyexport.js';
 import {preisAus, preisFeld} from './ausgaben.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
-import {Book, WM, WY, Wunschliste, uid} from './modell.js';
+import {Book, EINDRUECKE, WM, WY, Wunschliste, leitfrage, sterne, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders, covSrc} from './cover.js';
 import {fdate, genreName} from './grundlagen.js';
@@ -90,7 +90,16 @@ export const readHM = (a: any, b: any) =>
 export function paint() {
   for (const c of document.querySelectorAll('#f_st [data-st]'))
     c.setAttribute('aria-pressed', String(c.dataset.st === draft.status));
-  document.querySelectorAll('#f_r button').forEach((b, i) => b.classList.toggle('on', i < draft.rating));
+  const r = draft.rating || 0;
+  document.querySelectorAll('#f_r button').forEach((b, i) => {
+    b.classList.toggle('on', i + 1 <= r);
+    b.classList.toggle('half', i + 0.5 === r);
+    b.setAttribute('aria-pressed', String(i + 1 <= r || i + 0.5 === r));
+  });
+  const rv = $('#f_rv');
+  if (rv) rv.textContent = r ? t('f.sterneHalbAl', {i: r.toLocaleString(locale())}) : '';
+  for (const c of document.querySelectorAll('#f_ei [data-ei]'))
+    c.setAttribute('aria-pressed', String((draft.eindr || []).includes((c as HTMLElement).dataset.ei)));
 }
 export function syncProg(src?: string) {
   const d = draft,
@@ -211,9 +220,10 @@ export function sheetZeichnen(b: Book | null) {
   ${d.giftFrom || d.giftAt ? `<p class="meta">🎁 ${t('f.geschenk')}${d.giftFrom ? ' ' + t('f.von', {x: esc(d.giftFrom)}) : ''}${d.giftAt ? ', ' + fdate(d.giftAt) : ''}${d.id && find(d.id) ? ` · <button type="button" class="lnk" data-a="gifted">${t('f.aendern')}</button> · ${d.thankAt ? `💝 ${t('f.bedanktAm', {d: fdate(d.thankAt)})} <button type="button" class="lnk" data-a="thank">${t('f.zurueck')}</button>` : '<button type="button" class="lnk" data-a="thank">' + t('f.alsBedankt') + '</button>'}${d.status === 'done' ? ` · ${d.toldAt ? `💬 ${t('f.erzaehltAm', {d: fdate(d.toldAt)})} <button type="button" class="lnk" data-a="tell">${t('f.zurueck')}</button>` : `<button type="button" class="lnk" data-a="tellw">💬 ${t('f.erzaehlen')}</button> · <button type="button" class="lnk" data-a="tell">${t('f.alsErzaehlt')}</button>`}` : ''}` : ''}</p>` : ''}
   <label class="chk"><input type="checkbox" id="f_en"${d.lang === 'en' ? ' checked' : ''}> ${t('f.englisch')}</label>
   <label class="chk"><input type="checkbox" id="f_pin"${d.pinned ? ' checked' : ''}> ${t('f.fest')}</label><!--/mv-->
-  <span class="lbl">${t('f.bewertung')}</span><div class="stars" id="f_r">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-label="${t('f.sterne', {i})}">★</button>`).join('')}</div>
+  <span class="lbl">${t('f.bewertung')}</span><div class="stars" id="f_r">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-label="${t('f.sterne', {i})}">★</button>`).join('')}<span class="sr" id="f_rv" aria-live="polite"></span></div><!--mv--><p class="meta">${t('f.sterneInfo')}</p>
+  <span class="lbl">${t('f.eindruecke')}</span><div class="chips" id="f_ei">${EINDRUECKE.map(k => `<button type="button" class="chip" data-ei="${k}" aria-pressed="false">${t(('ei.' + k) as Schluessel)}</button>`).join('')}</div><!--/mv-->
   <!--more--><!--mv--><label class="f" for="f_d">${t(L ? 'f.fertigL' : 'f.fertigH')}</label><input type="date" id="f_d" value="${esc(d.done)}">
-  <label class="f" for="f_th">${t('f.gedanken')}</label><textarea id="f_th" placeholder="${t('f.gedankenPh')}">${esc(d.thought)}</textarea>
+  <label class="f" for="f_th">${t('f.gedanken')}</label><p class="meta lf">💭 ${t(leitfrage(d.id || d.title || ''))}</p><textarea id="f_th" placeholder="${t('f.gedankenPh')}">${esc(d.thought)}</textarea>
   <label class="f" for="f_x">${t('f.notiz')}</label><textarea id="f_x">${esc(d.note)}</textarea><!--/mv-->
   <div class="acts"><button class="btn pri" id="f_save">${t('allg.speichern')}</button><button class="btn" id="f_cancel">${t('allg.abbrechen')}</button></div>
   ${
@@ -228,7 +238,17 @@ export function sheetZeichnen(b: Book | null) {
     const sh = $('#shc'),
       mv: any[] = [];
     let h = sh.innerHTML.replace(/<!--mv-->([\s\S]*?)<!--\/mv-->/g, (_: any, x: any) => (mv.push(x), ''));
-    const open = !!(d.narrator || d.series || d.note || d.thought || d.giftFrom || d.stand || d.lang || d.pinned);
+    const open = !!(
+      d.narrator ||
+      d.series ||
+      d.note ||
+      d.thought ||
+      d.giftFrom ||
+      d.stand ||
+      d.lang ||
+      d.pinned ||
+      (d.eindr && d.eindr.length)
+    );
     h = h.replace(
       '<!--more-->',
       `<details class="fmore"${open ? ' open' : ''}><summary>${t('f.mehr')}</summary>${mv.join('')}</details>`
@@ -573,7 +593,7 @@ const covTag = (b: Book, o: Record<string, any>) => {
 };
 const liRow = (b: Book, o: Record<string, any>, pre = '') => {
   const sub = [b.author, b.series].filter(Boolean).join(' · ');
-  return `<li class="${b.status}">${pre || `<span class="i">${STI[b.status]}</span>`}${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${sub ? `<br><small>${esc(sub)}</small>` : ''}</span><span class="l">${hm(b.umfang)}${b.rating ? `<br><small>${'★'.repeat(b.rating)}</small>` : ''}</span></li>`;
+  return `<li class="${b.status}">${pre || `<span class="i">${STI[b.status]}</span>`}${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${sub ? `<br><small>${esc(sub)}</small>` : ''}</span><span class="l">${hm(b.umfang)}${b.rating ? `<br><small>${sterne(b.rating)}</small>` : ''}</span></li>`;
 };
 const sumH = (L: any) =>
   `${tn('allg.buch', L.length, {n: L.length})} · ${Math.round(L.reduce((s: any, x: any) => s + x.umfang, 0) / 60)} ${t('e.std')}`;
@@ -947,8 +967,8 @@ export async function importCsv(txt: string | string[]) {
     } else if (ist(g(c.md), 'csv.hoeren')) it.medium = 'hoer';
     if (c.o >= 0) it.owned = ist(g(c.o), 'csv.ja') || /^(x|1|true)$/i.test(g(c.o));
     if (c.r >= 0) {
-      const rv = parseInt(g(c.r), 10);
-      it.rating = rv >= 1 && rv <= 5 ? rv : 0;
+      const rv = Math.round(parseFloat(g(c.r).replace(',', '.')) * 2) / 2;
+      it.rating = rv >= 0.5 && rv <= 5 ? rv : 0;
     }
     if (c.d >= 0) it.done = datumAus(g(c.d));
     if (c.gf >= 0) it.giftFrom = g(c.gf);
@@ -1176,7 +1196,18 @@ export function init() {
     const r = e.target.closest('#f_r button');
     if (r) {
       const i = [...r.parentNode.children].indexOf(r) + 1;
-      draft.rating = draft.rating === i ? 0 : i;
+      /* Etappe 22: tippen = ganzer Stern, nochmal = halber, nochmal = keiner */
+      draft.rating = draft.rating === i ? i - 0.5 : draft.rating === i - 0.5 ? 0 : i;
+      paint();
+      return;
+    }
+    const ei = e.target.closest('#f_ei [data-ei]');
+    if (ei) {
+      const k = ei.dataset.ei,
+        a = new Set(draft.eindr || []);
+      if (a.has(k)) a.delete(k);
+      else a.add(k);
+      draft.eindr = EINDRUECKE.filter(x => a.has(x));
       paint();
       return;
     }
@@ -1441,6 +1472,11 @@ export function init() {
   $('#tellask').addEventListener('change', (e: any) => {
     S.tellAsk = e.target.checked;
     persist();
+  });
+  $('#gedan').addEventListener('change', (e: any) => {
+    S.gedAn = e.target.checked;
+    persist();
+    renderList();
   });
   $('#pcov').addEventListener('change', (e: any) => {
     S.pcov = e.target.checked;

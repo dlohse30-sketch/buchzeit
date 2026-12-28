@@ -137,15 +137,15 @@ export function renderWish() {
   const nGot = S.books.filter(isGot).length;
   const seg = `<div class="seg" id="wmode"><button type="button" class="chip" data-wm="list" aria-pressed="${V.wmode !== 'gift' && V.wmode !== 'got' && V.wmode !== 'tell'}">${t('f.merkliste')}</button><button type="button" class="chip" data-wm="gift" aria-pressed="${V.wmode === 'gift'}">🎁 ${t('m.wuensche')} (${G.length})</button><button type="button" class="chip" data-wm="got" aria-pressed="${V.wmode === 'got'}">💝 ${t('w.bekommen')}${nGot ? ` (${nGot})` : ''}</button>${nGot ? `<button type="button" class="chip" data-wm="tell" aria-pressed="${V.wmode === 'tell'}">💬 ${t('w.erzaehlen')}${tellOpen().length ? ` (${tellOpen().length})` : ''}</button>` : ''}</div>`;
   if (V.wmode === 'tell') {
-    el.innerHTML = `<h2>${t('w.erzaehlen')}</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
+    el.innerHTML = `<h2 class="sr">${t('w.erzaehlen')}</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
     return;
   }
   if (V.wmode === 'got') {
-    el.innerHTML = `<h2>${t('w.bekommen')}</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
+    el.innerHTML = `<h2 class="sr">${t('w.bekommen')}</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
     return;
   }
   if (V.wmode === 'gift') {
-    el.innerHTML = `<h2>${t('m.wl1')}</h2>${seg}
+    el.innerHTML = `<h2 class="sr">${t('m.wl1')}</h2>${seg}
     <p class="meta">${G.length ? tn('w.wuensche', G.length, {n: G.length}) : t('w.keineWuensche')}</p>
     ${
       G.length
@@ -166,9 +166,9 @@ export function renderWish() {
     }`;
     return;
   }
-  el.innerHTML = `<h2>${t('f.merkliste')}</h2>${seg}
+  el.innerHTML = `<h2 class="sr">${t('f.merkliste')}</h2>${seg}
   <p class="meta">${L.length ? `${tn('allg.buch', L.length, {n: L.length})} · ${laengeText(L)} · ${t('w.beiTempo', {x: mo < 1 ? t('w.einMonat') : t('w.monate', {n: mo.toLocaleString(locale(), {maximumFractionDigits: 1})})})}` : t('w.leer')}</p>
-  <div class="acts"><button class="btn pri" id="wadd">＋ ${t('w.add')}</button></div>
+  <div class="acts"><button class="btn pri" id="wadd">＋ ${t('w.add')}</button>${S.simple() ? '' : `<button type="button" class="btn" id="zfknopf">${t('zb.knopf')}</button>`}</div>
   ${L.length ? `${wqBox()}<div class="chips" id="wfi">${WFI.map(([k, l]) => `<button class="chip" data-wf="${k}" aria-pressed="${k === (V.wf || 'all')}">${t(l as Schluessel)}</button>`).join('')}</div><div id="wres">${wishRes()}</div><p class="meta">${t('w.obenInfo')}</p>` : ''}
   <details class="bcd"><summary><span class="bcn">${t('w.ausPlan')}</span></summary>
   <p class="meta">${t('w.ausPlanInfo')}</p>

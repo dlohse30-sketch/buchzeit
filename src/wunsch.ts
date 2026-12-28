@@ -27,7 +27,7 @@ import {
   today
 } from './grundlagen.js';
 import {SP, change} from './speichern.js';
-import {Book, Wunschliste} from './modell.js';
+import {Book, Geschenke, Wunschliste, sterne} from './modell.js';
 import {TeilenFenster, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {Karte} from './karte.js';
 import {splitNar} from './reihen.js';
@@ -437,14 +437,18 @@ export function gotGroups(y = 0) {
       Number(p.n === GOT_NONE) - Number(q.n === GOT_NONE) || q.L.length - p.L.length || p.n.localeCompare(q.n, 'de')
   );
 }
-const gotState = (b: Buchartig) =>
-  b.status === 'done'
-    ? '✓ ' + t('stn.done') + (b.rating ? ' · ' + '★'.repeat(b.rating) : '')
-    : b.status === 'dnf'
-      ? t('stn.dnf')
-      : b.stand > 0 || b.status === 'run' || b.status === 'pause'
-        ? t('stn.run')
-        : t('got.nichtBegonnen');
+/* einheitlicher Gruppenkopf und einheitliche Buchkarte für „Bekommen“ und „Erzählen“ (Texte: Geschenke in modell) */
+const gKopf = (n: string, info: string, knopf: string) =>
+  `<div class="gotn"><span class="gotk"><b>${esc(n)}</b><small class="meta">${esc(info)}</small></span>${knopf}</div>`;
+const gKarte = (b: Buchartig) => {
+  const k = Geschenke.karte(b, today());
+  return `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || t('w.ohneTitel'))}</b><small>${esc(k.z2)}</small>${k.z3 ? `<small class="gz3">${esc(k.z3)}</small>` : ''}</button></div>`;
+};
+/* Jahres-Auswahl (gilt für „Bekommen“ und „Erzählen“) */
+const gJahre = (ys: number[], y: number) =>
+  ys.length
+    ? `<div class="chips">${[0, ...ys].map(v => `<button class="chip" data-gy="${v}" aria-pressed="${v === y}">${v || t('got.alleJahre')}</button>`).join('')}</div>`
+    : '';
 export function gotHTML(q = '') {
   const ys = gotYears(),
     y = ys.includes(V.gotY) ? V.gotY : 0,
@@ -454,10 +458,10 @@ export function gotHTML(q = '') {
     n = G.reduce((s, g) => s + g.L.length, 0);
   if (!S.books.some(isGot)) return `<p class="meta">${t('got.keine')}</p>`;
   return `<p class="meta">${tn('got.n', n, {n})}${y ? ' ' + y : ''}${q ? ` – ${t('got.passend')} · <button type="button" class="lnk" data-wqclr>${t('w.leeren')}</button>` : ''}.</p>
-  ${ys.length ? `<div class="chips">${[0, ...ys].map(v => `<button class="chip" data-gy="${v}" aria-pressed="${v === y}">${v || t('got.alleJahre')}</button>`).join('')}</div>` : ''}
+  ${gJahre(ys, y)}
   ${G.map(
-    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${tn('allg.buch', g.L.length, {n: g.L.length})} · ${Math.round(g.L.reduce((s: any, b: Buchartig) => s + (b.umfang || 0), 0) / 60)} ${t('e.std')}${g.n !== GOT_NONE && g.L.some((b: Buchartig) => !b.thankAt) ? ` · ${t('got.ohneDanke', {n: g.L.filter((b: Buchartig) => !b.thankAt).length})}` : ''}</small></span>${g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 ${t('got.danke')}</button>`}</div>
-    <div class="wl">${g.L.map((b: Buchartig) => `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || t('w.ohneTitel'))}</b><small>${esc([b.author, b.giftAt ? fdate(b.giftAt) : '', gotState(b), b.thankAt ? '💝 ' + t('got.bedankt') : '', b.toldAt ? '💬 ' + t('got.erzaehlt') : ''].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div></div>`
+    g => `<div class="gotg">${gKopf(g.n, Geschenke.kopfBekommen(g.L, laengeText(g.L), g.n !== GOT_NONE), g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 ${t('got.danke')}</button>`)}
+    <div class="wl">${g.L.map(gKarte).join('')}</div></div>`
   ).join('')}
   <p class="meta">${t('got.aendernInfo')}</p>`;
 }
@@ -474,7 +478,7 @@ export function thankCard(name: string, y = 0, ids: any = null) {
       [String(L.length), buchWort(L)],
       [laengeText(L), t(medienArt(L) === 'hoer' ? 'dk.zumH' : medienArt(L) === 'lese' ? 'dk.zumL' : 'dk.zumB')],
       [`${done.length} / ${L.length}`, t('dk.schon', {x: getan(L)})],
-      [best ? '★'.repeat(best) : '–', t('dk.beste')]
+      [best ? sterne(best) : '–', t('dk.beste')]
     ],
     list: L.map((b: Buchartig) => `${b.title}${b.author ? ' – ' + b.author : ''}${b.status === 'done' ? '  ✓' : ''}`),
     listTitle: t('dk.liste'),
@@ -490,7 +494,7 @@ export function thankText(name: string, L: any) {
     heard = L.filter((b: Buchartig) => b.status === 'done');
   let s = `${thankGreet(name)}\n\n${t('dk.text', {x: andList(tt)})}`;
   if (heard.length)
-    s += `\n\n${t('dk.schonGehoert')}: ${andList(heard.map((b: Buchartig) => `„${b.title}“${b.rating ? ' ' + '★'.repeat(b.rating) : ''}`))}.`;
+    s += `\n\n${t('dk.schonGehoert')}: ${andList(heard.map((b: Buchartig) => `„${b.title}“${b.rating ? ' ' + sterne(b.rating) : ''}`))}.`;
   return s;
 }
 let tTimer = 0;
@@ -580,7 +584,7 @@ async function thankDone() {
   closeSheet2();
 }
 /* ---------- Erzählen: dem Schenkenden sagen, wie das Buch war ---------- */
-const starStr = (r: number) => (r ? '★'.repeat(r) + '☆'.repeat(Math.max(0, 5 - r)) : '');
+const starStr = (r: number) => (r ? sterne(r) + '☆'.repeat(Math.max(0, 5 - r)) : '');
 /* gehörte Geschenke dieser Person, die noch nicht erzählt sind (plus die gerade gewählten) */
 export function tellCands(name: string, sel = new Set()) {
   const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
@@ -592,7 +596,9 @@ export function tellCands(name: string, sel = new Set()) {
 /* Ansicht „Erzählen“: gehörte Geschenke je Person, Offenes zuerst */
 export const tellOpen = () => S.books.filter(b => Book.prototype.canTell.call(b));
 export function tellHTML(q = '') {
-  const all = gotGroups(0).filter(g => g.n !== GOT_NONE),
+  const ys = gotYears(),
+    y = ys.includes(V.gotY) ? V.gotY : 0,
+    all = gotGroups(y).filter(g => g.n !== GOT_NONE),
     G = all
       .map(g => {
         const H = g.L.filter((b: Buchartig) => b.status === 'done' && (qHit(b, q) || g.n.toLowerCase().includes(q)));
@@ -604,7 +610,8 @@ export function tellHTML(q = '') {
           told: H.filter((b: Buchartig) => b.toldAt).sort(
             (p: any, r: any) => r.toldAt.localeCompare(p.toldAt) || ord(p, r)
           ),
-          rest: g.L.length
+          rest: g.L.length,
+          gehoert: g.L.filter((b: Buchartig) => b.status === 'done')
         };
       })
       .filter(g => g.open.length || g.told.length)
@@ -612,13 +619,12 @@ export function tellHTML(q = '') {
     none = q ? [] : all.filter(g => !g.L.some((b: Buchartig) => b.status === 'done')),
     nOpen = tellOpen().length;
   if (!all.length) return `<p class="meta">${t('tl.keine')}</p>`;
-  const row = (b: Buchartig) =>
-    `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || t('w.ohneTitel'))}</b><small>${esc([b.done ? t('tl.gehoertAm', {d: fdate(b.done)}) : t('stn.done'), b.rating ? '★'.repeat(b.rating) : '', b.toldAt ? '💬 ' + t('f.erzaehltAm', {d: fdate(b.toldAt)}) : t('tl.nochNicht')].filter(Boolean).join(' · '))}</small></button></div>`;
   return `<p class="meta">${nOpen ? tn('tl.offen', nOpen, {n: nOpen}) : t('tl.alles')}${q ? ` · <button type="button" class="lnk" data-wqclr>${t('w.leeren')}</button>` : ''}</p>
+  ${gJahre(ys, y)}
   ${G.length ? '' : q ? `<p class="meta">${t('w.keine')}</p>` : ''}
   ${G.map(
-    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.open.length ? t('tl.nOffen', {n: g.open.length}) : t('tl.allesErz')}${g.told.length ? ' · ' + t('tl.nErz', {n: g.told.length}) : ''}</small></span>${g.open.length ? `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 ${t('w.erzaehlen')}</button>` : ''}</div>
-    <div class="wl">${[...g.open, ...g.told].map(row).join('')}</div></div>`
+    g => `<div class="gotg">${gKopf(g.n, Geschenke.kopfErzaehlen(g.gehoert), g.open.length ? `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 ${t('w.erzaehlen')}</button>` : '')}
+    <div class="wl">${[...g.open, ...g.told].map(gKarte).join('')}</div></div>`
   ).join('')}
   ${none.length ? `<p class="meta">${t('tl.nochNichts', {x: getan(none.flatMap((g: {L: Buchartig[]}) => g.L))})}: ${none.map(g => `${esc(g.n)} (${tn('tl.geschenk', g.L.length, {n: g.L.length})})`).join(', ')}.</p>` : ''}
   <p class="meta">${t('tl.info')}</p>`;
@@ -731,7 +737,7 @@ export function tellRefresh(txt = true) {
   $('#esel').classList.toggle('hide', C.length < 2);
   $('#esel').innerHTML = C.map(
     (b: Buchartig) =>
-      `<li class="${tt.sel.has(b.id) ? '' : 'off'}"><label class="chk"><input type="checkbox" data-ex="${esc(b.id)}"${tt.sel.has(b.id) ? ' checked' : ''}> <span><b>${esc(b.title)}</b><small class="meta"> · ${b.done ? t('tl.gehoertAm', {d: fdate(b.done)}) : t('stn.done')}${b.rating ? ' · ' + '★'.repeat(b.rating) : ''}</small></span></label></li>`
+      `<li class="${tt.sel.has(b.id) ? '' : 'off'}"><label class="chk"><input type="checkbox" data-ex="${esc(b.id)}"${tt.sel.has(b.id) ? ' checked' : ''}> <span><b>${esc(b.title)}</b><small class="meta"> · ${b.done ? t('tl.gehoertAm', {d: fdate(b.done)}) : t('stn.done')}${b.rating ? ' · ' + sterne(b.rating) : ''}</small></span></label></li>`
   ).join('');
   if (txt || !tt.ed) {
     $('#etext').value = L.length ? tellText(tt.n, L, tt.stars) : '';

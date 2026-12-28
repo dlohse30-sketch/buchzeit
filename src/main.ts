@@ -31,6 +31,7 @@ import * as m_lesetagebuch from './lesetagebuch.js';
 import * as m_scanner from './scanner.js';
 import * as m_erinnerung from './erinnerung.js';
 import * as m_pullliste from './pullliste.js';
+import * as m_entdecken from './entdecken.js';
 import * as m_stand from './stand.js';
 import * as m_einstellungen from './einstellungen.js';
 import * as m_testzugang from './testzugang.js';
@@ -63,6 +64,7 @@ for (const m of [
   m_scanner,
   m_erinnerung,
   m_pullliste,
+  m_entdecken,
   m_stand,
   m_einstellungen,
   m_testzugang,

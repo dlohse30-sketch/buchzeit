@@ -3,13 +3,30 @@
    Sicherung und Drive bleibt also gleich. Regeln, die vorher als einzelne Funktionen verstreut waren,
    sind Methoden. Die alten Funktionen (isWish, heardOf …) rufen diese Methoden auf und funktionieren
    auch für einfache Objekte (z. B. eine Kopie {...b} im Bearbeiten-Fenster). */
-import {locale, t} from './sprache.js';
+import {locale, t, tn} from './sprache.js';
 /** @returns */
 export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 500) : '');
 export const int = (v: unknown, lo: number, hi: number, d: number): number => {
   const n = Math.round(+(v as number));
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+};
+/** Eindrücke zum Antippen (Etappe 22); Anzeige über t('ei.<schlüssel>') */
+export const EINDRUECKE = [
+  'spannend',
+  'beruehrend',
+  'lustig',
+  'lehrreich',
+  'ueberraschend',
+  'duester',
+  'gemuetlich',
+  'langatmig'
+];
+/** Leitfragen fürs Nachdenken nach dem Buch: je Buch immer dieselbe (Schlüssel lf.1 … lf.5) @param id Buch-ID */
+export const leitfrage = (id: string) => {
+  let h = 0;
+  for (const c of String(id || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return ('lf.' + ((h % 5) + 1)) as 'lf.1';
 };
 /* Merkliste: Bücher ohne festen Monat liegen intern im Dezember 2199 */
 export const WY = 2199,
@@ -137,6 +154,7 @@ export class Book {
   genre: string;
   pausedAt: string;
   thought: string;
+  /** Eindrücke (Etappe 22): Schlüssel aus EINDRUECKE, nur wenn gesetzt */ eindr?: string[];
   giftFrom: string;
   giftAt: string;
   thankAt: string;
@@ -189,13 +207,16 @@ export class Book {
       spoT: o.spoT === 'album' ? 'album' : '',
       pinned: !!o.pinned,
       thought: str(o.thought).slice(0, 2000),
+      ...(Array.isArray(o.eindr) && o.eindr.some((k: string) => EINDRUECKE.includes(k))
+        ? {eindr: EINDRUECKE.filter(k => o.eindr.includes(k))}
+        : {}),
       gift: !!o.gift && !o.owned /* auf der Wunschliste */,
       giftOrd: Number.isFinite(+o.giftOrd) && +o.giftOrd > 0 ? +o.giftOrd : 0 /* eigene Reihenfolge beim Teilen */,
       giftFrom: str(o.giftFrom).slice(0, 80),
       giftAt: /^\d{4}-\d\d-\d\d$/.test(o.giftAt || '') ? o.giftAt : '',
       thankAt: /^\d{4}-\d\d-\d\d$/.test(o.thankAt || '') ? o.thankAt : '' /* Danke gesagt am */,
       toldAt: /^\d{4}-\d\d-\d\d$/.test(o.toldAt || '') ? o.toldAt : '' /* dem Schenkenden erzählt am */,
-      rating: int(o.rating, 0, 5, 0),
+      rating: Math.round(Math.min(5, Math.max(0, +o.rating || 0)) * 2) / 2 /* Etappe 22: halbe Sterne */,
       note: str(o.note),
       done: /^\d{4}-\d\d-\d\d$/.test(o.done || '') ? o.done : '',
       upd: /^\d{4}-\d\d-\d\d$/.test(o.upd || '') ? o.upd : '',
@@ -293,7 +314,85 @@ export class Book {
   canTell() {
     return Book.prototype.isGot.call(this) && !!(this.giftFrom || '').trim() && this.status === 'done' && !this.toldAt;
   }
+  /** Als fertig abhaken. Ein schon fertiges Buch behält sein Fertig-Datum (erneutes Abhaken,
+   * z. B. durch einen weiteren Screenshot, überschreibt es nicht). @param tag JJJJ-MM-TT */
+  fertigAm(tag: string) {
+    if (!(this.status === 'done' && this.done)) this.done = tag;
+    this.status = 'done';
+    this.stand = this.umfang;
+  }
 }
+
+/** Sterne als Text, auch halbe (Etappe 22): 3.5 → „★★★½“ @param r Bewertung 0–5 in halben Schritten */
+export const sterne = (r: number) => (r > 0 ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '');
+/** Datum kurz: im Jahr von heute ohne Jahr (29.12.), sonst mit Jahr @param s JJJJ-MM-TT @param heute JJJJ-MM-TT */
+export function kurzDatum(s: string, heute: string) {
+  const [y, m, d] = s.split('-').map(Number),
+    x = new Date(y, m - 1, d);
+  return s.slice(0, 4) === heute.slice(0, 4)
+    ? x.toLocaleDateString(locale(), {day: 'numeric', month: 'numeric'})
+    : x.toLocaleDateString(locale());
+}
+
+/* ---------- Geschenke (Etappe 22): einheitliche Texte für „Bekommen“ und „Erzählen“ ----------
+   Beide Ansichten zeichnen denselben Gruppenkopf und dieselbe Buchkarte; die Texte entstehen nur hier. */
+type GBuch = {
+  title?: string;
+  author?: string;
+  status?: string;
+  stand?: number;
+  medium?: string;
+  done?: string;
+  rating?: number;
+  giftAt?: string;
+  thankAt?: string;
+  toldAt?: string;
+  umfang?: number;
+};
+export const Geschenke = {
+  /** Stand eines Geschenks: „✓ gehört 29.12. · ★★★★“ bzw. „noch nicht begonnen“ */
+  stand(b: GBuch, heute: string) {
+    if (b.status === 'done')
+      return [
+        `✓ ${t(b.medium === 'lese' ? 'stn.doneL' : 'stn.done')}${b.done ? ' ' + kurzDatum(b.done, heute) : ''}`,
+        sterne(b.rating || 0)
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    if (b.status === 'dnf') return t('stn.dnf');
+    if ((b.stand || 0) > 0 || b.status === 'run' || b.status === 'pause') return t('stn.run');
+    return t('got.nichtBegonnen');
+  },
+  /** Buchkarte: zweite Zeile (Autor · Stand) und dritte Zeile (geschenkt · bedankt · erzählt) */
+  karte(b: GBuch, heute: string) {
+    return {
+      z2: [b.author || '', Geschenke.stand(b, heute)].filter(Boolean).join(' · '),
+      z3: [
+        b.giftAt ? '🎁 ' + kurzDatum(b.giftAt, heute) : '',
+        b.thankAt ? '💝 ' + t('got.bedankt') : '',
+        b.toldAt
+          ? '💬 ' + t('got.erzaehlt') + ' ' + kurzDatum(b.toldAt, heute)
+          : b.status === 'done'
+            ? '💬 ' + t('tl.nochNicht')
+            : ''
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    };
+  },
+  /** Gruppenkopf „Bekommen“: „8 Bücher · 51 Std. · 2 noch ohne Danke“ (ohne Punkt am Anfang)
+   * @param laenge fertiger Längentext der Bücher @param mitDanke Danke-Hinweis zeigen */
+  kopfBekommen(L: GBuch[], laenge: string, mitDanke = true) {
+    const oD = L.filter(b => !b.thankAt).length;
+    return [tn('allg.buch', L.length, {n: L.length}), laenge, mitDanke && oD ? t('got.ohneDanke', {n: oD}) : '']
+      .filter(Boolean)
+      .join(' · ');
+  },
+  /** Gruppenkopf „Erzählen“: „3 von 4 erzählt“ @param L gehörte Geschenke der Person */
+  kopfErzaehlen(L: GBuch[]) {
+    return t('tl.vonErz', {a: L.filter(b => b.toldAt).length, n: L.length});
+  }
+};
 
 /* ---------- Wunschliste (Etappe 2) ----------
    Eine benannte Liste für eine Person oder Runde. Felder wie bisher im JSON:

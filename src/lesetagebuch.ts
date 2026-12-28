@@ -2,7 +2,7 @@
    Für laufende (oder begonnene) Bücher zum Lesen: „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“.
    Die gelesenen Seiten landen über change() im Lesetagebuch (S.leseLog, speichern.ts). */
 import {t, tn} from './sprache.js';
-import type {Book} from './modell.js';
+import {Book} from './modell.js';
 import {$, S, esc, find, isOpen, today} from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
@@ -36,10 +36,8 @@ export function leseEintragen(id: string, art: 'bis' | 'plus' | 'pct', wert: num
       const td = today();
       b.stand = n;
       b.upd = td;
-      if (b.umfang && n >= b.umfang) {
-        b.status = 'done';
-        b.done = td;
-      } else if (n > 0 && (b.status === 'open' || b.status === 'pause')) b.status = 'run';
+      if (b.umfang && n >= b.umfang) Book.prototype.fertigAm.call(b, td);
+      else if (n > 0 && (b.status === 'open' || b.status === 'pause')) b.status = 'run';
     },
     () =>
       b.status === 'done'

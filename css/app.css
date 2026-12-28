@@ -146,7 +146,11 @@ label.f,.lbl{display:block;font-size:13px;font-weight:700;color:var(--mute);marg
 .chk input{width:22px;height:22px;accent-color:var(--barc)}
 .stars{display:flex}
 .stars button{border:0;background:none;font-size:30px;width:44px;height:44px;color:var(--line);padding:0}
-.stars button.on{color:var(--acc)}
+.stars button.on{color:var(--acc)}.stars button.half{background:linear-gradient(90deg,var(--acc) 50%,var(--line) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Etappe 22: Zufallsbuch, Erinnerung, Jahresziel */
+.zfk{display:flex;gap:12px;align-items:center;margin:10px 0}.zfk b{display:block;font-size:17px}.zfk small{display:block}.zfc{width:72px;height:72px;border-radius:10px;flex:none}
+.gedk{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;background:var(--card,#fff)}.gedh{display:flex;justify-content:space-between;align-items:center;gap:8px}.gedk .rb{display:block;width:100%;text-align:left;background:none;border:0;padding:4px 0 0;font:inherit;color:inherit}.gedk q{display:block;font-style:italic;margin-top:2px;overflow-wrap:anywhere}
+.jz{margin-bottom:12px}p.lf{margin:2px 0 6px}#f_ei{flex-wrap:wrap;overflow:visible}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .acts.sep{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:30;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -431,7 +435,7 @@ nav.tabs .wrap{gap:2px}nav.tabs button{font-size:14px}nav.tabs button.tgear{flex
 .cvw{flex:none;display:flex;align-items:center;cursor:pointer;padding:0 2px}
 .cvp{width:44px;height:44px;border-radius:7px}.cvp.cvn{font-size:18px;border-style:solid;opacity:.6}
 .row.done .cvp,.row.dnf .cvp{opacity:.45;filter:grayscale(.6)}
-.gotg{margin-top:18px}.gotn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.gotn b{font-size:17px}.gotb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#etext{width:100%;font:inherit;font-size:15px}
+.gotg{margin-top:18px}.gotn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.gotn b{font-size:17px}.gotk{display:flex;flex-direction:column;min-width:0}.gotk .meta{margin-top:1px}.wrow .rb .gz3{display:block}.gotb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#etext{width:100%;font:inherit;font-size:15px}
 .gfc{margin-top:8px}
 #wmode{gap:5px}#wmode .chip{padding-left:11px;padding-right:11px;font-size:14px}
 .ttext{white-space:pre-wrap;font:inherit;font-size:15px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}.tsel li.off{opacity:.55}.tsel .chk{margin-top:0;font-weight:600}
@@ -501,7 +505,8 @@ body.simple:not(.advon) .setd.adv{display:none}
 #vset h3.sgrp{margin:12px 2px 2px}
 /* Etappe 19: weniger Scrollen auf dem Handy */
 /* Auswahl-Reihen in einer Zeile, seitlich wischbar statt umbrechen */
-#wmode{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#wmode .chip{flex:none}
+/* Etappe 22: Merken-Auswahl als 2×2-Kacheln – nie abgeschnitten, auch auf 320 px und auf Russisch */
+#wmode{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wmode .chip{justify-content:center;text-align:center;white-space:normal;line-height:1.2;min-height:44px;height:auto;padding:6px 8px}#wmode .chip:last-child:nth-child(odd){grid-column:1/-1}
 #vstats .chips{margin-top:10px;flex-wrap:nowrap;scrollbar-width:none}#vstats .chips .chip{flex:none;padding:0 12px;height:36px}
 .asub{margin:2px 0 10px;scrollbar-width:none}.asub button{height:36px;flex:0 0 auto}
 .snav{margin:8px 0 0}.snav .ib2{width:38px;height:38px}

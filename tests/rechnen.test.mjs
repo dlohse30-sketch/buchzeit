@@ -161,5 +161,42 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   assert.deepEqual(ST.serieAus({}, '2026-12-20'), {aktuell: 0, beste: 0});
 });
 
+/* ---------- Fachklasse Statistik (Etappe 22) ---------- */
+{
+  const B = [
+    {id: 'a', status: 'done', done: '2027-01-10', start: '2027-01-01', umfang: 600, medium: 'hoer'},
+    {id: 'b', status: 'done', done: '2027-01-20', umfang: 300, medium: 'lese'},
+    {id: 'c', status: 'done', done: '2026-12-31', umfang: 60, medium: 'hoer'},
+    {id: 'd', status: 'done', done: '2027-02-02', umfang: 60, medium: 'hoer', reOf: 'a'},
+    {id: 'e', status: 'run', umfang: 60}
+  ];
+  const st = new ST.Statistik(B);
+  test('Statistik.summe wie totalDone', () => assert.ok(st.summe() === ST.totalDone(B)));
+  test('Statistik.monate wie doneByMonth', () =>
+    assert.ok(JSON.stringify(st.monate('lese')) === JSON.stringify(ST.doneByMonth(B, 'lese'))));
+  test('fertigImJahr ohne Wiederholung', () => assert.ok(st.fertigImJahr(2027).length === 2));
+  test('fertigImJahr je Medium', () =>
+    assert.ok(
+      st
+        .fertigImJahr(2027, 'lese')
+        .map(b => b.id)
+        .join() === 'b'
+    ));
+  test('fertigImMonat neueste zuerst', () =>
+    assert.ok(
+      st
+        .fertigImMonat('2027-01')
+        .map(b => b.id)
+        .join() === 'b,a'
+    ));
+  const nt = ST.Statistik.neueTage(
+    {'2027-01-01': 50, '2027-01-02': 10, '2026-01-01': 99},
+    {'2027-01-02': 30},
+    '2026-06-01',
+    '2027-01-05'
+  );
+  test('neueTage: nur größer und im Bereich', () => assert.ok(nt.length === 1 && nt[0][0] === '2027-01-01'));
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

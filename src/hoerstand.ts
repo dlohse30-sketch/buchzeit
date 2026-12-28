@@ -209,11 +209,8 @@ export function standSave(done: boolean) {
       }
       x.stand = Math.min(h, x.umfang);
       x.upd = dy;
-      if (done || (x.umfang && h >= x.umfang)) {
-        x.status = 'done';
-        x.stand = x.umfang;
-        x.done = dy;
-      } else x.status = h > 0 ? 'run' : 'open';
+      if (done || (x.umfang && h >= x.umfang)) Book.prototype.fertigAm.call(x, dy);
+      else x.status = h > 0 ? 'run' : 'open';
     },
     done ? t('m.abgehakt', {t: b.title}) : t('hs.gesp', {t: b.title})
   );

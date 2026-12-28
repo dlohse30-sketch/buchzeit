@@ -1,5 +1,6 @@
 /* BuchZeit – verlauf: Hörtempo über 12 Monate, Wochentage und Highlights (Bücher ab 4 Sternen) */
 import type {Schluessel} from './lang/de.js';
+import {sterne} from './modell.js';
 import {t, tn} from './sprache.js';
 import {covImg, covOf} from './cover.js';
 import {$, MN, S, dayNum, esc, fdate, hm, hrs, today} from './grundlagen.js';
@@ -145,7 +146,7 @@ export function hlHTML() {
   <p class="meta">${tn('vl.hl', L.length, {n: L.length})}${hlYear ? ' ' + t('vl.in', {y: hlYear}) : ''}.</p>
   <div class="hl">${L.map(
     b =>
-      `<button class="hli${covOf(b.id) ? ' hlc' : ''}" data-bid2="${esc(b.id)}">${covImg(b.id, 'cvh')}<span class="hls" aria-label="${t('f.sterne', {i: b.rating})}">${'★'.repeat(b.rating)}</span><b>${esc(b.title)}</b><small>${esc([b.author, b.done ? fdate(b.done) : ''].filter(Boolean).join(' · '))}</small>${b.thought ? `<q>${esc(b.thought)}</q>` : ''}</button>`
+      `<button class="hli${covOf(b.id) ? ' hlc' : ''}" data-bid2="${esc(b.id)}">${covImg(b.id, 'cvh')}<span class="hls" aria-label="${t('f.sterne', {i: b.rating})}">${sterne(b.rating)}</span><b>${esc(b.title)}</b><small>${esc([b.author, b.done ? fdate(b.done) : ''].filter(Boolean).join(' · '))}</small>${b.thought ? `<q>${esc(b.thought)}</q>` : ''}</button>`
   ).join('')}</div>
   ${hlYear ? `<div class="acts"><button class="btn" data-hlcard="${hlYear}">${t('vl.bestBild', {y: hlYear})}</button></div>` : ys.length ? `<p class="meta">${t('vl.jahrWaehlen')}</p>` : ''}
   <p class="meta">${t('vl.gedanken')}</p>`;
@@ -164,9 +165,9 @@ export function bestCard(y: number) {
       [String(L.length), t('stat.hl')],
       [String(five.length), t('vl.mit5')],
       [hrs(L.reduce((s, b) => s + b.umfang, 0)), t('vl.hoerzeit')],
-      [L[0] ? '★'.repeat(L[0].rating) : '–', t('dk.beste')]
+      [L[0] ? sterne(L[0].rating) : '–', t('dk.beste')]
     ],
-    list: L.map(b => `${'★'.repeat(b.rating)}  ${b.title}${b.author ? ' – ' + b.author : ''}`),
+    list: L.map(b => `${sterne(b.rating)}  ${b.title}${b.author ? ' – ' + b.author : ''}`),
     listTitle: t('vl.bestenliste'),
     foot: `${t('dk.fuss')} · ${fdate(today())}`
   };

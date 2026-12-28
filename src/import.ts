@@ -1,6 +1,6 @@
 /* BuchZeit – import */
 import {datum, t, tn} from './sprache.js';
-import {str} from './modell.js';
+import {Book, str} from './modell.js';
 import {rem} from './grundlagen.js';
 import {toWish} from './merkliste.js';
 import {covCut, covOf, covPick, covSet} from './cover.js';
@@ -73,10 +73,11 @@ export function buildImport(items: any) {
   /* Audible-Guthaben aus dem Screenshot */
   const cr = items && items.credits;
   if (cr && (cr.n != null || cr.next)) {
-    const d: string[] = [];
-    if (cr.n != null && cr.n !== S.cred.n) d.push(t('im.credJetzt', {n: cr.n, a: S.cred.n}));
-    const tag = cr.next ? +cr.next.slice(8, 10) : 0;
-    if (tag && tag !== S.cred.tag) d.push(t('im.credNext', {d: datum(cr.next)}));
+    const d: string[] = [],
+      a = S.guthabenAenderung(cr),
+      tag = a.tag;
+    if (a.n != null) d.push(t('im.credJetzt', {n: a.n, a: S.cred.n}));
+    if (tag) d.push(t('im.credNext', {d: datum(cr.next)}));
     if (d.length) rows.push({kind: 'cred', n: cr.n, tag, d, title: t('im.cred')});
   }
   for (const it of items) {
@@ -284,11 +285,7 @@ export function applyImport() {
       if (!on.has(i)) return;
       n++;
       if (r.kind === 'cred') {
-        if (r.n != null) {
-          S.cred.n = r.n;
-          S.cred.k = curK();
-        }
-        if (r.tag) S.cred.tag = r.tag;
+        S.guthabenSetzen(r.n, r.tag, curK());
         return;
       }
       if (r.kind === 'pr') {
@@ -298,9 +295,12 @@ export function applyImport() {
           n--;
           return;
         }
-        b.stand = Math.max(0, b.umfang - r.rem);
-        b.status = b.stand >= b.umfang ? 'done' : b.stand > 0 ? 'run' : 'open';
-        if (b.status === 'done') b.done = today();
+        const st = Math.max(0, b.umfang - r.rem);
+        if (st >= b.umfang) Book.prototype.fertigAm.call(b, today());
+        else {
+          b.stand = st;
+          b.status = st > 0 ? 'run' : 'open';
+        }
         b.upd = today();
         return;
       }

@@ -41,13 +41,15 @@ import {weekInfo} from './erfolge.js';
 import {previewReplan} from './tempo.js';
 import {V} from './zustand.js';
 import {parseBooksText, parseColText, parseStandText} from './text.js';
-import {Book, MEDIEN, Wunschliste} from './modell.js';
+import {Book, MEDIEN, Wunschliste, sterne} from './modell.js';
 import {aufraeumen} from './aufraeumen.js';
 import {PF, Plattform} from './plattform.js';
 import {ANSICHTEN, Ansicht} from './ansicht.js';
 import {Fenster, TeilenFenster} from './fenster.js';
 import {Karte} from './karte.js';
 import {Bibliothek} from './bibliothek.js';
+import {Statistik} from './statistik.js';
+import {seitText} from './entdecken.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {SP, bkCheck, change, undo} from './speichern.js';
@@ -198,6 +200,9 @@ export function init() {
     Karte,
     Plattform,
     Bibliothek,
+    Statistik,
+    seitText,
+    sterne,
     Wunschliste,
     thankShare,
     tellShare,

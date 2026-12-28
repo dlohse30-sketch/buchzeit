@@ -132,7 +132,10 @@ export function eintraegeAus(rows: string[][], q: Quelle): Eintrag[] {
                   : '';
       e.wish = st === 'to-read';
       e.done = e.status === 'done' || e.status === 'dnf' ? datumAus(g(sp('last date read'))) : '';
-      e.rating = Math.max(0, Math.min(5, Math.round(parseFloat(g(sp('star rating')).replace(',', '.')) || 0)));
+      e.rating = Math.max(
+        0,
+        Math.min(5, Math.round((parseFloat(g(sp('star rating')).replace(',', '.')) || 0) * 2) / 2)
+      );
       const ow = kl(g(sp('owned?', 'owned')));
       e.owned = ow ? /^(yes|true|ja|1)$/.test(ow) : undefined;
       const id = ziffern(g(sp('isbn/uid')));
@@ -155,7 +158,10 @@ export function eintraegeAus(rows: string[][], q: Quelle): Eintrag[] {
       e.wish = /^(yes|true|1|x)$/.test(wl);
       e.status = gelesen ? 'done' : 'open';
       e.done = gelesen ? datumAus(g(sp('date read', 'read date'))) : '';
-      e.rating = Math.max(0, Math.min(5, Math.round(parseFloat(g(sp('rating', 'my rating')).replace(',', '.')) || 0)));
+      e.rating = Math.max(
+        0,
+        Math.min(5, Math.round((parseFloat(g(sp('rating', 'my rating')).replace(',', '.')) || 0) * 2) / 2)
+      );
       const ow = kl(g(sp('owned', 'in collection', 'collection')));
       e.owned = ow ? /^(yes|true|1|x)$/.test(ow) : undefined;
       e.isbn = ziffern(g(sp('upc', 'isbn')));

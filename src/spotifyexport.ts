@@ -10,6 +10,7 @@ import {ask, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {buchAus, importPlan} from './fremdimport.js';
 import type {Eintrag} from './fremdimport.js';
+import {Statistik} from './statistik.js';
 
 type Roh = Record<string, unknown>;
 export type SpoBuch = {title: string; author: string; album: boolean; saved: boolean; ms: number; last: string};
@@ -215,7 +216,7 @@ export async function spotifyImport(dateien: File[]): Promise<boolean> {
     P = importPlan(L);
   /* Hörkalender: nur Tage im Zeitraum des Kalenders; vorhandene Werte bleiben, wenn sie größer sind */
   const grenze = dkey(new Date(Date.now() - 419 * 864e5)),
-    neuTage = Object.entries(R.tage).filter(([k, v]) => k >= grenze && k <= today() && v > (S.log[k] || 0));
+    neuTage = Statistik.neueTage(R.tage, S.log, grenze, today());
   if (!P.neu.length && !P.geaendert.length && !neuTage.length) {
     toast(t('se.alles', {n: P.gleich.length}));
     return true;
@@ -241,7 +242,7 @@ export async function spotifyImport(dateien: File[]): Promise<boolean> {
       S.books.push(b);
     }
     for (const {b, d} of P.geaendert) Object.assign(b, d);
-    for (const [k, v] of neuTage) S.log[k] = v;
+    S.logEintragen(neuTage);
   });
   toast(t('se.ok', {a: P.neu.length, b: P.geaendert.length, c: neuTage.length}));
   return true;

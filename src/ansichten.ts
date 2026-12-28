@@ -3,7 +3,7 @@ import {datum, locale, t, tn, zahl} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – ansichten */
-import {Book} from './modell.js';
+import {Book, sterne} from './modell.js';
 import {covSrc} from './cover.js';
 import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
 import {MerklisteAnsicht} from './merkliste.js';
@@ -50,6 +50,7 @@ import {genreBars, heatHTML, keyBars} from './auswertung.js';
 import {credSum, monthBadges, srcSetHTML} from './quellen.js';
 import {ReihenAnsicht, narHTML, renderNext} from './reihen.js';
 import {ErfolgeAnsicht, qMedZeigen, renderAchTeaser} from './spiel.js';
+import {erinnerungHTML} from './entdecken.js';
 import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
 import {einstellungenZeigen} from './einstellungen.js';
@@ -333,7 +334,7 @@ export function rowHTML(b: Buchartig) {
     (st === 'run' ? `<span class="tag">${t('row.laeuft')}</span>` : '') +
     (st === 'pause' ? `<span class="tag">${t('row.pausiert')}</span>` : '') +
     (st === 'dnf' ? `<span class="tag">${t('row.abgebrochen')}</span>` : '') +
-    (b.rating ? '<span class="tag">' + '★'.repeat(b.rating) + '</span>' : '');
+    (b.rating ? '<span class="tag">' + sterne(b.rating) + '</span>' : '');
   return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="${t('row.verschieben')}">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? t('row.wiederOffen') : L ? t('row.abhakenL') : t('row.abhakenH')}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covSrc(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covSrc(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : `<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">${L ? '📖' : '🎧'}</span></span>`) : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? `<button class="stb" data-stand>${t('h.standb')}</button>` : ''}</div>`;
 }
 /** Monat mit beiden Medien: kompakte Zwischenüberschriften „🎧 Hörbücher · 3 · noch 23 Std.“ / „📖 Lesen · 1 · noch 352 S.“ (Etappe 19) */
@@ -391,6 +392,7 @@ export function renderList() {
   {
     const q = V.query.trim().toLowerCase(),
       nw = q ? wishList().filter(b => qHit(b, q)).length : 0;
+    if (!q && V.filter === 'all' && !S.simple()) h += erinnerungHTML();
     if (nw) h += `<button class="add qwish" id="qwish">${tn('liste.treffer', nw, {n: nw})}</button>`;
     h += schonHTML(q);
   }
@@ -718,7 +720,7 @@ export function renderStats() {
     body = `<h2>${rt}</h2>${rows}
     ${tempoHTML()}
     ${achHTML()}
-    <details class="bcd"><summary><span class="bcn">${t(L ? 'stat.fertigL' : 'stat.fertigH')}</span><span class="meta">${tn('allg.buch', done.length, {n: done.length})}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + '★'.repeat(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : `<p class="meta">${t('stat.nichts')}</p>`}</details>`;
+    <details class="bcd"><summary><span class="bcn">${t(L ? 'stat.fertigL' : 'stat.fertigH')}</span><span class="meta">${tn('allg.buch', done.length, {n: done.length})}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + sterne(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : `<p class="meta">${t('stat.nichts')}</p>`}</details>`;
   else
     body = `${wdHTML(a, b)}${lim(`<h2>${t('h.st_genres')}${Bp ? ` <small class="meta">${t('stat.vorher')}</small>` : ''}</h2>`, genreBars(B, Bp))}
     ${lim(
@@ -748,6 +750,7 @@ export function chipsZeigen() {
 export function renderSet() {
   if ($('#pcov')) $('#pcov').checked = S.pcov !== false;
   if ($('#tellask')) $('#tellask').checked = S.tellAsk !== false;
+  if ($('#gedan')) $('#gedan').checked = S.gedAn !== false;
   try {
     $('#srcset').innerHTML = srcSetHTML();
   } catch (e) {}

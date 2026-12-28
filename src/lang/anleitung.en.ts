@@ -100,7 +100,7 @@ export const GUIDE_EN = [
       'Several screenshots at once are no problem: each is analysed on its own, even if lists and details pages are mixed.',
       'If recognition doesn’t work: use “Paste text” in ⚙ → Import, for example with text from Google Lens.',
       'Covers: from a details page screenshot the app cuts out the cover (“Adjust crop” in the preview). In the book you can also do it later with “Cover from screenshot”. Covers are synced via Google Drive; they go into the backup only with “With covers”. Load a covers-only file via “Load backup” – it only adds missing covers.',
-      'Editing books: tap a book. There you also find series, genre, narrator, rating, thoughts, note and “English edition”.',
+      'Editing books: tap a book. There you also find series, genre, narrator, rating (tap the same star twice for a half star), impressions to tap, thoughts with a guiding question, note and “English edition”.',
       'Spotify books: choose “Audiobooks+”, “Album” or “Purchased” in the book. Only Audiobooks+ counts toward the monthly allowance. If the screenshot says “Album”, the import preselects it.',
       'Changing many books at once: ⚙ → Export → as a table, edit in Excel and bring it back with ⚙ → Import → “Load table”.'
     ]
@@ -132,7 +132,7 @@ export const GUIDE_EN = [
       'Audiobooks and books to read are never added together: minutes stay minutes, pages stay pages.',
       'In the plan, each month shows its own “📖 Reading” line under the listening numbers. “Reschedule” spreads both tracks, each with its own pace – the app measures your reading pace from the reading log (at first the value you set). Above the plan, “All / Listen / Read” filters.',
       'Books in progress show “done approx. …” – estimated from your listening or reading pace.',
-      'Stats: switch between “Listen”, “Read” and “Both” at the top. Achievements: separate reading levels by pages read and badges in the “Reading” group (pages, books, days in a row).',
+      'Stats: switch between “Listen”, “Read” and “Both” at the top. Achievements: separate reading levels by pages read and badges in the “Reading” group (pages, books, days in a row). Under Achievements → Overview you can set a yearly goal in books (Challenge).',
       'Monthly tasks for listening, reading or both: ⚙ → My profile → Achievements → “Monthly tasks for”. A change applies from next month. Reading tasks are e.g. a pages goal, reading days or finishing a book.',
       'Reading timer: in “Read today” tap “⏱ Start reading timer”. The time runs at the bottom; “Stop” asks for the page. From your sessions the app measures your reading pace in pages per hour.',
       'Reminders: switch on ⚙ → Reminders – for due dates, Spotify before renewal, Audible credits and new books of followed series. On Android as an installed app even when it’s closed, otherwise when you open it.',
@@ -165,7 +165,7 @@ export const GUIDE_EN = [
     s: [
       'In the 🔖 tab you collect books you’d like to listen to some day.',
       'Change the order with ⋮⋮: the top is what you most want to listen to next.',
-      '“Schedule …” brings a book into a month; in the book itself there’s “Move to wishlist”.'
+      '“Schedule …” brings a book into a month; in the book itself there’s “Move to wishlist”. Can’t decide? “🎲 Random book” rolls an open book for you.'
     ],
     tip: [
       'Search: the field above the list finds title, author, narrator, series and genre – under 🔖 in wishlist, wishes and received (there also who gave it). The search term stays when you switch.',

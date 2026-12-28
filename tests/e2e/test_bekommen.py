@@ -120,7 +120,7 @@ def test_erzaehlen_bekommen_und_aus(app):
     pg.ev('bz.closeSheet2()')
     pg.ev("bz.find('b').toldAt='2026-12-27'"); pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
     txt = pg.ev("document.querySelector('#vwish').textContent")
-    assert 'erzählt am 27.12.2026' in txt and 'Alles Gehörte ist erzählt' in txt
+    assert '💬 erzählt 27.12.' in txt and '1 von 1 erzählt' in txt and '· 1 Buch' not in txt and 'Alles Gehörte ist erzählt' in txt
     pg.ev("bz.find('b').toldAt=''")
     # Erinnerung abgeschaltet: nach dem Abhaken keine Frage
     pg.ev("bz.S.tellAsk=false"); pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
@@ -132,3 +132,41 @@ def test_erzaehlen_bekommen_und_aus(app):
     pg.ev("t=>{bz.importCsv(t)}", csv.replace('Christina;23.12.2026;;;', 'Christina;23.12.2026;;01.01.2027;', 1)); pg.wait_for_timeout(150)
     pg.click('#cfok'); pg.wait_for_timeout(300)
     assert pg.ev("bz.find('a').toldAt") == '2027-01-01'
+
+
+def test_merken_kacheln_nie_abgeschnitten_und_einheitlich(app):
+    """.33: Merkliste/Wünsche/Bekommen/Erzählen als 2×2-Kacheln, auf 320 px in allen Sprachen ganz sichtbar;
+    Bekommen und Erzählen mit gleichem Kopf (ohne Punkt am Anfang) und gleicher Karte."""
+    for lang in ('de', 'en', 'ru'):
+        pg = app(width=320)
+        pg.ev(f"bz.setzeSprache('{lang}')"); setup(pg)
+        pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(100)
+        for wm in ('got', 'tell'):
+            pg.click(f'[data-wm={wm}]'); pg.wait_for_timeout(150)
+            r = pg.ev("""[...document.querySelectorAll('#wmode .chip')].map(c => {const r = c.getBoundingClientRect();
+                return [r.left >= 0 && r.right <= innerWidth + 0.5, c.scrollWidth <= c.clientWidth + 1]})""")
+            assert len(r) == 4 and all(a and b for a, b in r), (lang, wm, r)
+            assert pg.ev("document.documentElement.scrollWidth") <= 320, (lang, wm)
+            assert pg.ev("document.querySelector('#vwish h2').classList.contains('sr')")
+            ks = pg.ev("[...document.querySelectorAll('#vwish .gotk .meta')].map(e => e.textContent)")
+            assert ks and not any(k.strip().startswith('·') for k in ks), (lang, wm, ks)
+        assert not pg.errors
+    pg = app(); setup(pg)
+    pg.ev("bz.showTab('wish')"); pg.click('[data-wm=got]'); pg.wait_for_timeout(150)
+    k = pg.ev("document.querySelector('#vwish .gotk .meta').textContent")
+    assert k.startswith('2 Bücher · ') and k.endswith('2 noch ohne Danke'), k
+    got = pg.ev("[...document.querySelectorAll('#vwish [data-wid=b] small')].map(e => e.textContent)")
+    pg.click('[data-wm=tell]'); pg.wait_for_timeout(150)
+    tell = pg.ev("[...document.querySelectorAll('#vwish [data-wid=b] small')].map(e => e.textContent)")
+    assert got == tell and got[0].startswith('Brandon Sanderson · ✓ gehört') and '★★★★★' in got[0], (got, tell)
+    assert '🎁 24.12.2025' in got[1] and '💬 noch nicht erzählt' in got[1]
+    assert pg.ev("document.querySelector('#vwish .gotk .meta').textContent") == '0 von 1 erzählt'
+    assert pg.ev("document.querySelectorAll('#vwish [data-gy]').length") == 3          # Jahresfilter auch hier
+
+
+def test_erneutes_abhaken_behaelt_das_fertig_datum(app):
+    """.33: ein schon fertiges Buch behält sein Datum, wenn es noch einmal (z. B. per Screenshot) abgehakt wird."""
+    pg = app()
+    b = {'status': 'done', 'done': '2026-12-20', 'umfang': 100, 'stand': 100}
+    assert pg.ev(f"(() => {{const b = {b}; bz.Book.prototype.fertigAm.call(b, '2026-12-28'); return b.done}})()".replace('True', 'true')) == '2026-12-20'
+    assert pg.ev("(() => {const b = {status: 'run', umfang: 100, stand: 40}; bz.Book.prototype.fertigAm.call(b, '2026-12-28'); return [b.done, b.status, b.stand].join()})()") == '2026-12-28,done,100'

@@ -9,6 +9,45 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.33',
+    d: '2026-12-29',
+    p: [
+      {
+        t: '🎲 Zufallsbuch: Du weißt nicht, was als Nächstes dran ist? In der Merkliste würfelt die App ein offenes Buch aus – auf Wunsch nur zum Hören oder nur zum Lesen.',
+        en: '🎲 Random book: not sure what to pick next? In the list the app rolls an open book for you – optionally only audiobooks or only books.',
+        ru: '🎲 Случайная книга: не знаете, что выбрать? В списке «Отложенное» приложение выберет неначатую книгу – по желанию только аудио или только для чтения.',
+        go: {tab: 'wish', wm: 'list', el: '#zfknopf'}
+      },
+      {
+        t: '🎯 Challenge: Setz dir unter Erfolge ein Jahresziel in Büchern und sieh, ob du vor oder hinter dem Plan bist.',
+        en: '🎯 Challenge: set a yearly goal in books under Achievements and see whether you are ahead of or behind plan.',
+        ru: '🎯 Челлендж: поставьте в «Успехах» цель на год в книгах и смотрите, опережаете ли вы план.',
+        go: {tab: 'ach', el: '#vach .jz'}
+      },
+      {
+        t: '⭐ Halbe Sterne, Eindrücke zum Antippen (spannend, berührend …) und eine Leitfrage für deine Gedanken zum Buch.',
+        en: '⭐ Half stars, impressions to tap (gripping, moving …) and a guiding question for your thoughts on the book.',
+        ru: '⭐ Половинки звёзд, впечатления одним нажатием (захватывающе, трогательно …) и наводящий вопрос для ваших мыслей о книге.'
+      },
+      {
+        t: '💭 Weißt du noch? Ab und zu zeigt der Plan einen Gedanken, den du früher zu einem Buch notiert hast.',
+        en: '💭 Remember? Now and then the plan shows a thought you once noted on a book.',
+        ru: '💭 Помните? Время от времени план показывает мысль, которую вы когда-то записали о книге.'
+      },
+      {
+        t: 'Merken aufgeräumt: Merkliste, Wünsche, Bekommen und Erzählen als Kacheln, die nie abgeschnitten werden; Bekommen und Erzählen sehen jetzt gleich aus, beide mit Jahresfilter.',
+        en: 'Tidier saved books: list, wishes, received and tell as tiles that are never cut off; received and tell now look alike, both with a year filter.',
+        ru: 'Порядок в «Отложенном»: список, пожелания, полученное и «рассказать» – плитками, которые не обрезаются; «Получено» и «Рассказать» теперь выглядят одинаково, у обоих фильтр по годам.',
+        go: {tab: 'wish', wm: 'got'}
+      },
+      {
+        t: 'Behoben: Wurde ein schon fertiges Buch noch einmal abgehakt (z. B. per Screenshot), bekam es das heutige Datum. Jetzt bleibt das ursprüngliche Fertig-Datum.',
+        en: 'Fixed: ticking off a book that was already finished (e.g. via a screenshot) gave it today’s date. Now the original finish date stays.',
+        ru: 'Исправлено: если уже завершённую книгу отмечали ещё раз (например, по скриншоту), она получала сегодняшнюю дату. Теперь исходная дата сохраняется.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.32',
     d: '2026-12-29',
     p: [

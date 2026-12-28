@@ -1,4 +1,5 @@
 import type {Schluessel} from './lang/de.js';
+import {sterne} from './modell.js';
 import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
@@ -35,7 +36,7 @@ import {openSheet2, sheetOnly, toast} from './fenster.js';
 import {ymStr} from './ansichten.js';
 import {paceDay} from './tempo.js';
 import {serStats} from './erfolge.js';
-import {doneByMonth, records, spreadBook} from './statistik.js';
+import {Statistik, spreadBook} from './statistik.js';
 /* ---------- Hörkalender ---------- */
 export const dnDate = (d: number) => new Date(d * 864e5);
 /** Datum eines Tags (Zahl) in der gewählten Sprache, z. B. „1.12.2026“ @param d */
@@ -305,17 +306,17 @@ export async function drawCard(o: Record<string, any>): Promise<Blob> {
   return K.blob();
 }
 export function monthCard(k: number) {
-  const bm = doneByMonth(S.books),
+  const bm = new Statistik(S.books).monate(),
     v = bm[k] || {min: 0, n: 0},
     d = paceDay().d,
     exp = d * dimK(k) * facK(k),
-    rec = records(S.books);
+    rec = new Statistik(S.books).rekorde();
   const plan = S.books.filter(b => kOf(b) === k),
     pd = plan.filter(b => b.status === 'done').length;
   const list = S.books
     .filter(b => b.status === 'done' && b.done && ymi(+b.done.slice(0, 4), +b.done.slice(5, 7)) === k)
     .sort((a, b) => a.done.localeCompare(b.done))
-    .map(b => b.title + (b.rating ? ' ' + '★'.repeat(b.rating) : ''));
+    .map(b => b.title + (b.rating ? ' ' + sterne(b.rating) : ''));
   return {
     file: `buchzeit-${ymStr(k)}.png`,
     title: `${MN[k % 12]} ${Math.floor(k / 12)}`,
@@ -333,7 +334,7 @@ export function monthCard(k: number) {
 }
 export function yearCard(y: any) {
   const a = ymi(y, 1),
-    bm = doneByMonth(S.books),
+    bm = new Statistik(S.books).monate(),
     yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + ''));
   let min = 0;
   const bars: any[] = [];

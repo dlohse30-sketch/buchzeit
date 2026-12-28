@@ -122,3 +122,71 @@ export function serieAus(log: Record<string, number>, heute: string) {
   for (let t = hat.has(h) ? h : h - 1; hat.has(t); t--) aktuell++;
   return {aktuell, beste};
 }
+
+/** Fachklasse Statistik (Etappe 22): bündelt die Rechen-Bausteine oben für eine Bücherliste.
+ * Die Oberfläche fragt nur noch hier nach und zeichnet; gerechnet wird nicht in den Ansichten. */
+/** was die Statistik von einem Buch braucht */
+export type StBuch = {status?: string; done?: string; umfang?: number; medium?: string; reOf?: string};
+export class Statistik<B extends StBuch = StBuch> {
+  books: B[];
+  /** @param books alle Bücher (wird nicht verändert) */
+  constructor(books: B[]) {
+    this.books = books;
+  }
+  /** Je Monat Menge und Bücher @param m Medium */
+  monate(m: string = 'hoer') {
+    return doneByMonth(this.books, m);
+  }
+  /** Rekorde @param m Medium */
+  rekorde(m: string = 'hoer') {
+    return records(this.books, m);
+  }
+  /** Summe aller abgeschlossenen Bücher (Minuten bzw. Seiten) @param m Medium */
+  summe(m: string = 'hoer') {
+    return totalDone(this.books, m);
+  }
+  /** abgeschlossene Bücher je Medium und zusammen */
+  buecher() {
+    return buecherZahl(this.books);
+  }
+  /** im Jahr y abgeschlossene Bücher (ohne Wiederholungen), optional nur Medium m */
+  fertigImJahr(y: number, m?: string) {
+    return this.books.filter(
+      b => b.status === 'done' && !b.reOf && !!b.done && +b.done.slice(0, 4) === y && (!m || istMedium(b, m))
+    );
+  }
+  /** im Monat (JJJJ-MM) abgeschlossene Bücher, neueste zuerst */
+  fertigImMonat(ym: string) {
+    return this.books
+      .filter(b => b.status === 'done' && !!b.done && b.done.slice(0, 7) === ym)
+      .sort((a, b) => ((a.done || '') < (b.done || '') ? 1 : -1));
+  }
+  /** Jahresziel (Etappe 22): ist (fertige Bücher ohne Wiederholungen), soll (bis heute anteilig), diff (+ vor / − hinter dem Plan)
+   * @param y Jahr @param n Ziel in Büchern @param heute JJJJ-MM-TT */
+  jahresziel(y: number, n: number, heute: string) {
+    const ist = this.fertigImJahr(y).length,
+      hy = +heute.slice(0, 4),
+      tagNrJ = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)),
+      anteil =
+        hy > y
+          ? 1
+          : hy < y
+            ? 0
+            : (tagNrJ(heute) - Date.UTC(y, 0, 1) + 864e5) / (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)),
+      soll = Math.floor(n * anteil);
+    return {ist, n, soll, diff: ist - soll, geschafft: ist >= n, p: n ? Math.min(1, ist / n) : 0};
+  }
+  /** Lesetempo aus dem Lesetagebuch */
+  static leseTempo(log: Record<string, number>, heute: string, monate = 6, minTage = 14) {
+    return leseTempoAus(log, heute, monate, minTage);
+  }
+  /** Lesetage-Serie */
+  static serie(log: Record<string, number>, heute: string) {
+    return serieAus(log, heute);
+  }
+  /** Hörkalender-Tage aus einem Datenexport: nur Tage im Bereich [von, bis] und nur, wenn größer als bisher
+   * @param tage neue Werte je Tag @param log bisheriger Hörkalender */
+  static neueTage(tage: Record<string, number>, log: Record<string, number>, von: string, bis: string) {
+    return Object.entries(tage).filter(([k, v]) => k >= von && k <= bis && v > (log[k] || 0));
+  }
+}

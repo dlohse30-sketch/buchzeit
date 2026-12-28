@@ -63,6 +63,9 @@ export class Bibliothek {
   glCur: string;
   pcov: boolean;
   tellAsk: boolean;
+  /** Jahresziele (Etappe 22): Jahr → Anzahl Bücher */ ziel: Record<string, number>;
+  /** Erinnerung an alte Gedanken: an/aus und Tag, an dem sie zuletzt weggeklickt wurde */ gedAn: boolean;
+  gedT: string;
   logFix: Record<string, {v: number; t: number}>;
   /** Lese-Timer-Sitzungen (Etappe 17): Tag, Seiten, Minuten */ leseSitz: {d: string; s: number; m: number}[];
   /** Abo-Kosten pro Monat in Cent (Etappe 18) */ kosten: {aud: number; spo: number};
@@ -133,6 +136,9 @@ export class Bibliothek {
     this.pcov = true;
     /* nach einem geschenkten Buch ans Erzählen erinnern */
     this.tellAsk = true;
+    this.ziel = {};
+    this.gedAn = true;
+    this.gedT = '';
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = {} as Record<string, {v: number; t: number}>;
     /* Tempo fürs Lesen (vorbereitet; das Hör-Tempo sind die Felder oben: paceWin, pm, corr, perDay, goal, seas) */
@@ -160,6 +166,49 @@ export class Bibliothek {
   /* alles auf den Anfang zurücksetzen (Probemodus „alles löschen“) */
   zuruecksetzen() {
     Object.assign(this, new Bibliothek());
+  }
+  /** Was ein erkanntes Audible-Guthaben ändern würde: n (neue Zahl) bzw. tag (Tag der nächsten Gutschrift), sonst null/0
+   * @param cr aus parseCredits: {n, next: JJJJ-MM-TT} */
+  guthabenAenderung(cr: {n?: number | null; next?: string | null}) {
+    const n = cr.n != null && cr.n !== this.cred.n ? cr.n : null,
+      t = cr.next ? +cr.next.slice(8, 10) : 0;
+    return {n, tag: t && t !== this.cred.tag ? t : 0};
+  }
+  /** Guthaben übernehmen @param n Zahl (null = unverändert) @param tag Tag der Gutschrift (0 = unverändert) @param k aktueller Monatsschlüssel */
+  guthabenSetzen(n: number | null | undefined, tag: number, k: number) {
+    if (n != null) {
+      this.cred.n = n;
+      this.cred.k = k;
+    }
+    if (tag) this.cred.tag = tag;
+  }
+  /** Tageswerte in den Hörkalender schreiben @param tage [Tag, Minuten] */
+  logEintragen(tage: [string, number][]) {
+    for (const [k, v] of tage) this.log[k] = v;
+  }
+  /** Offene Bücher fürs Zufallsbuch (Etappe 22): nicht begonnen, nicht auf der Wunschliste
+   * @param m 'alle', 'hoer' oder 'lese' */
+  zufallsKandidaten(m: 'alle' | 'hoer' | 'lese' = 'alle') {
+    return this.books.filter(
+      b => b.status === 'open' && !b.gift && (m === 'alle' || (b.medium === 'lese' ? 'lese' : 'hoer') === m)
+    );
+  }
+  /** Ein Zufallsbuch; ohne: das gerade gezeigte nicht noch einmal (wenn es andere gibt) @param rnd Zufallszahl 0–1 */
+  zufall(m: 'alle' | 'hoer' | 'lese' = 'alle', ohne = '', rnd = Math.random()) {
+    const L = this.zufallsKandidaten(m),
+      A = L.length > 1 ? L.filter(b => b.id !== ohne) : L;
+    return A.length ? A[Math.min(A.length - 1, Math.floor(rnd * A.length))] : null;
+  }
+  /** Erinnerung an einen alten Gedanken (Etappe 22): fertige Bücher mit Gedanken, mindestens 30 Tage her.
+   * Je Tag immer dasselbe Buch; null, wenn ausgeschaltet, heute schon weggeklickt oder nichts da. @param heute JJJJ-MM-TT */
+  erinnerung(heute: string) {
+    if (!this.gedAn || this.gedT === heute) return null;
+    const tag = (s: string) => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5),
+      h = tag(heute),
+      L = this.books
+        .filter(b => b.status === 'done' && b.done && (b.thought || '').trim() && h - tag(b.done) >= 30)
+        .sort((a, b) => (a.id < b.id ? -1 : 1));
+    return L.length ? L[h % L.length] : null;
   }
   find(id: string) {
     return this.books.find(b => b.id === id);
@@ -259,6 +308,10 @@ export class Bibliothek {
     }
     if (typeof d.pcov === 'boolean') this.pcov = d.pcov;
     if (typeof d.tellAsk === 'boolean') this.tellAsk = d.tellAsk;
+    if (d.ziel && typeof d.ziel === 'object' && !Array.isArray(d.ziel))
+      for (const y in d.ziel) if (/^\d{4}$/.test(y)) this.ziel[y] = int(d.ziel[y], 1, 500, 12);
+    if (typeof d.gedAn === 'boolean') this.gedAn = d.gedAn;
+    if (/^\d{4}-\d\d-\d\d$/.test(d.gedT || '') && d.gedT > this.gedT) this.gedT = d.gedT;
     this.logFixMerge(d.logFix);
     if (typeof d.glCur === 'string' && /^[a-z0-9]{1,20}$/.test(d.glCur)) this.glCur = d.glCur;
     if (['simple', 'all'].includes(d.ui) && (+d.uiT || 0) >= this.uiT) {
@@ -402,6 +455,9 @@ export class Bibliothek {
       glCur: this.glCur,
       pcov: this.pcov,
       tellAsk: this.tellAsk,
+      ...(Object.keys(this.ziel).length ? {ziel: this.ziel} : {}),
+      ...(this.gedAn ? {} : {gedAn: false}),
+      ...(this.gedT ? {gedT: this.gedT} : {}),
       logFix: this.logFix,
       leseTempo: this.leseTempo
     };

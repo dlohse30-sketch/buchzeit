@@ -64,7 +64,7 @@ def test_storygraph_dubletten_und_aenderung(app):
     assert '0 schon vorhanden · 1 neu · 1 geändert' in msg      # Zeile 3 ist eine Dublette in der Tabelle
     pg.click('#cfok'); pg.wait_for_timeout(300)
     hm = pg.ev("JSON.parse(JSON.stringify(bz.find('hm')))")
-    assert hm['status'] == 'done' and hm['done'] == '2024-04-02' and hm['rating'] == 5 and hm['fmt'] == 'ebook'
+    assert hm['status'] == 'done' and hm['done'] == '2024-04-02' and hm['rating'] == 4.5 and hm['fmt'] == 'ebook'
     assert hm['note'] == 'meine Notiz' and hm['stand'] == 550
     ab = pg.ev("JSON.parse(JSON.stringify(bz.S.books.find(b => b.title === 'Abgebrochen')))")
     assert ab['status'] == 'dnf' and ab['author'] == 'Eva E'
