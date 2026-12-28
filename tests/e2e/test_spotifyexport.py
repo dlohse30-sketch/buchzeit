@@ -64,7 +64,7 @@ def test_spotify_export_zip(app, tmp_path):
 def test_spotify_konto_verlauf_ohne_album(app, tmp_path):
     """Kurzer Verlauf aus den Kontodaten (endTime/trackName/msPlayed): Kapitel-Titel tragen den Buchnamen."""
     pg = app(); pg.ev('bz.S.gam=false')
-    heute = dt.date.today().isoformat()
+    heute = pg.ev('bz.today()')   # Datum der App (Moskauer Zeit), nicht das des Testrechners
     h = [{'endTime': heute + ' 10:00', 'artistName': 'Karl May', 'trackName': 'Kapitel 1 - Winnetou I', 'msPlayed': 1800000},
          {'endTime': heute + ' 11:00', 'artistName': 'Karl May', 'trackName': 'Kapitel 2 - Winnetou I', 'msPlayed': 1200000}]
     f = tmp_path / 'StreamingHistory_music_0.json'; f.write_text(json.dumps(h))
