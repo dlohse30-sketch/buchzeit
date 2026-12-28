@@ -189,7 +189,10 @@ export const GUIDE = [
       'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan filtert „Alle / Hören / Lesen“.',
       'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.',
       'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge).',
-      'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.'
+      'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
+      'Bücherei oder geliehen: Unter „Mehr“ erscheint „Rückgabe am“. „📅 In den Kalender“ speichert eine Kalender-Datei mit Erinnerung 2 Tage vorher. „Umplanen“ nimmt Leihbücher nach vorn, und im Plan steht ab 3 Tagen vorher ein Hinweis.',
+      '„Habe ich das schon?“: Ab drei Buchstaben in der Suche zeigt ein Kasten, ob du den Titel schon gehört oder gelesen hast, ob er im Plan steht oder auf einer Liste.',
+      'Reihen-Merker: Eine Notiz bei Band 1 („Wer war wer?“) erscheint oben, wenn du Band 2 öffnest.'
     ]
   },
   {

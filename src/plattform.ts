@@ -53,7 +53,9 @@ export class Plattform {
                 ? 'text/csv'
                 : /\.html?$/.test(filename)
                   ? 'text/html'
-                  : 'text/plain'
+                  : /\.ics$/.test(filename)
+                    ? 'text/calendar'
+                    : 'text/plain'
           });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

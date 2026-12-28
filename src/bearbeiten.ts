@@ -1,4 +1,5 @@
 import {leseBuecher} from './lesetagebuch.js';
+import {icsSpeichern} from './kalender.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
 import {Book, WM, WY, Wunschliste, uid} from './modell.js';
@@ -16,6 +17,8 @@ import {
   $,
   MN,
   S,
+  serKey,
+  serNum,
   srcListe,
   ST,
   dupText,
@@ -132,11 +135,28 @@ export function openSheet(id: string, preset?: any) {
   const b = id ? find(id) : null;
   draft = b ? {...b} : mk({year: view.y, month: view.m, src: S.defSrc, ...(preset || {})});
   ins = preset && preset.ref ? {ref: preset.ref, after: preset.after} : null;
+  if (!b && !(preset && preset.medium) && S.defMed === 'lese') draft.medium = 'lese';
   if (draft.medium === 'lese' && !b && !(preset && preset.src)) draft.src = '';
   sheetZeichnen(b);
   $('#ov').classList.remove('hide');
   document.body.style.overflow = 'hidden';
   if (!b) setTimeout(() => $('#f_t').focus(), 60);
+}
+/** Reihen-Merker (Etappe 14c): Notiz des vorigen Bandes beim nächsten Band zeigen */
+export function vorigerBand(b: Buchartig): Buchartig | null {
+  const n = serNum(b);
+  if (!(n > 1)) return null;
+  const k = serKey(b);
+  let best: Buchartig | null = null;
+  for (const x of S.books)
+    if (x !== b && x.id !== b.id && !x.reOf && serKey(x) === k && serNum(x) < n && (!best || serNum(x) > serNum(best)))
+      best = x;
+  return best;
+}
+export function reihenMerkerHTML(b: Buchartig) {
+  const v = vorigerBand(b);
+  if (!v || !(v.note || '').trim()) return '';
+  return `<div class="box merker">📝 <b>Merker aus Band ${String(serNum(v)).replace('.', ',')}</b> („${esc(v.title)}“): ${esc(v.note.trim())}</div>`;
 }
 /* Bearbeiten-Fenster zeichnen (auch nach dem Umschalten Hören/Lesen) */
 export function sheetZeichnen(b: Book | null) {
@@ -147,6 +167,7 @@ export function sheetZeichnen(b: Book | null) {
     `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="Fenster schließen">✕</button></div><h3>${b ? 'Buch bearbeiten' : ins ? (ins.after ? 'Neues Buch danach' : 'Neues Buch davor') : 'Neues Buch'}</h3>
   <div class="fcov">${d.id && covOf(d.id) ? `<img src="${covOf(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">Cover aus Screenshot<input type="file" id="f_covf" accept="image/*" aria-label="Screenshot mit Cover wählen"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">Cover entfernen</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">Ausschnitt anpassen</button></span></div><span class="covs hide" data-covsl="f"></span>
   <div class="seg" id="f_med" role="group" aria-label="Hören oder Lesen"><button type="button" class="chip" data-med="hoer" aria-pressed="${!L}">🎧 Hören</button><button type="button" class="chip" data-med="lese" aria-pressed="${L}">📖 Lesen</button></div>
+  ${reihenMerkerHTML(d)}
   <label class="f" for="f_t">Titel</label><input type="text" id="f_t" value="${esc(d.title)}" autocomplete="off">
   <div class="g2"><div><label class="f" for="f_a">Autor·in</label><input type="text" id="f_a" value="${esc(d.author)}" autocomplete="off"></div><!--mv--><div><label class="f" for="f_n">${L ? 'Übersetzer·in' : 'Sprecher·in'}</label><input type="text" id="f_n" value="${esc(L ? d.uebers || '' : d.narrator)}" autocomplete="off"></div><!--/mv--></div>
   <!--mv--><label class="f" for="f_s">Reihe</label><input type="text" id="f_s" value="${esc(d.series)}" placeholder="z. B. Sturmlicht-Chroniken 3" autocomplete="off">
@@ -176,6 +197,7 @@ export function sheetZeichnen(b: Book | null) {
   <span class="lbl">Quelle</span><div class="seg" id="f_src">${srcListe(d)
     .map(([k, l]) => `<button type="button" class="chip" data-src="${k}" aria-pressed="${k === d.src}">${l}</button>`)
     .join('')}</div>
+  ${L ? `<div id="f_rw"${d.src === 'bib' || d.src === 'leih' ? '' : ' class="hide"'}><label class="f" for="f_rk">Rückgabe am</label><input type="date" id="f_rk" value="${esc(d.rueck || '')}"><button type="button" class="lnk" id="f_ics">📅 In den Kalender (mit Erinnerung)</button><p class="meta">„Umplanen“ legt das Buch vor die Rückgabe; 3 Tage vorher erscheint ein Hinweis im Plan.</p></div>` : ''}
   <div id="f_spw"${d.src === 'spo' ? '' : ' class="hide"'}><span class="lbl">Bei Spotify als</span><div class="seg" id="f_spt">${SPT.map(([k, l]) => `<button type="button" class="chip" data-spt="${k}" aria-pressed="${k === sptOf(d)}">${l}</button>`).join('')}</div><p class="meta">Nur Hörbuch+ zählt ins monatliche Spotify-Kontingent.</p></div>
   <label class="chk${d.src === 'spo' || L ? ' hide' : ''}" id="f_ow"><input type="checkbox" id="f_o"${d.owned ? ' checked' : ''}> Gekauft bzw. in der Bibliothek</label>
   <label class="chk${d.owned ? ' hide' : ''}" id="f_gw"><input type="checkbox" id="f_gift"${d.gift ? ' checked' : ''}> 🎁 Auf meiner Wunschliste</label>
@@ -227,6 +249,7 @@ export function formNachEntwurf() {
   if (L) {
     d.fmt = $('#f_eb').checked ? 'ebook' : '';
     d.pct = d.fmt === 'ebook' && $('#f_pc').checked;
+    d.rueck = (d.src === 'bib' || d.src === 'leih') && $('#f_rk') ? $('#f_rk').value : '';
   }
 }
 /* Hören ↔ Lesen: Länge und Stand passen nicht zueinander (Minuten/Seiten) und werden geleert */
@@ -1024,6 +1047,23 @@ export async function bkDownload() {
 }
 export function init() {
   $('#shc').addEventListener('click', (e: any) => {
+    if (e.target.id === 'f_ics') {
+      const dt = $('#f_rk') && $('#f_rk').value,
+        t = $('#f_t').value.trim() || 'Buch';
+      if (!dt) {
+        toast('Erst das Rückgabedatum eintragen');
+        $('#f_rk') && $('#f_rk').focus();
+        return;
+      }
+      icsSpeichern(`rueckgabe-${t}`, {
+        titel: `📚 Rückgabe: ${t}`,
+        datum: dt,
+        text: `„${t}“ zurückgeben (${draft.src === 'bib' ? 'Bücherei' : 'geliehen'}) – aus BuchZeit`,
+        vorher: 2,
+        uid: 'bz-rueck-' + draft.id
+      });
+      return;
+    }
     const md = e.target.closest('[data-med]');
     if (md) {
       mediumWechseln(md.dataset.med === 'lese' ? 'lese' : 'hoer');
@@ -1036,8 +1076,11 @@ export function init() {
         c.setAttribute('aria-pressed', String(c.dataset.src === draft.src));
       $('#f_spw').classList.toggle('hide', draft.src !== 'spo');
       $('#f_ow').classList.toggle('hide', draft.src === 'spo' || draft.medium === 'lese');
-      /* Lesen: „gekauft“ heißt vorhanden */
-      if (draft.medium === 'lese') draft.owned = draft.src === 'kauf';
+      /* Lesen: „gekauft“ heißt vorhanden; Bücherei/geliehen: Rückgabedatum */
+      if (draft.medium === 'lese') {
+        draft.owned = draft.src === 'kauf';
+        if ($('#f_rw')) $('#f_rw').classList.toggle('hide', !(draft.src === 'bib' || draft.src === 'leih'));
+      }
       return;
     }
     if (e.target.id === 'f_covdel') {

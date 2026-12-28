@@ -35,6 +35,7 @@ import {
   srcName,
   store,
   sum,
+  today,
   undoStack,
   view,
   ymi
@@ -64,6 +65,72 @@ export function colInfo(c: any, step: number) {
   return `<b>${name}:</b> ${hm(c.h)} von ${hm(c.p)} Std. gehört${pc}${h > p + 0.05 ? ' – mehr als geplant' : ''} <button class="lnk" data-ym="${c.k}">Im Plan zeigen ›</button>`;
 }
 
+/** Leihfristen: Hinweis ab 3 Tagen vor der Rückgabe (und überfällig) */
+export function rueckHinweise(): string[] {
+  const td = today(),
+    T = (x: string) =>
+      Math.round(
+        (Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) -
+          Date.UTC(+td.slice(0, 4), +td.slice(5, 7) - 1, +td.slice(8, 10))) /
+          864e5
+      );
+  return S.books
+    .filter(
+      b =>
+        b.medium === 'lese' &&
+        b.rueck &&
+        b.status !== 'dnf' &&
+        !(b.status === 'done' && b.done && b.done < td && T(b.rueck) < -14)
+    )
+    .map(b => ({b, n: T(b.rueck)}))
+    .filter(x => x.n <= 3 && x.n >= -14)
+    .sort((a, b) => a.n - b.n)
+    .map(({b, n}) =>
+      n < 0
+        ? `Rückgabe überfällig: „${b.title}“`
+        : n === 0
+          ? `Heute zurückgeben: „${b.title}“`
+          : `Rückgabe in ${n} ${n === 1 ? 'Tag' : 'Tagen'}: „${b.title}“`
+    );
+}
+/** Menge einer Bücherliste: Stunden (Hören) und Seiten (Lesen) getrennt, z. B. „12 Std. + 340 S.“ */
+export function mixText(L: Buchartig[], f: (b: Buchartig) => number) {
+  const h = sum(
+      L.filter(b => b.medium !== 'lese'),
+      f
+    ),
+    p = sum(
+      L.filter(b => b.medium === 'lese'),
+      f
+    );
+  return p
+    ? h || !L.some(b => b.medium !== 'lese')
+      ? (h ? hrs(h) + ' + ' : '') + Math.round(p).toLocaleString('de-DE') + ' S.'
+      : Math.round(p) + ' S.'
+    : hrs(h);
+}
+/** „Habe ich das schon?“: kurze Übersicht über alle Treffer (auch fertige, abgebrochene, Merkliste) */
+export function schonHTML(q: string) {
+  if (!q || q.length < 3) return '';
+  const T = S.books.filter(b => !b.reOf && qHit(b, q));
+  if (!T.length) return '';
+  const zeile = (b: Buchartig) => {
+    const w = b.medium === 'lese' ? 'gelesen' : 'gehört',
+      re = S.books.filter(x => x.reOf === b.id && x.status === 'done').length,
+      st =
+        b.status === 'done'
+          ? `schon ${w}${b.done ? ' am ' + fdate(b.done) : ''}${re ? ` (und ${re}× erneut)` : ''}`
+          : b.status === 'dnf'
+            ? 'abgebrochen'
+            : isWish(b)
+              ? 'auf der Merkliste'
+              : b.status === 'run'
+                ? `läuft gerade (${MN[b.month - 1]} ${b.year})`
+                : `steht im Plan: ${MN[b.month - 1]} ${b.year}`;
+    return `<li><b>${b.medium === 'lese' ? '📖' : '🎧'} ${esc(b.title)}</b>${b.author ? ` <small>${esc(b.author)}</small>` : ''} – ${st}</li>`;
+  };
+  return `<div class="box schon"><b>Habe ich das schon?</b><ul class="dl">${T.slice(0, 6).map(zeile).join('')}</ul>${T.length > 6 ? `<p class="meta">und ${T.length - 6} weitere</p>` : ''}</div>`;
+}
 export function renderHero() {
   const t = new Date(),
     cur = curK(),
@@ -175,6 +242,7 @@ export function renderHero() {
       );
     } catch (e) {}
   }
+  if (v === cur) for (const h of rueckHinweise()) pace.push(`<span class="pill warn">${esc(h)}</span>`);
   $('#pace2').innerHTML = det.join('');
   $('#hdet').classList.toggle('hide', !det.length);
   $('#pace').innerHTML = pace.join('');
@@ -280,6 +348,7 @@ export function renderList() {
       nw = q ? wishList().filter(b => qHit(b, q)).length : 0;
     if (nw)
       h += `<button class="add qwish" id="qwish">${nw} ${nw === 1 ? 'Treffer' : 'Treffer'} auf der Merkliste ›</button>`;
+    h += schonHTML(q);
   }
   const from = filt || V.showPast || first >= cur ? first : cur;
   if (!filt && first < cur)
@@ -297,7 +366,7 @@ export function renderList() {
     const P = sum(qb, planOf),
       H = sum(qb, heardOf),
       coll = !filt && S.col[key];
-    h += `<div class="q"><button class="qh" data-q="${key}" aria-expanded="${!coll}"><h2>Q${qn} ${y}</h2><small>${hrs(H)} / ${hrs(P)}</small><span aria-hidden="true">${coll ? '▸' : '▾'}</span></button><div class="qbar"><i style="width:${P ? (H / P) * 100 : 0}%"></i></div>`;
+    h += `<div class="q"><button class="qh" data-q="${key}" aria-expanded="${!coll}"><h2>Q${qn} ${y}</h2><small>${mixText(qb, heardOf)} / ${mixText(qb, planOf)}</small><span aria-hidden="true">${coll ? '▸' : '▾'}</span></button><div class="qbar"><i style="width:${P ? (H / P) * 100 : 0}%"></i></div>`;
     if (!coll)
       for (let k = qs; k < qs + 3 && k <= hi; k++) {
         if (k < from) continue;
@@ -307,7 +376,24 @@ export function renderList() {
           shown = mb.filter(match);
         if (filt && !shown.length) continue;
         const R = sum(mb, rem);
-        h += `<div class="m${k === cur ? ' now' : ''}" id="m-${my}-${mm}"><div class="mh"><b>${MN[mm - 1]}${k === cur ? '<span class="tag">aktuell</span>' : ''}</b><span>${mb.length ? hrs(sum(mb, planOf)) + ' geplant · ' + (R ? hrs(R) + ' offen' + (S.speed !== 1 ? ` (${hrs(R / S.speed)} real)` : '') : 'fertig') : 'noch leer'}</span></div>${monthBadges(k)}${shown.map(rowHTML).join('')}${filt ? '' : `<button class="add" data-ym="${my}-${mm}">+ Buch im ${MN[mm - 1]}</button>`}</div>`;
+        h += `<div class="m${k === cur ? ' now' : ''}" id="m-${my}-${mm}"><div class="mh"><b>${MN[mm - 1]}${k === cur ? '<span class="tag">aktuell</span>' : ''}</b><span>${
+          mb.length
+            ? mixText(mb, planOf) +
+              ' geplant · ' +
+              (R
+                ? mixText(mb, rem) +
+                  ' offen' +
+                  (S.speed !== 1 && mb.some(b => b.medium !== 'lese' && rem(b))
+                    ? ` (${hrs(
+                        sum(
+                          mb.filter(b => b.medium !== 'lese'),
+                          rem
+                        ) / S.speed
+                      )} real)`
+                    : '')
+                : 'fertig')
+            : 'noch leer'
+        }</span></div>${monthBadges(k)}${shown.map(rowHTML).join('')}${filt ? '' : `<button class="add" data-ym="${my}-${mm}">+ Buch im ${MN[mm - 1]}</button>`}</div>`;
       }
     h += '</div>';
   }

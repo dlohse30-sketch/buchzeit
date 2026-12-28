@@ -145,6 +145,8 @@ export function openOnboard(st?: any) {
     cp: 1,
     cn: 0,
     spq: S.spoQ || 12,
+    med: S.defMed || 'hoer',
+    seiten: S.leseTempo.perDay || 30,
     add: false
   };
   obShow();
@@ -153,11 +155,20 @@ function obApply() {
   const o = V.ob;
   if (!o) return;
   if (!S.onbAt) S.onbAt = today();
-  S.defSrc = o.src === 'both' ? 'aud' : o.src;
-  S.pm = 'own';
-  S.perDay = o.day;
-  if (o.src === 'aud' || o.src === 'both') S.cred = {n: o.cn, per: o.cp, k: curK()};
-  if (o.src === 'spo' || o.src === 'both') S.spoQ = o.spq;
+  const H = o.med !== 'lese';
+  /* Etappe 14c: hören, lesen oder beides – bestimmt das Medium neuer Bücher und die Monatsaufgaben */
+  S.defMed = o.med || 'hoer';
+  if (o.med === 'lese' || o.med === 'beide') {
+    S.qMed = o.med;
+    S.leseTempo.perDay = o.seiten;
+  }
+  if (H) {
+    S.defSrc = o.src === 'both' ? 'aud' : o.src;
+    S.pm = 'own';
+    S.perDay = o.day;
+    if (o.src === 'aud' || o.src === 'both') S.cred = {n: o.cn, per: o.cp, k: curK()};
+    if (o.src === 'spo' || o.src === 'both') S.spoQ = o.spq;
+  }
   if (!S.ui) {
     S.ui = 'simple';
     S.uiT = 1;
@@ -223,17 +234,42 @@ function obShow() {
     h = `<h3>Willkommen bei BuchZeit</h3>${dots}<p class="tagl">Planen – Dranbleiben – Abhaken</p>
   <details class="bcd tvd"><summary><span class="bcn">▶ Kurzes Video: Was kann BuchZeit?</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video></details>
   <p class="meta">Dein eigener, privater Plan: Niemand sonst sieht deine Bücher (<a href="datenschutz.html">Datenschutz</a>). Ein paar kurze Fragen, dann geht es los.</p>
-  <span class="lbl">Wo hörst du meistens?</span>
-  <div class="seg" id="obsrc">${OBSRC.map(([k, l]) => `<button type="button" class="chip" data-obs="${k}" aria-pressed="${k === o.src}">${l}</button>`).join('')}</div>
-  ${A ? `<div class="g2"><div><label class="f" for="obcp">Audible-Guthaben pro Monat</label><input type="number" id="obcp" min="0" max="12" inputmode="numeric" value="${o.cp}"></div><div><label class="f" for="obcn">Guthaben gerade übrig</label><input type="number" id="obcn" min="0" max="99" inputmode="numeric" value="${o.cn}"></div></div>` : ''}
-  ${P ? `<label class="f" for="obspq">Spotify: Hörbuch-Stunden pro Monat</label><input type="number" id="obspq" min="0" max="200" inputmode="numeric" value="${o.spq}">` : ''}
+  <span class="lbl">Hörst du, liest du oder beides?</span>
+  <div class="seg" id="obmed">${[
+    ['hoer', '🎧 Hören'],
+    ['lese', '📖 Lesen'],
+    ['beide', 'Beides']
+  ]
+    .map(
+      ([k, l]) =>
+        `<button type="button" class="chip" data-obm="${k}" aria-pressed="${k === (o.med || 'hoer')}">${l}</button>`
+    )
+    .join('')}</div>
+  ${
+    o.med === 'lese'
+      ? ''
+      : `<span class="lbl">Wo hörst du meistens?</span>
+  <div class="seg" id="obsrc">${OBSRC.map(([k, l]) => `<button type="button" class="chip" data-obs="${k}" aria-pressed="${k === o.src}">${l}</button>`).join('')}</div>`
+  }
+  ${o.med !== 'lese' && A ? `<div class="g2"><div><label class="f" for="obcp">Audible-Guthaben pro Monat</label><input type="number" id="obcp" min="0" max="12" inputmode="numeric" value="${o.cp}"></div><div><label class="f" for="obcn">Guthaben gerade übrig</label><input type="number" id="obcn" min="0" max="99" inputmode="numeric" value="${o.cn}"></div></div>` : ''}
+  ${o.med !== 'lese' && P ? `<label class="f" for="obspq">Spotify: Hörbuch-Stunden pro Monat</label><input type="number" id="obspq" min="0" max="200" inputmode="numeric" value="${o.spq}">` : ''}
   ${nav('Weiter')}
   <div class="acts"><button type="button" class="btn" data-demo>Mit Beispieldaten ausprobieren</button></div>
   <p class="meta"><a href="#" id="obdrv">Schon auf einem anderen Gerät? Mit Google Drive verbinden</a> · <a href="#" data-guide>Anleitung</a></p>`;
   } else if (o.st === 'day') {
-    h = `<h3>Wie viel hörst du?</h3>${dots}
-  <label class="f" for="obt">Ungefähr pro Tag: <b id="obv">${hm(o.day)} Std.</b></label>
-  <input type="range" id="obt" min="15" max="300" step="15" value="${o.day}" class="rng" aria-label="Hörzeit pro Tag">
+    h = `<h3>${o.med === 'lese' ? 'Wie viel liest du?' : o.med === 'beide' ? 'Wie viel hörst und liest du?' : 'Wie viel hörst du?'}</h3>${dots}
+  ${
+    o.med === 'lese'
+      ? ''
+      : `<label class="f" for="obt">Hören ungefähr pro Tag: <b id="obv">${hm(o.day)} Std.</b></label>
+  <input type="range" id="obt" min="15" max="300" step="15" value="${o.day}" class="rng" aria-label="Hörzeit pro Tag">`
+  }
+  ${
+    o.med === 'hoer' || !o.med
+      ? ''
+      : `<label class="f" for="obsp">Lesen ungefähr pro Tag: <b id="obspv">${o.seiten} Seiten</b></label>
+  <input type="range" id="obsp" min="5" max="150" step="5" value="${o.seiten}" class="rng" aria-label="Seiten pro Tag">`
+  }
   <p class="meta">Damit verteilt die App deine Bücher auf die Monate. Nach ein paar Wochen kann sie dein echtes Tempo messen – das stellst du unter „Umplanen“ um.</p>
   ${nav('Weiter')}`;
   } else if (o.st === 'books') {
@@ -311,6 +347,12 @@ export function init() {
       obShow();
       return;
     }
+    const cm = t.closest('[data-obm]');
+    if (cm) {
+      V.ob.med = cm.dataset.obm;
+      obShow();
+      return;
+    }
     const id = t.id;
     if (id === 'obnext') obGo(1);
     else if (id === 'obback') obGo(-1);
@@ -342,6 +384,10 @@ export function init() {
     if (id === 'obt') {
       V.ob.day = v;
       $('#obv').textContent = hm(v) + ' Std.';
+    }
+    if (id === 'obsp') {
+      V.ob.seiten = v;
+      $('#obspv').textContent = v + ' Seiten';
     }
     if (id === 'obcp') V.ob.cp = Math.max(0, Math.min(12, Math.round(v) || 0));
     if (id === 'obcn') V.ob.cn = Math.max(0, Math.min(99, Math.round(v) || 0));

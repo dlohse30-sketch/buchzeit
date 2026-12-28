@@ -117,13 +117,14 @@ export const QUELLEN_HOEREN = ['aud', 'spo', 'oth'];
 export const QUELLEN_LESEN = ['kin', 'bib', 'kauf', 'leih', 'oth'];
 export class Book {
   /** Stand */ status: 'open' | 'run' | 'pause' | 'done' | 'dnf';
-  /** Quelle */ src: '' | 'aud' | 'spo' | 'oth';
+  /** Quelle */ src: '' | 'aud' | 'spo' | 'oth' | 'kin' | 'bib' | 'kauf' | 'leih';
   /** Spotify-Art */ spoT: '' | 'album';
   /** Sprache */ lang: '' | 'en';
   /** Hören oder Lesen (alte Daten: Hören) */ medium: 'hoer' | 'lese';
   /** nur Lesen: E-Book */ fmt: '' | 'ebook' | undefined;
   /** nur Lesen: Stand in Prozent statt Seite anzeigen */ pct: boolean | undefined;
   /** nur Lesen: Übersetzer */ uebers: string | undefined;
+  /** nur Lesen, Bücherei/geliehen: Rückgabe am (JJJJ-MM-TT) */ rueck: string | undefined;
   id: string;
   title: string;
   author: string;
@@ -204,7 +205,8 @@ export class Book {
         ? {
             fmt: o.fmt === 'ebook' ? 'ebook' : '',
             pct: o.fmt === 'ebook' && !!o.pct,
-            uebers: str(o.uebers).slice(0, 120)
+            uebers: str(o.uebers).slice(0, 120),
+            rueck: (o.src === 'bib' || o.src === 'leih') && /^\d{4}-\d\d-\d\d$/.test(o.rueck || '') ? o.rueck : ''
           }
         : {}),
       year: int(o.year, 2000, 2200, t.getFullYear()),

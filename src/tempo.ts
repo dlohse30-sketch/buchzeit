@@ -150,6 +150,12 @@ export function computePlan(dIn?: number, opt?: any): any {
   const res = [],
     resM = {} as Record<string, {b: any; k: number}[]>;
   let gapMiss = 0;
+  /* Lese-Spur: geliehene Bücher mit Rückgabedatum zuerst (frühestes zuerst), sonst Reihenfolge wie bisher */
+  if (spuren.lese)
+    spuren.lese = spuren.lese
+      .map((b, i) => ({b, i}))
+      .sort((x, y) => (x.b.rueck || '9999').localeCompare(y.b.rueck || '9999') || x.i - y.i)
+      .map(x => x.b);
   for (const m of Object.keys(spuren)) {
     if (!spuren[m].length) continue;
     const sp = PLANER.spur(spuren[m], capVon(m), cur, G);

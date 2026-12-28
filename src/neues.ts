@@ -8,6 +8,21 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.22',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Bücherei und Geliehen: Rückgabedatum mit „In den Kalender“ (Erinnerung 2 Tage vorher). Leihbücher kommen beim Umplanen nach vorn, kurz vorher erscheint ein Hinweis im Plan.'
+      },
+      {
+        t: '„Habe ich das schon?“ – die Suche zeigt sofort, ob ein Titel schon gehört, gelesen, geplant oder auf einer Liste ist.'
+      },
+      {t: 'Reihen-Merker: Die Notiz von Band 1 erscheint, wenn du Band 2 öffnest.'},
+      {t: 'Die Einrichtung fragt jetzt „Hörst du, liest du oder beides?“ und stellt die App passend ein.'},
+      {t: 'Quartals- und Monatszeilen zeigen Stunden und Seiten getrennt.'}
+    ]
+  },
+  {
     v: '2026.12.28.21',
     d: '2026-12-28',
     p: [
