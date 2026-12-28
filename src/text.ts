@@ -659,7 +659,15 @@ export function parseStandText(text: string, books: any) {
       }
     let b = (t && bzMatch(t, books)) || bzScan(text, books);
     /* Neuer Audible-Player: kein Buchtitel als Text, nur Kapitel – dann über Autor oder Sprecher (das laufende Buch) */
-    if (!b && !t) b = bzByPeople(text, books, R);
+    /* Auch wenn ein „Titel“ gelesen wurde, der zu keinem Buch passt (z. B. Verlagslogo „Hörverlag“ auf dem Cover):
+       Sprecher/Autor im Bild entscheidet (Fehler aus dem Alltag, 29.12.) */
+    if (!b) {
+      const p = bzByPeople(text, books, R);
+      if (p) {
+        b = p;
+        t = '';
+      }
+    }
     /* Sammelband im Player: Der Kapiteltitel läuft als Laufschrift, oft ist nur ein Wort sichtbar („Wardrobe - Chapter 4“) */
     if (!b) {
       const col = books.filter((x: any) => /^col:/.test(x.id));

@@ -127,10 +127,21 @@ export function standHeard() {
   const v = (Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0);
   return Math.min(b.umfang, Math.max(0, m === 'rem' ? b.umfang - v : v));
 }
+/** Noch nichts eingetragen? Leere Felder zählen nicht als „0 übrig“ (sonst stünde das Buch als fertig da) */
+export function standLeer() {
+  if (V.stand.mode === 'pct') return !$('#hsp1') || $('#hsp1').value.trim() === '';
+  return !$('#hsh') || ($('#hsh').value.trim() === '' && $('#hsm').value.trim() === '');
+}
 export function standPrev() {
   const b = standBook(),
     p = $('#hsp');
   if (!b || !p) return;
+  if (b.umfang && standLeer()) {
+    p.textContent = t('hs.eingeben');
+    const d0 = $('#hsdone');
+    if (d0) d0.classList.remove('pri');
+    return;
+  }
   if (!b.umfang) {
     p.textContent = t('hs.laengeFehlt');
     return;
@@ -158,6 +169,10 @@ export function standPrev() {
 export function standSave(done: boolean) {
   const b = standBook();
   if (!b) return;
+  if (!done && standLeer()) {
+    toast(t('hs.eingeben'));
+    return;
+  }
   const h = done ? b.umfang : standHeard(),
     neu = V.stand.neu;
   if (b.cid && !neu) {
@@ -226,7 +241,7 @@ export async function standShot(file: File) {
       const sb = standBook();
       msg.textContent = t('hs.nurRest', {x: hm(R0), t: sb.title});
       V.stand.mode = 'rem';
-      standInputs(Math.min(R0, sb.min || R0));
+      standInputs(Math.min(R0, sb.umfang || R0));
       return;
     }
     msg.textContent = t('hs.keinPlayer');
@@ -296,7 +311,7 @@ export async function standShot(file: File) {
   }
   V.stand.mode = 'rem';
   const sb = standBook();
-  standInputs(R !== null ? Math.min(R, sb.min) : undefined);
+  standInputs(R !== null ? Math.min(R, sb.umfang || R) : undefined);
 }
 
 /* Gehört am: Tag wählen */

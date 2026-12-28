@@ -84,3 +84,52 @@ def test_scan_bibliothek_liegt_bei(app):
     pg = app()
     pg.ev("bz.openSuche()")
     assert 'Datenschutz' in pg.ev("document.getElementById('sh2').textContent")
+
+
+def test_cover_aus_der_suche_kommt_mit(app):
+    """Fehler aus dem Alltag (29.12., ISBN 9783426281765): Open Library kannte das Buch, hatte aber kein Cover – und
+    gefundene Cover wurden ohnehin nie ans Buch übernommen. Jetzt: Google Books als Ersatz, Cover wird gespeichert."""
+    import json as _j
+    pg = app()
+    png = open(os.path.join(os.path.dirname(__file__), '..', '..', 'icons', 'icon-192.png'), 'rb').read()
+    isbn = '9783426281765'
+    pg.route('https://openlibrary.org/api/books*', lambda r: r.fulfill(status=200, content_type='application/json',
+             headers={'Access-Control-Allow-Origin': '*'},
+             body=_j.dumps({f'ISBN:{isbn}': {'title': 'Testbuch', 'authors': [{'name': 'Erika Muster'}], 'number_of_pages': 400}})))
+    pg.route('https://www.googleapis.com/books/v1/**', lambda r: r.fulfill(status=200, content_type='application/json',
+             headers={'Access-Control-Allow-Origin': '*'},
+             body=_j.dumps({'items': [{'volumeInfo': {'title': 'Testbuch', 'imageLinks': {'thumbnail': 'http://books.google.com/books/content?id=x&printsec=frontcover&img=1&zoom=1&edge=curl'}}}]})))
+    pg.route('https://books.google.com/books/content*', lambda r: r.fulfill(status=200, content_type='image/png', body=png,
+             headers={'Access-Control-Allow-Origin': '*'}))
+    pg.ev("bz.openSuche()"); pg.fill('#sq', isbn); pg.click('#sqb')
+    pg.wait_for_function("document.querySelector('#sres img.scov')")
+    assert 'edge=curl' not in pg.ev("document.querySelector('#sres img.scov').src")
+    pg.click('[data-sadd=monat]')
+    pg.wait_for_function("(() => { const b = bz.S.books.find(b => b.title === 'Testbuch'); return b && bz.covOf(b.id) })()", timeout=8000)
+    assert pg.ev("bz.covOf(bz.S.books.find(b => b.title === 'Testbuch').id)").startswith('data:image/jpeg')
+    assert not pg.errors
+
+
+def test_cover_als_adresse_wenn_kopieren_verboten(app):
+    """Darf das Bild nicht kopiert werden (kein CORS), merkt sich die App die https-Adresse – aber nur von Buch-Diensten,
+    maskiert, und nie für Teil-Bilder (Zeichenfläche). Fremde Adressen aus einer Sicherung werden verworfen."""
+    import json as _j
+    pg = app()
+    isbn = '9783426281765'
+    pg.route('https://openlibrary.org/api/books*', lambda r: r.fulfill(status=200, content_type='application/json',
+             headers={'Access-Control-Allow-Origin': '*'},
+             body=_j.dumps({f'ISBN:{isbn}': {'title': 'Der Nachtzug', 'authors': [{'name': 'Sebastian Fitzek'}],
+                                             'cover': {'medium': 'https://covers.openlibrary.org/b/id/15777686-M.jpg'}}})))
+    pg.route('https://covers.openlibrary.org/**', lambda r: r.fulfill(status=200, content_type='image/jpeg', body=b'x' * 2000))  # ohne CORS
+    pg.ev("bz.openSuche()"); pg.fill('#sq', isbn); pg.click('#sqb'); pg.wait_for_function("document.querySelector('[data-sadd=monat]')")
+    pg.click('[data-sadd=monat]')
+    pg.wait_for_function("(() => { const b = bz.S.books.find(b => b.title === 'Der Nachtzug'); return b && bz.covOf(b.id) })()", timeout=8000)
+    assert pg.ev("bz.covOf(bz.S.books.find(b => b.title === 'Der Nachtzug').id)") == 'https://covers.openlibrary.org/b/id/15777686-M.jpg'
+    assert pg.ev("bz.covUrlOk('https://covers.openlibrary.org/b/id/1-M.jpg')") and pg.ev("bz.covUrlOk('https://ia800505.us.archive.org/x.jpg')")
+    assert not pg.ev("bz.covUrlOk('https://boese.example/x.jpg')") and not pg.ev("bz.covUrlOk('javascript:alert(1)')")
+    assert not pg.ev("bz.covUrlOk('https://covers.openlibrary.org/x\" onerror=\"alert(1)')")
+    assert pg.ev("bz.covDaten(bz.S.books.find(b => b.title === 'Der Nachtzug').id)") == ''
+    # aus einer Sicherung: fremde Adresse wird nicht übernommen, erlaubte schon
+    pg.ev("bz.covMerge({a: {d: 'https://boese.example/x.jpg', t: Date.now()}, b: {d: 'https://books.google.com/books/content?id=1', t: Date.now()}})")
+    assert pg.ev("bz.covOf('a')") in (None, '') and pg.ev("bz.covOf('b')").startswith('https://books.google.com/')
+    assert not pg.errors

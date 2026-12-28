@@ -1712,4 +1712,5 @@ export const en: Sprachdatei = {
   "ag2.titel": "Spending: {x}",
   "ag2.schnitt": "on average {x} per finished book",
   "au.weitere": "… and {n} more",
+  "hs.eingeben": "Please enter your progress – or “Finished – tick off”.",
 };

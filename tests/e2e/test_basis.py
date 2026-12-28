@@ -57,6 +57,23 @@ def test_hoerstand_neuer_player_ohne_titel(app):
     pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Restzeit gelesen/.test(document.querySelector('#hsmsg').textContent)")
     assert '14:08' in pg.ev("document.querySelector('#hsmsg').textContent")
+    assert pg.ev("[document.querySelector('#hsh').value, document.querySelector('#hsm').value]") == ['14', '8']
+
+
+def test_hoerstand_restzeit_unter_einer_stunde_landet_in_den_feldern(app):
+    """Fehler aus dem Alltag (29.12.): „49min 19s verbleibend“ wurde erkannt, die Felder blieben aber leer – und die
+    Vorschau zeigte „100 % gehört“. Jetzt stehen 0 Std. 49 Min. in den Feldern; leere Felder gelten nie als „fertig“."""
+    pg = app()
+    add_books(pg, [{'id': 'rr', 'title': 'Red Rising (Band 1)', 'author': 'Pierce Brown', 'umfang': 1005, 'stand': 100, 'status': 'run', 'year': 2026, 'month': 12, 'narrator': 'Marco Sven Reinbold'}])
+    pg.ev('t=>{window.__ocrStub=[t]}', 'Red Rising\nRed Rising 1\nHörbuch · 16h 45m\nVON GESPROCHEN VON\nPierce Brown Marco Sven Reinbold\nRed Rising | Kapitel 49\n49min 30s verbleibend')
+    pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
+    pg.wait_for_function("document.querySelector('#hsmsg')&&/0:49/.test(document.querySelector('#hsmsg').textContent)")
+    assert pg.ev("[document.querySelector('#hsh').value, document.querySelector('#hsm').value]") == ['0', '49']
+    assert '95 %' in pg.ev("document.querySelector('#hsp').textContent")
+    pg.fill('#hsh', ''); pg.fill('#hsm', ''); pg.dispatch_event('#hsm', 'input')
+    assert 'Stand eintragen' in pg.ev("document.querySelector('#hsp').textContent")
+    pg.click('#hssave'); pg.wait_for_timeout(200)
+    assert pg.ev("bz.S.books[0].status") == 'run' and pg.ev("bz.S.books[0].stand") == 100
 
 
 def test_probemodus_laesst_eigenen_plan_unberuehrt(app):

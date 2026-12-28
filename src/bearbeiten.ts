@@ -9,7 +9,7 @@ import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
 import {Book, WM, WY, Wunschliste, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
-import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
+import {covCut, covFromFile, covOf, covSet, covSliders, covSrc} from './cover.js';
 import {fdate, genreName} from './grundlagen.js';
 import {giftDetails, giftList, glGet, glLists, glNone, giftedSheet, tellShare} from './wunsch.js';
 import {speedLog} from './verlauf.js';
@@ -170,7 +170,7 @@ export function sheetZeichnen(b: Book | null) {
     qn = Math.ceil(d.month / 3);
   $('#shc').innerHTML =
     `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="${t('allg.schliessen')}">✕</button></div><h3>${t(b ? 'f.bearbeiten' : ins ? (ins.after ? 'f.neuDanach' : 'f.neuDavor') : 'f.neu')}</h3>
-  <div class="fcov">${d.id && covOf(d.id) ? `<img src="${covOf(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">${t('f.covShot')}<input type="file" id="f_covf" accept="image/*" aria-label="${t('f.covWahl')}"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">' + t('f.covDel') + '</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">${t('f.covAdj')}</button></span></div><span class="covs hide" data-covsl="f"></span>
+  <div class="fcov">${d.id && covSrc(d.id) ? `<img src="${covSrc(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">${t('f.covShot')}<input type="file" id="f_covf" accept="image/*" aria-label="${t('f.covWahl')}"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">' + t('f.covDel') + '</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">${t('f.covAdj')}</button></span></div><span class="covs hide" data-covsl="f"></span>
   <div class="seg" id="f_med" role="group" aria-label="${t('f.medium')}"><button type="button" class="chip" data-med="hoer" aria-pressed="${!L}">${t('h.hoeren')}</button><button type="button" class="chip" data-med="lese" aria-pressed="${L}">${t('h.lesen')}</button></div>
   ${reihenMerkerHTML(d)}
   <label class="f" for="f_t">${t('f.titel')}</label><input type="text" id="f_t" value="${esc(d.title)}" autocomplete="off">
@@ -568,7 +568,7 @@ export function outUI() {
 }
 const covTag = (b: Book, o: Record<string, any>) => {
   if (!o.cov) return '';
-  const d = covOf(b.id);
+  const d = covSrc(b.id);
   return d ? `<img class="cv" src="${d}" alt="">` : '<span class="cv"></span>';
 };
 const liRow = (b: Book, o: Record<string, any>, pre = '') => {

@@ -8,6 +8,11 @@ import {V} from './zustand.js';
 export const CSIZE = 160,
   CQ = 0.78;
 /* ---------- Speicher ---------- */
+/** Cover als Webadresse (Ersatz, wenn ein Server das Kopieren nicht erlaubt): nur https und nur bekannte Buch-Dienste */
+export const covUrlOk = (d: string) =>
+  /^https:\/\/(covers\.openlibrary\.org|[a-z0-9.-]+\.archive\.org|books\.google\.com|books\.googleusercontent\.com)\/[^\s"'<>]*$/i.test(
+    d
+  );
 export const COV = new Map(); /* id → {d: Daten-URL ('' = gelöscht), t: Zeit} */
 let dbP: Promise<IDBDatabase> = null;
 export function covDb() {
@@ -90,7 +95,7 @@ export async function covMerge(o: Record<string, any>) {
       !v ||
       typeof v.d !== 'string' ||
       v.d.length > 200000 ||
-      (v.d && !/^data:image\/(jpeg|png|webp);base64,/.test(v.d))
+      (v.d && !/^data:image\/(jpeg|png|webp);base64,/.test(v.d) && !covUrlOk(v.d))
     )
       continue;
     const l = COV.get(id);
@@ -212,6 +217,33 @@ export function covCut(img: any, r: any) {
 }
 /* Vorgabe, wenn nichts erkannt wird: Mitte oben, halbe Breite */
 export const covDefault = (img: any) => ({x: img.width * 0.26, y: img.height * 0.13, s: img.width * 0.48});
+/** Cover aus dem Netz (Buchsuche) als eigenes quadratisches Bild: ganz sichtbar, Rand in der Durchschnittsfarbe.
+ * Klappt das Laden nicht (kein CORS), null. @param url Bildadresse */
+export async function covAusUrl(url: string): Promise<string | null> {
+  try {
+    const r = await fetch(url, {mode: 'cors'});
+    if (!r.ok) return null;
+    const bl = await r.blob();
+    if (!/^image\//.test(bl.type) || bl.size < 800) return null; /* 1×1-Platzhalter u. ä. */
+    const img = await createImageBitmap(bl);
+    if (img.width < 20 || img.height < 20) return null;
+    const c = document.createElement('canvas');
+    c.width = c.height = CSIZE;
+    const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(img, 0, 0, 1, 1);
+    const p = x.getImageData(0, 0, 1, 1).data;
+    x.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`;
+    x.fillRect(0, 0, CSIZE, CSIZE);
+    const f = Math.min(CSIZE / img.width, CSIZE / img.height),
+      w = img.width * f,
+      h = img.height * f;
+    x.drawImage(img, (CSIZE - w) / 2, (CSIZE - h) / 2, w, h);
+    return c.toDataURL('image/jpeg', CQ);
+  } catch (e) {
+    return null;
+  }
+}
 export async function covFromFile(file: ImageBitmapSource | MediaSource) {
   const img = await fileBitmap(file),
     r = covDetect(img);
@@ -238,9 +270,21 @@ export function covSlide(c: any, k: string | number, val: string | number) {
   c.r.y = Math.max(0, Math.min(c.r.y, c.img.height - c.r.s));
   return covCut(c.img, c.r);
 }
+/** Cover für HTML (src-Attribut, maskiert): Bilddaten oder erlaubte Webadresse, sonst '' */
+export const covSrc = (id: string) => {
+  const d = covOf(id);
+  if (!d || (!/^data:image\//.test(d) && !covUrlOk(d))) return '';
+  return d.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+};
+/** Cover für Zeichenflächen (Teil-Bilder): nur eigene Bilddaten – Webadressen würden die Zeichenfläche sperren */
+export const covDaten = (id: string) => {
+  const d = covOf(id);
+  return d && /^data:image\//.test(d) ? d : '';
+};
 export const covImg = (id: string, cls = '') => {
   const d = covOf(id);
-  return d ? `<img src="${d}" alt="" class="cv ${cls}" loading="lazy">` : '';
+  if (!d || (!/^data:image\//.test(d) && !covUrlOk(d))) return '';
+  return `<img src="${d.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" alt="" class="cv ${cls}" loading="lazy" referrerpolicy="no-referrer">`;
 };
 export async function init() {
   /* Regler im Import-Fenster */

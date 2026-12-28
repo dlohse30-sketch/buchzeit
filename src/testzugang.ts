@@ -17,7 +17,7 @@ import {rueckHinweise, schonHTML} from './ansichten.js';
 import {fertigAm, lesePace} from './tempo.js';
 import {NEWS, newsUser, vKey, vName} from './neues.js';
 import {giftOrdered} from './wunsch.js';
-import {COV, covCut, covDetect, covFromFile, covOf, covSet} from './cover.js';
+import {COV, covCut, covDaten, covDetect, covFromFile, covMerge, covOf, covSet, covUrlOk} from './cover.js';
 import {
   giftList,
   giftShare,
@@ -219,6 +219,9 @@ export function init() {
     COV,
     covSet,
     covOf,
+    covDaten,
+    covMerge,
+    covUrlOk,
     covDetect,
     covFromFile,
     covCut,

@@ -1712,6 +1712,7 @@ export const de = {
   "ag2.titel": "Ausgaben: {x}",
   "ag2.schnitt": "im Schnitt {x} pro fertigem Buch",
   "au.weitere": "… und {n} weitere",
+  "hs.eingeben": "Bitte den Stand eintragen – oder „Fertig – abhaken“.",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

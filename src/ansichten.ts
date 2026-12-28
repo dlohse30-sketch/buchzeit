@@ -4,7 +4,7 @@ import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – ansichten */
 import {Book} from './modell.js';
-import {covOf} from './cover.js';
+import {covSrc} from './cover.js';
 import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
 import {MerklisteAnsicht} from './merkliste.js';
 import {expFrac, isWish, qHit, simple, wishList} from './grundlagen.js';
@@ -334,7 +334,7 @@ export function rowHTML(b: Buchartig) {
     (st === 'pause' ? `<span class="tag">${t('row.pausiert')}</span>` : '') +
     (st === 'dnf' ? `<span class="tag">${t('row.abgebrochen')}</span>` : '') +
     (b.rating ? '<span class="tag">' + '★'.repeat(b.rating) + '</span>' : '');
-  return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="${t('row.verschieben')}">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? t('row.wiederOffen') : L ? t('row.abhakenL') : t('row.abhakenH')}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covOf(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covOf(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : `<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">${L ? '📖' : '🎧'}</span></span>`) : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? `<button class="stb" data-stand>${t('h.standb')}</button>` : ''}</div>`;
+  return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="${t('row.verschieben')}">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? t('row.wiederOffen') : L ? t('row.abhakenL') : t('row.abhakenH')}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covSrc(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covSrc(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : `<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">${L ? '📖' : '🎧'}</span></span>`) : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? `<button class="stb" data-stand>${t('h.standb')}</button>` : ''}</div>`;
 }
 /** Monat mit beiden Medien: kompakte Zwischenüberschriften „🎧 Hörbücher · 3 · noch 23 Std.“ / „📖 Lesen · 1 · noch 352 S.“ (Etappe 19) */
 export function gruppenHTML(shown: Buchartig[]) {

@@ -9,6 +9,23 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.32',
+    d: '2026-12-29',
+    p: [
+      {
+        t: 'Stand per Screenshot: Die erkannte Restzeit landet jetzt zuverlässig in den Feldern – auch unter einer Stunde und wenn im Player nur der Sprecher zu lesen ist. Leere Felder zählen nie mehr als „fertig“.',
+        en: 'Progress from a screenshot: the recognised time left now reliably lands in the fields – also under an hour and when the player only shows the narrator. Empty fields never count as “finished” any more.',
+        ru: 'Прогресс по скриншоту: распознанный остаток теперь надёжно попадает в поля – и меньше часа, и когда в плеере виден только чтец. Пустые поля больше никогда не считаются «завершено».',
+        go: {tab: 'plan', el: '#standb'}
+      },
+      {
+        t: 'Buchsuche: Das gefundene Cover kommt jetzt mit ins Buch.',
+        en: 'Book search: the cover that was found now comes along with the book.',
+        ru: 'Поиск книг: найденная обложка теперь сохраняется в книге.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.31',
     d: '2026-12-28',
     p: [

@@ -8,9 +8,10 @@ import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {wishEnd} from './merkliste.js';
 import {glLists} from './wunsch.js';
-import {schonHTML} from './ansichten.js';
+import {render, schonHTML} from './ansichten.js';
 import {PF} from './plattform.js';
 import {openSheet} from './bearbeiten.js';
+import {covAusUrl, covSet, covUrlOk} from './cover.js';
 
 export type Treffer = {title: string; author: string; umfang: number; isbn: string; cover: string; jahr: string};
 export type Code = {art: 'isbn' | 'upc'; code: string};
@@ -71,7 +72,9 @@ const ausGb = (v: GbBuch): Treffer => ({
   author: (v.authors || [])[0] || '',
   umfang: +v.pageCount || 0,
   isbn: ((v.industryIdentifiers || []).find(i => i.type === 'ISBN_13') || {}).identifier || '',
-  cover: String((v.imageLinks || {}).thumbnail || '').replace(/^http:/, 'https:'),
+  cover: String((v.imageLinks || {}).thumbnail || '')
+    .replace(/^http:/, 'https:')
+    .replace(/&edge=curl/, ''),
   jahr: String(v.publishedDate || '').slice(0, 4)
 });
 /** Buch zu einer ISBN: zuerst Open Library, dann Google Books @param isbn ISBN-13 */
@@ -81,6 +84,16 @@ export async function isbnSuche(isbn: string): Promise<Treffer | null> {
   try {
     const j = await holeJson(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
     const b: OlBuch = j[`ISBN:${isbn}`];
+    if (b && b.title && !(b.cover && b.cover.medium)) {
+      /* Open Library kennt das Buch, hat aber kein Cover: Google Books fragen (z. B. viele deutsche Ausgaben) */
+      let cv = '';
+      try {
+        const g = await holeJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`);
+        const v: GbBuch = g.items && g.items[0] && g.items[0].volumeInfo;
+        if (v) cv = ausGb(v).cover;
+      } catch (e) {}
+      b.cover = {medium: cv};
+    }
     if (b && b.title)
       return {
         title: b.title + (b.subtitle ? ': ' + b.subtitle : ''),
@@ -306,6 +319,28 @@ async function sucheStarten() {
   treffer = await titelSuche(q);
   ergebnisZeigen((upc ? upcHTML(upc) : '') + (treffer.length ? '' : `<p class="meta">${t('sc.nichts')}</p>`));
 }
+/** Cover des Treffers ans Buch: erst das gefundene Bild, sonst das Open-Library-Cover zur ISBN (Fehler aus dem Alltag:
+ * Bücher aus der Suche kamen ohne Bild an) @param id Buch @param tr Treffer */
+export async function coverUebernehmen(id: string, tr: Treffer) {
+  const L = [tr.cover, tr.isbn ? `https://covers.openlibrary.org/b/isbn/${tr.isbn}-M.jpg?default=false` : ''].filter(
+    Boolean
+  );
+  for (const u of L) {
+    const d = await covAusUrl(u);
+    if (d) {
+      await covSet(id, d);
+      render();
+      return true;
+    }
+  }
+  /* Server erlaubt das Kopieren nicht (CORS): die Adresse des gefundenen Covers merken – angezeigt wird es trotzdem */
+  if (tr.cover && covUrlOk(tr.cover)) {
+    await covSet(id, tr.cover);
+    render();
+    return true;
+  }
+  return false;
+}
 /** Treffer als Buch anlegen @param t @param ziel monat | merk | wunsch @param gl Wunschliste */
 export function trefferAnlegen(t: Treffer, ziel: string, gl?: string) {
   const o: Record<string, string | number | boolean> = {
@@ -332,6 +367,7 @@ export function trefferAnlegen(t: Treffer, ziel: string, gl?: string) {
     S.books.push(b);
     if (ziel === 'wunsch' && gl && S.gl[gl]) S.gl[gl].add(b.id);
   });
+  coverUebernehmen(b.id, t);
   return b;
 }
 export function init() {

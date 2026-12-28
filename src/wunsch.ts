@@ -5,7 +5,7 @@ import type {Buchartig} from './typen.js';
 import {drawCard} from './auswertung.js';
 import {covImg} from './cover.js';
 import {ask} from './fenster.js';
-import {covOf} from './cover.js';
+import {covDaten} from './cover.js';
 import {openSheet} from './bearbeiten.js';
 import {V} from './zustand.js';
 import {
@@ -186,7 +186,7 @@ export async function giftImages(L: any, o: Record<string, any>) {
     await document.fonts.ready;
   } catch (e) {}
   const m = document.createElement('canvas').getContext('2d'),
-    I = await Promise.all(L.map((b: Buchartig) => (covOf(b.id) ? loadImg(covOf(b.id)) : null))),
+    I = await Promise.all(L.map((b: Buchartig) => (covDaten(b.id) ? loadImg(covDaten(b.id)) : null))),
     R = L.map((b: Book, i: string | number) => giftRows(m, b, o, (I as any)[i])),
     foot = o.ed ? 190 : 120,
     pages = [];
@@ -649,7 +649,9 @@ export async function tellCard(name: string, L: any, stars = true) {
     {x, W, F} = K,
     fit = (tt: any, max: number) => K.fit(tt, max),
     cover = (img: HTMLImageElement, cx: number, cy: number, sz: number) => K.cover(img, cx, cy, sz);
-  const imgs = await Promise.all(L.slice(0, 4).map((b: Buchartig) => (covOf(b.id) ? loadImg(covOf(b.id)) : null)));
+  const imgs = await Promise.all(
+    L.slice(0, 4).map((b: Buchartig) => (covDaten(b.id) ? loadImg(covDaten(b.id)) : null))
+  );
   if (L.length === 1) {
     const b = L[0],
       sz = 560;

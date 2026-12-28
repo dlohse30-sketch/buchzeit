@@ -200,7 +200,25 @@ const cases = [
     ],
     ['RU Dauer 3 ч 9 мин', P.bzDur(P.bzUnify('Аудиокнига · 3 ч 9 мин')), 189],
     ['RU Restzeit „Осталось 4 ч 23 мин“', P.parseStandText('Осталось 4 ч 23 мин', []).remainingMin, 263],
-    ['RU Titel kyrillisch erkannt', P.bzIsTitle('Мастер и Маргарита'), true]
+    ['RU Titel kyrillisch erkannt', P.bzIsTitle('Мастер и Маргарита'), true],
+    [
+      'Audible-Player mit Verlagslogo als „Titel“: Sprecher im Bild entscheidet (Alltag 29.12.)',
+      P.parseStandText(
+        'Ende von 3 Kapiteln\nGelesen von\nMarco Sven Reinbold\n=)\nEHörveriac]\nKapitel 49\n= Clips & Notizen Titeldetails Horprotokoll\n11:53 49min 19s verbleibend -20:41\n1,00x B\nGeschwindigkeit Auto-Modus + Clip',
+        [
+          {
+            id: 'rr',
+            title: 'Red Rising (Band 1)',
+            author: 'Pierce Brown',
+            narrator: 'Marco Sven Reinbold',
+            umfang: 1005,
+            stand: 100,
+            status: 'run'
+          }
+        ]
+      ).matchId,
+      'rr'
+    ]
   );
 }
 /* Detailseite mit Player-Leiste: die Restzeit gehört zum Buch in der Leiste, nie einfach zum Buch der Detailseite */
