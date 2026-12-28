@@ -1,6 +1,6 @@
 """Gemeinsame Hilfen für die Browser-Tests (pytest + Playwright).
 Startet einen lokalen Webserver für das Projekt, ersetzt Google (Anmeldung, Drive) durch eine Attrappe
-und stellt `app()` bereit: eine frische App-Seite mit leerem Speicher. Im Browser ist alles Nötige unter `hp` erreichbar."""
+und stellt `app()` bereit: eine frische App-Seite mit leerem Speicher. Im Browser ist alles Nötige unter `bz` erreichbar."""
 import json, os, re, socket, subprocess, sys, time, urllib.parse
 from pathlib import Path
 import pytest
@@ -131,16 +131,16 @@ def app(browser, base_url, drive):
     def make(width=390, height=844, time=None):
         ctx = browser.new_context(viewport={'width': width, 'height': height}, timezone_id='Europe/Moscow', locale='de-DE')
         ctx.route(re.compile(r'https://.*'), drive.handle)
-        ctx.add_init_script('window.__hpNoBk = true')   # Hinweis „noch nicht gesichert“ nur in seinem eigenen Test
+        ctx.add_init_script('window.__bzNoBk = true')   # Hinweis „noch nicht gesichert“ nur in seinem eigenen Test
         pg = ctx.new_page()
         if time:                       # vorgestellte Uhr: Datum der App steuern (pg.clock.set_system_time …)
             pg.clock.install(time=time)
         pg.errors = []
         pg.on('pageerror', lambda e: pg.errors.append(str(e)))
         pg.goto(base_url)
-        pg.wait_for_function('window.hp && window.hp.S')
+        pg.wait_for_function('window.bz && window.bz.S')
         pg.wait_for_timeout(300)
-        pg.evaluate('hp.closeSheet2()')
+        pg.evaluate('bz.closeSheet2()')
         pg.ev = lambda js, *a: pg.evaluate(js, *a)
         opened.append(pg)
         return pg
@@ -157,5 +157,5 @@ def ocr_text(name):
 
 def add_books(pg, books):
     """Bücher anlegen: Liste von dicts (Felder wie im Datenmodell)."""
-    pg.evaluate("bs=>hp.change(()=>{for(const b of bs)hp.S.books.push(hp.mk(b))},'')", books)
-    pg.evaluate('hp.closeSheet2()')
+    pg.evaluate("bs=>bz.change(()=>{for(const b of bs)bz.S.books.push(bz.mk(b))},'')", books)
+    pg.evaluate('bz.closeSheet2()')

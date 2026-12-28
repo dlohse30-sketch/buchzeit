@@ -4,14 +4,14 @@ from test_merkliste import ym
 
 
 def setup(pg):
-    pg.ev('hp.S.gam=false')
+    pg.ev('bz.S.gam=false')
     add_books(pg, [{'id': 'm1', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'umfang': 1600, 'owned': True, **ym(pg, 2)},
                    {'id': 'm2', 'title': 'Momo', 'author': 'Michael Ende', 'umfang': 500, 'gift': True, **ym(pg, 2)},
                    {'id': 'm3', 'title': 'Dune', 'author': 'Frank Herbert', 'narrator': 'Detlef Bierstedt', 'umfang': 1300, **ym(pg, 2)},
                    {'id': 'p1', 'title': 'Kinder der Zeit', 'author': 'Adrian Tchaikovsky', 'umfang': 1000, **ym(pg, 1)},
                    {'id': 'g1', 'title': 'Der Hobbit', 'author': 'J.R.R. Tolkien', 'umfang': 650, 'owned': True, 'giftFrom': 'Oma', 'giftAt': '2026-12-24', **ym(pg, 1)}])
-    pg.ev("hp.change(()=>{['m1','m2','m3'].forEach(i=>hp.toWish(hp.find(i)))},'')")
-    pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(100)
+    pg.ev("bz.change(()=>{['m1','m2','m3'].forEach(i=>bz.toWish(bz.find(i)))},'')")
+    pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(100)
 
 
 IDS = "[...document.querySelectorAll('#wres [data-wid]')].map(x=>x.dataset.wid)"
@@ -45,8 +45,8 @@ def test_suche_bleibt_beim_wechsel(app):
 
 def test_plan_zeigt_treffer_auf_der_merkliste(app):
     pg = app(); setup(pg)
-    pg.ev("hp.showTab('plan')"); pg.fill('#q', 'sanderson'); pg.wait_for_timeout(150)
+    pg.ev("bz.showTab('plan')"); pg.fill('#q', 'sanderson'); pg.wait_for_timeout(150)
     assert '1 Treffer auf der Merkliste' in pg.ev("document.querySelector('#qwish').textContent")
     pg.click('#qwish'); pg.wait_for_timeout(200)
-    assert pg.ev('hp.tab') == 'wish' and pg.ev("document.querySelector('#wq').value") == 'sanderson'
+    assert pg.ev('bz.tab') == 'wish' and pg.ev("document.querySelector('#wq').value") == 'sanderson'
     assert pg.ev(IDS) == ['m1']

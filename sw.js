@@ -1,7 +1,7 @@
 /* BuchZeit – Service Worker: App offline verfügbar, Updates beim nächsten Öffnen */
 importScripts('version.js');
-const VERSION = 'hp-' + self.HP_VERSION,
-  CORE = self.HP_FILES;
+const VERSION = 'bz-' + self.BZ_VERSION,
+  CORE = self.BZ_FILES;
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))));
 });
@@ -15,7 +15,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('message', e => {
   if (e.data === 'skip') self.skipWaiting();
-  if (e.data === 'ver' && e.ports && e.ports[0]) e.ports[0].postMessage(self.HP_VERSION);
+  if (e.data === 'ver' && e.ports && e.ports[0]) e.ports[0].postMessage(self.BZ_VERSION);
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

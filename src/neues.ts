@@ -1,5 +1,5 @@
 /* BuchZeit – neues: „Neu in dieser Version“ nach einem Update und „Was ist neu“ zum Nachlesen.
-   Bei jedem Update oben einen Eintrag ergänzen (v = HP_VERSION). Ohne Punkte (p: []) erscheint kein Fenster.
+   Bei jedem Update oben einen Eintrag ergänzen (v = BZ_VERSION). Ohne Punkte (p: []) erscheint kein Fenster.
    intern: true = rein technisch: kein Fenster nach dem Update, nur unter „Was ist neu“ → Technische Änderungen. */
 import {$, DEMO, S, esc} from './grundlagen.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
@@ -7,6 +7,16 @@ import {updCheck} from './geraet.js';
 import {guideGo} from './anleitung.js';
 
 export const NEWS = [
+  {
+    v: '2026.12.28.18',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Etappe 13: aufgeräumt – alte Code-Namen aus der Hörplan-Zeit ersetzt, Werkzeuge der automatischen Prüfung aktualisiert, Beschreibung für Entwickler neu.'
+      }
+    ]
+  },
   {
     v: '2026.12.28.17',
     d: '2026-12-28',
@@ -652,7 +662,7 @@ export function openNews(L: any, title: string, tech: any = []) {
 }
 /* Nach einem Update einmal zeigen (nicht beim ersten Start, nicht im Probemodus) */
 export function newsCheck() {
-  const cur = self.HP_VERSION || '';
+  const cur = self.BZ_VERSION || '';
   if (DEMO || !cur) return;
   let seen = seenGet();
   if (!seen) {

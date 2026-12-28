@@ -25,11 +25,11 @@ export function init() {
   if (
     typeof window !== 'undefined' &&
     'serviceWorker' in navigator &&
-    (location.protocol === 'https:' || window.__hpSW)
+    (location.protocol === 'https:' || window.__bzSW)
   ) {
     window.addEventListener('load', () => {
       navigator.serviceWorker
-        .register('sw.js?v=' + encodeURIComponent(self.HP_VERSION || ''), {updateViaCache: 'none'})
+        .register('sw.js?v=' + encodeURIComponent(self.BZ_VERSION || ''), {updateViaCache: 'none'})
         .then(reg => {
           /* Version des wartenden Service Workers erfragen (ältere antworten nicht) */
           const verOf = (w: any) =>
@@ -47,7 +47,7 @@ export function init() {
           const offer = async (w: any, now?: boolean) => {
             if (!w) return;
             /* Gleiche Version wie die laufende Seite: still übernehmen, kein zweiter Knopf */
-            if ((await verOf(w)) === self.HP_VERSION) {
+            if ((await verOf(w)) === self.BZ_VERSION) {
               quiet = true;
               w.postMessage('skip');
               return;

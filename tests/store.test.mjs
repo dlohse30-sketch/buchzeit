@@ -57,8 +57,8 @@ for (const s of M.shortcuts || []) {
 }
 const ctx = {self: {}};
 vm.runInNewContext(fs.readFileSync(path.join(root, 'version.js'), 'utf8'), ctx);
-const V = ctx.self.HP_VERSION,
-  C = ctx.self.HP_CODE;
+const V = ctx.self.BZ_VERSION,
+  C = ctx.self.BZ_CODE;
 ok(/^\d{4}\.\d\d\.\d\d\.\d{1,2}$/.test(V), 'Version im Format JJJJ.MM.TT.n: ' + V);
 const [y, mo, d, i] = V.split('.');
 ok(C === +(y + mo + d + i.padStart(2, '0')), `Store-Nummer ${C} passt zu ${V}`);

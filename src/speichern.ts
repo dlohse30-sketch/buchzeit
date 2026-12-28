@@ -327,7 +327,7 @@ export const undo = () => {
 /* ---------- Hinweis „noch nicht gesichert“ (48 Stunden oder 20 Änderungen) ---------- */
 export function bkCheck() {
   let bar = $('#bkbar');
-  const due = !DEMO && !window.__hpNoBk && S.books.length > 0 && SP.bkDue();
+  const due = !DEMO && !window.__bzNoBk && S.books.length > 0 && SP.bkDue();
   if (!due) {
     if (bar) bar.remove();
     return;
@@ -351,7 +351,7 @@ export function start() {
   store.mode = 'local';
   {
     const e = $('#vno');
-    if (e) e.textContent = vName(self.HP_VERSION || '');
+    if (e) e.textContent = vName(self.BZ_VERSION || '');
   }
   if (!S.spdH.length) speedLog(); /* Ausgangswert für den Geschwindigkeitsverlauf */
   render();

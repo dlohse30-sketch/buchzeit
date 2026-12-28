@@ -131,7 +131,7 @@ const cases = [
       .join('|'),
     'Winnetou I=920|Winnetou II=845|Winnetou III=750'
   ],
-  ['Dauer 71h 57m', P.hpDur('Hörbuch · 71h 57m'), 4317],
+  ['Dauer 71h 57m', P.bzDur('Hörbuch · 71h 57m'), 4317],
   [
     'Spotify: Album und Hörbuch unterscheiden',
     P.parseBooksText(
@@ -178,8 +178,8 @@ const cases = [
     .filter(f => f.startsWith('lib-'))
     .sort()
     .map(f => fs.readFileSync(path.join(dir, f), 'utf8'));
-  const einzeln = new Set(libs.flatMap(t => P.parseBooksText(t, []).map(x => P.hpNorm(x.title))));
-  const zusammen = P.parseBooksParts(libs, []).map(x => P.hpNorm(x.title));
+  const einzeln = new Set(libs.flatMap(t => P.parseBooksText(t, []).map(x => P.bzNorm(x.title))));
+  const zusammen = P.parseBooksParts(libs, []).map(x => P.bzNorm(x.title));
   cases.push([
     `${libs.length} Screenshots zusammen: alle Bücher, keins doppelt`,
     [zusammen.length, new Set(zusammen).size, [...einzeln].every(t => zusammen.includes(t))],

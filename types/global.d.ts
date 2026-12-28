@@ -9,13 +9,13 @@ declare global {
   interface Window {
     google?: any;
     Tesseract?: any;
-    HP_VERSION?: string;
-    HP_FILES?: string[];
-    __hpSW?: any;
+    BZ_VERSION?: string;
+    BZ_FILES?: string[];
+    __bzSW?: any;
     __ocrStub?: any;
     lastOcrText?: string;
-    hp?: any;
-    __hpNoBk?: boolean;
+    bz?: any;
+    __bzNoBk?: boolean;
   }
   const google: any;
   const Tesseract: any;

@@ -5,23 +5,23 @@ from conftest import add_books
 def test_rundgang_alle_tabs_mit_beispieldaten(app):
     pg = app()
     assert pg.ev("!!document.querySelector('#obopen')")          # leerer Plan: „Jetzt einrichten“
-    pg.ev('hp.demoStart()'); pg.wait_for_function('window.hp && hp.S.books.length>20'); pg.ev('hp.closeSheet2()')
+    pg.ev('bz.demoStart()'); pg.wait_for_function('window.bz && bz.S.books.length>20'); pg.ev('bz.closeSheet2()')
     for t in ['plan', 'stats', 'series', 'ach', 'set']:
-        pg.ev(f"hp.showTab('{t}');document.querySelectorAll('details').forEach(d=>d.open=true)")
+        pg.ev(f"bz.showTab('{t}');document.querySelectorAll('details').forEach(d=>d.open=true)")
         pg.wait_for_timeout(150)
         assert len(pg.ev('document.body.innerText')) > 800, t
-    for js in ['hp.openStand()', "hp.openSheet(hp.S.books[3].id)"]:
-        pg.ev(js); pg.wait_for_timeout(150); pg.ev('hp.closeSheet2()')
+    for js in ['bz.openStand()', "bz.openSheet(bz.S.books[3].id)"]:
+        pg.ev(js); pg.wait_for_timeout(150); pg.ev('bz.closeSheet2()')
     assert pg.ev("document.querySelector('.demob')!==null")
 
 
 def test_aendern_und_rueckgaengig(app):
     pg = app()
     add_books(pg, [{'id': 'a', 'title': 'Buch A', 'umfang': 600, 'year': 2027, 'month': 1}])
-    pg.ev("hp.change(()=>{hp.find('a').stand=120;hp.find('a').status='run'},'')")
-    assert pg.ev("hp.find('a').stand") == 120
-    pg.ev('hp.undo()')
-    assert pg.ev("hp.find('a').stand") == 0
+    pg.ev("bz.change(()=>{bz.find('a').stand=120;bz.find('a').status='run'},'')")
+    assert pg.ev("bz.find('a').stand") == 120
+    pg.ev('bz.undo()')
+    assert pg.ev("bz.find('a').stand") == 0
 
 
 def test_plus_knopf_menue(app):
@@ -52,7 +52,7 @@ def test_hoerstand_neuer_player_ohne_titel(app):
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Erkannt/.test(document.querySelector('#hsmsg').textContent)")
     assert 'Red Rising (Band 1)' in pg.ev("document.querySelector('#hsmsg').textContent")
     # ohne Autor im Bild: Restzeit wird für das gewählte Buch übernommen
-    pg.ev('hp.closeSheet2()')
+    pg.ev('bz.closeSheet2()')
     pg.ev('t=>{window.__ocrStub=[t]}', 'Kapitel 12\n12:57 14 St. 8 M. verbleibend -12:21')
     pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Restzeit gelesen/.test(document.querySelector('#hsmsg').textContent)")
@@ -62,54 +62,54 @@ def test_hoerstand_neuer_player_ohne_titel(app):
 def test_probemodus_laesst_eigenen_plan_unberuehrt(app):
     pg = app()
     add_books(pg, [{'id': 'mein', 'title': 'Mein Buch', 'umfang': 600, 'year': 2027, 'month': 1}])
-    pg.ev('hp.demoStart()'); pg.wait_for_function('window.hp && hp.S.books.length>20'); pg.ev('hp.closeSheet2()')
-    pg.ev("hp.change(()=>{hp.S.books.pop()},'')")
-    pg.click('#demoend'); pg.wait_for_function('window.hp && hp.S.books.length===1')
-    assert pg.ev('hp.S.books[0].title') == 'Mein Buch'
+    pg.ev('bz.demoStart()'); pg.wait_for_function('window.bz && bz.S.books.length>20'); pg.ev('bz.closeSheet2()')
+    pg.ev("bz.change(()=>{bz.S.books.pop()},'')")
+    pg.click('#demoend'); pg.wait_for_function('window.bz && bz.S.books.length===1')
+    assert pg.ev('bz.S.books[0].title') == 'Mein Buch'
     assert pg.ev("!document.querySelector('.demob')")
 
 
 def test_zuruecksetzen_drei_stufen(app):
     pg = app()
     add_books(pg, [{'id': 'a', 'title': 'Buch A', 'umfang': 600, 'year': 2027, 'month': 1}])
-    pg.ev("hp.logDelta(60)")
+    pg.ev("bz.logDelta(60)")
     for lv, word in [('a', 'löschen'), ('p', 'LÖSCHEN'), ('x', 'LOESCHEN')]:
-        pg.ev('hp.closeSheet2()'); pg.ev(f"hp.openReset('{lv}')"); pg.wait_for_timeout(100)
+        pg.ev('bz.closeSheet2()'); pg.ev(f"bz.openReset('{lv}')"); pg.wait_for_timeout(100)
         assert pg.ev("document.querySelector('#rsok').disabled")
         pg.fill('#rsin', word)
         with pg.expect_download():
             pg.click('#rsok')
         pg.wait_for_timeout(400)
         if lv == 'a':
-            assert pg.ev('hp.S.books.length') == 1
+            assert pg.ev('bz.S.books.length') == 1
         if lv == 'p':
-            assert pg.ev('hp.S.books.length') == 0 and pg.ev('Object.keys(hp.S.log).length') == 0
-    pg.wait_for_function('window.hp && hp.S && hp.S.onb===false')
+            assert pg.ev('bz.S.books.length') == 0 and pg.ev('Object.keys(bz.S.log).length') == 0
+    pg.wait_for_function('window.bz && bz.S && bz.S.onb===false')
 
 
 def test_anleitung_zeigen_springt_an_die_stelle(app):
     pg = app()
-    pg.ev("hp.showTab('set');document.querySelector('#setguide').open=true"); pg.wait_for_timeout(100)
+    pg.ev("bz.showTab('set');document.querySelector('#setguide').open=true"); pg.wait_for_timeout(100)
     assert not pg.ev(r"/\{\w+\}/.test(document.querySelector('#guide').innerText)")   # alle Platzhalter ersetzt
     for i, tab in [(1, 'set'), (2, 'set'), (3, 'plan'), (6, 'wish'), (7, 'wish'), (8, 'stats'), (9, 'series'), (10, 'ach')]:
-        pg.ev("hp.showTab('set');document.querySelector('#setguide').open=true")
+        pg.ev("bz.showTab('set');document.querySelector('#setguide').open=true")
         pg.ev(f"document.querySelectorAll('#guide [data-ggo]')[{i-1}].click()"); pg.wait_for_timeout(150)
-        assert pg.ev('hp.tab') == tab
+        assert pg.ev('bz.tab') == tab
 
 
 def test_beispieldaten_vollstaendig(app):
     """Die Beispieldatei zeigt alle Bereiche: Merkliste, Wünsche mit eigener Liste, Cover, Gedanken, Sprecher."""
     pg = app()
-    pg.ev("hp.covSet('echt','data:image/jpeg;base64,AAAA')"); pg.wait_for_timeout(100)
-    pg.ev('hp.demoStart()'); pg.wait_for_function('window.hp && hp.S.books.length>20'); pg.ev('hp.closeSheet2()')
+    pg.ev("bz.covSet('echt','data:image/jpeg;base64,AAAA')"); pg.wait_for_timeout(100)
+    pg.ev('bz.demoStart()'); pg.wait_for_function('window.bz && bz.S.books.length>20'); pg.ev('bz.closeSheet2()')
     pg.wait_for_timeout(500)
-    assert pg.ev('hp.wishList().length') == 5                            # Merkliste bleibt Merkliste (kein Datumsversatz)
-    assert pg.ev('hp.giftList().length') >= 5
-    assert any(l['n'] == 'Für Oma' for l in pg.ev('Object.values(hp.S.gl)'))
-    assert pg.ev("hp.S.books.filter(b=>b.thought).length") >= 3
-    assert pg.ev("hp.S.books.filter(b=>!b.narrator).length") == 0
-    assert pg.ev("hp.S.books.every(b=>!!hp.covOf(b.id))")                 # Beispiel-Cover …
-    assert not pg.ev("hp.covOf('echt')")                                   # … im eigenen Speicher, getrennt von deinen
-    pg.click('#demoend'); pg.wait_for_timeout(1200); pg.wait_for_function('window.hp && hp.S')
+    assert pg.ev('bz.wishList().length') == 5                            # Merkliste bleibt Merkliste (kein Datumsversatz)
+    assert pg.ev('bz.giftList().length') >= 5
+    assert any(l['n'] == 'Für Oma' for l in pg.ev('Object.values(bz.S.gl)'))
+    assert pg.ev("bz.S.books.filter(b=>b.thought).length") >= 3
+    assert pg.ev("bz.S.books.filter(b=>!b.narrator).length") == 0
+    assert pg.ev("bz.S.books.every(b=>!!bz.covOf(b.id))")                 # Beispiel-Cover …
+    assert not pg.ev("bz.covOf('echt')")                                   # … im eigenen Speicher, getrennt von deinen
+    pg.click('#demoend'); pg.wait_for_timeout(1200); pg.wait_for_function('window.bz && bz.S')
     pg.wait_for_timeout(400)
-    assert pg.ev("hp.covOf('echt')") and not pg.ev("hp.covOf('h0')")
+    assert pg.ev("bz.covOf('echt')") and not pg.ev("bz.covOf('h0')")

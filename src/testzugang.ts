@@ -62,7 +62,7 @@ import {demoEnd, demoStart, openReset} from './probe.js';
 import {colKids, colPseudo, colTot, openSplit} from './sammelband.js';
 
 export function init() {
-  window.hp = {
+  window.bz = {
     get S() {
       return S;
     },

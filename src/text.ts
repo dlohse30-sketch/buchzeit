@@ -2,17 +2,17 @@ import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – text: Screenshot-Text auswerten (Bibliothek, Detailseite, Player, Sammelband-Listen).
    Reine Regeln ohne Browser – deshalb auch direkt testbar (tests/parser.test.mjs). */
-export const HP_STOP =
+export const BZ_STOP =
   /^(start|bibliothek|stöbern|stobern|profil|titel|empfehlungen|info|merkzettel|reinhören|reinhoren|weiterhören|weiterhoren|abspielen|in bibliothek anzeigen|titel holen|fertig|inhaltsangabe|mehr optionen|mehr|beschreibung|details|kapitel|hörbuch|horbuch|gesprochen von|von gesprochen von|von|erster teil der serie|listen|hörbücher|podcasts|sortieren|filter|alle titel|verfügbare guthaben.*|regulärer preis.*|um .* reduziert.*|\d+\. titel|\d+ titel)$/i;
-export function hpFixDigits(s: string) {
+export function bzFixDigits(s: string) {
   return s
     .replace(/(\d)[Tt](?=\s*min)/g, '$17')
     .replace(/(\d)[oO](?=\s*(h|min|std))/gi, '$10')
     .replace(/(\d)[lI|](?=\s*(h|min|std))/gi, '$11')
     .replace(/\b[lI](\d)(?=\s*(h|min|std))/gi, '1$1');
 }
-export function hpDur(s: string) {
-  s = hpFixDigits(s);
+export function bzDur(s: string) {
+  s = bzFixDigits(s);
   let m = s.match(/(\d{1,3})\s*(?:h\b|std\.?|st\.|stunden?)\s*(?:(\d{1,2})\s*(?:m\b|m\.|min\.?|minuten))?/i);
   if (m) return +m[1] * 60 + +(m[2] || 0);
   m = s.match(/(\d{1,3})\s*(?:min\.?|minuten)\b/i);
@@ -21,8 +21,8 @@ export function hpDur(s: string) {
   if (m) return +m[1] * 60 + +m[2];
   return null;
 }
-export const hpLetters = (s: string) => (s.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
-export const HP_SHORT = new Set([
+export const bzLetters = (s: string) => (s.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
+export const BZ_SHORT = new Set([
   'die',
   'der',
   'das',
@@ -51,7 +51,7 @@ export const HP_SHORT = new Set([
   'iii',
   'iv'
 ]);
-export function hpStrip(l: string) {
+export function bzStrip(l: string) {
   let t = l.split(' ');
   /* deutliche Störzeichen in den ersten Wörtern: alles davor abschneiden */
   let k = -1;
@@ -67,14 +67,14 @@ export function hpStrip(l: string) {
     const ok =
       /^[A-ZÄÖÜ0-9„"'‚]/.test(w) &&
       !/[^A-Za-zÄÖÜäöüß0-9.'’,:!?-]/.test(w.replace(/^[„"‚']/, '')) &&
-      (c.length >= 3 || HP_SHORT.has(c.toLowerCase()));
+      (c.length >= 3 || BZ_SHORT.has(c.toLowerCase()));
     if (ok) break;
     t.shift();
   }
-  while (t.length > 1 && hpLetters(t[t.length - 1]) < 2 && !/^(\d+[.,]?\d*\)?|I|V|X)$/.test(t[t.length - 1])) t.pop();
+  while (t.length > 1 && bzLetters(t[t.length - 1]) < 2 && !/^(\d+[.,]?\d*\)?|I|V|X)$/.test(t[t.length - 1])) t.pop();
   return t.join(' ').trim();
 }
-export function hpClean(text: string) {
+export function bzClean(text: string) {
   return String(text || '')
     .split(/\r?\n/)
     .map(l =>
@@ -88,21 +88,21 @@ export function hpClean(text: string) {
       const v = l.match(/(?:^|\s)(Von\s+[A-ZÄÖÜ].*)$/);
       if (v) return v[1].replace(/[^A-Za-zÄÖÜäöüß.)]+$/, '');
       const f = l.match(/\bFert(?:ig|ie|e|i)\b/);
-      if (f && hpLetters(l.replace(f[0], '')) < 6) return 'Fertig';
-      if (hpDur(l) !== null && !/bewertung/i.test(l))
+      if (f && bzLetters(l.replace(f[0], '')) < 6) return 'Fertig';
+      if (bzDur(l) !== null && !/bewertung/i.test(l))
         return l.replace(/^.*?(?=(hörbuch|horbuch|\d{1,3}\s*(h|std|min)))/i, '');
-      return hpStrip(l);
+      return bzStrip(l);
     })
     .filter(l => l.length >= 2);
 }
-export function hpIsTitle(l: string) {
+export function bzIsTitle(l: string) {
   if (l.length < 3 || l.length > 90) return false;
-  const let_ = hpLetters(l);
+  const let_ = bzLetters(l);
   if (let_ < 3 || let_ / l.replace(/\s/g, '').length < 0.7) return false;
-  if (HP_STOP.test(l.toLowerCase().replace(/[.:]+$/, ''))) return false;
+  if (BZ_STOP.test(l.toLowerCase().replace(/[.:]+$/, ''))) return false;
   if (/bewertung|guthaben|€|preis|abo\b|verbleibend|übrig|ubrig|gesprochen|hörbuch\s*[-·•+]|start bibliothek/i.test(l))
     return false;
-  if (/^von\s/i.test(l) && hpIsName(l.slice(4))) return false;
+  if (/^von\s/i.test(l) && bzIsName(l.slice(4))) return false;
   if (
     /kapitel\s*\d|merkzettel|empfehlungen|gelesen von|wird hinzugef|weiterh.?ren|reinh.?ren|abspielen|clips|notizen|titeldetails|h[oö]rprotokoll|geschwindigkeit|auto-modus|\btimer\b|schlaf-?timer|lesezeichen|chapter\s*\d/i.test(
       l
@@ -113,7 +113,7 @@ export function hpIsTitle(l: string) {
   if (/\d{1,2}:\d{2}/.test(l)) return false;
   return true;
 }
-export function hpNorm(x: string) {
+export function bzNorm(x: string) {
   return String(x || '')
     .replace(/(\w)['’`´](\w)/g, '$1$2')
     .replace(/\bIll\b/g, 'III')
@@ -125,13 +125,13 @@ export function hpNorm(x: string) {
     .replace(/[^a-z0-9äöüß]+/g, ' ')
     .trim();
 }
-export function hpMatch(title: string, books: any) {
-  const n = hpNorm(title);
+export function bzMatch(title: string, books: any) {
+  const n = bzNorm(title);
   if (n.length < 3) return null;
   let best = null,
     bs = 0;
   for (const b of books) {
-    const t = hpNorm(b.title);
+    const t = bzNorm(b.title);
     if (!t) continue;
     let sc = 0;
     if (t === n) sc = 100;
@@ -150,22 +150,22 @@ export function hpMatch(title: string, books: any) {
   }
   return bs >= 50 ? best : null;
 }
-export function hpIsName(x: string) {
+export function bzIsName(x: string) {
   const w = x
     .split(/,|\bund\b/)[0]
     .trim()
     .split(' ');
   return w.length <= 5 && !w.some(t => /^[a-zäöü]{3,}/.test(t) && !/^(von|van|de|der|den|le|la|du)$/.test(t));
 }
-export function hpName(x: string) {
+export function bzName(x: string) {
   let w = x
     .split(/,|\bund\b/)[0]
     .trim()
     .split(' ');
-  while (w.length > 1 && hpLetters(w[w.length - 1]) < 2) w.pop();
+  while (w.length > 1 && bzLetters(w[w.length - 1]) < 2) w.pop();
   return w.join(' ').replace(/[\s.]+$/, m => (m.includes('.') && /[A-Z]\.$/.test(w[w.length - 1]) ? '.' : ''));
 }
-export function hpTitle(t: string) {
+export function bzTitle(t: string) {
   t = String(t || '')
     .replace(/\s*\([^)]*(\.{2,}|…)?\s*\d*$/, '')
     .replace(/(\.{2,}|…)\s*\d*$/, '')
@@ -176,28 +176,28 @@ export function hpTitle(t: string) {
 }
 /* Bücher aus Bibliothek, Merkzettel, Detailseite oder Player */
 export function parseBooksText(text: string, books: boolean | Book[]) {
-  const L = hpClean(text),
+  const L = bzClean(text),
     items = [];
 
   let cur: any = null;
   /* Detailseite: Titel steht über der Zeile „Hörbuch · 30h 6m“ */
-  const hI = L.findIndex(l => /h[oö]rbuch\s*[-·•+]?\s*\d/i.test(l) && hpDur(l) !== null);
+  const hI = L.findIndex(l => /h[oö]rbuch\s*[-·•+]?\s*\d/i.test(l) && bzDur(l) !== null);
   if (hI > 0 && /gesprochen\s+von/i.test(text)) {
     let ti = -1;
     for (let j = Math.max(0, hI - 3); j < hI; j++) {
       const c = L[j];
       if (
-        hpIsTitle(c) &&
-        !hpJunk(c) &&
-        hpLetters(c) >= 5 &&
-        !((c.match(/[A-ZÄÖÜ]/g) || []).length / hpLetters(c) > 0.7)
+        bzIsTitle(c) &&
+        !bzJunk(c) &&
+        bzLetters(c) >= 5 &&
+        !((c.match(/[A-ZÄÖÜ]/g) || []).length / bzLetters(c) > 0.7)
       ) {
         ti = j;
         break;
       }
     }
     if (ti >= 0) {
-      const it: any = {title: L[ti], lengthMin: hpDur(L[hI])};
+      const it: any = {title: L[ti], lengthMin: bzDur(L[hI])};
       /* zweizeiliger Titel: kurze Fortsetzungszeile anhängen („Sherlock Holmes: The Definitive“ / „Collection“) */
       for (let j = ti + 1; j < hI && !/[()]/.test(it.title); j++) {
         const c = L[j];
@@ -205,8 +205,8 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
           /\d|[.:;()\-–]/.test(c) ||
           /^(ein|eine|einer|a|an|the|der|die|das|roman|novel)\b/i.test(c) ||
           c.split(' ').length > 2 ||
-          hpLetters(c) < 3 ||
-          hpJunk(c) ||
+          bzLetters(c) < 3 ||
+          bzJunk(c) ||
           !/^[A-ZÄÖÜa-zäöü]/.test(c)
         )
           break;
@@ -230,13 +230,13 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
         let au = nx.slice(0, i2 + 1),
           na = nx.slice(i2 + 2);
         const n2 = L[g + 2] || '';
-        if (hpIsName(n2) && !/€|\d/.test(n2)) au += ' ' + n2;
+        if (bzIsName(n2) && !/€|\d/.test(n2)) au += ' ' + n2;
         else {
           au = nx.slice(0, i2);
         }
         it.author = role(au.replace(/,\s*$/, '')) || au.replace(/,\s*$/, '');
         it.narrator = na;
-      } else if (g >= 0 && hpLetters(nx) > 4) {
+      } else if (g >= 0 && bzLetters(nx) > 4) {
         const w = nx.split(' ');
         const k = w.length >= 4 ? Math.floor(w.length / 2) : Math.min(2, w.length);
         it.author = w.slice(0, k).join(' ');
@@ -251,7 +251,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
       items.push(it);
       /* danach nur noch die Player-Leiste auswerten */
       for (let i = hI + 1; i < L.length; i++) {
-        const d = hpDur(L[i]);
+        const d = bzDur(L[i]);
         if (d !== null && /verbleibend|übrig|ubrig|left|remaining/i.test(L[i])) {
           /* Titel der Player-Leiste, z. B. „Die Splitter der Macht | Kapitel 1“. Ohne lesbaren Titel keine
              Zuordnung: die Restzeit gehört zum gerade laufenden Buch, nicht unbedingt zum Buch der Detailseite. */
@@ -262,7 +262,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
               .replace(/\.{2,}|…/g, '')
               .replace(/\s*\d+\s*$/, '')
               .trim();
-            if (hpIsTitle(c) && !hpJunk(c) && hpLetters(c) >= 4) {
+            if (bzIsTitle(c) && !bzJunk(c) && bzLetters(c) >= 4) {
               t = c;
               break;
             }
@@ -272,7 +272,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
           break;
         }
       }
-      return hpFinish(items, text, books, null, true);
+      return bzFinish(items, text, books, null, true);
     }
   }
   const push = () => {
@@ -282,12 +282,12 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
   for (let i = 0; i < L.length; i++) {
     const l = L[i],
       low = l.toLowerCase();
-    const d = hpDur(l);
+    const d = bzDur(l);
     if (d !== null && /verbleibend|übrig|ubrig|left|remaining|noch\s/i.test(low)) {
       if (cur && cur.title && cur.remainingMin == null) {
         cur.remainingMin = d;
       } else {
-        const prev = L[i - 1] && hpIsTitle(L[i - 1].replace(/\.{2,}|…/g, '')) ? L[i - 1] : null;
+        const prev = L[i - 1] && bzIsTitle(L[i - 1].replace(/\.{2,}|…/g, '')) ? L[i - 1] : null;
         if (prev) {
           push();
           items.push({
@@ -304,7 +304,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
     }
     if (/^von\s+gesprochen\s+von$/i.test(l)) {
       const nx = L[i + 1] || '';
-      if (cur && !cur.author && hpLetters(nx) > 4) {
+      if (cur && !cur.author && bzLetters(nx) > 4) {
         const w = nx.split(' ');
         const k = w.length >= 4 ? Math.floor(w.length / 2) : Math.min(2, w.length);
         cur.author = w.slice(0, k).join(' ');
@@ -317,12 +317,12 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
       }
       continue;
     }
-    if (/^von\s+/i.test(l) && !/gesprochen/i.test(low) && hpIsName(l.replace(/^von\s+/i, ''))) {
-      if (cur && !cur.author) cur.author = hpName(l.replace(/^von\s+/i, ''));
+    if (/^von\s+/i.test(l) && !/gesprochen/i.test(low) && bzIsName(l.replace(/^von\s+/i, ''))) {
+      if (cur && !cur.author) cur.author = bzName(l.replace(/^von\s+/i, ''));
       continue;
     }
     if (/^gesprochen von\s+/i.test(l)) {
-      if (cur && !cur.narrator) cur.narrator = hpName(l.replace(/^gesprochen von\s+/i, ''));
+      if (cur && !cur.narrator) cur.narrator = bzName(l.replace(/^gesprochen von\s+/i, ''));
       continue;
     }
     if (/^fertig$/i.test(l.replace(/[^a-zA-Z]/g, ''))) {
@@ -342,7 +342,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
       /* Autor hinter „Album • “ / „Hörbuch • “ (Spotify) */
       const am = l.match(/^(?:album|hörbuch)\s*[•·]\s*(.+)$/i);
       if (am && d === null) {
-        if (cur && !cur.author && hpIsName(am[1])) cur.author = hpName(am[1]);
+        if (cur && !cur.author && bzIsName(am[1])) cur.author = bzName(am[1]);
         continue;
       }
     }
@@ -353,7 +353,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
       if (cur && cur.lengthMin == null && d >= 10 && d <= 5400) cur.lengthMin = d;
       continue;
     }
-    if (hpIsTitle(l) && (hpLetters(l) >= 5 || hpMatch(l, books))) {
+    if (bzIsTitle(l) && (bzLetters(l) >= 5 || bzMatch(l, books))) {
       /* Reihe mit Bandnummer direkt unter dem Titel */
       if (cur && cur.title && !cur.lengthMin && !cur.author && !cur.series) {
         if (
@@ -371,7 +371,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
           cur = {title: l};
           continue;
         }
-        if (hpMatch(l, books) && !hpMatch(cur.title, books)) {
+        if (bzMatch(l, books) && !bzMatch(cur.title, books)) {
           cur.title = l;
           continue;
         }
@@ -380,12 +380,12 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
           cur.cont = 1;
           continue;
         }
-        if (hpMatch(cur.title, books)) {
+        if (bzMatch(cur.title, books)) {
           if (/\s\d+([.,]\d+)?$/.test(l) && l.length < 50 && !/\.{2,}|…|\(/.test(l)) cur.series = l;
           continue;
         }
         const joined = cur.title.replace(/-$/, '') + (cur.title.endsWith('-') ? '' : ' ') + l;
-        if (hpMatch(joined, books) && !hpMatch(cur.title, books)) {
+        if (bzMatch(joined, books) && !bzMatch(cur.title, books)) {
           cur.title = joined;
           cur.cont = 1;
           continue;
@@ -405,10 +405,10 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
         }
         const caps = (s: string) => {
           const a = (s.match(/[A-ZÄÖÜ]/g) || []).length,
-            b = hpLetters(s);
+            b = bzLetters(s);
           return b && a / b > 0.7;
         };
-        if (caps(cur.title) || hpJunk(cur.title) || hpLetters(cur.title) < 6) {
+        if (caps(cur.title) || bzJunk(cur.title) || bzLetters(cur.title) < 6) {
           cur.title = l;
           continue;
         }
@@ -420,30 +420,30 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
     }
   }
   push();
-  return hpFinish(items, text, books, L);
+  return bzFinish(items, text, books, L);
 }
-export function hpFinish(items: any, text: string, books: boolean | Book[], L: any, detail?: boolean) {
-  L = L || hpClean(text);
+export function bzFinish(items: any, text: string, books: boolean | Book[], L: any, detail?: boolean) {
+  L = L || bzClean(text);
   /* Vollbild-Player: Restzeit ohne erkannten Titel (nicht auf Detailseiten – dort gehört sie zur Player-Leiste) */
   if (!detail && !items.some((x: any) => x.remainingMin != null)) {
-    const rl = L.find((l: string) => /verbleibend|übrig|ubrig|remaining|left/i.test(l) && hpDur(l) !== null);
+    const rl = L.find((l: string) => /verbleibend|übrig|ubrig|remaining|left/i.test(l) && bzDur(l) !== null);
     if (rl) {
-      const b = hpScan(text, books);
-      if (b) items.push({title: b.title, remainingMin: hpDur(rl)});
+      const b = bzScan(text, books);
+      if (b) items.push({title: b.title, remainingMin: bzDur(rl)});
     }
   }
   /* Zuordnen und Rauschen entfernen, doppelte zusammenführen */
   const out = [],
     byT = new Map();
   for (const it of items) {
-    let b = hpMatch(it.title, books);
+    let b = bzMatch(it.title, books);
     if (!b && it.remainingMin != null && !it.author && !it.lengthMin) {
-      b = hpScan(text, books);
-      if (!b && hpJunk(it.title)) continue;
+      b = bzScan(text, books);
+      if (!b && bzJunk(it.title)) continue;
     }
-    if (!b && hpJunk(it.title) && !it.author) continue;
+    if (!b && bzJunk(it.title) && !it.author) continue;
     if (!b && !(it.author || it.lengthMin || it.remainingMin != null)) continue;
-    const key = b ? b.id : hpNorm(hpTitle(it.title));
+    const key = b ? b.id : bzNorm(bzTitle(it.title));
     const prev = byT.get(key);
     if (prev) {
       for (const k of ['author', 'narrator', 'series', 'lengthMin', 'remainingMin'])
@@ -455,7 +455,7 @@ export function hpFinish(items: any, text: string, books: boolean | Book[], L: a
     const pm = String(it.title).match(/\(([^)]*\D\s\d+(?:[.,]\d+)?)\)\s*$/);
     if (pm && !ser) ser = pm[1];
     const o = {
-      title: b ? b.title : hpTitle(String(it.title).replace(/\s*\([^)]*\)\s*$/, '')),
+      title: b ? b.title : bzTitle(String(it.title).replace(/\s*\([^)]*\)\s*$/, '')),
       author: it.author || null,
       narrator: it.narrator || null,
       series: ser,
@@ -473,13 +473,13 @@ export function hpFinish(items: any, text: string, books: boolean | Book[], L: a
   }
   return out;
 }
-export function hpJunk(t: string) {
+export function bzJunk(t: string) {
   const w = String(t).split(' ');
-  const sh = w.filter(x => hpLetters(x) <= 2).length;
+  const sh = w.filter(x => bzLetters(x) <= 2).length;
   return sh >= 2 && sh / w.length > 0.3;
 }
 /* Buch im gesamten Text suchen (z. B. Titel auf dem Cover im Vollbild-Player) */
-export function hpScan(text: string, books: any) {
+export function bzScan(text: string, books: any) {
   const T =
     ' ' +
     String(text)
@@ -491,7 +491,7 @@ export function hpScan(text: string, books: any) {
   let best = null,
     bs = 0;
   for (const b of books) {
-    const w = hpNorm(b.title)
+    const w = bzNorm(b.title)
       .split(' ')
       .filter(x => x.length >= 4);
     if (!w.length) continue;
@@ -506,7 +506,7 @@ export function hpScan(text: string, books: any) {
     const sc =
       hit / w.length +
       (b.status === 'run' ? 0.3 : 0) +
-      (hpNorm(b.author)
+      (bzNorm(b.author)
         .split(' ')
         .some(a => a.length >= 4 && T.includes(' ' + a + ' '))
         ? 0.2
@@ -520,10 +520,10 @@ export function hpScan(text: string, books: any) {
 }
 /* Player-Leiste: Titel und Restzeit */
 /* Buch über Autor oder Sprecher finden: ganzer Name im Text, bevorzugt das laufende Buch, sonst das einzige passende */
-export function hpByPeople(text: string, books: any, R: number) {
-  const T = ' ' + hpNorm(String(text)) + ' ',
+export function bzByPeople(text: string, books: any, R: number) {
+  const T = ' ' + bzNorm(String(text)) + ' ',
     has = (n: any) => {
-      const w = hpNorm(n || '')
+      const w = bzNorm(n || '')
         .split(' ')
         .filter(x => x.length >= 3);
       return w.length >= 2 && T.includes(' ' + w.join(' ') + ' ');
@@ -542,11 +542,11 @@ export function hpByPeople(text: string, books: any, R: number) {
   return C.length === 1 ? C[0] : null;
 }
 export function parseStandText(text: string, books: any) {
-  const L = hpClean(text);
+  const L = bzClean(text);
   for (let i = L.length - 1; i >= 0; i--) {
     const l = L[i];
     if (!/verbleibend|übrig|ubrig|left|remaining/i.test(l)) continue;
-    const R = hpDur(l);
+    const R = bzDur(l);
     if (R === null) continue;
     let t = null;
     for (let j = i - 1; j >= Math.max(0, i - 3) && !t; j--) {
@@ -556,27 +556,27 @@ export function parseStandText(text: string, books: any) {
     if (!t)
       for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
         if (/narrated by|and more|gelesen von|und mehr|^[A-ZÄÖÜ ,.!&]+$/.test(L[j])) continue;
-        if (!hpIsTitle(L[j].replace(/\.{2,}|…/g, ''))) continue;
+        if (!bzIsTitle(L[j].replace(/\.{2,}|…/g, ''))) continue;
         const c = L[j]
           .replace(/\.{2,}|…/g, '')
           .replace(/\s*\d+\s*$/, '')
           .trim();
-        if (hpIsTitle(c) && !hpJunk(c)) {
+        if (bzIsTitle(c) && !bzJunk(c)) {
           t = c;
           break;
         }
       }
-    let b = (t && hpMatch(t, books)) || hpScan(text, books);
+    let b = (t && bzMatch(t, books)) || bzScan(text, books);
     /* Neuer Audible-Player: kein Buchtitel als Text, nur Kapitel – dann über Autor oder Sprecher (das laufende Buch) */
-    if (!b && !t) b = hpByPeople(text, books, R);
+    if (!b && !t) b = bzByPeople(text, books, R);
     /* Sammelband im Player: Der Kapiteltitel läuft als Laufschrift, oft ist nur ein Wort sichtbar („Wardrobe - Chapter 4“) */
     if (!b) {
       const col = books.filter((x: any) => /^col:/.test(x.id));
       if (col.length) {
-        const ws = hpNorm(t || '')
+        const ws = bzNorm(t || '')
           .split(' ')
           .filter(w => w.length >= 5);
-        const hit = col.filter((x: any) => ws.some(w => (' ' + hpNorm(x.title) + ' ').includes(' ' + w + ' ')));
+        const hit = col.filter((x: any) => ws.some(w => (' ' + bzNorm(x.title) + ' ').includes(' ' + w + ' ')));
         if (hit.length && new Set(hit.map((x: any) => x.id)).size === 1) b = hit[0];
         else if (/chapter|kapitel|teil|part/i.test(text)) {
           const ids = [...new Set(col.map((x: any) => x.id))];
@@ -594,7 +594,7 @@ export function parseStandText(text: string, books: any) {
       matchId: b ? b.id : null
     };
   }
-  const any = L.map(hpDur).find(x => x !== null);
+  const any = L.map(bzDur).find(x => x !== null);
   return {title: null as any, remainingMin: any ?? null, lengthMin: null as any, matchId: null as any};
 }
 /* ---------- Inhalt eines Sammelbands lesen (Screenshot oder eingefügter Text) ----------
@@ -671,7 +671,7 @@ export function parseBooksParts(texts: any, books: any[]) {
     by = new Map();
   for (const t of texts)
     for (const it of parseBooksText(t, books)) {
-      const k = it.matchId ? 'id:' + it.matchId : 't:' + hpNorm(it.title);
+      const k = it.matchId ? 'id:' + it.matchId : 't:' + bzNorm(it.title);
       const p = by.get(k);
       if (!p) {
         by.set(k, it);

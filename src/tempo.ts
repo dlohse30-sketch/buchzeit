@@ -86,9 +86,6 @@ export function paceDay0(): any {
 /* Rechen-Baustein mit den Regeln dieser App */
 export const PLANER = new Planer({rest: b => rem(b), reihe: b => serKey(b), band: b => serNum(b)});
 /* Reihen-Abstand: mindestens G andere Bücher zwischen zwei Bänden derselben Reihe (Reihenfolge bleibt) */
-export function gapOrder(queue: any, G: number) {
-  return PLANER.abstand(queue, G);
-}
 /* Merkliste-Buch braucht ein Audible-Guthaben? (Sammelband nur, wenn noch kein Teil im Plan steht) */
 export const wishCred = (b: Book) =>
   b.src === 'aud' && !b.owned && !(b.cid && S.books.some(x => x.cid === b.cid && x !== b && !isWish(x)));

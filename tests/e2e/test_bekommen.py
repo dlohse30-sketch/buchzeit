@@ -4,7 +4,7 @@ from test_merkliste import ym
 
 
 def setup(pg):
-    pg.ev('hp.S.gam=false')
+    pg.ev('bz.S.gam=false')
     add_books(pg, [{'id': 'a', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'umfang': 1638, 'owned': True, 'giftFrom': 'Christina', 'giftAt': '2026-12-23', **ym(pg, 1)},
                    {'id': 'b', 'title': 'Sturmklänge', 'author': 'Brandon Sanderson', 'umfang': 1540, 'owned': True, 'giftFrom': 'Christina', 'giftAt': '2025-12-24', 'status': 'done', 'stand': 1540, 'rating': 5, 'done': '2026-02-01', 'year': 2026, 'month': 2},
                    {'id': 'c', 'title': 'Momo', 'umfang': 500, 'owned': True, 'giftFrom': 'Oma', 'giftAt': '2026-05-01', **ym(pg, 2)},
@@ -13,7 +13,7 @@ def setup(pg):
 
 def test_bekommen_ansicht_und_danke(app):
     pg = app(); setup(pg)
-    pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(100)
+    pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(100)
     pg.click('[data-wm=got]'); pg.wait_for_timeout(150)
     txt = pg.ev("document.querySelector('#vwish').textContent")
     assert 'Bekommen (3)' in txt and 'Christina' in txt and '2 Bücher' in txt and 'Oma' in txt
@@ -27,33 +27,33 @@ def test_bekommen_ansicht_und_danke(app):
 
 def test_schenken_mit_vorschlag_und_aendern(app):
     pg = app(); setup(pg)
-    pg.ev("hp.giftedSheet(hp.find('w'))"); pg.wait_for_timeout(150)
+    pg.ev("bz.giftedSheet(bz.find('w'))"); pg.wait_for_timeout(150)
     assert pg.ev("[...document.querySelectorAll('#sh2 [data-gname]')].map(x=>x.textContent)")[0] == 'Christina'
     pg.fill('#gfrom', 'christina'); pg.click('#gok'); pg.wait_for_timeout(200)
-    b = pg.ev("hp.find('w')")
+    b = pg.ev("bz.find('w')")
     assert b['giftFrom'] == 'Christina' and b['owned'] and not b['gift']     # gleiche Schreibweise übernommen
-    pg.ev("hp.giftedSheet(hp.find('c'))"); pg.wait_for_timeout(150)
+    pg.ev("bz.giftedSheet(bz.find('c'))"); pg.wait_for_timeout(150)
     assert pg.ev("document.querySelector('#gfrom').value") == 'Oma'
     pg.fill('#gfrom', 'Opa'); pg.fill('#gat', '2026-06-02'); pg.click('#gok'); pg.wait_for_timeout(200)
-    assert pg.ev("[hp.find('c').giftFrom,hp.find('c').giftAt]") == ['Opa', '2026-06-02']
-    pg.ev("hp.giftedSheet(hp.find('c'))"); pg.wait_for_timeout(150); pg.click('#gdel'); pg.wait_for_timeout(200)
-    assert pg.ev("hp.find('c').giftFrom") == ''
+    assert pg.ev("[bz.find('c').giftFrom,bz.find('c').giftAt]") == ['Opa', '2026-06-02']
+    pg.ev("bz.giftedSheet(bz.find('c'))"); pg.wait_for_timeout(150); pg.click('#gdel'); pg.wait_for_timeout(200)
+    assert pg.ev("bz.find('c').giftFrom") == ''
 
 
 def test_suche_und_tabelle(app):
     pg = app(); setup(pg)
     pg.fill('#q', 'christina'); pg.wait_for_timeout(300)
     assert pg.ev("[...document.querySelectorAll('#list .row')].some(r=>r.textContent.includes('Elantris'))")
-    csv = pg.ev("hp.outCsv({w:'plan'})")
+    csv = pg.ev("bz.outCsv({w:'plan'})")
     assert 'Geschenk von;Geschenkt am' in csv and 'Christina;23.12.2026' in csv
-    pg.ev("t=>{hp.importCsv(t)}", csv.replace('Christina;23.12.2026', 'Mama;24.12.2026')); pg.wait_for_timeout(150)
+    pg.ev("t=>{bz.importCsv(t)}", csv.replace('Christina;23.12.2026', 'Mama;24.12.2026')); pg.wait_for_timeout(150)
     pg.click('#cfok'); pg.wait_for_timeout(300)
-    assert pg.ev("[hp.find('a').giftFrom,hp.find('a').giftAt]") == ['Mama', '2026-12-24']
+    assert pg.ev("[bz.find('a').giftFrom,bz.find('a').giftAt]") == ['Mama', '2026-12-24']
 
 
 def test_danke_auswahl_und_merken(app):
     pg = app(); setup(pg)
-    pg.ev("hp.thankShare('Christina')"); pg.wait_for_timeout(600)
+    pg.ev("bz.thankShare('Christina')"); pg.wait_for_timeout(600)
     # vorgewählt: alle noch ohne Danke (beide)
     assert pg.ev("[...document.querySelectorAll('#tsel [data-tx]')].filter(x=>x.checked).length") == 2
     pg.click('[data-tq="2026-12-23"]'); pg.wait_for_timeout(300)                 # nur ein Geschenktag
@@ -66,21 +66,21 @@ def test_danke_auswahl_und_merken(app):
     assert 'Danke gesagt?' in pg.ev("document.querySelector('#cft').textContent")
     assert pg.ev("document.querySelector('#cfno').textContent") == 'Später'
     pg.click('#cfok'); pg.wait_for_timeout(300)
-    assert pg.ev("hp.find('a').thankAt") == pg.ev('hp.today()') and not pg.ev("hp.find('b').thankAt")
+    assert pg.ev("bz.find('a').thankAt") == pg.ev('bz.today()') and not pg.ev("bz.find('b').thankAt")
     # beim nächsten Mal nur noch Sturmklänge vorgewählt, Anrede gemerkt
-    pg.ev("hp.thankShare('Christina')"); pg.wait_for_timeout(400)
+    pg.ev("bz.thankShare('Christina')"); pg.wait_for_timeout(400)
     assert pg.ev("[...document.querySelectorAll('#tsel [data-tx]')].filter(x=>x.checked).map(x=>x.dataset.tx)") == ['b']
     assert pg.ev("document.querySelector('#tgreet').value") == 'Liebe Christina,'
-    pg.ev('hp.closeSheet2()')
-    assert 'Bedankt am' in pg.ev("hp.outCsv({w:'plan'})")
-    pg.ev("hp.openSheet('a')"); pg.wait_for_timeout(150)
+    pg.ev('bz.closeSheet2()')
+    assert 'Bedankt am' in pg.ev("bz.outCsv({w:'plan'})")
+    pg.ev("bz.openSheet('a')"); pg.wait_for_timeout(150)
     assert 'bedankt am' in pg.ev("document.querySelector('#shc').textContent")
 
 
 def test_erzaehlen_nach_abhaken(app):
     pg = app(); setup(pg)
-    pg.ev("hp.find('a').thought='die Magie der Aons'"); pg.ev("hp.find('a').rating=4")
-    pg.ev("hp.showTab('plan')"); pg.wait_for_timeout(150)
+    pg.ev("bz.find('a').thought='die Magie der Aons'"); pg.ev("bz.find('a').rating=4")
+    pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
     pg.click('#list .row[data-id="a"] [data-ck]'); pg.wait_for_timeout(2200)
     assert 'Erzählen?' in pg.ev("document.querySelector('#cft').textContent")
     assert 'Christina hat dir „Elantris“ geschenkt' in pg.ev("document.querySelector('#cfm').textContent")
@@ -98,15 +98,15 @@ def test_erzaehlen_nach_abhaken(app):
     pg.click('#ecopy'); pg.wait_for_timeout(300)
     assert 'Erzählt?' in pg.ev("document.querySelector('#cft').textContent")
     pg.click('#cfok'); pg.wait_for_timeout(300)
-    assert pg.ev("[hp.find('a').toldAt,hp.find('b').toldAt]") == [pg.ev('hp.today()')] * 2
-    assert 'Erzählt am' in pg.ev("hp.outCsv({w:'plan'})")
-    pg.ev("hp.openSheet('a')"); pg.wait_for_timeout(150)
+    assert pg.ev("[bz.find('a').toldAt,bz.find('b').toldAt]") == [pg.ev('bz.today()')] * 2
+    assert 'Erzählt am' in pg.ev("bz.outCsv({w:'plan'})")
+    pg.ev("bz.openSheet('a')"); pg.wait_for_timeout(150)
     assert 'erzählt am' in pg.ev("document.querySelector('#shc').textContent")
 
 
 def test_erzaehlen_bekommen_und_aus(app):
     pg = app(); setup(pg)
-    pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(100)
+    pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(100)
     pg.click('[data-wm=got]'); pg.wait_for_timeout(150)
     assert 'Erzählen (1)' in pg.ev("document.querySelector('#wmode').textContent")
     assert not pg.ev("!!document.querySelector('[data-gtell]')")                 # Erzählen nur in der eigenen Ansicht
@@ -117,18 +117,18 @@ def test_erzaehlen_bekommen_und_aus(app):
     pg.click('[data-gtell="Christina"]'); pg.wait_for_timeout(500)
     assert pg.ev("document.querySelector('#esel').classList.contains('hide')")     # nur ein Buch: keine Auswahl nötig
     assert '„Sturmklänge“ fertig gehört – ★★★★★.' in pg.ev("document.querySelector('#etext').value")
-    pg.ev('hp.closeSheet2()')
-    pg.ev("hp.find('b').toldAt='2026-12-27'"); pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(150)
+    pg.ev('bz.closeSheet2()')
+    pg.ev("bz.find('b').toldAt='2026-12-27'"); pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
     txt = pg.ev("document.querySelector('#vwish').textContent")
     assert 'erzählt am 27.12.2026' in txt and 'Alles Gehörte ist erzählt' in txt
-    pg.ev("hp.find('b').toldAt=''")
+    pg.ev("bz.find('b').toldAt=''")
     # Erinnerung abgeschaltet: nach dem Abhaken keine Frage
-    pg.ev("hp.S.tellAsk=false"); pg.ev("hp.showTab('plan')"); pg.wait_for_timeout(150)
+    pg.ev("bz.S.tellAsk=false"); pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
     pg.click('#list .row[data-id="a"] [data-ck]'); pg.wait_for_timeout(2200)
     assert pg.ev("document.querySelector('#cf').classList.contains('hide')")
     # Import: Spalte Erzählt am
-    csv = pg.ev("hp.outCsv({w:'plan'})")
+    csv = pg.ev("bz.outCsv({w:'plan'})")
     assert 'Christina;23.12.2026;;\n' in csv or 'Christina;23.12.2026;;\r\n' in csv
-    pg.ev("t=>{hp.importCsv(t)}", csv.replace('Christina;23.12.2026;;', 'Christina;23.12.2026;;01.01.2027', 1)); pg.wait_for_timeout(150)
+    pg.ev("t=>{bz.importCsv(t)}", csv.replace('Christina;23.12.2026;;', 'Christina;23.12.2026;;01.01.2027', 1)); pg.wait_for_timeout(150)
     pg.click('#cfok'); pg.wait_for_timeout(300)
-    assert pg.ev("hp.find('a').toldAt") == '2027-01-01'
+    assert pg.ev("bz.find('a').toldAt") == '2027-01-01'

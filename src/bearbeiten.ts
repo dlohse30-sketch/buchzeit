@@ -1403,7 +1403,7 @@ export function init() {
       const open = ovs().length > 0;
       if (open && !pushed) {
         try {
-          history.pushState({hpSheet: 1}, '');
+          history.pushState({bzSheet: 1}, '');
           pushed = true;
         } catch (e) {}
       } else if (!open && pushed) {

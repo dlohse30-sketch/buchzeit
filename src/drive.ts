@@ -97,7 +97,7 @@ export async function dRead(id: string) {
   return d;
 }
 export async function dCreate(body: string, name = DFILE) {
-  const b = 'hp' + Math.random().toString(36).slice(2);
+  const b = 'bz' + Math.random().toString(36).slice(2);
   const data = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name, parents: ['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
   const r = await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version', {
     method: 'POST',
