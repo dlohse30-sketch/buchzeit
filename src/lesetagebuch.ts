@@ -6,6 +6,7 @@ import {$, S, esc, find, isOpen, today} from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {anhalten, anzeigen, sitzungEintragen, starten, timerHTML} from './lesetimer.js';
+import {umschalterHTML} from './stand.js';
 
 /* nach „Timer anhalten“: Minuten, bis die Seite eingetragen ist */
 let stopp: {id: string; m: number} | null = null;
@@ -59,7 +60,7 @@ export function leseSheet(id?: string) {
   sheetOnly('lese');
   const pct = b.fmt === 'ebook',
     stand = b.pct ? `${b.umfang ? Math.round((b.stand / b.umfang) * 100) : 0} %` : `Seite ${b.stand}`;
-  openSheet2(`<h3>📖 Heute gelesen</h3>
+  openSheet2(`<h3>📖 Heute gelesen</h3>${umschalterHTML('lese')}
   ${
     L.length > 1
       ? `<label class="f" for="lsb">Buch</label><select id="lsb">${L.map(x => `<option value="${esc(x.id)}"${x === b ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`
@@ -79,14 +80,13 @@ const artVon = () => {
 };
 /* Knopf „Gelesen“ oben nur zeigen, wenn es Bücher zum Lesen gibt */
 export function leseKnopf() {
-  const k = $('#leseb');
-  if (k) k.classList.toggle('hide', !leseBuecher().length);
+  /* Etappe 19: oben gibt es nur noch „Stand“ (passt sich an) */
 }
 
 export function init() {
   document.addEventListener('click', (e: MouseEvent) => {
     const t = e.target as HTMLElement;
-    if (t.id === 'leseb' || t.id === 'fablese') {
+    if (t.id === 'fablese') {
       if (t.id === 'fablese') closeSheet2();
       leseSheet();
       return;

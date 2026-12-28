@@ -98,8 +98,10 @@ def test_buchfenster_statistik_einstellungen_einfach(app):
     pg.click('[data-sall]'); pg.wait_for_timeout(100)
     assert pg.ev("document.querySelectorAll('#vstats [data-ssub]').length") == 4
     pg.ev("bz.showTab('set')")
-    assert not pg.ev(f"{VIS}('#outd')") and pg.ev(f"{VIS}('.advw')")
-    pg.click('#advb'); assert pg.ev(f"{VIS}('#outd')")
+    # Etappe 19: im einfachen Modus Profil und „Meine Daten“, der Rest über „Weitere Einstellungen“
+    assert pg.ev(f"{VIS}('#outd')") and not pg.ev(f"{VIS}('#erinw')") and pg.ev(f"{VIS}('.advw')")
+    pg.click('#advb'); assert pg.ev(f"{VIS}('#erinw')")
+    pg.ev("document.getElementById('profd').open = true")
     pg.click('[data-ui="all"]'); pg.wait_for_timeout(100)
     assert pg.ev('bz.S.ui') == 'all' and not pg.ev(f"{VIS}('.advw')") and pg.ev(f"{VIS}('#tab-ach')")
 

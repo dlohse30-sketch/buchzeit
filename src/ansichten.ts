@@ -50,6 +50,7 @@ import {ReihenAnsicht, narHTML, renderNext} from './reihen.js';
 import {ErfolgeAnsicht, qMedZeigen, renderAchTeaser} from './spiel.js';
 import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
+import {einstellungenZeigen} from './einstellungen.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -326,7 +327,23 @@ export function rowHTML(b: Buchartig) {
     (st === 'pause' ? '<span class="tag">pausiert</span>' : '') +
     (st === 'dnf' ? '<span class="tag">abgebrochen</span>' : '') +
     (b.rating ? '<span class="tag">' + '★'.repeat(b.rating) + '</span>' : '');
-  return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? 'Wieder als offen markieren' : 'Als gehört abhaken'}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covOf(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covOf(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : '<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">🎧</span></span>') : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? '<button class="stb" data-stand>Stand</button>' : ''}</div>`;
+  return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? 'Wieder als offen markieren' : L ? 'Als gelesen abhaken' : 'Als gehört abhaken'}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covOf(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covOf(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : `<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">${L ? '📖' : '🎧'}</span></span>`) : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? '<button class="stb" data-stand>Stand</button>' : ''}</div>`;
+}
+/** Monat mit beiden Medien: kompakte Zwischenüberschriften „🎧 Hörbücher · 3 · noch 23 Std.“ / „📖 Lesen · 1 · noch 352 S.“ (Etappe 19) */
+export function gruppenHTML(shown: Buchartig[]) {
+  const H = shown.filter(b => b.medium !== 'lese'),
+    Le = shown.filter(b => b.medium === 'lese');
+  if (!H.length || !Le.length) return shown.map(rowHTML).join('');
+  const kopf = (t: string, L: Buchartig[], z: string) =>
+    `<div class="mg">${t} · ${L.length}${z ? ' · ' + z : ''}</div>`;
+  const rH = sum(H, rem),
+    rL = sum(Le, rem);
+  return (
+    kopf('🎧 Hörbücher', H, rH ? 'noch ' + hrs(rH) : 'fertig') +
+    H.map(rowHTML).join('') +
+    kopf('📖 Lesen', Le, rL ? `noch ${Math.round(rL).toLocaleString('de-DE')} S.` : 'fertig') +
+    Le.map(rowHTML).join('')
+  );
 }
 export function renderList() {
   const el = $('#list');
@@ -398,7 +415,7 @@ export function renderList() {
                     : '')
                 : 'fertig')
             : 'noch leer'
-        }</span></div>${monthBadges(k)}${shown.map(rowHTML).join('')}${filt ? '' : `<button class="add" data-ym="${my}-${mm}">+ Buch im ${MN[mm - 1]}</button>`}</div>`;
+        }</span></div>${monthBadges(k)}${gruppenHTML(shown)}${filt ? '' : `<button class="add" data-ym="${my}-${mm}">+ Buch im ${MN[mm - 1]}</button>`}</div>`;
       }
     h += '</div>';
   }
@@ -786,6 +803,7 @@ export function render() {
     qMedZeigen();
     erinZeigen();
     spiegeln();
+    einstellungenZeigen();
   } catch (e) {}
   $('#undo').disabled = !undoStack.length;
   try {

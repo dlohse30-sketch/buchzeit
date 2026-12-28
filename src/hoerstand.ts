@@ -1,5 +1,6 @@
 import type {Buchartig} from './typen.js';
 /* BuchZeit – hoerstand */
+import {umschalterHTML} from './stand.js';
 import {Book, str} from './modell.js';
 import {isOpenW, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -37,11 +38,11 @@ import {colApply, colByTitle, colIdOf, colKids, colStart, colTot, colWhere} from
 export function standCands() {
   const cur = curK(),
     k = (b: Book | Buchartig) => kOf(b);
-  const open = S.books.filter(b => isOpen(b));
+  const open = S.books.filter(b => isOpen(b) && b.medium !== 'lese');
   const run = open.filter(b => b.status === 'run').sort((a, b) => k(a) - k(b) || a.order - b.order);
   const now = open.filter(b => b.status === 'open' && k(b) <= cur).sort((a, b) => k(a) - k(b) || a.order - b.order);
   const rest = open
-    .concat(S.books.filter(b => isWish(b) && b.status === 'open'))
+    .concat(S.books.filter(b => isWish(b) && b.status === 'open' && b.medium !== 'lese'))
     .filter(b => !run.includes(b) && !now.includes(b))
     .sort((a, b) => a.title.localeCompare(b.title, 'de'));
   return {run, now, rest};
@@ -56,7 +57,7 @@ export function openStand(id?: string) {
     a.length
       ? `<optgroup label="${l}">${a.map((b: Buchartig) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('')}</optgroup>`
       : '';
-  openSheet2(`<h3>Hörstand</h3>
+  openSheet2(`<h3>Hörstand</h3>${umschalterHTML('hoer')}
   <label class="f" for="hsb">Buch</label>
   <select id="hsb" class="sel">${og('Läuft', c.run)}${og('Aktueller Monat', c.now)}${og('Alle offenen Bücher', c.rest)}</select>
   <div id="hsneu" class="hide box" style="margin-top:10px"></div>
@@ -359,7 +360,6 @@ export function init() {
     if (e.target.id === 'hssave') standSave(false);
     if (e.target.id === 'hsdone') standSave(true);
   });
-  $('#standb').addEventListener('click', () => openStand());
   $('#replanb').addEventListener('click', previewReplan);
   for (const id of ['#impf', '#impf2'])
     $(id).addEventListener('change', (e: any) => {

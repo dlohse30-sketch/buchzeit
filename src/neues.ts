@@ -8,6 +8,23 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.26',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Aufgeräumt: Einstellungen in Gruppen mit Suchfeld, „Mein Profil“ zeigt schon zugeklappt deine Werte; „Zurücksetzen“ ganz unten, „Was ist neu“ neben „Nach Updates suchen“.',
+        go: {tab: 'set'}
+      },
+      {
+        t: 'Oben nur noch ein Knopf „Stand“ – bei Hören und Lesen mit Umschalter, die App merkt sich, was du zuletzt hattest.'
+      },
+      {
+        t: 'Plan kompakter: „Als Nächstes“ und Stufe in einer Zeile, Details zu, Monate mit Hören und Lesen mit kleinen Zwischenüberschriften.'
+      },
+      {t: '„Aktualisieren“ lädt die neue Version jetzt zuverlässig.'}
+    ]
+  },
+  {
     v: '2026.12.28.25',
     d: '2026-12-28',
     p: [

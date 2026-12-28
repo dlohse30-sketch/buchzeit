@@ -546,7 +546,9 @@ export function renderAchTeaser() {
   const h = totalDone(S.books) / 60,
     lv = levelOf(h);
   el.classList.remove('hide');
-  el.innerHTML = `<span>Stufe ${lv.n} · <b>${lv.name}</b>${questTeaser()}<span class="sr"> – Erfolge öffnen</span></span><span class="achbt" aria-hidden="true"><i style="width:${lv.p * 100}%"></i></span>`;
+  /* Etappe 19: kompakt neben „Als Nächstes“ – Name nur für Bildschirmleser */
+  el.innerHTML = `<span>⭐ <b>${lv.n}</b>${questTeaser().replace(' · Aufgaben ', ' · ✓ ')}<span class="sr"> – Stufe ${lv.n}, ${lv.name}${questTeaser()} – Erfolge öffnen</span></span><span class="achbt" aria-hidden="true"><i style="width:${lv.p * 100}%"></i></span>`;
+  el.title = `Stufe ${lv.n} · ${lv.name}${questTeaser()}`;
 }
 
 /* Ansicht „Erfolge“ (Etappe 8) */
@@ -579,7 +581,7 @@ export function qMedZeigen() {
     setTimeout(async () => {
       const ja = await ask(
         'Monatsaufgaben auch fürs Lesen?',
-        'Du hast jetzt Bücher zum Lesen im Plan. Sollen die Monatsaufgaben ab nächstem Monat Hören und Lesen enthalten? (Ändern: ⚙ → Erfolge)',
+        'Du hast jetzt Bücher zum Lesen im Plan. Sollen die Monatsaufgaben ab nächstem Monat Hören und Lesen enthalten? (Ändern: ⚙ → Mein Profil → Erfolge)',
         'Hören und Lesen',
         'Nur Hören'
       );

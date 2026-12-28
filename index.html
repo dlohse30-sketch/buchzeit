@@ -22,14 +22,13 @@
 <body>
 
 <header id="hero"><div class="wrap">
-  <div class="bar1"><h1>BuchZeit<small>Planen – Dranbleiben – Abhaken</small></h1><button class="ib tb" id="standb">Hörstand</button><button class="ib tb hide" id="leseb">Gelesen</button><button class="ib tb" id="replanb">Umplanen</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled>↶</button></div>
+  <div class="bar1"><h1>BuchZeit<small>Planen – Dranbleiben – Abhaken</small></h1><button class="ib tb" id="standb" aria-label="Stand eintragen: Hörstand oder heute gelesen">Stand</button><button class="ib tb" id="replanb">Umplanen</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled>↶</button></div>
   <div class="mnav"><button class="ib" id="prev" aria-label="Vorheriger Monat">‹</button><button id="mname">…</button><button class="ib" id="next" aria-label="Nächster Monat">›</button></div>
   <div class="big" id="rem">…</div>
   <p class="sub" id="remsub">wird geladen</p>
   <div class="track"><i id="tfill" style="width:0"></i><u id="tmark" class="hide"></u></div>
   <div class="pace" id="pace"></div>
-  <button class="nxt hide" id="nextb"></button>
-  <button class="nxt achb hide" id="achb"></button>
+  <div class="nxtrow"><button class="nxt hide" id="nextb"></button><button class="nxt achb hide" id="achb"></button></div>
   <div class="fsb hide" id="fsb"></div>
   <details id="hdet" class="hdet"><summary>Details</summary><div class="pace" id="pace2"></div></details>
   <div class="hint hide" id="hint"><p id="hintx"></p><div class="acts"><button id="hintgo">Vorschau ansehen</button><button id="hintno">Später</button></div></div>
@@ -62,37 +61,35 @@
 
   <section id="vset" class="vs set hide" role="tabpanel" aria-labelledby="tab-set">
     <h2>Einstellungen</h2>
+    <input type="search" id="setq" class="setq" placeholder="Einstellung suchen, z. B. Spotify" aria-label="Einstellungen durchsuchen" autocomplete="off">
+    <p class="meta hide" id="setqn">Nichts gefunden.</p>
+    <details class="setd" id="profd"><summary><span class="st">Mein Profil</span><span class="sv" id="sv_prof"></span></summary><div class="sdb">
     <div class="box uibox" id="uibox"><b>Ansicht</b><div class="seg" id="uiseg" role="group" aria-label="Ansicht"><button type="button" class="chip" data-ui="simple" aria-pressed="false">Einfach</button><button type="button" class="chip" data-ui="all" aria-pressed="false">Alle Funktionen</button></div><p class="meta" id="uix"></p></div>
-    <details class="setd"><summary><span class="st">Hörgeschwindigkeit</span><span class="sv" id="sv_spd"></span></summary><div class="sdb">
-    <div class="spd"><input type="range" id="spd" min="0.8" max="2.5" step="0.05" aria-label="Hörgeschwindigkeit"><b id="spdv">1,0×</b></div>
-    <p class="meta">Alle Restzeiten und das Tagespensum werden durch diesen Wert geteilt. Die Buchlängen in der Liste bleiben die Originallängen.</p>
-    </div></details>
-    <details class="setd adv"><summary><span class="st">Darstellung</span></summary><div class="sdb">
-    <label class="chk"><input type="checkbox" id="pcov"> Cover im Plan zeigen</label>
-    <label class="chk"><input type="checkbox" id="tellask"> Nach einem geschenkten Buch ans Erzählen erinnern</label>
-    <p class="meta">Cover übernimmt die App beim Import einer Detailseite oder im Buch mit „Cover aus Screenshot“. Ohne Cover steht ein Platzhalter da.</p>
-    </div></details>
-    <details class="setd"><summary><span class="st">Audible und Spotify</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
-    <div id="srcset"></div>
-    </div></details>
-    <details class="setd"><summary><span class="st">Tempo und Umplanen</span><span class="sv" id="sv_pace"></span></summary><div class="sdb">
+    <div class="box" id="medbox"><b>Ich höre und lese</b><div class="seg" id="defmed" role="group" aria-label="Hören, Lesen oder beides"><button type="button" class="chip" data-defmed="hoer" aria-pressed="false">🎧 Hören</button><button type="button" class="chip" data-defmed="lese" aria-pressed="false">📖 Lesen</button><button type="button" class="chip" data-defmed="beide" aria-pressed="false">Beides</button></div><p class="meta">Bestimmt, was neue Bücher sind und welche Einstellungen du siehst. Nichts wird gelöscht.</p></div>
+    <h4 class="sh" id="sh_tempo">Tempo und Umplanen <span class="sv" id="sv_pace"></span></h4>
     <div class="box"><b id="pacev">…</b><p class="meta" id="pacex"></p></div>
     <div class="acts"><button class="btn pri" id="replan">Tempo einstellen und umplanen</button></div>
     <p class="meta">Wähle gemessenes Tempo (mit Korrektur), einen eigenen Wert pro Tag oder ein Zieldatum, dazu Monatsfaktoren für Ferien. Offene Bücher werden in ihrer Reihenfolge ab heute neu auf die Monate verteilt. Gehörte und als „fest“ markierte Bücher bleiben, wo sie sind. Du siehst vorher eine Vorschau.</p>
+
+    <h4 class="sh hoeronly">Hörgeschwindigkeit <span class="sv" id="sv_spd"></span></h4>
+    <div class="hoeronly">
+    <div class="spd"><input type="range" id="spd" min="0.8" max="2.5" step="0.05" aria-label="Hörgeschwindigkeit"><b id="spdv">1,0×</b></div>
+    <p class="meta">Alle Restzeiten und das Tagespensum werden durch diesen Wert geteilt. Die Buchlängen in der Liste bleiben die Originallängen.</p>
+
+    </div>
+    <h4 class="sh">Erfolge <span class="sv" id="sv_gam"></span></h4>
+    <label class="chk"><input type="checkbox" id="gamon" checked> Erfolge aktiv (Feiern, Monats-Aufgaben und Joker)</label>
+    <p class="meta" id="gpzst"></p>
+    <div id="qmedw" class="hide"><span class="lbl">Monatsaufgaben für</span><div class="seg" id="qmed" role="group" aria-label="Monatsaufgaben für"><button type="button" class="chip" data-qmed="hoer">🎧 Hören</button><button type="button" class="chip" data-qmed="lese">📖 Lesen</button><button type="button" class="chip" data-qmed="beide">Beides</button></div><p class="meta">Eine Änderung gilt ab dem nächsten Monat – die Aufgaben des laufenden Monats bleiben, wie sie sind.</p></div>
+    <p class="meta">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
+
     </div></details>
-    <details class="setd adv"><summary><span class="st">Genres</span><span class="sv" id="sv_gn"></span></summary><div class="sdb">
-    <p class="meta" id="gninfo">Das Genre trägst du beim Bearbeiten eines Buchs ein. Oben siehst du, ob noch Genres fehlen.</p>
+    <h3 class="sgrp hoeronly adv">Abos &amp; Kontingente</h3>
+    <details class="setd hoeronly adv" id="srcd"><summary><span class="st">Audible und Spotify</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
+    <div id="srcset"></div>
     </div></details>
-    <details class="setd adv"><summary><span class="st">Import per Screenshot</span></summary><div class="sdb">
-    <p class="meta" id="impinfo">Screenshots aus deiner Hörbuch-App (Bibliothek, Merkzettel, Detailseite, Player) werden direkt auf deinem Gerät gelesen (Texterkennung). Danach siehst du eine Vorschau und entscheidest, was übernommen wird. Beim ersten Mal lädt die Texterkennung einmalig ihre Sprachdaten.</p>
-    <div class="acts"><span class="btn filebtn" id="impb2">Screenshots auswählen<input type="file" id="impf2" accept="image/*" multiple aria-label="Screenshots auswählen"></span><button class="btn" id="pasteb">Text einfügen</button></div>
-    <p class="meta">„Text einfügen“: Auf Android kannst du in einem Screenshot oder mit Google Lens Text markieren und kopieren und ihn hier einfügen.</p>
-    </div></details>
-    <details class="setd"><summary><span class="st">Speichern</span><span class="sv" id="sv_stt"></span></summary><div class="sdb">
-    <div class="box"><b id="stt">…</b><p class="meta" id="sttx"></p></div>
-    <div id="drvbox"></div>
-    </div></details>
-    <details class="setd" id="erinw"><summary><span class="st">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
+    <h3 class="sgrp adv">Erinnerungen &amp; Extras</h3>
+    <details class="setd adv" id="erinw"><summary><span class="st">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
       <label class="chk"><input type="checkbox" id="erinan"> Erinnerungen aufs Handy</label>
       <div class="erinl">
         <label class="chk"><input type="checkbox" id="erin_rueck" checked> Leihfrist (2 Tage vorher und am Tag)</label>
@@ -102,54 +99,68 @@
       </div>
       <p class="meta" id="erininfo">Ohne Server: Die App prüft beim Öffnen. Als installierte App in Chrome auf Android kommen die Mitteilungen auch, wenn die App zu ist (etwa einmal am Tag). Auf dem iPhone erinnert die App beim Öffnen – für feste Termine nimm „In den Kalender“ bei der Leihfrist.</p>
     </div></details>
-    <details class="setd adv"><summary><span class="st">Erfolge</span><span class="sv" id="sv_gam"></span></summary><div class="sdb">
-    <label class="chk"><input type="checkbox" id="gamon" checked> Erfolge aktiv (Feiern, Monats-Aufgaben und Joker)</label>
-    <p class="meta" id="gpzst"></p>
-    <div id="qmedw" class="hide"><span class="lbl">Monatsaufgaben für</span><div class="seg" id="qmed" role="group" aria-label="Monatsaufgaben für"><button type="button" class="chip" data-qmed="hoer">🎧 Hören</button><button type="button" class="chip" data-qmed="lese">📖 Lesen</button><button type="button" class="chip" data-qmed="beide">Beides</button></div><p class="meta">Eine Änderung gilt ab dem nächsten Monat – die Aufgaben des laufenden Monats bleiben, wie sie sind.</p></div>
-    <p class="meta">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
-    </div></details>
-    <details class="setd" id="setguide"><summary><span class="st">Anleitung</span><span class="sv">alle Funktionen</span></summary><div class="sdb">
-    <p class="meta">Was BuchZeit kann und wie es geht. Tippe auf einen Bereich für die Schritte, „Zeigen“ führt direkt an die Stelle.</p>
-    <div class="acts"><button class="btn" id="newsb">Was ist neu?</button></div>
-    <div id="guide"></div>
-    </div></details>
-    <details class="setd"><summary><span class="st">Ausprobieren</span><span class="sv">mit Beispieldaten</span></summary><div class="sdb">
-    <p class="meta">Die App mit Beispieldaten ansehen: 26 Bücher, Reihen, Hörkalender und Erfolge. Dein eigener Plan bleibt dabei unberührt, nichts wird mit Google Drive abgeglichen. „Beenden“ im orangen Band oben bringt deinen Plan zurück.</p>
-    <div class="acts"><button class="btn pri" data-demo>Mit Beispieldaten ausprobieren</button></div>
+    <h3 class="sgrp">Meine Daten</h3>
+    <details class="setd"><summary><span class="st">Speichern</span><span class="sv" id="sv_stt"></span></summary><div class="sdb">
+    <div class="box"><b id="stt">…</b><p class="meta" id="sttx"></p></div>
+    <div id="drvbox"></div>
     </div></details>
     <details class="setd"><summary><span class="st">Sicherung</span></summary><div class="sdb">
     <p class="meta">Speichere ab und zu eine Sicherungsdatei auf deinem Handy. Mit ihr kannst du jeden Stand wiederherstellen.</p>
     <div class="acts" style="margin-top:10px">
-      <label class="chk" style="flex-basis:100%"><input type="checkbox" id="dlcov"> Mit Covern (größere Datei)</label>
-      <button class="btn pri" id="dl">Sicherung speichern</button>
-      <button class="btn" id="cp">Als Text kopieren</button>
-      <span class="btn filebtn">Sicherung laden<input type="file" id="fi" accept=".json,application/json,text/plain" aria-label="Sicherungsdatei laden"></span>
+    <label class="chk" style="flex-basis:100%"><input type="checkbox" id="dlcov"> Mit Covern (größere Datei)</label>
+    <button class="btn pri" id="dl">Sicherung speichern</button>
+    <button class="btn" id="cp">Als Text kopieren</button>
+    <span class="btn filebtn">Sicherung laden<input type="file" id="fi" accept=".json,application/json,text/plain" aria-label="Sicherungsdatei laden"></span>
     </div>
     <textarea id="tx" class="hide" aria-label="Sicherung als Text" placeholder="Sicherungstext hier einfügen"></textarea>
     <div class="acts"><button class="btn" id="txload">Sicherung aus Text laden</button></div>
-    <div class="box" id="rsbox"><b>Zurücksetzen</b><p class="meta">Vorher wird automatisch eine Sicherungsdatei gespeichert.</p>
-      <div class="rsl"><button class="btn" data-rs="a">Erfolge zurücksetzen</button><span class="meta">Aufgaben, Joker und Serie beginnen neu. Bücher bleiben.</span></div>
-      <div class="rsl"><button class="btn" data-rs="p">Plan leeren</button><span class="meta">Bücher, Hörkalender und Erfolge weg. Einstellungen bleiben.</span></div>
-      <div class="rsl"><button class="btn del" data-rs="x">Alles zurücksetzen</button><span class="meta">Wie neu installiert.</span></div>
-    </div>
     </div></details>
-    <details class="setd adv" id="outd"><summary><span class="st">Ausgeben</span><span class="sv">Plan, Merkliste, Wünsche</span></summary><div class="sdb">
+    <details class="setd" id="impd"><summary><span class="st">Importieren</span><span class="sv">Screenshot, Text, Tabelle, andere Apps</span></summary><div class="sdb">
+    <p class="meta" id="impinfo">Screenshots aus deiner Hörbuch-App (Bibliothek, Merkzettel, Detailseite, Player) werden direkt auf deinem Gerät gelesen (Texterkennung). Danach siehst du eine Vorschau und entscheidest, was übernommen wird. Beim ersten Mal lädt die Texterkennung einmalig ihre Sprachdaten.</p>
+    <div class="acts"><span class="btn filebtn" id="impb2">Screenshots auswählen<input type="file" id="impf2" accept="image/*" multiple aria-label="Screenshots auswählen"></span><button class="btn" id="pasteb">Text einfügen</button></div>
+    <p class="meta">„Text einfügen“: Auf Android kannst du in einem Screenshot oder mit Google Lens Text markieren und kopieren und ihn hier einfügen.</p>
+
+    <div class="acts"><span class="btn filebtn">Tabelle laden<input type="file" id="inc" accept=".csv,text/csv,text/plain" aria-label="Tabelle laden"></span></div>
+    <p class="meta">„Tabelle laden“ übernimmt Änderungen aus einer zuvor ausgegebenen und in Excel bearbeiteten Tabelle (als CSV gespeichert). Bücher werden über den Titel zugeordnet, neue Zeilen werden als neue Bücher angelegt, Bücher ohne Zeile bleiben unverändert. Die Spalte „Bereich“ entscheidet: „Merkliste“ legt ein Buch auf die Merkliste, „Wunsch“ setzt Reihenfolge und Auswahl der Wunschliste aus der Spalte „Liste“ – Wünsche ohne Zeile sind in dieser Liste dann nicht mehr dabei.</p>
+    <p class="meta">Auch aus anderen Apps: Die Export-Datei (CSV) aus <b>Goodreads</b>, <b>StoryGraph</b> oder <b>League of Comic Geeks</b> erkennt die App von selbst. Vorher zeigt sie „schon vorhanden · neu · geändert“; doppelte Bücher legt sie nicht an und überschreibt nichts, was du selbst eingetragen hast.</p>
+    </div></details>
+    <details class="setd" id="outd"><summary><span class="st">Ausgeben</span><span class="sv">Plan, Merkliste, Wünsche</span></summary><div class="sdb">
     <p class="meta">Als Liste zum Ausdrucken (im Browser öffnen, dann drucken oder als PDF speichern) oder als Tabelle für Excel. Wähle zuerst, was ausgegeben wird.</p>
     <div class="seg" id="outw" role="group" aria-label="Was ausgeben" style="margin-top:10px">
-      <button type="button" class="chip" data-ow="plan" aria-pressed="true">Plan</button><button type="button" class="chip" data-ow="wish" aria-pressed="false">Merkliste</button><button type="button" class="chip" data-ow="gift" aria-pressed="false">🎁 Wünsche</button><button type="button" class="chip" data-ow="all" aria-pressed="false">Alles</button>
+    <button type="button" class="chip" data-ow="plan" aria-pressed="true">Plan</button><button type="button" class="chip" data-ow="wish" aria-pressed="false">Merkliste</button><button type="button" class="chip" data-ow="gift" aria-pressed="false">🎁 Wünsche</button><button type="button" class="chip" data-ow="all" aria-pressed="false">Alles</button>
     </div>
     <label class="hide sf" id="outglw" style="margin-top:10px">Wunschliste <select id="outgl" aria-label="Wunschliste"></select></label>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="outcov"> Mit Covern (nur Liste)</label>
     <div class="acts" style="margin-top:10px">
-      <button class="btn" id="outl">Als Liste (Druck)</button>
-      <button class="btn" id="outc">Als Tabelle (Excel)</button>
-      <span class="btn filebtn">Tabelle laden<input type="file" id="inc" accept=".csv,text/csv,text/plain" aria-label="Tabelle laden"></span>
+    <button class="btn" id="outl">Als Liste (Druck)</button>
+    <button class="btn" id="outc">Als Tabelle (Excel)</button>
     </div>
-    <p class="meta">„Tabelle laden“ übernimmt Änderungen aus einer zuvor ausgegebenen und in Excel bearbeiteten Tabelle (als CSV gespeichert). Bücher werden über den Titel zugeordnet, neue Zeilen werden als neue Bücher angelegt, Bücher ohne Zeile bleiben unverändert. Die Spalte „Bereich“ entscheidet: „Merkliste“ legt ein Buch auf die Merkliste, „Wunsch“ setzt Reihenfolge und Auswahl der Wunschliste aus der Spalte „Liste“ – Wünsche ohne Zeile sind in dieser Liste dann nicht mehr dabei.</p>
-    <p class="meta">Auch aus anderen Apps: Die Export-Datei (CSV) aus <b>Goodreads</b>, <b>StoryGraph</b> oder <b>League of Comic Geeks</b> erkennt die App von selbst. Vorher zeigt sie „schon vorhanden · neu · geändert“; doppelte Bücher legt sie nicht an und überschreibt nichts, was du selbst eingetragen hast.</p>
+
+
+
     </div></details>
-    <details class="setd" id="setvid"><summary><span class="st">Was kann BuchZeit?</span><span class="sv">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video><p class="meta">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide>Anleitung</a>.</p></div></details>
-    <details class="setd"><summary><span class="st">Als App auf den Startbildschirm</span></summary><div class="sdb">
+    <h3 class="sgrp adv">Darstellung</h3>
+    <details class="setd adv"><summary><span class="st">Darstellung</span><span class="sv">Cover, Erzählen, Genres</span></summary><div class="sdb">
+    <label class="chk"><input type="checkbox" id="pcov"> Cover im Plan zeigen</label>
+    <label class="chk"><input type="checkbox" id="tellask"> Nach einem geschenkten Buch ans Erzählen erinnern</label>
+    <p class="meta">Cover übernimmt die App beim Import einer Detailseite oder im Buch mit „Cover aus Screenshot“. Ohne Cover steht ein Platzhalter da.</p>
+
+    <h4 class="sh">Genres <span class="sv" id="sv_gn"></span></h4>
+    <p class="meta" id="gninfo">Das Genre trägst du beim Bearbeiten eines Buchs ein. Oben siehst du, ob noch Genres fehlen.</p>
+
+    </div></details>
+    <h3 class="sgrp adv">Hilfe</h3>
+    <details class="setd adv" id="setguide"><summary><span class="st">Anleitung</span><span class="sv">alle Funktionen</span></summary><div class="sdb">
+    <p class="meta">Was BuchZeit kann und wie es geht. Tippe auf einen Bereich für die Schritte, „Zeigen“ führt direkt an die Stelle.</p>
+    
+    <div id="guide"></div>
+    </div></details>
+    <details class="setd adv" id="setvid"><summary><span class="st">Was kann BuchZeit?</span><span class="sv">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video><p class="meta">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide>Anleitung</a>.</p></div></details>
+    <details class="setd adv"><summary><span class="st">Ausprobieren</span><span class="sv">mit Beispieldaten</span></summary><div class="sdb">
+    <p class="meta">Die App mit Beispieldaten ansehen: 26 Bücher, Reihen, Hörkalender und Erfolge. Dein eigener Plan bleibt dabei unberührt, nichts wird mit Google Drive abgeglichen. „Beenden“ im orangen Band oben bringt deinen Plan zurück.</p>
+    <div class="acts"><button class="btn pri" data-demo>Mit Beispieldaten ausprobieren</button></div>
+    </div></details>
+    <details class="setd adv"><summary><span class="st">Als App auf den Startbildschirm</span></summary><div class="sdb">
     <ol class="howto">
       <li>BuchZeit in <b>Chrome</b> öffnen.</li>
       <li>Oben rechts auf <b>⋮</b> tippen.</li>
@@ -157,8 +168,16 @@
     </ol>
     <p class="meta">Danach startet BuchZeit wie eine App, ohne Adresszeile, und funktioniert auch offline. Auf dem iPhone: in Safari auf „Teilen“ und „Zum Home-Bildschirm“.</p>
     </div></details>
+    <div class="acts adv"><button type="button" class="btn" id="obagain">Einrichtung wiederholen</button></div>
     <div class="acts advw"><button type="button" class="btn" id="advb" aria-expanded="false">Weitere Einstellungen</button></div>
-    <p class="meta" id="appver" style="margin-top:14px"><a href="datenschutz.html">Datenschutzhinweise</a> · Version <span id="vno"></span> · <button type="button" class="lnk" id="updchk">Nach Updates suchen</button></p>
+    <details class="setd gefahr adv" id="rsd"><summary><span class="st">Zurücksetzen</span><span class="sv">Erfolge, Plan, alles</span></summary><div class="sdb">
+    <div class="box" id="rsbox"><b>Zurücksetzen</b><p class="meta">Vorher wird automatisch eine Sicherungsdatei gespeichert.</p>
+      <div class="rsl"><button class="btn" data-rs="a">Erfolge zurücksetzen</button><span class="meta">Aufgaben, Joker und Serie beginnen neu. Bücher bleiben.</span></div>
+      <div class="rsl"><button class="btn" data-rs="p">Plan leeren</button><span class="meta">Bücher, Hörkalender und Erfolge weg. Einstellungen bleiben.</span></div>
+      <div class="rsl"><button class="btn del" data-rs="x">Alles zurücksetzen</button><span class="meta">Wie neu installiert.</span></div>
+    </div>
+    </div></details>
+    <p class="meta setfoot" id="appver">Version <span id="vno"></span> · <button type="button" class="lnk" id="updchk">Nach Updates suchen</button> · <button type="button" class="lnk" id="newsb">Was ist neu</button></p>
   </section>
 </main>
 <footer class="wrap foot"><a href="info.html">Über BuchZeit</a> · <a href="datenschutz.html">Datenschutz</a></footer>

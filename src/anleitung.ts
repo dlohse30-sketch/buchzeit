@@ -90,7 +90,7 @@ export const RULES = [
   {
     t: 'Pause',
     p: [
-      'In ⚙ → Erfolge kannst du die Erfolge pausieren. Pausierte Monate zählen nicht: keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker und Gold-Garantie bleiben erhalten. Pause und Fortsetzen gelten ab dem nächsten Monat, in den ersten {wahl} Tagen eines Monats auch für den laufenden.'
+      'In ⚙ → Mein Profil → Erfolge kannst du die Erfolge pausieren. Pausierte Monate zählen nicht: keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker und Gold-Garantie bleiben erhalten. Pause und Fortsetzen gelten ab dem nächsten Monat, in den ersten {wahl} Tagen eines Monats auch für den laufenden.'
     ]
   }
 ];
@@ -155,11 +155,11 @@ export const GUIDE = [
       'Comic-Hefte haben oft einen UPC-Code statt einer ISBN. Dann sucht die App nach dem Titel weiter und zeigt „Bei Metron ansehen“ und „Bei Comic Geeks ansehen“. Findet sie nichts, Titel und Heftnummer eintippen (z. B. „Batman 125“).',
       'Die Buchsuche fragt Open Library bzw. Google Books – nur mit der ISBN oder deinem Suchwort. Das Kamerabild bleibt auf dem Gerät.',
       'Mehrere Screenshots auf einmal sind kein Problem: Jeder wird einzeln ausgewertet, auch wenn Listen und Detailseiten gemischt sind.',
-      'Klappt die Erkennung nicht: in ⚙ → Import per Screenshot „Text einfügen“ nutzen, etwa mit Text aus Google Lens.',
+      'Klappt die Erkennung nicht: in ⚙ → Importieren „Text einfügen“ nutzen, etwa mit Text aus Google Lens.',
       'Cover: Beim Screenshot einer Detailseite schneidet die App das Cover aus (in der Vorschau „Ausschnitt anpassen“). Im Buch geht es auch nachträglich mit „Cover aus Screenshot“. Cover werden über Google Drive abgeglichen; in die Sicherung nur mit „Mit Covern“. Eine reine Cover-Datei lädst du über „Sicherung laden“ – sie ergänzt nur fehlende Cover.',
       'Bücher bearbeiten: auf ein Buch tippen. Dort gibt es auch Reihe, Genre, Sprecher, Bewertung, Gedanken, Notiz und „Englische Ausgabe“.',
       'Spotify-Bücher: im Buch „Hörbuch+“, „Album“ oder „Gekauft“ wählen. Nur Hörbuch+ zählt ins monatliche Kontingent. Steht auf dem Screenshot „Album“, wählt der Import das schon vor.',
-      'Viele Bücher auf einmal ändern: ⚙ → Ausgeben → als Tabelle, in Excel bearbeiten und mit „Tabelle laden“ zurückholen.'
+      'Viele Bücher auf einmal ändern: ⚙ → Ausgeben → als Tabelle, in Excel bearbeiten und mit ⚙ → Importieren → „Tabelle laden“ zurückholen.'
     ]
   },
   {
@@ -167,7 +167,7 @@ export const GUIDE = [
     k: 'Wie weit du bist – per Screenshot vom Player oder von Hand.',
     go: {tab: 'plan', el: '#standb'},
     s: [
-      'Oben „Hörstand“ tippen.',
+      'Oben „Stand“ tippen (wer hört und liest: oben im Fenster „🎧 Hören“ wählen).',
       'Einen Screenshot vom Player oder der Detailseite wählen: Die App liest die Restzeit und ordnet das Buch zu.',
       'Oder den Fortschritt im Buch selbst eintragen.'
     ],
@@ -184,7 +184,7 @@ export const GUIDE = [
     s: [
       'Beim Anlegen oben „📖 Lesen“ wählen. Statt der Länge in Stunden trägst du die Seitenzahl ein, statt Sprecher den Übersetzer.',
       'Bei E-Books „E-Book“ ankreuzen; wer im Reader nur Prozent sieht, wählt „Stand in Prozent eintragen“ – die App rechnet in Seiten um.',
-      'Weitergelesen? Oben „Gelesen“ (oder ＋ → „Heute gelesen“) tippen und „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“ eintragen. Die Seiten landen im Lesetagebuch.'
+      'Weitergelesen? Oben „Stand“ (bei beidem „📖 Lesen“ wählen) oder ＋ → „Heute gelesen“ tippen und „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“ eintragen. Die Seiten landen im Lesetagebuch.'
     ],
     tip: [
       'Quellen fürs Lesen: Kindle, Bücherei, Gekauft, Geliehen oder Andere.',
@@ -192,7 +192,7 @@ export const GUIDE = [
       'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan filtert „Alle / Hören / Lesen“.',
       'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.',
       'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge).',
-      'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
+      'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Mein Profil → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
       'Lese-Timer: In „Heute gelesen“ auf „⏱ Lese-Timer starten“ tippen. Unten läuft die Zeit mit; „Stopp“ fragt nach der Seite. Aus deinen Sitzungen misst die App dein Lesetempo in Seiten pro Stunde.',
       'Erinnerungen: ⚙ → Erinnerungen einschalten – für Leihfrist, Spotify vor der Erneuerung, Audible-Guthaben und neue Bände gefolgter Reihen. Auf Android als installierte App auch bei geschlossener App, sonst beim Öffnen.',
       'Bücherei oder geliehen: Unter „Mehr“ erscheint „Rückgabe am“. „📅 In den Kalender“ speichert eine Kalender-Datei mit Erinnerung 2 Tage vorher. „Umplanen“ nimmt Leihbücher nach vorn, und im Plan steht ab 3 Tagen vorher ein Hinweis.',
@@ -312,7 +312,7 @@ export const GUIDE = [
     ],
     tip: [
       'ⓘ an den Monats-Aufgaben zeigt die Spielregeln mit deinem persönlichen Stand.',
-      'Keine Lust auf Aufgaben? In ⚙ → Erfolge pausieren oder ganz ausschalten.'
+      'Keine Lust auf Aufgaben? In ⚙ → Mein Profil → Erfolge pausieren oder ganz ausschalten.'
     ]
   },
   {
@@ -349,7 +349,8 @@ export const GUIDE = [
     tip: [
       'Die App sieht in deinem Drive nur ihren eigenen, versteckten Ordner. Ist Drive kurz gestört, versucht sie es später selbst noch einmal.',
       'Cover werden über Google Drive mit abgeglichen. In die Sicherung kommen sie nur mit dem Häkchen „Mit Covern“; eine reine Cover-Datei lädst du über „Sicherung laden“.',
-      'Neu anfangen: ⚙ → Sicherung → Zurücksetzen (Erfolge, Plan oder alles).',
+      'Neu anfangen: ⚙ → ganz unten „Zurücksetzen“ (Erfolge, Plan oder alles).',
+      'Einstellungen finden: ⚙ ist in Gruppen geordnet (Mein Profil, Abos, Erinnerungen, Meine Daten, Darstellung, Hilfe). Oben das Suchfeld, z. B. „Spotify“, öffnet direkt die passende Stelle.',
       'Plan, Merkliste oder Wünsche zum Ausdrucken oder für Excel: ⚙ → Ausgeben.'
     ]
   }

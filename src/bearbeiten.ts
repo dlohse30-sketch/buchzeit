@@ -1,4 +1,4 @@
-import {leseBuecher} from './lesetagebuch.js';
+import {leseBuecher, leseSheet} from './lesetagebuch.js';
 import {icsSpeichern} from './kalender.js';
 import {fremdImport, quelleErkennen} from './fremdimport.js';
 import {preisAus, preisFeld} from './ausgaben.js';
@@ -173,8 +173,8 @@ export function sheetZeichnen(b: Book | null) {
   <label class="f" for="f_t">Titel</label><input type="text" id="f_t" value="${esc(d.title)}" autocomplete="off">
   <div class="g2"><div><label class="f" for="f_a">Autor·in</label><input type="text" id="f_a" value="${esc(d.author)}" autocomplete="off"></div><!--mv--><div><label class="f" for="f_n">${L ? 'Übersetzer·in' : 'Sprecher·in'}</label><input type="text" id="f_n" value="${esc(L ? d.uebers || '' : d.narrator)}" autocomplete="off"></div><!--/mv--></div>
   <!--mv--><label class="f" for="f_s">Reihe</label><input type="text" id="f_s" value="${esc(d.series)}" placeholder="z. B. Sturmlicht-Chroniken 3" autocomplete="off">
-  <label class="f" for="f_rel">Erscheint am <small>(neuer Band, Heft)</small></label><input type="date" id="f_rel" value="${esc(d.rel || '')}">
-  <label class="f" for="f_pr">Preis <small>(freiwillig, für „Ausgaben“ in der Statistik)</small></label><input type="text" id="f_pr" inputmode="decimal" autocomplete="off" placeholder="z. B. 12,99" value="${preisFeld(d.preis || 0)}">
+  <div class="g2"><div><label class="f" for="f_rel">Erscheint am</label><input type="date" id="f_rel" value="${esc(d.rel || '')}"></div>
+  <div><label class="f" for="f_pr">Preis</label><input type="text" id="f_pr" inputmode="decimal" autocomplete="off" placeholder="z. B. 12,99" value="${preisFeld(d.preis || 0)}"></div></div>
   <label class="f" for="f_g">Genre</label><input type="text" id="f_g" list="f_gl" value="${esc(d.genre)}" autocomplete="off"><datalist id="f_gl">${genreList()
     .map(g => `<option value="${esc(g)}">`)
     .join('')}</datalist><!--/mv-->
@@ -1287,7 +1287,8 @@ export function init() {
     const b = find(row.dataset.id);
     if (!b) return;
     if (e.target.closest('[data-stand]')) {
-      openStand(b.id);
+      if (b.medium === 'lese') leseSheet(b.id);
+      else openStand(b.id);
       return;
     }
     if (e.target.closest('[data-ck]')) {
@@ -1372,9 +1373,7 @@ export function init() {
   $('#prev').addEventListener('click', () => goMonth(ymi(view.y, view.m) - 1));
   $('#next').addEventListener('click', () => goMonth(ymi(view.y, view.m) + 1));
   $('#mname').addEventListener('click', showMonth);
-  try {
-    if (localStorage.getItem('buchzeit.det') === '1') $('#hdet').open = true;
-  } catch (e) {}
+  /* Etappe 19: „Details“ startet immer zugeklappt (weniger Scrollen) */
   $('#hdet').addEventListener('toggle', () => {
     try {
       localStorage.setItem('buchzeit.det', $('#hdet').open ? '1' : '0');

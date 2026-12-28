@@ -48,7 +48,8 @@ export function init() {
             if (!w) return;
             /* Gleiche Version wie die laufende Seite: still übernehmen, kein zweiter Knopf */
             if ((await verOf(w)) === self.BZ_VERSION) {
-              quiet = true;
+              quiet = true; /* nur für diese eine Übernahme – danach wieder normal neu laden */
+              setTimeout(() => (quiet = false), 3000);
               w.postMessage('skip');
               return;
             }
@@ -59,7 +60,23 @@ export function init() {
               b.id = 'swupd';
               b.innerHTML = '<span>Neue Version verfügbar</span><button>Aktualisieren</button>';
               b.querySelector('button').onclick = () => {
-                w.postMessage('skip');
+                /* immer den aktuell wartenden Service Worker nehmen (der gemerkte kann inzwischen überholt sein);
+                   lädt die Seite nicht von selbst neu, nach kurzer Zeit selbst neu laden */
+                const btn = b.querySelector('button');
+                btn.textContent = 'Wird geladen …';
+                btn.disabled = true;
+                quiet = false;
+                wollen = true;
+                const ww = reg.waiting || w;
+                try {
+                  ww.postMessage('skip');
+                } catch (e) {}
+                setTimeout(() => {
+                  if (!rl) {
+                    rl = true;
+                    location.reload();
+                  }
+                }, 2500);
               };
               document.body.appendChild(b);
             };
@@ -79,10 +96,11 @@ export function init() {
         })
         .catch(() => {});
       let rl = false,
-        quiet = false;
+        quiet = false,
+        wollen = false; /* „Aktualisieren“ getippt: auf jeden Fall neu laden */
       const had = !!navigator.serviceWorker.controller; /* erster Besuch: Übernahme ohne Neuladen */
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (rl || !had || quiet) return;
+        if (rl || ((!had || quiet) && !wollen)) return;
         rl = true;
         location.reload();
       });
