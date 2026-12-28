@@ -28,19 +28,34 @@ export const LEVELS = [
   [6500, 'Legende']
 ];
 export const MAMMUT_MIN = 100 * 60;
-export function levelOf(h) {
-  let i = 0;
-  for (let j = 0; j < LEVELS.length; j++) if (h >= LEVELS[j][0]) i = j;
-  const nx = LEVELS[i + 1];
-  return {
-    n: i + 1,
-    name: LEVELS[i][1],
-    from: LEVELS[i][0],
-    to: nx ? nx[0] : null,
-    nextName: nx ? nx[1] : null,
-    p: nx ? (h - LEVELS[i][0]) / (nx[0] - LEVELS[i][0]) : 1
-  };
+/* Stufen (Etappe 9): Leiter aus [ab Stunden, Name]; von(h) sagt, wo man steht */
+export class Stufen {
+  /** @param {[number, string][]} leiter */
+  constructor(leiter) {
+    this.leiter = leiter;
+  }
+  get anzahl() {
+    return this.leiter.length;
+  }
+  /** Stand bei h Stunden: Nummer, Name, Grenzen, nächste Stufe, Anteil bis dahin @param {number} h */
+  von(h) {
+    const L = this.leiter;
+    let i = 0;
+    for (let j = 0; j < L.length; j++) if (h >= L[j][0]) i = j;
+    const nx = L[i + 1];
+    return {
+      n: i + 1,
+      name: L[i][1],
+      from: L[i][0],
+      to: nx ? nx[0] : null,
+      nextName: nx ? nx[1] : null,
+      p: nx ? (h - L[i][0]) / (nx[0] - L[i][0]) : 1
+    };
+  }
 }
+export const STUFEN = new Stufen(LEVELS);
+/** @param {number} h */
+export const levelOf = h => STUFEN.von(h);
 export const fmtN = n => n.toLocaleString('de-DE');
 /* Reihen mit Stunden (ohne Wiederholungen) */
 export function seriesHours() {
@@ -63,14 +78,41 @@ export const qOfDone = b => {
   const [y, m] = b.done.split('-').map(Number);
   return y * 4 + Math.floor((m - 1) / 3);
 };
+/* Abzeichen (Etappe 9): Kennung, Kategorie, Name, Beschreibung, erreicht, Anteil 0–1, Text zum Fortschritt.
+   Kurze Felder (id, cat, t, x, ok, p, pt) bleiben, weil Anzeige und gespeicherter Stand sie nutzen. */
+export class Abzeichen {
+  /** @param {string} id @param {string} cat @param {string} t @param {string} x @param {any} ok @param {number} p @param {string} [pt] */
+  constructor(id, cat, t, x, ok, p, pt) {
+    this.id = id;
+    this.cat = cat;
+    this.t = t;
+    this.x = x;
+    this.ok = !!ok;
+    this.p = Math.max(0, Math.min(1, p || 0));
+    this.pt = pt || '';
+  }
+  get name() {
+    return this.t;
+  }
+  get kategorie() {
+    return this.cat;
+  }
+  get erreicht() {
+    return this.ok;
+  }
+  /* bald erreichbar: angefangen, aber noch nicht geschafft (ohne Aufgaben-Abzeichen) */
+  get nah() {
+    return !this.ok && this.p > 0 && !/^qs|^qm/.test(this.id);
+  }
+}
 /* Alle Abzeichen mit Stand */
 export function achAll() {
   const done = S.books.filter(b => b.status === 'done'),
     h = totalDone(S.books) / 60,
     nb = done.length,
     A = [];
-  const add = (id, cat, t, x, ok, p, pt) =>
-    A.push({id, cat, t, x, ok: !!ok, p: Math.max(0, Math.min(1, p || 0)), pt: pt || ''});
+  /** @type {(id: string, cat: string, t: string, x: string, ok: any, p: number, pt?: string) => number} */
+  const add = (id, cat, t, x, ok, p, pt) => A.push(new Abzeichen(id, cat, t, x, ok, p, pt));
   for (const m of [25, 50, 100, 250, 500, 1000, 2000, 3000, 5000])
     add(
       'h' + m,
@@ -341,7 +383,7 @@ export function renderAch() {
   ];
   let body = '';
   if (achSub === 'ov') {
-    const near = A.filter(a => !a.ok && a.p > 0 && !/^qs|^qm/.test(a.id))
+    const near = A.filter(a => a.nah)
       .sort((a, b) => b.p - a.p)
       .slice(0, 3);
     body = `<div class="lvl"><div class="lvlh"><span class="lvln">Stufe ${lv.n}</span><b>${lv.name}</b></div>

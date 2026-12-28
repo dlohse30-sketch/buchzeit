@@ -68,12 +68,18 @@ export class Bibliothek {
       corr: 0,
       perDay: MEDIEN.lese.proTag.std,
       goal: -1,
-      seas: /** @type {Record<number, number>} */ ({})
+      seas: /** @type {Record<number, number>} */ ({}),
+      /* Seiten pro Stunde für die Lesezeit-Schätzung */
+      sph: MEDIEN.lese.seitenProStunde
     };
   }
   /** Tempo-Einstellungen eines Mediums (Hören: die bisherigen Felder) @param {'hoer'|'lese'} [m] */
   tempoVon(m = 'hoer') {
     return m === 'lese' ? this.leseTempo : this;
+  }
+  /** geschätzte Zeit eines Buchs in Minuten (Hören: Geschwindigkeit, Lesen: Seiten pro Stunde) @param {any} b @param {boolean} [nurRest] */
+  dauerVon(b, nurRest) {
+    return Book.prototype.dauer.call(b, {speed: this.speed, sph: this.leseTempo.sph}, nurRest);
   }
   /* alles auf den Anfang zurücksetzen (Probemodus „alles löschen“) */
   zuruecksetzen() {
@@ -233,6 +239,7 @@ export class Bibliothek {
     const p = +d.perDay;
     if (p >= g.min && p <= g.max) z.perDay = Math.round(p / g.step) * g.step;
     if (Number.isInteger(+d.goal)) z.goal = +d.goal;
+    if (m === 'lese' && +d.sph >= 5 && +d.sph <= 300) this.leseTempo.sph = Math.round(+d.sph);
     if (d.seas && typeof d.seas === 'object') {
       const o = /** @type {Record<number, number>} */ ({});
       for (let i = 1; i <= 12; i++) {

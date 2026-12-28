@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.11',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 9: Stufen, Abzeichen und Monatsaufgaben sind eigene Objekte. Texte wie „Std. hören“ kommen vom Medium, und ein Buch kann seine Lesezeit schätzen (Seiten pro Stunde) – Vorbereitung für Bücher zum Lesen.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.10',
     d: '2026-12-28',
     intern: true,

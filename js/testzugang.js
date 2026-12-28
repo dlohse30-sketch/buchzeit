@@ -26,7 +26,7 @@ import {weekInfo} from './erfolge.js';
 import {previewReplan} from './tempo.js';
 import {V} from './zustand.js';
 import {parseBooksText, parseColText, parseStandText} from './text.js';
-import {Book, Wunschliste} from './modell.js';
+import {Book, MEDIEN, Wunschliste} from './modell.js';
 import {aufraeumen} from './aufraeumen.js';
 import {PF, Plattform} from './plattform.js';
 import {ANSICHTEN, Ansicht} from './ansicht.js';
@@ -43,7 +43,20 @@ import {logDelta} from './erfolge.js';
 import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
 import {openStand} from './hoerstand.js';
-import {qEval, qKey, qPlanBooks, qSave, qTasks, questEnsure, questEvents} from './aufgaben.js';
+import {
+  Aufgabe,
+  aufgabenVon,
+  qEval,
+  qKey,
+  qLab,
+  qTarget,
+  qPlanBooks,
+  qSave,
+  qTasks,
+  questEnsure,
+  questEvents
+} from './aufgaben.js';
+import {Abzeichen, STUFEN, Stufen, achAll} from './spiel.js';
 import {DRV, driveLine, driveOff, driveOn, driveSync} from './drive.js';
 import {demoEnd, demoStart, openReset} from './probe.js';
 import {colKids, colPseudo, colTot, openSplit} from './sammelband.js';
@@ -101,6 +114,14 @@ export function init() {
     credPlan,
     audBuy,
     questEnsure,
+    Aufgabe,
+    aufgabenVon,
+    Abzeichen,
+    STUFEN,
+    Stufen,
+    achAll,
+    qLab,
+    qTarget,
     questEvents,
     qTasks,
     qEval,
@@ -142,6 +163,7 @@ export function init() {
     giftList,
     giftedSheet,
     Book,
+    MEDIEN,
     aufraeumen,
     PF,
     ANSICHTEN,

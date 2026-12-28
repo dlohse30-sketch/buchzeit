@@ -1,4 +1,5 @@
 /* BuchZeit – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
+import {MEDIEN} from './modell.js';
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {
@@ -140,10 +141,11 @@ export function qTarget(q, t, l) {
   return 1;
 }
 export function qLab(q, x) {
-  const T = qTarget(q, x.t, x.l);
-  if (x.t === 'hrs') return `${T / 60} Std. hören`;
-  if (x.t === 'days') return `An ${T} Tagen hören`;
-  if (x.t === 'long') return `An einem Tag ${T / 60} Std. hören`;
+  const T = qTarget(q, x.t, x.l),
+    tun = MEDIEN.hoer.verb; /* Aufgaben zählen bisher Hörzeit; später je Medium */
+  if (x.t === 'hrs') return `${T / 60} Std. ${tun}`;
+  if (x.t === 'days') return `An ${T} Tagen ${tun}`;
+  if (x.t === 'long') return `An einem Tag ${T / 60} Std. ${tun}`;
   if (x.t === 'early') return `Bis zum 15.: ${hm(T)} Std.`;
   return QT[x.t].t;
 }
@@ -274,6 +276,42 @@ export function qEval(q, k, x) {
   }
   return {ok, v: Math.max(0, Math.min(1, v)), txt};
 }
+/* Aufgabe (Etappe 9): eine Monatsaufgabe – Art (t) und Stufe (l) – im Monat q.
+   Gespeichert bleiben die schlichten Angaben {t, l}; die Aufgabe rechnet Ziel, Text und Stand selbst aus. */
+export class Aufgabe {
+  /** @param {any} q Monat (aus S.qst) @param {{t: string, l: number}} x */
+  constructor(q, x) {
+    this.q = q;
+    this.t = x.t;
+    this.l = x.l;
+  }
+  get art() {
+    return QT[this.t];
+  }
+  get stufe() {
+    return this.l;
+  }
+  /* messbar: Ziel wächst mit der Stufe */
+  get messbar() {
+    return !!(this.art && this.art.m);
+  }
+  get schluessel() {
+    return qKey(this);
+  }
+  /* Ziel in Minuten bzw. Tagen */
+  ziel() {
+    return qTarget(this.q, this.t, this.l);
+  }
+  text() {
+    return qLab(this.q, this);
+  }
+  /** Stand im Monat k: {ok, v, txt} @param {number} k */
+  bewerten(k) {
+    return qEval(this.q, k, this);
+  }
+}
+/** Aufgaben eines Monats als Objekte @param {any} q */
+export const aufgabenVon = q => qTasks(q).map(x => new Aufgabe(q, x));
 export const qPts = T => T.reduce((s, x) => s + x.l, 0);
 export const qVal = p => (p >= QC.hard ? 'schwer' : p >= QC.mid ? 'mittel' : 'leicht');
 export function qDraw(k, i, val, force) {
@@ -703,15 +741,15 @@ export function questHTML() {
   const q = questEnsure();
   if (!q) return '';
   const k = curK(),
-    T = qTasks(q),
+    T = aufgabenVon(q),
     st = qState(),
     m = /** @type {any} */ (st.L.find(x => x.k === k) || {});
   if (q.pz)
     return `<div class="qcard"><div class="lvlh"><span class="lvln">${MN[k % 12]}</span><b>Erfolge pausiert</b></div><p class="meta">Dieser Monat zählt nicht: keine Aufgaben, keine Ziehung. Serie (${st.run} ${st.run === 1 ? 'Monat' : 'Monate'}), Gold-Garantie und Joker bleiben erhalten.</p><p class="meta">${esc(pauseText())}</p>${jokerHTML(st.inv)}<button class="btn" data-qresume>Erfolge fortsetzen</button></div>`;
   const rows = T.map((x, p) => {
-    const e = qEval(q, k, x);
+    const e = x.bewerten(k);
     const sw = q.v && q.ch != null && !e.ok && x.t !== 'plan' && st.inv.b > 0 && m.st !== 'gem';
-    return `<div class="qrow${e.ok ? ' ok' : ''}"><b aria-hidden="true">${e.ok ? '✓' : '○'}</b><div><div class="qt">${esc(qLab(q, x))}${q.v ? ` <span class="qlv l${x.l}">${LVN[x.l - 1]}</span>` : ''}</div><div class="meta">${x.t === 'hrs' || x.t === 'days' ? '' : esc(QT[x.t].x) + ' · '}${esc(e.txt)}</div><i class="bp"><i style="width:${Math.round(e.v * 100)}%"></i></i>${x.t === 'plan' ? qPlanList(q, k) : ''}${sw ? `<button class="lnk" data-qswo="${p}">Mit Bronze tauschen</button>` : ''}</div></div>`;
+    return `<div class="qrow${e.ok ? ' ok' : ''}"><b aria-hidden="true">${e.ok ? '✓' : '○'}</b><div><div class="qt">${esc(x.text())}${q.v ? ` <span class="qlv l${x.l}">${LVN[x.l - 1]}</span>` : ''}</div><div class="meta">${x.t === 'hrs' || x.t === 'days' ? '' : esc(x.art.x) + ' · '}${esc(e.txt)}</div><i class="bp"><i style="width:${Math.round(e.v * 100)}%"></i></i>${x.t === 'plan' ? qPlanList(q, k) : ''}${sw ? `<button class="lnk" data-qswo="${p}">Mit Bronze tauschen</button>` : ''}</div></div>`;
   }).join('');
   const choose =
     q.v && q.ch == null && T.length < 3
@@ -719,7 +757,7 @@ export function questHTML() {
       : !q.v && !q.ch && T.length < 3 && q.off.length
         ? `<div class="qch"><p class="qt">Deine dritte Aufgabe – wähle bis ${dShort(qDeadline(q))}:</p>${q.off.map(t => `<button class="chip" data-qch1="${t}">${esc(qLab(q, {t, l: 1}))}</button>`).join('')}</div>`
         : '';
-  const done = T.filter(x => qEval(q, k, x).ok).length,
+  const done = T.filter(x => x.bewerten(k).ok).length,
     val = q.v && T.length === 3 ? ` · Monat ${qVal(qPts(T))}` : '';
   const drawBtn =
     m.seq && !S.qst[k].dz

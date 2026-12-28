@@ -33,6 +33,15 @@ export class Medium {
   menge(x) {
     return String(x);
   }
+  /** geschätzte Zeit in Minuten für die Menge x
+   * @param {number} x @param {{speed?: number, sph?: number}} [_t] Tempo (Hören: Geschwindigkeit, Lesen: Seiten pro Stunde) */
+  minuten(x, _t) {
+    return x;
+  }
+  /** Tätigkeit („hören“, „lesen“) */
+  get verb() {
+    return '';
+  }
   /** Länge eines Titels, wie sie in Listen steht @param {number} x */
   laenge(x) {
     return this.menge(x);
@@ -48,6 +57,14 @@ export class Hoeren extends Medium {
   }
   get einheit() {
     return 'Min.';
+  }
+  get verb() {
+    return 'hören';
+  }
+  /** Hörminuten bei der eingestellten Geschwindigkeit @param {number} x @param {{speed?: number}} [t] */
+  minuten(x, t) {
+    const v = t && t.speed > 0 ? t.speed : 1;
+    return Math.round((x || 0) / v);
   }
   /** Minuten → „45 Min.“ bzw. „12 Std.“ @param {number} x */
   menge(x) {
@@ -70,6 +87,18 @@ export class Lesen extends Medium {
   }
   get einheit() {
     return 'S.';
+  }
+  get verb() {
+    return 'lesen';
+  }
+  /* übliches Lesetempo, solange keins gemessen oder eingestellt ist */
+  get seitenProStunde() {
+    return 40;
+  }
+  /** Lesezeit-Schätzung: Seiten ÷ Seiten pro Stunde @param {number} x @param {{sph?: number}} [t] */
+  minuten(x, t) {
+    const s = t && t.sph > 0 ? t.sph : this.seitenProStunde;
+    return Math.round(((x || 0) / s) * 60);
   }
   /** Seiten → „240 S.“ @param {number} x */
   menge(x) {
@@ -219,6 +248,12 @@ export class Book {
   /** Menge in der Einheit dieses Buchs anzeigen @param {number} x */
   menge(x) {
     return Book.prototype.med.call(this).menge(x);
+  }
+  /** geschätzte Zeit in Minuten für den ganzen Titel bzw. den Rest
+   * @param {{speed?: number, sph?: number}} [t] @param {boolean} [nurRest] */
+  dauer(t, nurRest) {
+    const B = Book.prototype;
+    return B.med.call(this).minuten(nurRest ? B.rest.call(this) : this.umfang, t);
   }
   /** Länge dieses Titels für Listen („12:30 Std.“ bzw. „240 S.“) */
   laenge() {
