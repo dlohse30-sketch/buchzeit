@@ -14,6 +14,64 @@ export const int = (v, lo, hi, d) => {
 export const WY = 2199,
   WM = 12;
 
+/* ---------- Medium (Etappe 5): Hören oder Lesen ----------
+   Jedes Medium weiß selbst, in welcher Einheit es zählt, wie es Mengen anzeigt und welches Tempo sinnvoll ist.
+   Gespeichert wird bei allen Büchern in denselben Feldern: min = Umfang, heard = Fortschritt –
+   beim Hören in Minuten, beim Lesen in Seiten. Außerhalb dieses Moduls nur über die Methoden von Book zugreifen. */
+export class Medium {
+  /** @param {'hoer'|'lese'} id @param {string} name @param {string} icon */
+  constructor(id, name, icon) {
+    this.id = id;
+    this.name = name;
+    this.icon = icon;
+  }
+  /** Einheit, kurz („Min.“, „S.“) */
+  get einheit() {
+    return '';
+  }
+  /** Menge lesbar anzeigen @param {number} x */
+  menge(x) {
+    return String(x);
+  }
+  /** sinnvolle Werte für „pro Tag“ (Einstellung Tempo) */
+  get proTag() {
+    return {min: 1, max: 1, step: 1, std: 1};
+  }
+}
+export class Hoeren extends Medium {
+  constructor() {
+    super('hoer', 'Hören', '🎧');
+  }
+  get einheit() {
+    return 'Min.';
+  }
+  /** Minuten → „45 Min.“ bzw. „12 Std.“ @param {number} x */
+  menge(x) {
+    x = Math.max(0, Math.round(x || 0));
+    if (x < 60) return x + ' Min.';
+    return (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
+  }
+  get proTag() {
+    return {min: 15, max: 300, step: 15, std: 90};
+  }
+}
+export class Lesen extends Medium {
+  constructor() {
+    super('lese', 'Lesen', '📖');
+  }
+  get einheit() {
+    return 'S.';
+  }
+  /** Seiten → „240 S.“ @param {number} x */
+  menge(x) {
+    return Math.max(0, Math.round(x || 0)).toLocaleString('de-DE') + ' S.';
+  }
+  get proTag() {
+    return {min: 5, max: 300, step: 5, std: 30};
+  }
+}
+export const MEDIEN = {hoer: new Hoeren(), lese: new Lesen()};
+
 export class Book {
   /* prüft und vervollständigt alle Felder (vorher mk) */
   /** @param {Partial<Book> & Record<string, any>} [o] */
@@ -23,6 +81,7 @@ export class Book {
     /** @type {''|'aud'|'spo'|'oth'} Quelle */ this.src;
     /** @type {''|'album'} Spotify-Art */ this.spoT;
     /** @type {''|'en'} Sprache */ this.lang;
+    /** @type {'hoer'|'lese'} Hören oder Lesen (alte Daten: Hören) */ this.medium;
     /** @type {string} */ this.id;
     /** @type {string} */ this.title;
     /** @type {string} */ this.author;
@@ -92,6 +151,7 @@ export class Book {
       reOf: /^[A-Za-z0-9_\-]{1,60}$/.test(o.reOf || '') ? o.reOf : '',
       round: int(o.round, 1, 99, 1),
       lang: o.lang === 'en' || (o.lang === undefined && /englische ausgabe/i.test(o.note || '')) ? 'en' : '',
+      medium: o.medium === 'lese' ? 'lese' : 'hoer',
       year: int(o.year, 2000, 2200, t.getFullYear()),
       month: int(o.month, 1, 12, t.getMonth() + 1),
       order: Number.isFinite(+o.order) ? +o.order : 0,
@@ -127,6 +187,31 @@ export class Book {
     return Book.prototype.isOpen.call(this) || (Book.prototype.isWish.call(this) && this.status === 'open');
   }
   /* gehörte Minuten */
+  /* ---------- neutral für Hören und Lesen (Minuten bzw. Seiten) ---------- */
+  /** das Medium-Objekt (Hören oder Lesen) */
+  med() {
+    return MEDIEN[this.medium] || MEDIEN.hoer;
+  }
+  /** Umfang des Buchs */
+  umfang() {
+    return this.min;
+  }
+  /** schon gehört bzw. gelesen */
+  fortschritt() {
+    return Book.prototype.heardMin.call(this);
+  }
+  /** noch offen */
+  rest() {
+    return Book.prototype.remaining.call(this);
+  }
+  einheit() {
+    return Book.prototype.med.call(this).einheit;
+  }
+  /** Menge in der Einheit dieses Buchs anzeigen @param {number} x */
+  menge(x) {
+    return Book.prototype.med.call(this).menge(x);
+  }
+  /* ---------- in Minuten (bisherige Namen; beim Lesen: Seiten) ---------- */
   heardMin() {
     return this.status === 'done' ? this.min : Math.min(this.heard, this.min);
   }

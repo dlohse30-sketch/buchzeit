@@ -54,7 +54,7 @@ def test_bibliothek(app):
     assert pg.ev("hp.S instanceof hp.Bibliothek")
     assert pg.ev("hp.S.find('a').title") == 'Elantris' and pg.ev("hp.S.wishList().map(b=>b.id)") == ['w']
     # gespeicherte Felder wie bisher (Sicherung, Drive)
-    assert pg.ev("Object.keys(hp.S.extras())") == ['log', 'recap', 'spoQ', 'defSrc', 'cred', 'srcMig', 'onb', 'ui', 'uiT', 'uiAt', 'onbAt', 'hint', 'ach', 'gam', 'qst', 'gpz', 'spoDay', 'serSt', 'gap', 'fill', 'cpz', 'spdH', 'gopt', 'thg', 'gl', 'glCur', 'pcov', 'tellAsk', 'logFix']
+    assert pg.ev("Object.keys(hp.S.extras())") == ['log', 'recap', 'spoQ', 'defSrc', 'cred', 'srcMig', 'onb', 'ui', 'uiT', 'uiAt', 'onbAt', 'hint', 'ach', 'gam', 'qst', 'gpz', 'spoDay', 'serSt', 'gap', 'fill', 'cpz', 'spdH', 'gopt', 'thg', 'gl', 'glCur', 'pcov', 'tellAsk', 'logFix', 'leseTempo']
     assert pg.ev("Object.keys(hp.S.tempo())") == ['paceWin', 'pm', 'corr', 'perDay', 'goal', 'seas']
     # Zusammenführen: jüngere Änderung gewinnt, ungültige Werte werden verworfen
     pg.ev("hp.S.laden({serSt:{X:{st:'pause',t:5}}, spoQ:999, gl:{l1:{n:'Oma',i:['a'],t:3}}})")
@@ -64,3 +64,23 @@ def test_bibliothek(app):
     assert pg.ev("hp.S.books.map(b=>b.id)") == ['a']
     pg.ev("hp.S.speed=1.5; hp.S.zuruecksetzen()")
     assert pg.ev("[hp.S.books.length, hp.S.speed, hp.S instanceof hp.Bibliothek, Object.keys(hp.S.gl).length]") == [0, 1, True, 0]
+
+
+def test_medium_hoeren_und_lesen(app):
+    pg = app()
+    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'min': 600, 'heard': 90, **ym(pg, 0)},
+                   {'id': 'l', 'title': 'Der Name des Windes', 'medium': 'lese', 'min': 860, 'heard': 120, **ym(pg, 0)}])
+    # alte Daten ohne Feld: Hören
+    assert pg.ev("hp.mk({title:'x'}).medium") == 'hoer' and pg.ev("hp.mk({medium:'quatsch'}).medium") == 'hoer'
+    a, l = "hp.find('a')", "hp.find('l')"
+    assert pg.ev(f"[{a}.med().id, {a}.einheit(), {a}.umfang(), {a}.fortschritt(), {a}.rest(), {a}.menge(600), {a}.menge(45)]") == ['hoer', 'Min.', 600, 90, 510, '10 Std.', '45 Min.']
+    assert pg.ev(f"[{l}.med().id, {l}.med().icon, {l}.einheit(), {l}.fortschritt(), {l}.rest(), {l}.menge(1240)]") == ['lese', '📖', 'S.', 120, 740, '1.240 S.']
+    # bleibt beim Speichern und Neuladen erhalten
+    pg.reload(); pg.wait_for_function('window.hp && hp.S.books.length')
+    assert pg.ev("hp.find('l').medium") == 'lese'
+    # Tempo je Medium: Hören = bisherige Felder, Lesen eigene Grenzen
+    assert pg.ev("hp.S.tempoVon('hoer') === hp.S") and pg.ev("hp.S.tempoVon('lese').perDay") == 30
+    pg.ev("hp.S.ladeTempo({perDay: 42}, 'lese'); hp.S.ladeTempo({perDay: 5}, 'hoer')")
+    assert pg.ev("[hp.S.leseTempo.perDay, hp.S.perDay]") == [40, 90]   # Lesen: 5er-Schritte; Hören: unter 15 Min. ungültig
+    pg.ev("hp.S.laden({leseTempo:{perDay:60, pm:'own'}})")
+    assert pg.ev("[hp.S.leseTempo.perDay, hp.S.leseTempo.pm]") == [60, 'own']

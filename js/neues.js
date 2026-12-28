@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.3',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 5: Vorbereitung fürs Lesen – jedes Buch kennt sein Medium (Hören oder Lesen) mit eigener Einheit und eigenem Tempo.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.2',
     d: '2026-12-28',
     p: [

@@ -150,6 +150,8 @@ export function init() {
     giftShare,
     vName,
     vKey,
+    NEWS,
+    newsUser,
     get NEWS_N() {
       return NEWS.filter(n => newsUser(n) && vKey(n.v) > vKey('2026-12-23-9')).length;
     },

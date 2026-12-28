@@ -16,7 +16,7 @@ def test_neu_nach_update(app):
     t = popup(pg)
     assert t and 'Neu in dieser Version' in t
     assert t.count('Version 2') == min(10, pg.ev("hp.NEWS_N"))          # höchstens 10 Versionen
-    assert pg.ev("'Version '+hp.vName(self.HP_VERSION)") in t                 # die neueste ist dabei
+    assert pg.ev("'Version '+hp.vName(hp.NEWS.find(hp.newsUser).v)") in t     # die neueste (nicht interne) ist dabei
     pg.ev("document.querySelector('#sh2 [data-ngo]').click()"); pg.wait_for_timeout(300)
     assert pg.ev("document.querySelector('#ov2').classList.contains('hide')")
     pg.reload(); pg.wait_for_function('window.hp && hp.S')

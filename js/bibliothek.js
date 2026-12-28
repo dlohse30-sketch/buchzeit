@@ -2,7 +2,7 @@
    Etappe 3 der Objektorientierung: Der frühere Zustand S ist jetzt ein Objekt der Klasse Bibliothek.
    Die Felder heißen wie bisher (S.books, S.speed …), Laden und Zusammenführen sind Methoden.
    Dieses Modul hängt nur von modell.js ab, damit es keine Kreis-Abhängigkeiten gibt. */
-import {Book, Wunschliste, int, isWishB} from './modell.js';
+import {Book, MEDIEN, Wunschliste, int, isWishB} from './modell.js';
 
 export class Bibliothek {
   constructor() {
@@ -61,6 +61,19 @@ export class Bibliothek {
     this.tellAsk = true;
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = /** @type {Record<string, {v: number, t: number}>} */ ({});
+    /* Tempo fürs Lesen (vorbereitet; das Hör-Tempo sind die Felder oben: paceWin, pm, corr, perDay, goal, seas) */
+    this.leseTempo = {
+      paceWin: 6,
+      pm: /** @type {'meas'|'own'|'goal'} */ ('meas'),
+      corr: 0,
+      perDay: MEDIEN.lese.proTag.std,
+      goal: -1,
+      seas: /** @type {Record<number, number>} */ ({})
+    };
+  }
+  /** Tempo-Einstellungen eines Mediums (Hören: die bisherigen Felder) @param {'hoer'|'lese'} [m] */
+  tempoVon(m = 'hoer') {
+    return m === 'lese' ? this.leseTempo : this;
   }
   /* alles auf den Anfang zurücksetzen (Probemodus „alles löschen“) */
   zuruecksetzen() {
@@ -183,6 +196,7 @@ export class Bibliothek {
         if (Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && +x[1] >= 0.5 && +x[1] <= 4) m.set(x[0], +x[1]);
       this.spdH = [...m].sort((a, b) => a[0].localeCompare(b[0])).slice(-400);
     }
+    if (d.leseTempo && typeof d.leseTempo === 'object') this.ladeTempo(d.leseTempo, 'lese');
   }
   /** Korrigierte Tage überschreiben den Hörkalender (auch nach dem Zusammenführen)
    * @param {any} f */
@@ -207,23 +221,25 @@ export class Bibliothek {
   }
   /** Tempo-Einstellungen übernehmen
    * @param {any} d */
-  ladeTempo(d) {
+  ladeTempo(d, m = /** @type {'hoer'|'lese'} */ ('hoer')) {
     if (!d) return;
+    const z = this.tempoVon(m),
+      g = MEDIEN[m].proTag;
     const w = +d.paceWin;
-    if (w >= 1 && w <= 12) this.paceWin = Math.round(w);
-    if (['meas', 'own', 'goal'].includes(d.pm)) this.pm = d.pm;
+    if (w >= 1 && w <= 12) z.paceWin = Math.round(w);
+    if (['meas', 'own', 'goal'].includes(d.pm)) z.pm = d.pm;
     const c = +d.corr;
-    if (c >= -20 && c <= 20) this.corr = Math.round(c / 5) * 5;
+    if (c >= -20 && c <= 20) z.corr = Math.round(c / 5) * 5;
     const p = +d.perDay;
-    if (p >= 15 && p <= 300) this.perDay = Math.round(p / 15) * 15;
-    if (Number.isInteger(+d.goal)) this.goal = +d.goal;
+    if (p >= g.min && p <= g.max) z.perDay = Math.round(p / g.step) * g.step;
+    if (Number.isInteger(+d.goal)) z.goal = +d.goal;
     if (d.seas && typeof d.seas === 'object') {
       const o = /** @type {Record<number, number>} */ ({});
       for (let i = 1; i <= 12; i++) {
         const v = +d.seas[i];
         if ([0.5, 0.75, 1.25, 1.5, 2].includes(v)) o[i] = v;
       }
-      this.seas = o;
+      z.seas = o;
     }
   }
   /* was als Tempo-Einstellung gespeichert wird */
@@ -268,7 +284,8 @@ export class Bibliothek {
       glCur: this.glCur,
       pcov: this.pcov,
       tellAsk: this.tellAsk,
-      logFix: this.logFix
+      logFix: this.logFix,
+      leseTempo: this.leseTempo
     };
   }
 }
