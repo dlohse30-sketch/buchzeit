@@ -185,7 +185,9 @@ export const GUIDE = [
     ],
     tip: [
       'Quellen fürs Lesen: Kindle, Bücherei, Gekauft, Geliehen oder Andere.',
-      'Hörbücher und Bücher zum Lesen werden nie zusammengezählt: Minuten bleiben Minuten, Seiten bleiben Seiten.'
+      'Hörbücher und Bücher zum Lesen werden nie zusammengezählt: Minuten bleiben Minuten, Seiten bleiben Seiten.',
+      'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan filtert „Alle / Hören / Lesen“.',
+      'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.'
     ]
   },
   {

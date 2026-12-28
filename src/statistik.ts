@@ -84,3 +84,21 @@ export function buecherZahl(books: any[]) {
     }
   return o;
 }
+/** Lesetempo aus dem Lesetagebuch (Etappe 14a): Seiten pro Tag in den letzten `monate` Monaten bis heute.
+ * Gezählt wird ab dem ersten Eintrag im Zeitraum (wer gerade erst anfängt, wird nicht verdünnt).
+ * Unter `minTage` Tagen Spanne gilt das Tempo als noch nicht gemessen.
+ * @returns d Seiten pro Tag, gemessen ja/nein, tage Spanne */
+export function leseTempoAus(log: Record<string, number>, heute: string, monate = 6, minTage = 14) {
+  const h = tagNr(heute),
+    von = h - Math.round(monate * 30.44) + 1;
+  let summe = 0,
+    erster = Infinity;
+  for (const k in log) {
+    const t = tagNr(k);
+    if (t < von || t > h) continue;
+    summe += log[k] || 0;
+    if (log[k] > 0) erster = Math.min(erster, t);
+  }
+  const tage = erster === Infinity ? 0 : h - erster + 1;
+  return {d: tage ? summe / tage : 0, gemessen: tage >= minTage && summe > 0, tage};
+}

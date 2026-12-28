@@ -142,5 +142,17 @@ test('totalDone und buecherZahl', () => {
   assert.deepEqual(ST.buecherZahl([...BOOKS, fertig('r', 10, '2026-03-01', {reOf: 'a'})]), {hoer: 3, lese: 1, alle: 4});
 });
 
+test('leseTempoAus: Seiten pro Tag ab dem ersten Eintrag', () => {
+  const log = {'2026-12-01': 30, '2026-12-10': 40, '2026-12-14': 10};
+  const t = ST.leseTempoAus(log, '2026-12-20');
+  assert.equal(t.tage, 20);
+  assert.equal(t.d, 4);
+  assert.equal(t.gemessen, true);
+});
+test('leseTempoAus: zu wenige Tage → nicht gemessen; alte Einträge zählen nicht', () => {
+  assert.equal(ST.leseTempoAus({'2026-12-15': 50}, '2026-12-20').gemessen, false);
+  assert.equal(ST.leseTempoAus({'2025-01-01': 500}, '2026-12-20').tage, 0);
+});
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

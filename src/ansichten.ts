@@ -41,7 +41,7 @@ import {
 } from './grundlagen.js';
 import {migrateSrc, saveLocal} from './speichern.js';
 import {setTab} from './bearbeiten.js';
-import {paceDay, renderHint, renderSetPace} from './tempo.js';
+import {fertigAm, paceDay, renderHint, renderSetPace} from './tempo.js';
 import {achHTML, maybeRecap, serStats, weekInfo} from './erfolge.js';
 import {genreBars, heatHTML, keyBars} from './auswertung.js';
 import {credSum, monthBadges, srcSetHTML} from './quellen.js';
@@ -67,10 +67,17 @@ export function colInfo(c: any, step: number) {
 export function renderHero() {
   const t = new Date(),
     cur = curK(),
-    v = ymi(view.y, view.m),
-    sp = S.speed;
+    v = ymi(view.y, view.m);
+  let sp = S.speed;
   $('#mname').textContent = MN[view.m - 1] + ' ' + view.y;
-  const bs = S.books.filter(b => b.year === view.y && b.month === view.m);
+  const alle = S.books.filter(b => b.year === view.y && b.month === view.m),
+    bsL = alle.filter(b => b.medium === 'lese'),
+    /* Hauptzahlen in Stunden für Hörbücher; ein Monat nur mit Büchern zum Lesen zeigt Seiten */
+    nurLesen = bsL.length > 0 && bsL.length === alle.length,
+    bs = nurLesen ? alle : alle.filter(b => b.medium !== 'lese'),
+    F = nurLesen ? (x: number) => Math.round(x) + ' S.' : (x: number) => fmt(x),
+    Fh = nurLesen ? (x: number) => Math.round(x) + ' S.' : (x: number) => hrs(x);
+  if (nurLesen) sp = 1;
   const P = sum(bs, planOf),
     H = sum(bs, heardOf),
     R = sum(bs, rem),
@@ -83,8 +90,12 @@ export function renderHero() {
       : !bs.length
         ? 'Nichts geplant'
         : R
-          ? fmt(R / sp)
-          : 'Alles gehört';
+          ? nurLesen
+            ? F(R)
+            : fmt(R / sp)
+          : nurLesen
+            ? 'Alles gelesen'
+            : 'Alles gehört';
   if (!bs.length) {
     const nx = S.books
       .filter(b => !isWish(b))
@@ -96,7 +107,7 @@ export function renderHero() {
   } else {
     const open = bs.filter(b => rem(b) > 0).length;
     sub = R
-      ? `noch zu hören${sp !== 1 ? ' bei ' + spT() : ''} · ${open} von ${bs.length} Büchern offen`
+      ? `${nurLesen ? 'noch zu lesen' : `noch zu hören${sp !== 1 ? ' bei ' + spT() : ''}`} · ${open} von ${bs.length} Büchern offen`
       : `${bs.length} von ${bs.length} Büchern abgeschlossen`;
   }
   $('#remsub').textContent = sub;
@@ -113,40 +124,54 @@ export function renderHero() {
       mk2.style.left = `calc(${(exp / P) * 100}% - 1px)`;
       mk2.classList.remove('hide');
       const back = sum(
-        S.books.filter(b => kOf(b) < cur),
+        S.books.filter(b => kOf(b) < cur && (b.medium === 'lese') === nurLesen),
         rem
       );
       if (R)
         pace.push(
-          `<span class="pill">${fmt(R / sp / left)} pro Tag</span><span>${left} ${left === 1 ? 'Tag' : 'Tage'} übrig</span>`
+          `<span class="pill">${F(R / sp / left)} pro Tag</span><span>${left} ${left === 1 ? 'Tag' : 'Tage'} übrig</span>`
         );
       const diff =
-        Math.abs(d) < 15 ? 'genau im Plan' : `${fmt(Math.abs(d) / sp)} ${d < 0 ? 'hinter dem' : 'vor dem'} Plan`;
+        Math.abs(d) < (nurLesen ? 5 : 15)
+          ? 'genau im Plan'
+          : `${F(Math.abs(d) / sp)} ${d < 0 ? 'hinter dem' : 'vor dem'} Plan`;
       if (back) {
-        pace.push(`<span class="pill warn">Rückstand aus Vormonaten: ${fmt(back / sp)}</span>`);
+        pace.push(`<span class="pill warn">Rückstand aus Vormonaten: ${F(back / sp)}</span>`);
         if (R) det.push(`<span>${diff}</span>`);
       } else if (R) pace.push(`<span class="pill${d < -15 ? ' warn' : ''}">${diff}</span>`);
-      try {
-        const pd = paceDay().d * facK(cur),
-          can = pd * left;
-        if (R) {
-          const gap = R - can;
-          det.push(
-            `<span class="tp">Dein Tempo (${hm(pd / sp)} Std./Tag) schafft bis Monatsende ca. ${hrs(can / sp)}${gap > 30 ? ` – es fehlen ca. ${hrs(gap / sp)}` : ' – das reicht'}.</span>`
-          );
-        }
-      } catch (e) {}
-    } else if (v > cur && R) pace.push(`<span class="pill">${fmt(R / sp / dim)} pro Tag</span>`);
+      if (!nurLesen)
+        try {
+          const pd = paceDay().d * facK(cur),
+            can = pd * left;
+          if (R) {
+            const gap = R - can;
+            det.push(
+              `<span class="tp">Dein Tempo (${hm(pd / sp)} Std./Tag) schafft bis Monatsende ca. ${hrs(can / sp)}${gap > 30 ? ` – es fehlen ca. ${hrs(gap / sp)}` : ' – das reicht'}.</span>`
+            );
+          }
+        } catch (e) {}
+    } else if (v > cur && R) pace.push(`<span class="pill">${F(R / sp / dim)} pro Tag</span>`);
     else if (v < cur && R) pace.push('<span class="pill warn">Monat vorbei, noch offen</span>');
-    det.push(`<span class="tp">${hrs(H)} von ${hrs(P)} gehört</span>`);
+    det.push(`<span class="tp">${Fh(H)} von ${Fh(P)} ${nurLesen ? 'gelesen' : 'gehört'}</span>`);
+  }
+  /* zweite Spur: Bücher zum Lesen neben Hörbüchern */
+  if (bsL.length && !nurLesen) {
+    const PL = sum(bsL, planOf),
+      HL = sum(bsL, heardOf),
+      RL = sum(bsL, rem),
+      tageRest = v === cur ? dim - t.getDate() + 1 : v > cur ? dim : 0;
+    det.push(
+      `<span class="tp lspur">📖 Lesen: ${HL} von ${PL} S.${RL ? ` · noch ${RL} S.${tageRest ? ` · ${Math.ceil(RL / tageRest)} S. pro Tag` : ''}` : ' · alles gelesen'}</span>`
+    );
   }
   if (v === cur && S.books.length) {
     try {
       const y = t.getFullYear(),
         yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + '')),
+        ybL = yb.filter(b => b.medium === 'lese'),
         w = weekInfo();
       det.push(
-        `<span class="tp">${y}: ${yb.length} Bücher${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => b.umfang))}${w.has ? ` · ${w.streak} ${w.streak === 1 ? 'Woche' : 'Wochen'} auf Kurs` : ''}</span>`
+        `<span class="tp">${y}: ${yb.length} Bücher${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => (b.medium === 'lese' ? 0 : b.umfang)))}${ybL.length ? ` · ${sum(ybL, b => b.umfang).toLocaleString('de-DE')} S. gelesen` : ''}${w.has ? ` · ${w.streak} ${w.streak === 1 ? 'Woche' : 'Wochen'} auf Kurs` : ''}</span>`
       );
     } catch (e) {}
   }
@@ -160,6 +185,7 @@ export function renderHero() {
 
 export function match(b: Buchartig) {
   const q = V.query.trim().toLowerCase();
+  if (V.medF && V.medF !== 'all' && (b.medium === 'lese' ? 'lese' : 'hoer') !== V.medF) return false;
   const f =
     V.filter === 'all' ||
     (V.filter === 'owned'
@@ -201,6 +227,7 @@ export function rowHTML(b: Buchartig) {
         : 'noch ' + hm(rem(b))
       : '',
     stand,
+    st === 'run' && fertigAm(b) ? `fertig ca. ${fertigAm(b)}` : '',
     is.over ? '<span class="w2">überfällig</span>' : '',
     is.seq !== null ? `<span class="w2">vor Band ${String(is.seq).replace('.', ',')} geplant</span>` : ''
   ]
@@ -615,6 +642,7 @@ export function render() {
   } catch (e) {}
   try {
     leseKnopf();
+    medFilterZeigen();
   } catch (e) {}
   $('#undo').disabled = !undoStack.length;
   try {
@@ -653,7 +681,22 @@ export function placeNear(b: Book, t: Book, after: any) {
   }
 }
 
+/* Filter Alle / Hören / Lesen: nur sichtbar, wenn es Bücher zum Lesen gibt */
+export function medFilterZeigen() {
+  const da = S.books.some(b => b.medium === 'lese');
+  if (!da && V.medF !== 'all') V.medF = 'all';
+  const el = $('#medf');
+  if (!el) return;
+  el.classList.toggle('hide', !da);
+  for (const x of el.querySelectorAll('[data-mf]')) x.setAttribute('aria-pressed', String(x.dataset.mf === V.medF));
+}
 export function init() {
+  $('#medf').addEventListener('click', (e: MouseEvent) => {
+    const c = (e.target as HTMLElement).closest('[data-mf]') as HTMLElement | null;
+    if (!c) return;
+    V.medF = c.dataset.mf;
+    render();
+  });
   $('#chips').innerHTML = FI.map(
     ([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === V.filter}">${l}</button>`
   ).join('');

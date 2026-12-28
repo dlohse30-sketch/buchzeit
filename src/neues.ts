@@ -8,6 +8,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.20',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Lesen im Plan: Jeder Monat zeigt unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“ mit Seiten und Seiten pro Tag.'
+      },
+      {t: '„Umplanen“ verteilt Bücher zum Lesen mit deinem Lesetempo – gemessen aus dem Lesetagebuch.'},
+      {t: 'Bei laufenden Büchern steht jetzt „fertig ca. …“ – auch bei Hörbüchern.'},
+      {t: 'Neuer Filter über dem Plan: Alle / Hören / Lesen.'}
+    ]
+  },
+  {
     v: '2026.12.28.19',
     d: '2026-12-28',
     p: [

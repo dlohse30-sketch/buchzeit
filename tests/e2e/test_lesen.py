@@ -104,3 +104,64 @@ def test_heute_gelesen(app):
     # zu Ende lesen
     pg.ev("bz.leseEintragen('l1', 'bis', 400)")
     assert pg.ev("[bz.find('l1').status, bz.find('l1').done]") == ['done', td]
+
+
+def _plan_mit_lesen(pg):
+    add_books(pg, [{'id': 'h1', 'title': 'Hörbuch', 'umfang': 600, 'stand': 60, 'status': 'run', **ym(pg, 0)},
+                   {'id': 'l1', 'title': 'Roman', 'medium': 'lese', 'umfang': 400, 'stand': 100, 'status': 'run', **ym(pg, 0)},
+                   {'id': 'l2', 'title': 'Sachbuch', 'medium': 'lese', 'umfang': 300, **ym(pg, 0)}])
+
+
+def test_zwei_spuren_im_monatskopf(app):
+    pg = app()
+    _plan_mit_lesen(pg)
+    pg.ev("bz.render()")
+    t = pg.ev("document.getElementById('pace2').textContent")
+    assert '📖 Lesen: 100 von 700 S.' in t and 'noch 600 S.' in t
+    # Hauptzahl bleibt in Stunden (nur Hörbücher)
+    assert 'Std.' in pg.ev("document.getElementById('rem').innerText")
+
+
+def test_monat_nur_lesen_zeigt_seiten(app):
+    pg = app()
+    add_books(pg, [{'id': 'l1', 'title': 'Roman', 'medium': 'lese', 'umfang': 400, 'stand': 100, 'status': 'run', **ym(pg, 0)}])
+    pg.ev("bz.render()")
+    assert pg.ev("document.getElementById('rem').innerText") == '300 S.'
+    assert 'noch zu lesen' in pg.ev("document.getElementById('remsub').innerText")
+
+
+def test_lesetempo_und_fertig_am(app):
+    pg = app()
+    _plan_mit_lesen(pg)
+    # ohne Tagebuch: eingestellter Wert (30 S./Tag) → 300 S. Rest = 10 Tage
+    assert pg.ev("bz.lesePace()") == {'d': 30, 'gemessen': False}
+    f = pg.ev("bz.fertigAm(bz.find('l1'))")
+    assert f and f.count('.') == 2
+    assert pg.ev("bz.fertigAm(bz.find('l2'))") == ''          # nicht begonnen
+    # Tagebuch mit 20 Tagen à 10 Seiten → gemessen 10 S./Tag
+    pg.ev("""void (bz.S.leseLog = Object.fromEntries(Array.from({length: 20}, (_, i) => {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        return [`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, 10]; })))""")
+    p = pg.ev("bz.lesePace()")
+    assert p['gemessen'] and abs(p['d'] - 10) < 0.01
+    assert 'fertig ca.' in pg.ev("(bz.render(), document.querySelector('[data-id=l1]').innerText)")
+
+
+def test_umplanen_nutzt_lesetempo(app):
+    pg = app()
+    add_books(pg, [{'id': f'l{i}', 'title': f'L{i}', 'medium': 'lese', 'umfang': 600, **ym(pg, 0)} for i in range(4)])
+    pg.ev("void (bz.S.leseTempo.pm = 'own', bz.S.leseTempo.perDay = 20)")
+    r = pg.ev("bz.computePlan(60).res.filter(x => x.b.medium === 'lese').map(x => x.k - bz.curK())")
+    assert r == sorted(r) and r[-1] >= 1                     # 2400 S. bei 20 S./Tag passen nicht in einen Monat
+
+
+def test_filter_hoeren_lesen(app):
+    pg = app()
+    _plan_mit_lesen(pg)
+    pg.ev("bz.render()")
+    assert pg.ev("!document.getElementById('medf').classList.contains('hide')")
+    pg.click('#medf [data-mf=lese]')
+    ids = pg.ev("[...document.querySelectorAll('#list [data-id]')].map(e => e.dataset.id)")
+    assert set(ids) == {'l1', 'l2'}
+    pg.click('#medf [data-mf=hoer]')
+    assert pg.ev("[...document.querySelectorAll('#list [data-id]')].map(e => e.dataset.id)") == ['h1']

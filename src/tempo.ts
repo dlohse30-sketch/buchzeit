@@ -27,12 +27,13 @@ import {
   serNum,
   store,
   sum,
+  today,
   ymi
 } from './grundlagen.js';
 import {ask, closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {change} from './speichern.js';
 import {mLabel, mShort, render} from './ansichten.js';
-import {doneByMonth} from './statistik.js';
+import {doneByMonth, leseTempoAus} from './statistik.js';
 import {Planer, nachMedium} from './planer.js';
 /* ---------- Tempo und Umplanen ---------- */
 export function measurePace() {
@@ -46,6 +47,33 @@ export function measurePace() {
     for (let k = cur - w; k < cur; k++) s += (bm[k] || {min: 0}).min;
   }
   return s > 0 ? {d: s / den, measured: true} : {d: 2400 / 30.44, measured: false};
+}
+/* Lesetempo in Seiten pro Tag: eigener Wert, sonst gemessen aus dem Lesetagebuch, sonst der eingestellte Wert */
+export function lesePace(): {d: number; gemessen: boolean} {
+  const z = S.leseTempo;
+  if (z.pm !== 'own') {
+    const m = leseTempoAus(S.leseLog, today(), z.paceWin || 6);
+    if (m.gemessen) return {d: m.d * (1 + (z.corr || 0) / 100), gemessen: true};
+  }
+  return {d: z.perDay, gemessen: false};
+}
+/** „Fertig voraussichtlich am …“ für ein laufendes Buch: Rest ÷ eigenes Tempo (Hören bzw. Lesen); '' wenn unbekannt */
+export function fertigAm(b: Buchartig): string {
+  if (b.status !== 'run') return '';
+  const r = rem(b);
+  if (!r) return '';
+  let d = 0;
+  try {
+    d = b.medium === 'lese' ? lesePace().d : paceDay().d;
+  } catch (e) {
+    return '';
+  }
+  if (!(d > 0)) return '';
+  const tage = Math.ceil(r / d);
+  if (tage > 365) return '';
+  const t = new Date();
+  t.setDate(t.getDate() + tage - 1);
+  return `${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.`;
 }
 export function requiredD(G: number) {
   const top = computePlan(1440);
@@ -116,7 +144,7 @@ export function computePlan(dIn?: number, opt?: any): any {
   /* je Medium eine Spur mit eigenem Tempo; Hören wie bisher, Lesen mit Seiten pro Tag */
   const G = +C().gap || 0,
     spuren = nachMedium(queue),
-    tag = {hoer: d, lese: S.leseTempo.perDay} as Record<string, number>,
+    tag = {hoer: d, lese: lesePace().d} as Record<string, number>,
     capVon = (m: string) => (k: number) => tag[m] * facK(k) * (k === cur ? left : dimK(k)) - ((pinM[m] || {})[k] || 0);
   const cap = capVon('hoer');
   const res = [],

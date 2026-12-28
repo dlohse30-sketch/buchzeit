@@ -1,6 +1,7 @@
 /* BuchZeit – testzugang: Zugang für die automatischen Tests (tests/) und zur Fehlersuche in der Konsole.
    Die App selbst benutzt dieses Objekt nicht. */
 import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
+import {fertigAm, lesePace} from './tempo.js';
 import {NEWS, newsUser, vKey, vName} from './neues.js';
 import {giftOrdered} from './wunsch.js';
 import {COV, covCut, covDetect, covFromFile, covOf, covSet} from './cover.js';
@@ -200,6 +201,8 @@ export function init() {
     covCut,
     exportTextCov: () => exportText(true),
     leseEintragen,
+    fertigAm,
+    lesePace,
     leseSheet,
     neuerStand,
     get draft() {

@@ -6,6 +6,7 @@ export const V: Record<string, any> = {
   pdCache: null,
   tab: 'plan',
   filter: 'all',
+  medF: 'all' /* Plan: Alle / Hören / Lesen */,
   query: '',
   showPast: false,
   setDirty: false,
