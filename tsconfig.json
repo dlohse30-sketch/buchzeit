@@ -20,7 +20,8 @@
     "rootDir": "src",
     "outDir": "dist/js",
     "newLine": "lf",
-    "useDefineForClassFields": false
+    "useDefineForClassFields": false,
+    "noImplicitAny": true
   },
   "include": [
     "src/*.ts",

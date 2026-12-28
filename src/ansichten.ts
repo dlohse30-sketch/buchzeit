@@ -50,11 +50,11 @@ import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
 /* ---------- Kopfbereich ---------- */
 /* Ausgewählte Säule im Diagramm „geplant / gehört“: Werte als Text statt nur als Höhe */
-export let colSel = null;
-export function setColSel(k) {
+export let colSel: number = null;
+export function setColSel(k: number) {
   colSel = colSel === k ? null : k;
 }
-export function colInfo(c, step) {
+export function colInfo(c: any, step: number) {
   const h = c.h / 60,
     p = c.p / 60,
     pc = p ? ` (${Math.round((c.h / c.p) * 100)} %)` : '';
@@ -156,7 +156,7 @@ export function renderHero() {
 
 /* ---------- Liste ---------- */
 
-export function match(b) {
+export function match(b: Buchartig) {
   const q = V.query.trim().toLowerCase();
   const f =
     V.filter === 'all' ||
@@ -169,7 +169,7 @@ export function match(b) {
           : b.status === V.filter);
   return f && qHit(b, q);
 }
-export function rowHTML(b) {
+export function rowHTML(b: Buchartig) {
   const st = b.status,
     pct = b.umfang ? Math.min(100, (b.stand / b.umfang) * 100) : 0;
   const is = issues(b),
@@ -278,7 +278,7 @@ export function renderList() {
 }
 
 /* ---------- Statistik ---------- */
-export let sp;
+export let sp: any;
 export const MODES = [
   ['month', 'Monat'],
   ['quarter', 'Quartal'],
@@ -286,13 +286,13 @@ export const MODES = [
   ['all', 'Gesamt'],
   ['custom', 'Zeitraum']
 ];
-export const ymStr = k => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
-export const ymParse = s => {
+export const ymStr = (k: number) => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
+export const ymParse = (s: any) => {
   const m = /^(\d{4})-(\d{2})$/.exec(s || '');
   return m ? ymi(+m[1], +m[2]) : null;
 };
-export const mLabel = k => MS[k % 12] + ' ' + Math.floor(k / 12);
-export const mShort = k => MS[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2);
+export const mLabel = (k: number) => MS[k % 12] + ' ' + Math.floor(k / 12);
+export const mShort = (k: number) => MS[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2);
 export function range() {
   const ks = S.books.filter(b => !isWish(b)).map(b => kOf(b)),
     mn = Math.min(...ks),
@@ -313,7 +313,7 @@ export function range() {
   if (a > b) [a, b] = [b, a];
   return [a, b, a === b ? mLabel(a) : `${mLabel(a)} – ${mLabel(b)}`];
 }
-export function cmpHTML(B, Bp, pa, pb) {
+export function cmpHTML(B: Book[] | Buchartig[], Bp: Book[] | Buchartig[], pa: number, pb: number) {
   const f = (X: Buchartig[]) => {
     const d = X.filter(x => x.status === 'done'),
       r = d.filter(x => x.rating);
@@ -321,13 +321,13 @@ export function cmpHTML(B, Bp, pa, pb) {
   };
   const c = f(B),
     p = f(Bp),
-    dl = (x, y, fm) => {
+    dl = (x: number, y: number, fm: any) => {
       const d = x - y;
       return d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${fm(Math.abs(d))}</em>` : '<em>±0</em>';
     };
-  const H = v => Math.round(v / 60) + ' Std.',
-    N = v => String(v),
-    R = v => v.toLocaleString('de-DE', {maximumFractionDigits: 1});
+  const H = (v: number) => Math.round(v / 60) + ' Std.',
+    N = (v: any) => String(v),
+    R = (v: number) => v.toLocaleString('de-DE', {maximumFractionDigits: 1});
   return `<div class="cmp"><div class="cmh"><span></span><b>jetzt</b><b>${pa === pb ? mShort(pa) : mShort(pa) + '–' + mShort(pb)}</b><b>Diff.</b></div>
   <div><span>Gehört</span><b>${H(c.h)}</b><b>${H(p.h)}</b>${dl(c.h, p.h, H)}</div>
   <div><span>Geplant</span><b>${H(c.p)}</b><b>${H(p.p)}</b>${dl(c.p, p.p, H)}</div>
@@ -335,7 +335,7 @@ export function cmpHTML(B, Bp, pa, pb) {
   <div><span>Ø Bewertung</span><b>${c.r ? R(c.r) + ' ★' : '–'}</b><b>${p.r ? R(p.r) + ' ★' : '–'}</b>${c.r && p.r ? dl(c.r, p.r, R) : '<em>–</em>'}</div></div>`;
 }
 export let statSub = 'ov';
-export const setStatSub = k => (statSub = k);
+export const setStatSub = (k: string) => (statSub = k);
 export function renderStats() {
   const el = $('#vstats');
   if (!S.books.some(b => !isWish(b))) {
@@ -470,7 +470,7 @@ export function renderStats() {
     .filter(x => x.done)
     .sort((x, y) => y.done.localeCompare(x.done))
     .slice(0, 20);
-  const lim = (h, html) => {
+  const lim = (h: string, html: string) => {
     const n = (html.match(/class="br/g) || []).length;
     return `${h}<div class="lim${n > 3 ? '' : ' all'}">${html}</div>${n > 3 ? `<button class="lnk limb">Alle ${n} anzeigen</button>` : ''}`;
   };
@@ -502,8 +502,8 @@ export function renderStats() {
       keyBars(
         B,
         Bp,
-        x => srcName(x.src) || 'Ohne Quelle',
-        n => {
+        (x: any) => srcName(x.src) || 'Ohne Quelle',
+        (n: string) => {
           const s = SRC.find(x => x[1] === n);
           return s && (s[0] === 'aud' || s[0] === 'spo') ? `data-src="${s[0]}"` : '';
         }
@@ -545,7 +545,7 @@ export function renderSet() {
   $('#stt').textContent = m[0];
   $('#sttx').textContent = m[1];
   try {
-    const sv = (id, t) => {
+    const sv = (id: string, t: string) => {
       const e = $('#' + id);
       if (e) e.textContent = t;
     };
@@ -611,7 +611,7 @@ export function render() {
 
 /* ---------- Kleine Helfer ---------- */
 
-export function goMonth(k) {
+export function goMonth(k: number) {
   view.y = Math.floor(k / 12);
   view.m = (k % 12) + 1;
   render();
@@ -625,7 +625,7 @@ export function showMonth() {
   const el = document.getElementById(`m-${view.y}-${view.m}`);
   if (el) el.scrollIntoView({block: 'start', behavior: 'smooth'});
 }
-export function placeNear(b, t, after) {
+export function placeNear(b: Book, t: Book, after: any) {
   const mb = inMonth(t.year, t.month).filter(x => x.id !== b.id);
   const i = mb.indexOf(t),
     nb = after ? mb[i + 1] : mb[i - 1];
@@ -645,7 +645,7 @@ export function init() {
     ([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === V.filter}">${l}</button>`
   ).join('');
   sp = {mode: 'year', k: ymi(T.getFullYear(), T.getMonth() + 1), from: null, to: null};
-  $('#vstats').addEventListener('click', e => {
+  $('#vstats').addEventListener('click', (e: any) => {
     if (e.target.closest('[data-sall]')) {
       V.statAll = true;
       renderStats();
@@ -669,11 +669,11 @@ export function init() {
     }
     const s = e.target.closest('[data-step]');
     if (s) {
-      sp.k += +s.dataset.step * ({month: 1, quarter: 3, year: 12}[sp.mode] || 1);
+      sp.k += +s.dataset.step * (({month: 1, quarter: 3, year: 12} as any)[sp.mode] || 1);
       renderStats();
     }
   });
-  $('#vstats').addEventListener('change', e => {
+  $('#vstats').addEventListener('change', (e: any) => {
     if (e.target.id === 'scmp') {
       sp.cmp = e.target.checked;
       renderStats();
@@ -694,7 +694,7 @@ export function init() {
       }
     }
   });
-  $('#vstats').addEventListener('click', e => {
+  $('#vstats').addEventListener('click', (e: any) => {
     const t = e.target.closest('[data-ssub]');
     if (t) {
       statSub = t.dataset.ssub;

@@ -4,8 +4,8 @@ import {int} from './modell.js';
 import {mLabel, mShort, render} from './ansichten.js';
 /* ---------- Quellen: Audible & Spotify ---------- */
 /* Audible-Abo pausiert: in diesen Monaten kommen keine neuen Guthaben */
-export const credPaused = k => S.cpz.a >= 0 && k >= S.cpz.a && k <= (S.cpz.b >= 0 ? S.cpz.b : S.cpz.a);
-export function credPlan(n) {
+export const credPaused = (k: number) => S.cpz.a >= 0 && k >= S.cpz.a && k <= (S.cpz.b >= 0 ? S.cpz.b : S.cpz.a);
+export function credPlan(n: number) {
   const c = S.cred,
     cur = curK(),
     k0 = c.k >= 0 ? c.k : cur,
@@ -19,7 +19,7 @@ export function credPlan(n) {
   }
   return out;
 }
-export function monthBadges(k) {
+export function monthBadges(k: number) {
   if (k < curK()) return '';
   let t = '';
   const sp = spoNeed(k);
@@ -61,7 +61,7 @@ export function credSumHTML() {
   if (c.spo) L.push(`Spotify: In ${c.spo} ${c.spo === 1 ? 'Monat' : 'Monaten'} liegt der Plan über ${S.spoQ} Std.`);
   return `<div class="box csum">${L.map(x => `<p>${x}</p>`).join('')}</div>`;
 }
-export const pzOpts = (sel, none, from?) => {
+export const pzOpts = (sel: number, none: string, from?: number) => {
   const cur = curK(),
     lo = from >= 0 ? from : cur;
   return (
@@ -98,7 +98,7 @@ export function srcSetHTML() {
 }
 
 export function init() {
-  $('#vset').addEventListener('change', e => {
+  $('#vset').addEventListener('change', (e: any) => {
     const id = e.target.id;
     if (!['cq', 'cdef', 'cn', 'cp', 'cday', 'cpa', 'cpb'].includes(id)) return;
     if (id === 'cq') S.spoQ = +e.target.value;

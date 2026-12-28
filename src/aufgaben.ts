@@ -1,6 +1,7 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
 import type {AufgabenWahl, AufgabenStand} from './typen.js';
-import {MEDIEN} from './modell.js';
+import {Book, MEDIEN} from './modell.js';
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {
@@ -41,29 +42,29 @@ export const QT: Record<string, {t: string; x: string; m?: number}> = {
   voice: {t: 'Neue Stimme', x: 'Ein Buch mit einer Stimme abschließen, die du noch nicht gehört hast'},
   en: {t: 'Auf Englisch', x: 'Ein englisches Hörbuch abschließen'}
 };
-export const JXN = {b: 'Tausch-Joker', s: 'Rettungs-Joker', g: 'Serien-Joker'};
+export const JXN: Record<string, string> = {b: 'Tausch-Joker', s: 'Rettungs-Joker', g: 'Serien-Joker'};
 export const LVN = ['normal', 'schwer', 'extrem'];
-export const JN = {b: 'Bronze', s: 'Silber', g: 'Gold'};
-export const JX = {b: 'Tausch', s: 'Rettung', g: 'Serie'};
-export const JCAP = {b: 3, s: 2, g: 1};
+export const JN: Record<string, string> = {b: 'Bronze', s: 'Silber', g: 'Gold'};
+export const JX: Record<string, string> = {b: 'Tausch', s: 'Rettung', g: 'Serie'};
+export const JCAP: Record<string, number> = {b: 3, s: 2, g: 1};
 /* Regelwerte – die Anleitung (15-anleitung) liest sie für ihre Texte */
 export const QC = {wahl: 7, F: [1.1, 1.25, 1.4], gar: 2, rr: 3, mid: 5, hard: 7};
-export const JODDS = {
+export const JODDS: Record<string, {b: number; s: number; g: number}> = {
   leicht: {b: 0.7, s: 0.25, g: 0.05},
   mittel: {b: 0.45, s: 0.4, g: 0.15},
   schwer: {b: 0.2, s: 0.45, g: 0.35}
 };
-export const isEn = b => b.lang === 'en';
-export const kStart = k => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}-01`;
-export const kDays = k => new Date(Math.floor(k / 12), (k % 12) + 1, 0).getDate();
-export const kEnd = k =>
+export const isEn = (b: Book) => b.lang === 'en';
+export const kStart = (k: number) => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}-01`;
+export const kDays = (k: number) => new Date(Math.floor(k / 12), (k % 12) + 1, 0).getDate();
+export const kEnd = (k: number) =>
   `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}-${String(kDays(k)).padStart(2, '0')}`;
-export const dAdd = (s, n) => {
+export const dAdd = (s: string, n: number) => {
   const [y, m, d] = s.split('-').map(Number);
   return dkey(new Date(y, m - 1, d + n));
 };
-export const dShort = s => s.split('-').reverse().slice(0, 2).join('.') + '.';
-export function logRange(a, b) {
+export const dShort = (s: any) => s.split('-').reverse().slice(0, 2).join('.') + '.';
+export function logRange(a: string | number, b: string | number) {
   let sum = 0,
     days = 0,
     max = 0;
@@ -76,13 +77,13 @@ export function logRange(a, b) {
     }
   return {sum, days, max};
 }
-export function narBefore(day) {
+export function narBefore(day: string | number) {
   const s = new Set();
   for (const b of S.books)
     if (b.status === 'done' && b.done && b.done < day) for (const n of splitNar(b.narrator)) s.add(n.toLowerCase());
   return s;
 }
-export function hash(a, b) {
+export function hash(a: number, b: number) {
   let x = (a * 2654435761 + b * 40503 + 12345) >>> 0;
   x ^= x >>> 15;
   x = Math.imul(x, 2246822519) >>> 0;
@@ -91,7 +92,7 @@ export function hash(a, b) {
   x ^= x >>> 16;
   return (x >>> 0) / 4294967296;
 }
-export function seedShuffle(arr, seed) {
+export function seedShuffle<T>(arr: T[], seed: number): T[] {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(hash(seed, i) * (i + 1));
@@ -100,7 +101,7 @@ export function seedShuffle(arr, seed) {
   return a;
 }
 /* Schnitt der letzten 90 Tage vor Beginn */
-export function qBase(c) {
+export function qBase(c: string) {
   const from = dAdd(c, -90),
     to = dAdd(c, -1),
     ks = Object.keys(S.log)
@@ -126,7 +127,7 @@ export function qBase(c) {
   return {avg: Math.round(avg), sh: Math.round(sh * 100) / 100};
 }
 /* Ziel einer Aufgabe je Stufe (Minuten bzw. Tage) */
-export function qTarget(q, t, l) {
+export function qTarget(q: any, t: string, l: number) {
   if (!q.v) {
     if (t === 'hrs') return q.tg.hrs * 60;
     if (t === 'days') return q.tg.days;
@@ -141,7 +142,7 @@ export function qTarget(q, t, l) {
   if (t === 'early') return Math.max(60, Math.round(q.R * [0.5, 0.6, 0.7][l - 1]));
   return 1;
 }
-export function qLab(q, x) {
+export function qLab(q: any, x: any) {
   const T = qTarget(q, x.t, x.l),
     tun = MEDIEN.hoer.verb; /* Aufgaben zählen bisher Hörzeit; später je Medium */
   if (x.t === 'hrs') return `${T / 60} Std. ${tun}`;
@@ -150,8 +151,8 @@ export function qLab(q, x) {
   if (x.t === 'early') return `Bis zum 15.: ${hm(T)} Std.`;
   return QT[x.t].t;
 }
-export const qKey = x => x.t + ':' + x.l;
-export function qCreate(k) {
+export const qKey = (x: any) => x.t + ':' + x.l;
+export function qCreate(k: number) {
   const td = today(),
     c = kStart(k) > td ? kStart(k) : td,
     per = dayNum(kEnd(k)) - dayNum(c) + 1;
@@ -163,7 +164,7 @@ export function qCreate(k) {
   const el = ['hrs', 'days', 'long'];
   if (+c.slice(8) <= 5 && open.length) el.push('early');
   if (open.some(b => b.series && serNum(b) > 1)) el.push('ser');
-  if (open.some(b => splitNar(b.narrator).some(n => !nb.has(n.toLowerCase())))) el.push('voice');
+  if (open.some(b => splitNar(b.narrator).some((n: string) => !nb.has(n.toLowerCase())))) el.push('voice');
   if (open.some(isEn)) el.push('en');
   const pl = mb.length ? (R <= B.avg * per ? 1 : R <= B.avg * per * 1.3 ? 2 : 3) : 1;
   const fixed = mb.length ? {t: 'plan', l: pl} : {t: 'hrs', l: 1};
@@ -174,13 +175,13 @@ export function qCreate(k) {
   const sec = pool[0],
     secL = QT[sec].m ? 1 + Math.floor(hash(k, 77) * 2) : 1;
   const rest = pool.slice(1),
-    meas = rest.filter(t => QT[t].m),
-    off = [];
+    meas = rest.filter((t: any) => QT[t].m),
+    off: any[] = [];
   for (const l of [3, 2]) {
-    const t = meas.find(t => !off.some(o => o.t === t));
+    const t: any = meas.find(t => !off.some(o => o.t === t));
     if (t) off.push({t, l});
   }
-  const t1 = rest.find(t => !off.some(o => o.t === t));
+  const t1: any = rest.find(t => !off.some(o => o.t === t));
   if (t1) off.push({t: t1, l: 1});
   off.sort((a, b) => a.l - b.l);
   return {
@@ -193,33 +194,33 @@ export function qCreate(k) {
     ids: mb.map(b => b.id),
     a: [fixed, {t: sec, l: secL}],
     off,
-    ch: null,
-    sw: [],
+    ch: null as any,
+    sw: [] as any[],
     rr: 0,
     dz: false,
     dr: false,
-    res: null,
+    res: null as any,
     pop: false,
     st: {}
   };
 }
-export const qDeadline = q => dAdd(q.c, QC.wahl);
+export const qDeadline = (q: any) => dAdd(q.c, QC.wahl);
 /* Aufgabenliste eines Monats (nach Wahl und Tausch) */
-export function qTasks(q) {
+export function qTasks(q: any) {
   if (!q.v) {
     const t = q.a.slice();
     const ch = q.ch || (today() > qDeadline(q) || !q.off.length ? q.off[0] : null);
     if (ch) t.push(ch);
-    return t.map(t => ({t, l: 1}));
+    return t.map((t: any) => ({t, l: 1}));
   }
-  const T = q.a.map(x => ({...x}));
+  const T = q.a.map((x: any) => ({...x}));
   let ch = q.ch != null ? q.off[q.ch] : null;
   if (!ch && today() > qDeadline(q)) ch = q.off[0];
   if (ch) T.push({...ch});
   for (const s of q.sw || []) if (T[s.p]) T[s.p] = {t: s.t, l: s.l};
   return T;
 }
-export function qEval(q, k, x) {
+export function qEval(q: any, k: number, x: any) {
   const a = q.c,
     b = kEnd(k),
     r = () => logRange(a, b),
@@ -227,7 +228,7 @@ export function qEval(q, k, x) {
   let v = 0,
     txt = '',
     ok = false;
-  const doneIn = b2 => b2.status === 'done' && b2.done && b2.done >= a && b2.done <= b && !b2.reOf;
+  const doneIn = (b2: Book) => b2.status === 'done' && b2.done && b2.done >= a && b2.done <= b && !b2.reOf;
   if (x.t === 'plan') {
     const bs = qPlanBooks(q, k)
         .filter(y => y.b)
@@ -263,7 +264,7 @@ export function qEval(q, k, x) {
     txt = ok ? 'geschafft' : 'noch kein Folgeband';
   } else if (x.t === 'voice') {
     const nb = narBefore(a);
-    ok = S.books.some(y => doneIn(y) && splitNar(y.narrator).some(n => !nb.has(n.toLowerCase())));
+    ok = S.books.some(y => doneIn(y) && splitNar(y.narrator).some((n: string) => !nb.has(n.toLowerCase())));
     v = ok ? 1 : 0;
     txt = ok ? 'geschafft' : 'noch keine neue Stimme';
   } else if (x.t === 'en') {
@@ -315,10 +316,10 @@ export class Aufgabe {
   }
 }
 /** Aufgaben eines Monats als Objekte @param q */
-export const aufgabenVon = (q: any) => qTasks(q).map(x => new Aufgabe(q, x));
-export const qPts = T => T.reduce((s, x) => s + x.l, 0);
-export const qVal = p => (p >= QC.hard ? 'schwer' : p >= QC.mid ? 'mittel' : 'leicht');
-export function qDraw(k, i, val, force) {
+export const aufgabenVon = (q: any) => qTasks(q).map((x: AufgabenWahl) => new Aufgabe(q, x));
+export const qPts = (T: any) => T.reduce((s: any, x: any) => s + x.l, 0);
+export const qVal = (p: number) => (p >= QC.hard ? 'schwer' : p >= QC.mid ? 'mittel' : 'leicht');
+export function qDraw(k: number, i: number, val: string, force: boolean) {
   if (force) return 'g';
   const o = JODDS[val],
     u = hash(k * 7 + 3, i + 1);
@@ -331,13 +332,13 @@ export function qState() {
       .map(Number)
       .filter(k => k <= cur)
       .sort((a, b) => a - b);
-  const inv = {b: 0, s: 1, g: 0},
+  const inv: Record<string, number> = {b: 0, s: 1, g: 0},
     L = [];
   let run = 0,
     best = 0,
     gem = 0,
     G = 0;
-  const add = x => {
+  const add = (x: string) => {
     const o = ['b', 's', 'g'];
     let i = o.indexOf(x);
     while (i < 3 && inv[o[i]] >= JCAP[o[i]]) i++;
@@ -350,7 +351,7 @@ export function qState() {
   for (const k of ks) {
     const q = S.qst[k],
       T = qTasks(q),
-      done = k < cur && q.fz ? q.fz.n : T.filter(x => qEval(q, k, x).ok).length,
+      done = k < cur && q.fz ? q.fz.n : T.filter((x: any) => qEval(q, k, x).ok).length,
       N = Math.max(3, T.length);
     for (const _ of q.sw || []) inv.b = Math.max(0, inv.b - 1);
     const pts = qPts(T) + (N - T.length),
@@ -428,7 +429,7 @@ export function questEnsure() {
     const q = S.qst[kk];
     if (+kk >= k || q.fz) continue;
     const T = qTasks(q);
-    q.fz = {n: T.filter(x => qEval(q, +kk, x).ok).length, d: today()};
+    q.fz = {n: T.filter((x: any) => qEval(q, +kk, x).ok).length, d: today()};
     ch = true;
   }
   if (ch) qSave();
@@ -440,9 +441,9 @@ export function qSave() {
   schedule();
 }
 /* Neu erledigte Aufgaben und Ziehung */
-export let drawOpen = null;
+export let drawOpen: number = null;
 /* Erledigt bleibt erledigt – außer beim Monatsplan, wenn danach gelöschte Bücher ersetzt wurden (q.rpd) */
-export function qLatch(q, x) {
+export function qLatch(q: any, x: any) {
   const v = q.st && q.st[q.v ? qKey(x) : x.t];
   if (!v) return false;
   if (x.t === 'plan' && q.rpd && String(v) <= q.rpd) return false;
@@ -472,7 +473,7 @@ export function questEvents() {
     });
     qSave();
   }
-  if (T.length === 3 && T.every(x => qEval(q, k, x).ok) && !q.dr) {
+  if (T.length === 3 && T.every((x: any) => qEval(q, k, x).ok) && !q.dr) {
     q.dr = true;
     qSave();
     drawOpen = k;
@@ -485,7 +486,7 @@ export function questEvents() {
   }
   return S.gam && !simple() ? ev : [];
 }
-export function drawInner(k) {
+export function drawInner(k: number) {
   const st = qState(),
     m = st.L.find(x => x.k === k);
   if (!m || !m.seq) return '';
@@ -495,10 +496,10 @@ export function drawInner(k) {
   const up = m.got && m.got !== f ? ` – Lager voll, wird zu ${JN[m.got]}` : '';
   const can = !q.dz && st.inv.b > 0 && (q.rr || 0) < QC.rr && k === curK();
   return `<div class="jk jk-${f}"><b>${JN[f]}</b><span>${JXN[f]}${m.force && m.seq.length === 1 ? ' (Garantie)' : ''}${up}${rest}</span></div>
-  ${m.seq.length > 1 ? `<p class="meta">Ziehungen: ${m.seq.map(x => JN[x]).join(' → ')}</p>` : ''}
+  ${m.seq.length > 1 ? `<p class="meta">Ziehungen: ${m.seq.map((x: string | number) => JN[x]).join(' → ')}</p>` : ''}
   ${can ? `<button class="btn" data-qrr="${k}">Mit Bronze neu ziehen (noch ${st.inv.b})</button><p class="meta">Das neue Ergebnis gilt – auch wenn es schlechter ist.</p>` : ''}`;
 }
-export function drawSheet(k) {
+export function drawSheet(k: number) {
   drawOpen = k;
   openSheet2(
     `<div class="cel"><div class="celx" aria-hidden="true">★</div><h3>Joker-Ziehung ${MN[k % 12]}</h3><div class="qdraw" data-k="${k}">${drawInner(k)}</div>${rulesFold()}<div class="acts"><button class="btn pri" data-close>Weiter</button></div></div>`
@@ -508,16 +509,16 @@ export function drawSheet(k) {
 export let drawSeen = false;
 
 /* Lokalen Stand nachladen (02 liest den Speicher, bevor dieses Modul geladen ist) */
-export function qMerge(o) {
+export function qMerge(o: Record<string, any>) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return;
   const L = S.qst && typeof S.qst === 'object' ? S.qst : {};
   const R: Record<string, any> = {};
-  const okT = x => x && typeof x === 'object' && QT[x.t] && [1, 2, 3].includes(x.l);
+  const okT = (x: any) => x && typeof x === 'object' && QT[x.t] && [1, 2, 3].includes(x.l);
   for (const k in o) {
     const q = o[k];
     if (!/^\d+$/.test(k) || !q || typeof q !== 'object' || !Array.isArray(q.a) || typeof q.c !== 'string') continue;
     const st = q.st && typeof q.st === 'object' ? q.st : {},
-      ids = Array.isArray(q.ids) ? q.ids.filter(x => typeof x === 'string') : [];
+      ids = Array.isArray(q.ids) ? q.ids.filter((x: any) => typeof x === 'string') : [];
     if (q.v === 2) {
       if (!q.a.every(okT)) continue;
       const off = Array.isArray(q.off) ? q.off.filter(okT) : [];
@@ -532,7 +533,7 @@ export function qMerge(o) {
         a: q.a,
         off,
         ch: Number.isInteger(q.ch) && q.ch >= 0 && q.ch < off.length ? q.ch : null,
-        sw: Array.isArray(q.sw) ? q.sw.filter(s => s && Number.isInteger(s.p) && okT(s)) : [],
+        sw: Array.isArray(q.sw) ? q.sw.filter((s: any) => s && Number.isInteger(s.p) && okT(s)) : [],
         rr: Math.max(0, Math.min(QC.rr, +q.rr || 0)),
         dz: !!q.dz,
         dr: !!q.dr,
@@ -562,7 +563,7 @@ export function qMerge(o) {
         ...(q.fz && Number.isInteger(q.fz.n) ? {fz: {n: q.fz.n, d: String(q.fz.d || '')}} : {})
       };
     } else {
-      const ok = t => typeof t === 'string' && QT[t];
+      const ok = (t: string | number) => typeof t === 'string' && QT[t];
       if (!q.a.every(ok)) continue;
       R[k] = {
         pz: !!q.pz,
@@ -614,12 +615,12 @@ export function qMerge(o) {
 }
 
 /* Wahl der dritten Aufgabe */
-export function chooseHTML(k) {
+export function chooseHTML(k: number) {
   const q = S.qst[k];
   const base = qPts(q.a);
-  return `<div class="qchs"><h3>Deine dritte Aufgabe für ${MN[k % 12]}</h3><p class="meta">Zwei Aufgaben stehen fest: ${q.a.map(x => `${esc(qLab(q, x))} (${LVN[x.l - 1]})`).join(' · ')}. Je schwerer deine Wahl, desto besser die Joker-Chancen. Wählbar bis ${dShort(qDeadline(q))}</p>${rulesFold()}
+  return `<div class="qchs"><h3>Deine dritte Aufgabe für ${MN[k % 12]}</h3><p class="meta">Zwei Aufgaben stehen fest: ${q.a.map((x: any) => `${esc(qLab(q, x))} (${LVN[x.l - 1]})`).join(' · ')}. Je schwerer deine Wahl, desto besser die Joker-Chancen. Wählbar bis ${dShort(qDeadline(q))}</p>${rulesFold()}
   ${q.off
-    .map((x, i) => {
+    .map((x: any, i: number) => {
       const v = qVal(base + x.l),
         o = JODDS[v];
       return `<button class="qopt l${x.l}" data-qch="${i}"><span class="qlv">${LVN[x.l - 1]}</span><b>${esc(qLab(q, x))}</b><span class="meta">${esc(QT[x.t].x)}</span><span class="qodd">Monat ${v} · Gold ${Math.round(o.g * 100)} % · Silber ${Math.round(o.s * 100)} % · Bronze ${Math.round(o.b * 100)} %</span></button>`;
@@ -627,23 +628,23 @@ export function chooseHTML(k) {
     .join('')}</div>`;
 }
 /* Tausch mit Bronze */
-export function swapOpts(q, k, p) {
+export function swapOpts(q: any, k: number, p: number) {
   const T = qTasks(q),
     cur = T[p],
-    used = new Set(T.map(x => x.t)),
+    used = new Set(T.map((x: any) => x.t)),
     c = [];
   const el = ['hrs', 'days', 'long'];
   if (q.v && +q.c.slice(8) <= 5 && q.R) el.push('early');
   for (const t of el) if (!used.has(t)) for (let l = Math.max(1, cur.l); l <= 3; l++) c.push({t, l});
   for (const t of ['ser', 'voice', 'en'])
-    if (!used.has(t) && cur.l <= 1 && q.off.concat(q.a).some(x => x.t === t)) c.push({t, l: 1});
+    if (!used.has(t) && cur.l <= 1 && q.off.concat(q.a).some((x: any) => x.t === t)) c.push({t, l: 1});
   const by: Record<string, any> = {};
   for (const x of seedShuffle(c, k * 31 + p * 7 + (q.sw || []).length)) if (!by[x.t]) by[x.t] = x;
   return Object.values(by)
     .slice(0, 3)
     .sort((a, b) => a.l - b.l);
 }
-export function swapHTML(k, p) {
+export function swapHTML(k: number, p: number) {
   const q = S.qst[k],
     T = qTasks(q),
     O = swapOpts(q, k, p);
@@ -651,21 +652,21 @@ export function swapHTML(k, p) {
   ${O.length ? O.map(x => `<button class="qopt l${x.l}" data-qsw="${p}:${x.t}:${x.l}"><span class="qlv">${LVN[x.l - 1]}</span><b>${esc(qLab(q, x))}</b><span class="meta">${esc(QT[x.t].x)}</span></button>`).join('') : '<p class="meta">Keine passende Aufgabe zum Tauschen.</p>'}</div>`;
 }
 /* Karte im Erfolge-Tab */
-export function jokerHTML(inv) {
+export function jokerHTML(inv: any) {
   return `<div class="jks">${['b', 's', 'g'].map(j => `<div class="jk jk-${j}${inv[j] ? '' : ' off'}"><b>${JN[j]} ${inv[j]} / ${JCAP[j]}</b><span>${JX[j]}</span></div>`).join('')}</div>`;
 }
 /* Bücher der Aufgabe „Monatsplan schaffen“: Stand zu Monatsbeginn.
    Aufgeteilte Sammelbände → ihre Bücher in diesem Monat; gelöschte bleiben mit Titel sichtbar, zählen aber nicht. */
-export function qPlanBooks(q, k) {
+export function qPlanBooks(q: any, k: number) {
   const out = [],
     seen = new Set(),
-    add = b => {
+    add = (b: Buchartig) => {
       if (!seen.has(b.id)) {
         seen.add(b.id);
         out.push({id: b.id, b});
       }
     };
-  const res = (id, d) => {
+  const res = (id: string, d: number) => {
     const b = find(id);
     if (b && !isWish(b)) return [b];
     const rp = S.books.find(x => x.rpl === id);
@@ -681,7 +682,7 @@ export function qPlanBooks(q, k) {
       if (!find(to)) {
         const kd = S.books.filter(x => x.cof === to).sort((a, c) => a.ci - c.ci);
         if (kd.length) {
-          const same = (q.ids || []).filter(x => q.rp[x] === to && !find(x)),
+          const same = (q.ids || []).filter((x: string) => q.rp[x] === to && !find(x)),
             i = same.indexOf(id);
           if (i >= 0 && kd[i]) return [kd[i]];
         }
@@ -698,11 +699,11 @@ export function qPlanBooks(q, k) {
     }
     /* gelöscht oder auf die Merkliste geschoben: zählt nicht mehr für die Aufgabe */
     const w = find(id);
-    out.push({id, b: null, t: (w && w.title) || (q.nm && q.nm[id]) || '', wish: !!w});
+    out.push({id, b: null as any, t: (w && w.title) || (q.nm && q.nm[id]) || '', wish: !!w});
   }
   return out;
 }
-export function qNames(q) {
+export function qNames(q: any) {
   let ch = false;
   q.nm = q.nm && typeof q.nm === 'object' ? q.nm : {};
   for (const id of q.ids || []) {
@@ -718,7 +719,7 @@ export const qPlanSet = () => {
   try {
     const k = curK(),
       q = S.qst && S.qst[k];
-    if (!q || q.pz || !(qTasks(q) || []).some(x => x.t === 'plan')) return new Set();
+    if (!q || q.pz || !(qTasks(q) || []).some((x: any) => x.t === 'plan')) return new Set();
     return new Set(
       qPlanBooks(q, k)
         .filter(y => y.b && isOpen(y.b))
@@ -728,7 +729,7 @@ export const qPlanSet = () => {
     return new Set();
   }
 };
-export function qPlanList(q, k) {
+export function qPlanList(q: any, k: number) {
   const L = qPlanBooks(q, k);
   if (!L.length) return '';
   return `<details class="qpl"><summary>Welche Bücher? (${L.length})</summary><ul>${L.map(({id, b, t, wish}) => {
@@ -750,7 +751,7 @@ export function questHTML() {
     m = st.L.find(x => x.k === k) || ({} as any);
   if (q.pz)
     return `<div class="qcard"><div class="lvlh"><span class="lvln">${MN[k % 12]}</span><b>Erfolge pausiert</b></div><p class="meta">Dieser Monat zählt nicht: keine Aufgaben, keine Ziehung. Serie (${st.run} ${st.run === 1 ? 'Monat' : 'Monate'}), Gold-Garantie und Joker bleiben erhalten.</p><p class="meta">${esc(pauseText())}</p>${jokerHTML(st.inv)}<button class="btn" data-qresume>Erfolge fortsetzen</button></div>`;
-  const rows = T.map((x, p) => {
+  const rows = T.map((x: any, p: any) => {
     const e = x.bewerten(k);
     const sw = q.v && q.ch != null && !e.ok && x.t !== 'plan' && st.inv.b > 0 && m.st !== 'gem';
     return `<div class="qrow${e.ok ? ' ok' : ''}"><b aria-hidden="true">${e.ok ? '✓' : '○'}</b><div><div class="qt">${esc(x.text())}${q.v ? ` <span class="qlv l${x.l}">${LVN[x.l - 1]}</span>` : ''}</div><div class="meta">${x.t === 'hrs' || x.t === 'days' ? '' : esc(x.art.x) + ' · '}${esc(e.txt)}</div><i class="bp"><i style="width:${Math.round(e.v * 100)}%"></i></i>${x.t === 'plan' ? qPlanList(q, k) : ''}${sw ? `<button class="lnk" data-qswo="${p}">Mit Bronze tauschen</button>` : ''}</div></div>`;
@@ -759,15 +760,15 @@ export function questHTML() {
     q.v && q.ch == null && T.length < 3
       ? `<div class="qch"><p class="qt">Deine dritte Aufgabe – wähle bis ${dShort(qDeadline(q))}</p><button class="btn" data-qcho="1">Aufgabe wählen</button></div>`
       : !q.v && !q.ch && T.length < 3 && q.off.length
-        ? `<div class="qch"><p class="qt">Deine dritte Aufgabe – wähle bis ${dShort(qDeadline(q))}:</p>${q.off.map(t => `<button class="chip" data-qch1="${t}">${esc(qLab(q, {t, l: 1}))}</button>`).join('')}</div>`
+        ? `<div class="qch"><p class="qt">Deine dritte Aufgabe – wähle bis ${dShort(qDeadline(q))}:</p>${q.off.map((t: any) => `<button class="chip" data-qch1="${t}">${esc(qLab(q, {t, l: 1}))}</button>`).join('')}</div>`
         : '';
-  const done = T.filter(x => x.bewerten(k).ok).length,
+  const done = T.filter((x: any) => x.bewerten(k).ok).length,
     val = q.v && T.length === 3 ? ` · Monat ${qVal(qPts(T))}` : '';
   const drawBtn =
     m.seq && !S.qst[k].dz
       ? `<button class="btn" data-qdraw="${k}">Joker-Ziehung ansehen</button>`
       : m.seq
-        ? `<p class="meta">Ziehung: ${m.seq.map(x => JN[x]).join(' → ')}</p>`
+        ? `<p class="meta">Ziehung: ${m.seq.map((x: string | number) => JN[x]).join(' → ')}</p>`
         : '';
   /* Abschluss des Vormonats */
   const pend = st.L.filter(x => x.st === 'pending')
@@ -797,7 +798,7 @@ export function questTeaser() {
     if (q.pz) return ' · Erfolge pausiert';
     const k = curK(),
       T = qTasks(q);
-    return ` · Aufgaben ${T.filter(x => qEval(q, k, x).ok).length}/3`;
+    return ` · Aufgaben ${T.filter((x: any) => qEval(q, k, x).ok).length}/3`;
   } catch (e) {
     return '';
   }
@@ -809,7 +810,7 @@ export function questPopup() {
     const q = questEnsure();
     if (!q || q.pz || !q.v || q.ch != null || q.pop || !S.gam || simple() || today() > qDeadline(q)) return;
     /* Ist gerade ein anderes Fenster offen (z. B. der Monatsrückblick), warten, bis es geschlossen ist */
-    const tryOpen = n => {
+    const tryOpen = (n: number) => {
       if (!S.qst || S.qst[curK()] !== q || q.pop || q.ch != null) return;
       if (['#ov', '#ov2', '#cf'].some(x => !$(x).classList.contains('hide'))) {
         if (n < 120) setTimeout(() => tryOpen(n + 1), 1000);
@@ -838,7 +839,7 @@ export function afterQ() {
 }
 
 /* Spielregeln */
-export const pc = x => Math.round(x * 100) + ' %';
+export const pc = (x: number) => Math.round(x * 100) + ' %';
 export function rulesPersonal() {
   try {
     const q = questEnsure();
@@ -850,8 +851,8 @@ export function rulesPersonal() {
     const L = [];
     if (q.v && T.length < 3 && q.off.length) {
       const b = qPts(q.a),
-        vs = q.off.map(x => qVal(b + x.l)),
-        gs = vs.map(v => JODDS[v].g);
+        vs = q.off.map((x: any) => qVal(b + x.l)),
+        gs = vs.map((v: string | number) => JODDS[v].g);
       L.push(
         `<b>${MN[k % 12]}:</b> je nach Wahl Monat ${vs[0] === vs[vs.length - 1] ? vs[0] : vs[0] + ' bis ' + vs[vs.length - 1]} · Gold ${Math.min(...gs) !== Math.max(...gs) ? Math.round(Math.min(...gs) * 100) + '–' + pc(Math.max(...gs)) : pc(gs[0])}`
       );
@@ -896,11 +897,11 @@ export function rulesSheet() {
 }
 
 /* Pause */
-export function pausedAt(k) {
+export function pausedAt(k: number) {
   const P = S.gpz || {on: false, at: 0};
   return k >= P.at ? !!P.on : !P.on;
 }
-export function setPause(on) {
+export function setPause(on: boolean) {
   const k = curK(),
     q = questEnsure();
   const inWin = q && today() <= qDeadline(q) && !q.dr;
@@ -924,8 +925,8 @@ export function pauseText() {
 }
 
 /* Gelöschtes Buch der Monatsplan-Aufgabe durch ein anderes ersetzen (z. B. zurückgegebene Ausgabe → neue) */
-export let qRepId = null;
-export function qRepSheet(id) {
+export let qRepId: any = null;
+export function qRepSheet(id: string | number) {
   const k = curK(),
     q = S.qst[k];
   if (!q) return;

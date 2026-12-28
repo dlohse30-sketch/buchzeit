@@ -7,7 +7,7 @@ import {S} from './grundlagen.js';
 import {colPseudo} from './sammelband.js';
 import {PF} from './plattform.js';
 export const OCR_LIB = 'vendor/ocr/tesseract.min.js';
-export let ocrWorkerP = null;
+export let ocrWorkerP: Promise<any> = null;
 export function ocrWorker() {
   if (!ocrWorkerP)
     ocrWorkerP = (async () => {
@@ -25,7 +25,7 @@ export function ocrWorker() {
     });
   return ocrWorkerP;
 }
-export async function ocrImage(file, onStep?) {
+export async function ocrImage(file: File, onStep?: () => void) {
   /* Tests: vorgegebener Text statt Texterkennung */ if (
     typeof window !== 'undefined' &&
     Array.isArray(window.__ocrStub) &&
@@ -40,8 +40,8 @@ export async function ocrImage(file, onStep?) {
 
 /* ---------- Texterkennung auf dem Gerät: Bücher (Import) und Hörstand (Player) ---------- */
 export const OCR_MAX = 8;
-export let ocrParts = []; /* Text je Bild (für Cover von Detailseiten) */
-export async function ocrFiles(files, signal?) {
+export let ocrParts: any[] = []; /* Text je Bild (für Cover von Detailseiten) */
+export async function ocrFiles(files: File[], signal?: AbortSignal) {
   let text = '';
   ocrParts = [];
   for (const f of files) {
@@ -55,11 +55,11 @@ export async function ocrFiles(files, signal?) {
   return text;
 }
 /* Sammelbände: deren Bücher stehen nicht einzeln in Audible, dafür der Band (und im Player die Kapitelnamen) */
-export const ocrPlan = stand =>
+export const ocrPlan = (stand: boolean) =>
   S.books
     .filter(b => (!stand || isOpenW(b)) && !b.cid)
     .concat(typeof colPseudo === 'function' ? colPseudo(!!stand) : []);
-export async function ocrBooks(files, signal) {
+export async function ocrBooks(files: File[], signal: AbortSignal) {
   await ocrFiles(files, signal);
 
   const items: any[] = parseBooksParts(
@@ -78,4 +78,4 @@ export async function ocrBooks(files, signal) {
   }
   return items;
 }
-export const ocrStand = async file => parseStandText(await ocrFiles([file]), ocrPlan(true));
+export const ocrStand = async (file: File) => parseStandText(await ocrFiles([file]), ocrPlan(true));

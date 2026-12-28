@@ -1,7 +1,7 @@
 /* BuchZeit – geraet: Offline-Speicher (Service Worker), Hinweis auf neue Version, „Nach Updates suchen“ */
 /* Service-Worker-Anmeldung und Anzeige „Neue Version verfügbar“ (für „Nach Updates suchen“) */
-let REG = null,
-  OFFER = null;
+let REG: ServiceWorkerRegistration = null,
+  OFFER: ((w: any, now?: boolean) => Promise<void>) | ((arg0: any, arg1: boolean) => any) = null;
 export async function updCheck(say: (t: string) => void) {
   if (!REG) return say('Updates gibt es in der installierten App bzw. online im Browser.');
   if (!navigator.onLine) return say('Keine Internetverbindung – später noch einmal versuchen.');
@@ -32,7 +32,7 @@ export function init() {
         .register('sw.js?v=' + encodeURIComponent(self.HP_VERSION || ''), {updateViaCache: 'none'})
         .then(reg => {
           /* Version des wartenden Service Workers erfragen (ältere antworten nicht) */
-          const verOf = w =>
+          const verOf = (w: any) =>
             new Promise(r => {
               try {
                 const ch = new MessageChannel();

@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.16',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 11d: Kein stilles any mehr – der TypeScript-Compiler prüft jetzt jede Stelle streng (noImplicitAny).'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.15',
     d: '2026-12-28',
     intern: true,
@@ -564,7 +574,7 @@ export const NEWS = [
 /* Versionsnummern vergleichbar machen.
    Neu (ab 28.12.2026): „2026.12.28.1“ – Datum, dann Nummer des Tages.
    Alt: „2026-12-23-11“ – Datum, dann laufende Nummer. Am selben Tag gilt die neue Form als jünger. */
-export const vKey = v => {
+export const vKey = (v: string) => {
   const s = String(v || ''),
     n = s.match(/^(\d{4})\.(\d\d)\.(\d\d)\.(\d+)$/),
     o = s.match(/^(\d{4}-\d\d-\d\d)-(\d+)$/);
@@ -580,7 +590,7 @@ export const seenGet = () => {
     return null;
   }
 };
-export const seenSet = v => {
+export const seenSet = (v: string) => {
   try {
     localStorage.setItem(SEEN, v);
   } catch (e) {}
@@ -599,12 +609,14 @@ export function newsTech() {
   const lim = t.toISOString().slice(0, 10);
   return NEWS.filter(n => n.intern && n.p.length && n.d >= lim);
 }
-export function newsHTML(L) {
+export function newsHTML(L: any) {
   let gi = 0;
   return L.map(
-    n => `${L.length > 1 ? `<h4 class="nv">Version ${vName(n.v)}</h4>` : `<p class="meta">Version ${vName(n.v)}</p>`}
+    (
+      n: any
+    ) => `${L.length > 1 ? `<h4 class="nv">Version ${vName(n.v)}</h4>` : `<p class="meta">Version ${vName(n.v)}</p>`}
     <ul class="news">${n.p
-      .map(x => {
+      .map((x: any) => {
         const k = gi++;
         NEWS_GO[k] = x.go;
         return `<li><span>${esc(x.t)}</span>${x.go ? ` <button type="button" class="lnk" data-ngo="${k}">Zeigen ›</button>` : ''}</li>`;
@@ -612,18 +624,18 @@ export function newsHTML(L) {
       .join('')}</ul>`
   ).join('');
 }
-export const NEWS_GO = [];
+export const NEWS_GO: any = [];
 /* Anzeige: neue Nummern so, wie sie sind (2026.12.28.1), alte wie früher (23.12.2026-11) */
-export const vName = v => {
+export const vName = (v: string) => {
   const m = String(v).match(/^(\d{4})-(\d\d)-(\d\d)-(\d+)$/);
   return m ? `${m[3]}.${m[2]}.${m[1]}-${m[4]}` : String(v || '');
 };
 /* für dich sichtbare Neuerungen (ohne rein technische Versionen, intern: true) */
-export const newsUser = n => n.p.length && !n.intern;
-export function openNews(L, title, tech = []) {
+export const newsUser = (n: any) => n.p.length && !n.intern;
+export function openNews(L: any, title: string, tech: any = []) {
   NEWS_GO.length = 0;
   const T = tech.length
-    ? `<details class="ntech"><summary>Technische Änderungen</summary>${tech.map(n => `<p class="meta"><b>Version ${vName(n.v)}:</b> ${esc(n.p.map(x => x.t).join(' '))}</p>`).join('')}</details>`
+    ? `<details class="ntech"><summary>Technische Änderungen</summary>${tech.map((n: any) => `<p class="meta"><b>Version ${vName(n.v)}:</b> ${esc(n.p.map((x: any) => x.t).join(' '))}</p>`).join('')}</details>`
     : '';
   openSheet2(
     `<h3>${title}</h3>${newsHTML(L)}${T}<div class="acts"><button class="btn pri" data-close>Weiter</button></div>`
@@ -650,8 +662,8 @@ export function newsCheck() {
   setTimeout(() => newsTry(L, cur)(0), 1500);
 }
 /* öffnen, sobald kein anderes Fenster offen ist */
-export const newsTry = (L, cur) => {
-  const tryOpen = n => {
+export const newsTry = (L: any, cur: string) => {
+  const tryOpen = (n: number) => {
     if (['#ov', '#ov2', '#cf'].some(x => !$(x).classList.contains('hide'))) {
       if (n < 120) setTimeout(() => tryOpen(n + 1), 1000);
       return;

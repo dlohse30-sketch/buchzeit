@@ -1,15 +1,17 @@
+import type {Buchartig} from './typen.js';
+import type {Book} from './modell.js';
 /* BuchZeit – text: Screenshot-Text auswerten (Bibliothek, Detailseite, Player, Sammelband-Listen).
    Reine Regeln ohne Browser – deshalb auch direkt testbar (tests/parser.test.mjs). */
 export const HP_STOP =
   /^(start|bibliothek|stöbern|stobern|profil|titel|empfehlungen|info|merkzettel|reinhören|reinhoren|weiterhören|weiterhoren|abspielen|in bibliothek anzeigen|titel holen|fertig|inhaltsangabe|mehr optionen|mehr|beschreibung|details|kapitel|hörbuch|horbuch|gesprochen von|von gesprochen von|von|erster teil der serie|listen|hörbücher|podcasts|sortieren|filter|alle titel|verfügbare guthaben.*|regulärer preis.*|um .* reduziert.*|\d+\. titel|\d+ titel)$/i;
-export function hpFixDigits(s) {
+export function hpFixDigits(s: string) {
   return s
     .replace(/(\d)[Tt](?=\s*min)/g, '$17')
     .replace(/(\d)[oO](?=\s*(h|min|std))/gi, '$10')
     .replace(/(\d)[lI|](?=\s*(h|min|std))/gi, '$11')
     .replace(/\b[lI](\d)(?=\s*(h|min|std))/gi, '1$1');
 }
-export function hpDur(s) {
+export function hpDur(s: string) {
   s = hpFixDigits(s);
   let m = s.match(/(\d{1,3})\s*(?:h\b|std\.?|st\.|stunden?)\s*(?:(\d{1,2})\s*(?:m\b|m\.|min\.?|minuten))?/i);
   if (m) return +m[1] * 60 + +(m[2] || 0);
@@ -19,7 +21,7 @@ export function hpDur(s) {
   if (m) return +m[1] * 60 + +m[2];
   return null;
 }
-export const hpLetters = s => (s.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
+export const hpLetters = (s: string) => (s.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
 export const HP_SHORT = new Set([
   'die',
   'der',
@@ -49,7 +51,7 @@ export const HP_SHORT = new Set([
   'iii',
   'iv'
 ]);
-export function hpStrip(l) {
+export function hpStrip(l: string) {
   let t = l.split(' ');
   /* deutliche Störzeichen in den ersten Wörtern: alles davor abschneiden */
   let k = -1;
@@ -72,7 +74,7 @@ export function hpStrip(l) {
   while (t.length > 1 && hpLetters(t[t.length - 1]) < 2 && !/^(\d+[.,]?\d*\)?|I|V|X)$/.test(t[t.length - 1])) t.pop();
   return t.join(' ').trim();
 }
-export function hpClean(text) {
+export function hpClean(text: string) {
   return String(text || '')
     .split(/\r?\n/)
     .map(l =>
@@ -93,7 +95,7 @@ export function hpClean(text) {
     })
     .filter(l => l.length >= 2);
 }
-export function hpIsTitle(l) {
+export function hpIsTitle(l: string) {
   if (l.length < 3 || l.length > 90) return false;
   const let_ = hpLetters(l);
   if (let_ < 3 || let_ / l.replace(/\s/g, '').length < 0.7) return false;
@@ -111,7 +113,7 @@ export function hpIsTitle(l) {
   if (/\d{1,2}:\d{2}/.test(l)) return false;
   return true;
 }
-export function hpNorm(x) {
+export function hpNorm(x: string) {
   return String(x || '')
     .replace(/(\w)['’`´](\w)/g, '$1$2')
     .replace(/\bIll\b/g, 'III')
@@ -123,7 +125,7 @@ export function hpNorm(x) {
     .replace(/[^a-z0-9äöüß]+/g, ' ')
     .trim();
 }
-export function hpMatch(title, books) {
+export function hpMatch(title: string, books: any) {
   const n = hpNorm(title);
   if (n.length < 3) return null;
   let best = null,
@@ -148,14 +150,14 @@ export function hpMatch(title, books) {
   }
   return bs >= 50 ? best : null;
 }
-export function hpIsName(x) {
+export function hpIsName(x: string) {
   const w = x
     .split(/,|\bund\b/)[0]
     .trim()
     .split(' ');
   return w.length <= 5 && !w.some(t => /^[a-zäöü]{3,}/.test(t) && !/^(von|van|de|der|den|le|la|du)$/.test(t));
 }
-export function hpName(x) {
+export function hpName(x: string) {
   let w = x
     .split(/,|\bund\b/)[0]
     .trim()
@@ -163,7 +165,7 @@ export function hpName(x) {
   while (w.length > 1 && hpLetters(w[w.length - 1]) < 2) w.pop();
   return w.join(' ').replace(/[\s.]+$/, m => (m.includes('.') && /[A-Z]\.$/.test(w[w.length - 1]) ? '.' : ''));
 }
-export function hpTitle(t) {
+export function hpTitle(t: string) {
   t = String(t || '')
     .replace(/\s*\([^)]*(\.{2,}|…)?\s*\d*$/, '')
     .replace(/(\.{2,}|…)\s*\d*$/, '')
@@ -173,7 +175,7 @@ export function hpTitle(t) {
   return t;
 }
 /* Bücher aus Bibliothek, Merkzettel, Detailseite oder Player */
-export function parseBooksText(text, books) {
+export function parseBooksText(text: string, books: boolean | Book[]) {
   const L = hpClean(text),
     items = [];
 
@@ -214,11 +216,12 @@ export function parseBooksText(text, books) {
       if (ti < hI - 1 && /\s\d+([.,]\d+)?$/.test(L[hI - 1]) && !/\(/.test(L[hI - 1])) it.series = L[hI - 1];
       const g = L.findIndex(l => /gesprochen\s+von/i.test(l));
       const nx = L[g + 1] || '';
-      const role = x =>
+      const role = (x: string) =>
         x
           .split(/\s*,\s*/)
           .filter(
-            y => y && !/\s[-–]\s*(introductions?|einleitung|vorwort|übersetz|translat|editor|herausg|foreword)/i.test(y)
+            (y: string) =>
+              y && !/\s[-–]\s*(introductions?|einleitung|vorwort|übersetz|translat|editor|herausg|foreword)/i.test(y)
           )
           .join(', ');
       if (g >= 0 && /,\s/.test(nx)) {
@@ -400,7 +403,7 @@ export function parseBooksText(text, books) {
           cur.cont = 1;
           continue;
         }
-        const caps = s => {
+        const caps = (s: string) => {
           const a = (s.match(/[A-ZÄÖÜ]/g) || []).length,
             b = hpLetters(s);
           return b && a / b > 0.7;
@@ -419,11 +422,11 @@ export function parseBooksText(text, books) {
   push();
   return hpFinish(items, text, books, L);
 }
-export function hpFinish(items, text, books, L, detail?) {
+export function hpFinish(items: any, text: string, books: boolean | Book[], L: any, detail?: boolean) {
   L = L || hpClean(text);
   /* Vollbild-Player: Restzeit ohne erkannten Titel (nicht auf Detailseiten – dort gehört sie zur Player-Leiste) */
-  if (!detail && !items.some(x => x.remainingMin != null)) {
-    const rl = L.find(l => /verbleibend|übrig|ubrig|remaining|left/i.test(l) && hpDur(l) !== null);
+  if (!detail && !items.some((x: any) => x.remainingMin != null)) {
+    const rl = L.find((l: string) => /verbleibend|übrig|ubrig|remaining|left/i.test(l) && hpDur(l) !== null);
     if (rl) {
       const b = hpScan(text, books);
       if (b) items.push({title: b.title, remainingMin: hpDur(rl)});
@@ -470,13 +473,13 @@ export function hpFinish(items, text, books, L, detail?) {
   }
   return out;
 }
-export function hpJunk(t) {
+export function hpJunk(t: string) {
   const w = String(t).split(' ');
   const sh = w.filter(x => hpLetters(x) <= 2).length;
   return sh >= 2 && sh / w.length > 0.3;
 }
 /* Buch im gesamten Text suchen (z. B. Titel auf dem Cover im Vollbild-Player) */
-export function hpScan(text, books) {
+export function hpScan(text: string, books: any) {
   const T =
     ' ' +
     String(text)
@@ -517,28 +520,28 @@ export function hpScan(text, books) {
 }
 /* Player-Leiste: Titel und Restzeit */
 /* Buch über Autor oder Sprecher finden: ganzer Name im Text, bevorzugt das laufende Buch, sonst das einzige passende */
-export function hpByPeople(text, books, R) {
+export function hpByPeople(text: string, books: any, R: number) {
   const T = ' ' + hpNorm(String(text)) + ' ',
-    has = n => {
+    has = (n: any) => {
       const w = hpNorm(n || '')
         .split(' ')
         .filter(x => x.length >= 3);
       return w.length >= 2 && T.includes(' ' + w.join(' ') + ' ');
     };
   let C = books.filter(
-    b =>
+    (b: any) =>
       !/^col:/.test(b.id) &&
       (has(b.author) ||
         String(b.narrator || '')
           .split(/,| und | and /)
           .some(has))
   );
-  if (R != null) C = C.filter(b => !b.umfang || b.umfang >= R - 5);
-  const run = C.filter(b => b.status === 'run');
+  if (R != null) C = C.filter((b: Buchartig) => !b.umfang || b.umfang >= R - 5);
+  const run = C.filter((b: Buchartig) => b.status === 'run');
   if (run.length === 1) return run[0];
   return C.length === 1 ? C[0] : null;
 }
-export function parseStandText(text, books) {
+export function parseStandText(text: string, books: any) {
   const L = hpClean(text);
   for (let i = L.length - 1; i >= 0; i--) {
     const l = L[i];
@@ -568,47 +571,47 @@ export function parseStandText(text, books) {
     if (!b && !t) b = hpByPeople(text, books, R);
     /* Sammelband im Player: Der Kapiteltitel läuft als Laufschrift, oft ist nur ein Wort sichtbar („Wardrobe - Chapter 4“) */
     if (!b) {
-      const col = books.filter(x => /^col:/.test(x.id));
+      const col = books.filter((x: any) => /^col:/.test(x.id));
       if (col.length) {
         const ws = hpNorm(t || '')
           .split(' ')
           .filter(w => w.length >= 5);
-        const hit = col.filter(x => ws.some(w => (' ' + hpNorm(x.title) + ' ').includes(' ' + w + ' ')));
-        if (hit.length && new Set(hit.map(x => x.id)).size === 1) b = hit[0];
+        const hit = col.filter((x: any) => ws.some(w => (' ' + hpNorm(x.title) + ' ').includes(' ' + w + ' ')));
+        if (hit.length && new Set(hit.map((x: any) => x.id)).size === 1) b = hit[0];
         else if (/chapter|kapitel|teil|part/i.test(text)) {
-          const ids = [...new Set(col.map(x => x.id))];
-          const tot = id => Math.max(...col.filter(x => x.id === id).map(x => x.umfang));
-          const ok = ids.filter(id => R <= tot(id) && col.some(x => x.id === id && x.status === 'run'));
-          if (ok.length === 1) b = col.find(x => x.id === ok[0] && x.status === 'run');
+          const ids = [...new Set(col.map((x: any) => x.id))];
+          const tot = (id: unknown) => Math.max(...col.filter((x: any) => x.id === id).map((x: any) => x.umfang));
+          const ok = ids.filter(id => R <= tot(id) && col.some((x: any) => x.id === id && x.status === 'run'));
+          if (ok.length === 1) b = col.find((x: any) => x.id === ok[0] && x.status === 'run');
         }
       }
     }
     return {
       title: b ? b.title : (t || '').replace(/\s*\(.*$/, '').trim() || null,
-      author: null,
-      lengthMin: null,
+      author: null as any,
+      lengthMin: null as any,
       remainingMin: R,
       matchId: b ? b.id : null
     };
   }
   const any = L.map(hpDur).find(x => x !== null);
-  return {title: null, remainingMin: any ?? null, lengthMin: null, matchId: null};
+  return {title: null as any, remainingMin: any ?? null, lengthMin: null as any, matchId: null as any};
 }
 /* ---------- Inhalt eines Sammelbands lesen (Screenshot oder eingefügter Text) ----------
    Erwartet eine Liste mit Titel und Länge, nummeriert („1 A Study in Scarlet … 4 Std. 59 Min.“)
    oder eine Zeile pro Buch („A Study in Scarlet – 4:59“). Liefert [{t,m}], m=0 wenn keine Länge. */
-export function parseColText(text) {
+export function parseColText(text: string) {
   const H = /(\d{1,3})\s*(?:std\.?|stunden|stunde|hrs?\.?|hours?|h)(?![a-zäöü])/i,
     M = /(\d{1,3})\s*(?:min\.?|minuten|mins?|m)(?![a-zäöü])/i,
     C = /\b(\d{1,3}):(\d{2})(?::\d{2})?\b/;
-  const dur = s => {
+  const dur = (s: string) => {
     const c = s.match(C);
     if (c) return +c[1] * 60 + +c[2];
     const h = s.match(H),
       m = s.match(M);
     return h || m ? (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0) : null;
   };
-  const clean = s =>
+  const clean = (s: string) =>
     s
       .replace(/\([^)]*\)/g, ' ')
       .replace(/\(.*$/, ' ')
@@ -663,7 +666,7 @@ export function parseColText(text) {
 
 /* Mehrere Screenshots: jeden für sich auswerten (eine Detailseite darf die Listen der anderen nicht verdrängen)
    und die Bücher zusammenführen – gleiches Buch nur einmal, fehlende Angaben aus den anderen Bildern ergänzt. */
-export function parseBooksParts(texts, books) {
+export function parseBooksParts(texts: any, books: any[]) {
   const out = [],
     by = new Map();
   for (const t of texts)
@@ -675,7 +678,7 @@ export function parseBooksParts(texts, books) {
         out.push(it);
         continue;
       }
-      for (const f in it) if (p[f] == null && it[f] != null) p[f] = it[f];
+      for (const f in it) if (p[f] == null && (it as any)[f] != null) p[f] = (it as any)[f];
       if (it.finished) p.finished = true;
     }
   return out;

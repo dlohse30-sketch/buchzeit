@@ -81,7 +81,7 @@ export function init() {
     get tab() {
       return V.tab;
     },
-    showTab(t) {
+    showTab(t: any) {
       V.tab = t;
       setTab();
       render();

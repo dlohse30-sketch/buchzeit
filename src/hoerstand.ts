@@ -1,5 +1,6 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – hoerstand */
-import {str} from './modell.js';
+import {Book, str} from './modell.js';
 import {isOpenW, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {ocrStand} from './ocr.js';
@@ -35,7 +36,7 @@ import {colApply, colByTitle, colIdOf, colKids, colStart, colTot, colWhere} from
 
 export function standCands() {
   const cur = curK(),
-    k = b => kOf(b);
+    k = (b: Book | Buchartig) => kOf(b);
   const open = S.books.filter(b => isOpen(b));
   const run = open.filter(b => b.status === 'run').sort((a, b) => k(a) - k(b) || a.order - b.order);
   const now = open.filter(b => b.status === 'open' && k(b) <= cur).sort((a, b) => k(a) - k(b) || a.order - b.order);
@@ -45,15 +46,15 @@ export function standCands() {
     .sort((a, b) => a.title.localeCompare(b.title, 'de'));
   return {run, now, rest};
 }
-export function openStand(id?) {
+export function openStand(id?: string) {
   const c = standCands(),
     cur = curK();
   const first = id || (c.run.find(b => kOf(b) <= cur) || c.run[0] || c.now[0] || c.rest[0] || {}).id;
   sheetOnly('stand');
   V.stand = {id: first, mode: 'rem', neu: null, day: today()};
-  const og = (l, a) =>
+  const og = (l: string, a: any) =>
     a.length
-      ? `<optgroup label="${l}">${a.map(b => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('')}</optgroup>`
+      ? `<optgroup label="${l}">${a.map((b: Buchartig) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('')}</optgroup>`
       : '';
   openSheet2(`<h3>Hörstand</h3>
   <label class="f" for="hsb">Buch</label>
@@ -74,7 +75,7 @@ export function openStand(id?) {
 export function standBook() {
   return V.stand && V.stand.neu ? V.stand.neu : find(V.stand && V.stand.id);
 }
-export function standInputs(fill?) {
+export function standInputs(fill?: number) {
   const b = standBook(),
     el = $('#hsin');
   if (!el) return;
@@ -152,7 +153,7 @@ export function standPrev() {
   const d = $('#hsdone');
   if (d) d.classList.toggle('pri', r <= 5);
 }
-export function standSave(done) {
+export function standSave(done: boolean) {
   const b = standBook();
   if (!b) return;
   const h = done ? b.umfang : standHeard(),
@@ -202,7 +203,7 @@ export function standSave(done) {
   closeSheet2();
   V.stand = null;
 }
-export async function standShot(file) {
+export async function standShot(file: File) {
   const msg = $('#hsmsg');
   if (!file || !msg) return;
   msg.classList.remove('hide');
@@ -299,7 +300,7 @@ export async function standShot(file) {
 }
 
 /* Gehört am: Tag wählen */
-export const hsDayLabel = k =>
+export const hsDayLabel = (k: string) =>
   k === dayKeyAgo(0)
     ? 'heute'
     : k === dayKeyAgo(1)
@@ -307,7 +308,7 @@ export const hsDayLabel = k =>
       : k === dayKeyAgo(2)
         ? 'vorgestern'
         : 'am ' + k.split('-').reverse().join('.');
-export function hsSetDay(k) {
+export function hsSetDay(k: string) {
   V.stand.day = k;
   const di = $('#hsdate');
   if (di) di.value = k;
@@ -318,7 +319,7 @@ export function hsSetDay(k) {
 }
 
 export function init() {
-  $('#sh2').addEventListener('change', e => {
+  $('#sh2').addEventListener('change', (e: any) => {
     if (e.target.id === 'hsb' && V.stand) {
       V.stand.id = e.target.value;
       V.stand.neu = null;
@@ -331,10 +332,10 @@ export function init() {
       standShot(f);
     }
   });
-  $('#sh2').addEventListener('input', e => {
+  $('#sh2').addEventListener('input', (e: any) => {
     if (V.stand && /^hs(h|m|p1)$/.test(e.target.id)) standPrev();
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (!V.stand) return;
     const m = e.target.closest('[data-hm]');
     if (m) {
@@ -361,14 +362,14 @@ export function init() {
   $('#standb').addEventListener('click', () => openStand());
   $('#replanb').addEventListener('click', previewReplan);
   for (const id of ['#impf', '#impf2'])
-    $(id).addEventListener('change', e => {
+    $(id).addEventListener('change', (e: any) => {
       const f = [...e.target.files];
       e.target.value = '';
       runImport(f);
     });
   setTab();
   render();
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (!V.stand) return;
     if (e.target.id === 'hsdch') {
       const d = $('#hsday'),
@@ -380,7 +381,7 @@ export function init() {
     const c = e.target.closest('[data-hd]');
     if (c) hsSetDay(dayKeyAgo(+c.dataset.hd));
   });
-  $('#sh2').addEventListener('change', e => {
+  $('#sh2').addEventListener('change', (e: any) => {
     if (!V.stand || e.target.id !== 'hsdate') return;
     const k = e.target.value;
     if (!okLogDay(k)) {

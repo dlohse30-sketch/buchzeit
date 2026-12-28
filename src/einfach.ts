@@ -20,7 +20,7 @@ export function serCount() {
   }
   return Object.values(c).filter(n => n >= 2).length;
 }
-export function setMode(m) {
+export function setMode(m: string) {
   S.ui = m;
   S.uiT = Date.now();
   if (m === 'simple' && !S.uiAt) S.uiAt = today();
@@ -136,7 +136,7 @@ function obSteps() {
   s.push('save');
   return s;
 }
-export function openOnboard(st?) {
+export function openOnboard(st?: any) {
   sheetOnly('ob');
   V.ob = st || {
     st: 'src',
@@ -165,7 +165,7 @@ function obApply() {
   }
   persist();
 }
-function obGo(dir) {
+function obGo(dir: number) {
   const L = obSteps(),
     i = L.indexOf(V.ob.st);
   obApply();
@@ -176,7 +176,7 @@ function obGo(dir) {
   V.ob.add = false;
   obShow();
 }
-export function obFinish(drv?) {
+export function obFinish(drv?: boolean) {
   if (!V.ob) return;
   obApply();
   S.onb = true;
@@ -204,7 +204,7 @@ function prevHTML() {
         `<li><span><b>${MN[k % 12]} ${Math.floor(k / 12)}</b><span class="meta">${e.n} ${e.n === 1 ? 'Buch' : 'Bücher'} · ${hrs(e.m)}</span></span></li>`
     )
     .join('');
-  const end = Math.max(...p.res.map(x => x.k), curK());
+  const end = Math.max(...p.res.map((x: any) => x.k), curK());
   return `<p class="meta">Bei ${hm(S.perDay)} Std. pro Tag verteilt „Umplanen“ deine Bücher so auf die Monate:</p><ul class="chg obprev">${rows}</ul>${g.size > 8 ? `<p class="meta">… und ${g.size - 8} weitere Monate.</p>` : ''}<p>Fertig voraussichtlich im <b>${MN[end % 12]} ${Math.floor(end / 12)}</b>.</p><p class="meta">Später geht das jederzeit wieder mit „Umplanen“ oben.</p>`;
 }
 function obShow() {
@@ -214,7 +214,7 @@ function obShow() {
     nb = planBooks().length + S.books.filter(isWish).length,
     dots = `<div class="obdots" aria-label="Schritt ${i + 1} von ${L.length}">${L.map((_, j) => `<i class="${j === i ? 'on' : j < i ? 'ok' : ''}"></i>`).join('')}</div>`,
     back = i ? '<button type="button" class="btn" id="obback">Zurück</button>' : '',
-    nav = (lbl, pri = true) =>
+    nav = (lbl: string, pri = true) =>
       `<div class="acts obnav"><button type="button" class="btn${pri ? ' pri' : ''}" id="obnext">${lbl}</button>${back}</div>`;
   let h = '';
   if (o.st === 'src') {
@@ -281,7 +281,7 @@ function obAddBook() {
 function obPlan() {
   const q = computePlan(S.perDay);
   change(() => {
-    q.res.forEach((x, i) => {
+    q.res.forEach((x: any, i: number) => {
       x.b.year = Math.floor(x.k / 12);
       x.b.month = (x.k % 12) + 1;
       x.b.order = (i + 1) * 10;
@@ -302,7 +302,7 @@ export function init() {
       openOnboard(r);
     }, 350);
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (!V.ob) return;
     const t = e.target,
       c = t.closest('[data-obs]');
@@ -329,13 +329,13 @@ export function init() {
       driveOn();
     }
   });
-  $('#sh2').addEventListener('keydown', e => {
+  $('#sh2').addEventListener('keydown', (e: any) => {
     if (V.ob && e.key === 'Enter' && ['obtt', 'obta', 'obth'].includes(e.target.id)) {
       e.preventDefault();
       obAddBook();
     }
   });
-  $('#sh2').addEventListener('input', e => {
+  $('#sh2').addEventListener('input', (e: any) => {
     if (!V.ob) return;
     const id = e.target.id,
       v = +e.target.value;
@@ -347,7 +347,7 @@ export function init() {
     if (id === 'obcn') V.ob.cn = Math.max(0, Math.min(99, Math.round(v) || 0));
     if (id === 'obspq') V.ob.spq = Math.max(0, Math.min(200, Math.round(v) || 0));
   });
-  $('#sh2').addEventListener('change', e => {
+  $('#sh2').addEventListener('change', (e: any) => {
     if (V.ob && e.target.id === 'obf') {
       const f = [...e.target.files];
       e.target.value = '';
@@ -358,11 +358,11 @@ export function init() {
       runImport(f);
     }
   });
-  $('#list').addEventListener('click', e => {
+  $('#list').addEventListener('click', (e: any) => {
     if (e.target.closest('#obopen')) openOnboard();
   });
   /* Ansicht umschalten, weitere Einstellungen */
-  $('#vset').addEventListener('click', e => {
+  $('#vset').addEventListener('click', (e: any) => {
     const u = e.target.closest('[data-ui]');
     if (u) {
       setMode(u.dataset.ui);
@@ -375,7 +375,7 @@ export function init() {
     }
   });
   /* Erste Schritte */
-  $('#fsb').addEventListener('click', e => {
+  $('#fsb').addEventListener('click', (e: any) => {
     const b = e.target.closest('[data-fs]');
     if (!b) return;
     const k = b.dataset.fs;

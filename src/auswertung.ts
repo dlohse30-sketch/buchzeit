@@ -1,3 +1,5 @@
+import type {Buchartig} from './typen.js';
+import type {Book} from './modell.js';
 /* BuchZeit – auswertung */
 import {logFixApply} from './grundlagen.js';
 import {okLogDay} from './erfolge.js';
@@ -14,18 +16,18 @@ import {paceDay} from './tempo.js';
 import {serStats} from './erfolge.js';
 import {doneByMonth, records, spreadBook} from './statistik.js';
 /* ---------- Hörkalender ---------- */
-export const dnDate = d => new Date(d * 864e5);
-export const dnLabel = d => {
+export const dnDate = (d: number) => new Date(d * 864e5);
+export const dnLabel = (d: number) => {
   const x = dnDate(d);
   return `${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][x.getUTCDay()]} ${x.getUTCDate()}.${x.getUTCMonth() + 1}.${x.getUTCFullYear()}`;
 };
 /* Ein Tag im Hörkalender: Wert und – für die letzten 60 Tage – „Korrigieren“ */
-export const dnKey = d => dnDate(d).toISOString().slice(0, 10);
-export function dayLine(d, v) {
+export const dnKey = (d: number) => dnDate(d).toISOString().slice(0, 10);
+export function dayLine(d: number, v: number) {
   const k = dnKey(d);
   return `${esc(dnLabel(d))}: ${v ? hm(v) + ' Std.' : 'nichts gehört'}${okLogDay(k) ? ` <button type="button" class="lnk" data-dayfix="${d}">Korrigieren</button>` : ''}`;
 }
-export function dayFixSheet(d) {
+export function dayFixSheet(d: number) {
   const k = dnKey(d),
     v = S.log[k] || 0;
   sheetOnly('');
@@ -64,10 +66,10 @@ export const MLONG = [
 ];
 export const heatLv = () => {
   const d = paceDay().d || 60;
-  return v => (!v ? 0 : v < d * 0.5 ? 1 : v < d ? 2 : v < d * 1.5 ? 3 : 4);
+  return (v: number) => (!v ? 0 : v < d * 0.5 ? 1 : v < d ? 2 : v < d * 1.5 ? 3 : 4);
 };
-export const dnDay = d => dnDate(d).getUTCDate();
-export function calCell(dd, v, lv, td, at) {
+export const dnDay = (d: number) => dnDate(d).getUTCDate();
+export function calCell(dd: number, v: number, lv: any, td: number, at: string) {
   if (dd > td) return '<i class="hx"></i>';
   const n = dnDay(dd);
   return `<i class="h${lv(v)}${dd === td ? ' tdy' : ''}" ${at}="${dd}" data-hv="${v}" role="button" tabindex="0" aria-label="${dnLabel(dd)}: ${v ? hm(v) + ' Std.' : 'nichts gehört'}">${n}</i>`;
@@ -188,14 +190,14 @@ export const GENRES = [
   'Sachbuch'
 ];
 export const genreList = () => [...new Set([...GENRES, ...S.books.map(b => b.genre).filter(Boolean)])];
-export const genreBars = (B, Bp) =>
+export const genreBars = (B: Book[], Bp: Book[]) =>
   keyBars(
     B,
     Bp,
-    x => x.genre || 'Ohne Genre',
-    n => (n === 'Ohne Genre' ? '' : `data-q="${esc(n)}"`)
+    (x: any) => x.genre || 'Ohne Genre',
+    (n: string) => (n === 'Ohne Genre' ? '' : `data-q="${esc(n)}"`)
   );
-export function keyBars(B, Bp, kf, lf) {
+export function keyBars(B: Book[], Bp: Book[], kf: any, lf: any) {
   const g: Record<string, any> = {},
     gp: Record<string, any> = {};
   for (const x of B) {
@@ -220,14 +222,14 @@ export function keyBars(B, Bp, kf, lf) {
     .join('');
 }
 /* ---------- Rückblick als Bild ---------- */
-export async function drawCard(o) {
+export async function drawCard(o: Record<string, any>): Promise<Blob> {
   await Karte.schrift();
   const K = new Karte().hintergrund().kopf(o.title, o.sub),
     {x, W, H, F} = K,
-    fit = (t, max) => K.fit(t, max);
+    fit = (t: any, max: number) => K.fit(t, max);
   const bw = (W - 144 - 28) / 2,
     bh = 170;
-  o.kpis.slice(0, 4).forEach(([v, l], i) => {
+  o.kpis.slice(0, 4).forEach(([v, l]: any, i: number) => {
     const bx = 72 + (i % 2) * (bw + 28),
       by = 320 + Math.floor(i / 2) * (bh + 28);
     x.fillStyle = 'rgba(255,255,255,.1)';
@@ -255,13 +257,13 @@ export async function drawCard(o) {
     y += 110;
   }
   if (o.bars && o.bars.length) {
-    const mx = Math.max(1, ...o.bars.map(b => b[1])),
+    const mx = Math.max(1, ...o.bars.map((b: Buchartig) => b[1])),
       bwid = (W - 144) / o.bars.length;
     x.fillStyle = 'rgba(255,255,255,.75)';
     x.font = `700 30px ${F}`;
     x.fillText(o.barsTitle || '', 72, y);
     y += 24;
-    o.bars.forEach(([l, v], i) => {
+    o.bars.forEach(([l, v]: any, i: number) => {
       const h = (v / mx) * 170,
         bx = 72 + i * bwid;
       x.fillStyle = v ? '#9a9cff' : 'rgba(255,255,255,.15)';
@@ -301,7 +303,7 @@ export async function drawCard(o) {
   x.fillText(fit(o.foot || '', W - 144), 72, H - 60);
   return K.blob();
 }
-export function monthCard(k) {
+export function monthCard(k: number) {
   const bm = doneByMonth(S.books),
     v = bm[k] || {min: 0, n: 0},
     d = paceDay().d,
@@ -328,12 +330,12 @@ export function monthCard(k) {
     foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
   };
 }
-export function yearCard(y) {
+export function yearCard(y: any) {
   const a = ymi(y, 1),
     bm = doneByMonth(S.books),
     yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + ''));
   let min = 0;
-  const bars = [];
+  const bars: any[] = [];
   for (let i = 0; i < 12; i++) {
     const v = (bm[a + i] || {min: 0}).min;
     min += v;
@@ -347,7 +349,7 @@ export function yearCard(y) {
         S.books.some(b => serKey(b) === s && b.status === 'done' && b.done.startsWith(y + ''))
     )
     .map(([s]) => s);
-  const best = bars.reduce((m, b, i) => (b[1] > bars[m][1] ? i : m), 0),
+  const best: any = bars.reduce((m, b, i) => (b[1] > bars[m][1] ? i : m), 0),
     au: Record<string, any> = {};
   for (const b of yb) au[b.author] = (au[b.author] || 0) + b.umfang;
   const ta = Object.entries(au).sort((p, q) => q[1] - p[1])[0];
@@ -374,7 +376,7 @@ export function yearCard(y) {
   };
 }
 
-export async function showCard(o) {
+export async function showCard(o: Record<string, any>) {
   openSheet2(`<h3>Bild wird erstellt …</h3><p><span class="spin"></span></p>`);
   let blob;
   try {
@@ -398,7 +400,7 @@ export async function showCard(o) {
 }
 
 export function init() {
-  $('#vstats').addEventListener('click', e => {
+  $('#vstats').addEventListener('click', (e: any) => {
     if (e.target.id === 'calall') {
       openCal();
       return;
@@ -411,7 +413,7 @@ export function init() {
     if (!c) return;
     $('#hmsel').innerHTML = dayLine(+c.dataset.hd, +c.dataset.hv);
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (!V.calOpen) return;
     if (e.target.closest('[data-dayfix]')) {
       dayFixSheet(+e.target.closest('[data-dayfix]').dataset.dayfix);
@@ -421,7 +423,7 @@ export function init() {
     if (!c) return;
     $('#calsel').innerHTML = dayLine(+c.dataset.cd, +c.dataset.hv);
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (e.target.id !== 'dfok' || V.dayFix == null) return;
     const d = V.dayFix,
       k = dnKey(d),
@@ -435,13 +437,13 @@ export function init() {
     toast(`${dnLabel(d)}: ${v ? hm(v) + ' Std.' : 'nichts gehört'} gespeichert`);
   });
   for (const id of ['#vstats', '#sh2'])
-    $(id).addEventListener('keydown', e => {
+    $(id).addEventListener('keydown', (e: any) => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-hd],[data-cd]')) {
         e.preventDefault();
         e.target.click();
       }
     });
-  $('#sh2').addEventListener('click', async e => {
+  $('#sh2').addEventListener('click', async (e: any) => {
     if (!V.card) return;
     if (e.target.id === 'cdshare') await V.card.aktion('teilen', '');
     if (e.target.id === 'cdsave') {
@@ -457,13 +459,13 @@ export function init() {
       }
     }
   });
-  $('#vstats').addEventListener('click', e => {
+  $('#vstats').addEventListener('click', (e: any) => {
     const y = e.target.closest('[data-ycard]');
     if (y) showCard(yearCard(+y.dataset.ycard));
     const m = e.target.closest('[data-mcard]');
     if (m) showCard(monthCard(+m.dataset.mcard));
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     const m = e.target.closest('[data-mcard]');
     if (m) showCard(monthCard(+m.dataset.mcard));
   });

@@ -1,3 +1,4 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – sammelband: ein Hörbuch, das mehrere Bücher enthält.
    Jedes enthaltene Buch ist ein eigenes Buch im Plan (zählt in Statistik und Erfolgen),
    verbunden über cid (Sammelband), ct (Titel des Sammelbands), ci (Nummer), cn (Anzahl).
@@ -6,13 +7,13 @@ import {V} from './zustand.js';
 import {parseColText} from './text.js';
 import {ocrImage} from './ocr.js';
 import {$, MN, MS, S, curK, endOrder, esc, find, hm, isOpen, kOf, mk, serNum, today} from './grundlagen.js';
-import {uid} from './modell.js';
+import {Book, uid} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {norm} from './import.js';
 
 /* Bekannte Aufteilungen (Längen im Sammelband, Minuten) */
-export const COL_KNOWN = [
+export const COL_KNOWN: {m: RegExp; short: string; items: [string, number, string?][]}[] = [
   {
     m: /sherlock holmes.*definitive/i,
     short: 'Sherlock Holmes (Fry)',
@@ -45,7 +46,7 @@ export const COL_KNOWN = [
 /* Ersetzt der Sammelband vorhandene Einzelbücher derselben Reihe (z. B. gekürzte Ausgaben)? Zuordnung über die Bandnummer */
 export const COL_STOP =
   /^(complete|collection|chronicles|audio|edition|books?|bücher|sammelband|gesamtausgabe|definitive|unabridged|ungekürzt|box|set)$/i;
-export function colRepl(b, n) {
+export function colRepl(b: Book, n: number) {
   const w = norm(b.title)
     .split(' ')
     .filter(x => x.length >= 5 && !COL_STOP.test(x));
@@ -65,14 +66,14 @@ export function colRepl(b, n) {
   }
   return by.size >= 2 ? [...by.entries()].sort((a, z) => a[0] - z[0]) : [];
 }
-export const colKnown = t => COL_KNOWN.find(k => k.m.test(t || '')) || null;
-export const colKids = cid => S.books.filter(b => b.cid === cid).sort((a, b) => a.ci - b.ci);
-export const colTot = cid => colKids(cid).reduce((s, b) => s + b.umfang, 0);
-export const colStart = b =>
+export const colKnown = (t: string) => COL_KNOWN.find(k => k.m.test(t || '')) || null;
+export const colKids = (cid: string) => S.books.filter(b => b.cid === cid).sort((a, b) => a.ci - b.ci);
+export const colTot = (cid: string) => colKids(cid).reduce((s, b) => s + b.umfang, 0);
+export const colStart = (b: Buchartig) =>
   colKids(b.cid)
     .filter(x => x.ci < b.ci)
     .reduce((s, x) => s + x.umfang, 0);
-export const colPos = cid => {
+export const colPos = (cid: string) => {
   let p = 0;
   for (const b of colKids(cid)) {
     if (b.status === 'done') p += b.umfang;
@@ -83,13 +84,13 @@ export const colPos = cid => {
   }
   return p;
 };
-export function colBuyer(cid) {
+export function colBuyer(cid: string) {
   const k = colKids(cid);
   if (k.some(b => b.owned)) return null;
-  return k.filter(isOpen).sort((a, b) => kOf(a) - kOf(b) || a.ci - b.ci)[0] || null;
+  return k.filter(isOpen).sort((a: Buchartig, b: Buchartig) => kOf(a) - kOf(b) || a.ci - b.ci)[0] || null;
 }
 /* für Texterkennung und Import: jeder Sammelband als ein „Buch“ mit seinem Titel */
-export function colPseudo(openOnly) {
+export function colPseudo(openOnly: boolean) {
   const m = new Map(),
     kids = [];
   for (const b of S.books)
@@ -120,15 +121,15 @@ export function colPseudo(openOnly) {
     }
   return [...m.values(), ...kids];
 }
-export function colByTitle(t) {
+export function colByTitle(t: string) {
   const n = norm(t || '');
   if (n.length < 6) return null;
   const b = S.books.find(x => x.cid && (norm(x.ct) === n || norm(x.ct).startsWith(n) || n.startsWith(norm(x.ct))));
   return b ? b.cid : null;
 }
-export const colIdOf = id => (/^col:/.test(id || '') ? String(id).slice(4) : null);
+export const colIdOf = (id: string) => (/^col:/.test(id || '') ? String(id).slice(4) : null);
 /* Gesamtposition im Band → Teile abhaken, laufenden Teil setzen (innerhalb von change() aufrufen) */
-export function colApply(cid, pos, dy) {
+export function colApply(cid: string, pos: number, dy: string) {
   let a = 0,
     n = 0,
     cur = null;
@@ -153,7 +154,7 @@ export function colApply(cid, pos, dy) {
   return {n, cur};
 }
 /* Wo steht man bei einer Restzeit des ganzen Bands? */
-export function colWhere(cid, R) {
+export function colWhere(cid: string, R: number) {
   const tot = colTot(cid),
     pos = Math.max(0, tot - R);
   let a = 0;
@@ -166,8 +167,8 @@ export function colWhere(cid, R) {
 }
 
 /* ---------- Aufteilen ---------- */
-export let colEd = null;
-export function openSplit(b) {
+export let colEd: any = null;
+export function openSplit(b: any) {
   const kn = colKnown(b.title);
   colEd = {
     id: b.id,
@@ -186,14 +187,14 @@ export function openSplit(b) {
   sheetOnly('col');
   renderSplit(kn);
 }
-export function renderSplit(kn) {
+export function renderSplit(kn: any) {
   const b = find(colEd.id);
   if (!b) return;
-  const tot = colEd.rows.reduce((s, r) => s + (+r.m || 0), 0);
+  const tot = colEd.rows.reduce((s: number, r: any) => s + (+r.m || 0), 0);
   openSheet2(`<h3>Sammelband aufteilen</h3>
   <p class="meta">„${esc(b.title)}“ enthält mehrere Bücher. Trage sie in der Reihenfolge ein, in der sie im Hörbuch kommen. Jedes wird ein eigenes Buch im Plan; die Restzeit aus Audible wird automatisch auf die Bücher verteilt.</p>
   ${kn ? `<p class="meta"><b>Bekannte Aufteilung übernommen</b> (${kn.items.length} Bücher). Die Längen sind gut geschätzt (± ca. 15 Min.) – du kannst sie hier oder später beim Buch ändern.</p>` : ''}
-  <ol class="colr">${colEd.rows.map((r, i) => `<li><input type="text" class="sel" data-ct="${i}" value="${esc(r.t)}" placeholder="Titel" aria-label="Titel Buch ${i + 1}">${r.na ? `<span class="meta">gelesen von ${esc(r.na)}</span>` : ''}<div><span class="hm"><input type="number" min="0" inputmode="numeric" data-ch="${i}" value="${Math.floor((+r.m || 0) / 60)}" aria-label="Stunden"> Std. <input type="number" min="0" max="59" inputmode="numeric" data-cm="${i}" value="${(+r.m || 0) % 60}" aria-label="Minuten"> Min.</span>${colEd.rows.length > 2 ? `<button type="button" class="lnk" data-cx="${i}" aria-label="Buch ${i + 1} entfernen">✕</button>` : ''}</div></li>`).join('')}</ol>
+  <ol class="colr">${colEd.rows.map((r: any, i: number) => `<li><input type="text" class="sel" data-ct="${i}" value="${esc(r.t)}" placeholder="Titel" aria-label="Titel Buch ${i + 1}">${r.na ? `<span class="meta">gelesen von ${esc(r.na)}</span>` : ''}<div><span class="hm"><input type="number" min="0" inputmode="numeric" data-ch="${i}" value="${Math.floor((+r.m || 0) / 60)}" aria-label="Stunden"> Std. <input type="number" min="0" max="59" inputmode="numeric" data-cm="${i}" value="${(+r.m || 0) % 60}" aria-label="Minuten"> Min.</span>${colEd.rows.length > 2 ? `<button type="button" class="lnk" data-cx="${i}" aria-label="Buch ${i + 1} entfernen">✕</button>` : ''}</div></li>`).join('')}</ol>
   ${colEd.note ? `<p class="meta" role="status">${colEd.note}</p>` : ''}
   <div class="acts"><span class="btn filebtn">Inhalt per Screenshot<input type="file" id="colf" accept="image/*" multiple aria-label="Screenshots mit der Liste der Bücher auswählen"></span><button type="button" class="btn" id="colpaste" aria-expanded="${!!colEd.paste}">Inhalt als Text einfügen</button></div>
   ${colEd.paste ? `<label class="f" for="coltx">Liste der Bücher mit Längen einfügen, z. B. aus einer Webseite oder einer KI-Antwort</label><textarea id="coltx" rows="6" placeholder="1  A Study in Scarlet  4 Std. 59 Min.&#10;2  The Sign of Four  4 Std. 46 Min."></textarea><div class="acts"><button type="button" class="btn pri" id="coltxgo">Übernehmen</button></div>` : ''}
@@ -211,14 +212,14 @@ export function renderSplit(kn) {
   <span class="lbl"${colEd.rp && colRepl(b, colEd.rows.length).length ? ' style="display:none"' : ''}>Einplanen</span>
   <div class="seg" id="colper"${colEd.rp && colRepl(b, colEd.rows.length).length ? ' style="display:none"' : ''}><button type="button" class="chip" data-cp="1" aria-pressed="${colEd.per}">${(() => {
     const q = S.qst && S.qst[curK()],
-      c = q && q.rp ? (q.ids || []).filter(x => q.rp[x] === b.id && !find(x)).length : 0;
+      c = q && q.rp ? (q.ids || []).filter((x: string) => q.rp[x] === b.id && !find(x)).length : 0;
     return c > 1
       ? `Die ersten ${c} im ${MN[b.month - 1]}, dann eins pro Monat`
       : `Ein Buch pro Monat ab ${MN[b.month - 1]}`;
   })()}</button><button type="button" class="chip" data-cp="0" aria-pressed="${!colEd.per}">Alle im ${MN[b.month - 1]}</button></div>
   <div class="acts"><button class="btn pri" id="colgo">Aufteilen</button><button class="btn" data-close>Abbrechen</button></div>`);
 }
-export function colSumText(tot, min) {
+export function colSumText(tot: number, min: number) {
   const d = tot - min;
   return `Summe ${hm(tot)} Std.${min ? ` · Hörbuch ${hm(min)} Std.${Math.abs(d) > 1 ? ` · <b>${d > 0 ? '+' : '−'}${hm(Math.abs(d))}</b> – „Gleichmäßig aufteilen“ oder Längen anpassen` : ' ✓'}` : ''}`;
 }
@@ -232,7 +233,7 @@ export function colRead() {
 }
 
 /* gelesene Liste übernehmen und an die Gesamtlänge anpassen */
-export function colFill(r, src) {
+export function colFill(r: any, src: string) {
   const b = find(colEd.id);
   if (!b) return;
   colEd.paste = false;
@@ -242,35 +243,35 @@ export function colFill(r, src) {
     return;
   }
   const T = b.umfang,
-    known = r.filter(x => x.m > 0),
-    ks = known.reduce((s, x) => s + x.m, 0),
+    known = r.filter((x: any) => x.m > 0),
+    ks = known.reduce((s: any, x: any) => s + x.m, 0),
     miss = r.length - known.length;
   let info = '';
   if (T && miss && T > ks) {
     const per = Math.floor((T - ks) / miss);
-    r.forEach(x => {
+    r.forEach((x: any) => {
       if (!x.m) x.m = per;
     });
     info = ` · ${miss} fehlende ${miss === 1 ? 'Länge' : 'Längen'} gleichmäßig ergänzt`;
   } else if (T && !miss && Math.abs(ks - T) > 1) {
-    r.forEach(x => (x.m = Math.round((x.m * T) / ks)));
+    r.forEach((x: any) => (x.m = Math.round((x.m * T) / ks)));
     info = ` · an die Gesamtlänge angepasst (${hm(ks)} → ${hm(T)} Std.)`;
   } else if (miss && T) {
     const per = Math.floor(T / r.length);
-    r.forEach(x => (x.m = per));
+    r.forEach((x: any) => (x.m = per));
     info = ' · Längen gleichmäßig verteilt';
   }
   if (T) {
-    const d = T - r.reduce((s, x) => s + x.m, 0);
+    const d = T - r.reduce((s: any, x: any) => s + x.m, 0);
     if (d && Math.abs(d) <= r.length) {
       r[r.length - 1].m += d;
     }
   }
   const kn = colKnown(b.title);
-  colEd.rows = r.map((x, i) => ({
+  colEd.rows = r.map((x: any, i: string | number) => ({
     t: x.t,
     m: x.m,
-    na: kn && kn.items[i] && norm(kn.items[i][0]) === norm(x.t) ? kn.items[i][2] : ''
+    na: kn && (kn.items as any)[i] && norm((kn.items as any)[i][0]) === norm(x.t) ? (kn.items as any)[i][2] : ''
   }));
   colEd.note = `Aus ${src === 'Text' ? 'dem Text' : 'dem Screenshot'}: ${r.length} Bücher${info}. Bitte kurz prüfen.`;
   renderSplit(null);
@@ -283,17 +284,17 @@ export function colNext() {
   if (b) setTimeout(() => openSplit(b), 250);
 }
 
-export function doSplit(b) {
-  const rows = colEd.rows.filter(r => r.t);
+export function doSplit(b: any) {
+  const rows = colEd.rows.filter((r: any) => r.t);
   if (rows.length < 2) {
     toast('Bitte mindestens zwei Bücher mit Titel eintragen');
     return;
   }
-  if (rows.some(r => !r.m)) {
+  if (rows.some((r: any) => !r.m)) {
     toast('Bitte bei jedem Buch eine Länge eintragen');
     return;
   }
-  const tot = rows.reduce((s, r) => s + r.m, 0),
+  const tot = rows.reduce((s: any, r: any) => s + r.m, 0),
     kn = colKnown(b.title),
     cid = uid(),
     n = rows.length,
@@ -305,11 +306,11 @@ export function doSplit(b) {
     rpd = colEd.rpd;
   /* Ersetzt der Band in der laufenden Monatsaufgabe mehrere gelöschte Bücher, kommen entsprechend viele Bücher in seinen Monat */
   const qq = S.qst && S.qst[curK()],
-    n0 = qq && qq.rp ? Math.max(1, (qq.ids || []).filter(x => qq.rp[x] === b.id && !find(x)).length) : 1;
+    n0 = qq && qq.rp ? Math.max(1, (qq.ids || []).filter((x: string) => qq.rp[x] === b.id && !find(x)).length) : 1;
   change(
     () => {
       S.entfernen(x => x.id === b.id);
-      rows.forEach((r, i) => {
+      rows.forEach((r: any, i: number) => {
         const k = kOf(b) + (per ? Math.max(0, i - n0 + 1) : 0),
           y = Math.floor(k / 12),
           m = (k % 12) + 1;
@@ -374,7 +375,7 @@ export function doSplit(b) {
   if (V.colQueue.length) colNext();
 }
 /* ---------- Zusammenfügen ---------- */
-export async function colJoin(b) {
+export async function colJoin(b: Book) {
   const k = colKids(b.cid);
   if (!k.length) return;
   if (
@@ -421,13 +422,13 @@ export async function colJoin(b) {
   }, `„${f.ct}“ wieder zusammengefügt`);
 }
 /* Kauf gilt für alle Teile */
-export function colOwned(b) {
+export function colOwned(b: Book) {
   if (b && b.cid) for (const x of S.books) if (x.cid === b.cid) x.owned = b.owned;
 }
 
 /* Sprecher je Buch nachtragen bei schon aufgeteilten bekannten Sammelbänden (alle Teile hatten den Sprecher des ganzen Bands) */
 export function colFixNarrators() {
-  const fix = [];
+  const fix: [Book, any][] = [];
   const seen = new Set();
   for (const b of S.books) {
     if (!b.cid || seen.has(b.cid)) continue;
@@ -448,17 +449,17 @@ export function colFixNarrators() {
 }
 
 export function init() {
-  $('#sh2').addEventListener('input', e => {
+  $('#sh2').addEventListener('input', (e: any) => {
     if (!colEd || !e.target.closest('.colr')) return;
     colRead();
     const b = find(colEd.id);
     if (b)
       $('#colsum').innerHTML = colSumText(
-        colEd.rows.reduce((s, r) => s + r.m, 0),
+        colEd.rows.reduce((s: any, r: any) => s + r.m, 0),
         b.umfang
       );
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (!colEd) return;
     const b = find(colEd.id);
     if (!b) return;
@@ -474,7 +475,7 @@ export function init() {
       colRead();
       const n = colEd.rows.length,
         base = Math.floor(b.umfang / n);
-      colEd.rows.forEach((r, i) => (r.m = base + (i < b.umfang - base * n ? 1 : 0)));
+      colEd.rows.forEach((r: any, i: number) => (r.m = base + (i < b.umfang - base * n ? 1 : 0)));
       renderSplit(null);
       return;
     }
@@ -509,7 +510,7 @@ export function init() {
       return;
     }
   });
-  $('#sh2').addEventListener('change', async e => {
+  $('#sh2').addEventListener('change', async (e: any) => {
     if (colEd && (e.target.id === 'colrp' || e.target.id === 'colrpd')) {
       colRead();
       colEd[e.target.id === 'colrp' ? 'rp' : 'rpd'] = e.target.checked;
@@ -537,7 +538,7 @@ export function init() {
   });
   $('#sh2').addEventListener(
     'click',
-    e => {
+    (e: any) => {
       if (colEd && e.target.closest('[data-close]')) {
         colEd = null;
         if (V.colQueue.length) colNext();

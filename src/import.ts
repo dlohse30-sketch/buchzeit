@@ -29,12 +29,12 @@ import {change} from './speichern.js';
 import {colApply, colByTitle, colIdOf, colKids, colNext, colOwned, colPos, colTot, colWhere} from './sammelband.js';
 /* ---------- Import per Screenshot ---------- */
 
-export const norm = x =>
+export const norm = (x: string) =>
   String(x || '')
     .toLowerCase()
     .replace(/[^a-z0-9äöüß]+/g, ' ')
     .trim();
-export async function runImport(files) {
+export async function runImport(files: string | any[]) {
   if (!files.length) return;
   const pics = [...files].slice(0, OCR_MAX);
   openSheet2(
@@ -57,8 +57,8 @@ export async function runImport(files) {
   }
   buildImport(items);
 }
-export function buildImport(items) {
-  const rows = [],
+export function buildImport(items: any) {
+  const rows: any[] = [],
     seen = new Set();
   /* Restzeit aus einer Player-Leiste ohne lesbaren Titel: fragen, zu welchem laufenden Buch sie gehört */
   for (const it of items)
@@ -235,7 +235,7 @@ export function buildImport(items) {
   <div class="acts">${act.length ? '<button class="btn pri" id="impgo">Übernehmen</button>' : ''}<button class="btn" data-close>${act.length ? 'Abbrechen' : 'Schließen'}</button></div>`);
   if (act.length) $('#impgo').onclick = applyImport;
   if ($('#impwhere'))
-    $('#impwhere').onchange = e =>
+    $('#impwhere').onchange = (e: any) =>
       $('#impwn').classList.toggle(
         'hide',
         e.target.value !== 'wish' || !rows.some(r => r.kind === 'new' && (r.n.status !== 'open' || r.n.stand))
@@ -252,7 +252,7 @@ export function applyImport() {
   const col = new Set(
       [...document.querySelectorAll('#sh2 [data-col]')].filter(x => x.checked).map(x => +x.dataset.col)
     ),
-    colIds = [];
+    colIds: string[] = [];
   const where = ($('#impwhere') || {}).value || 'end';
   const cur = curK();
   let n = 0;
@@ -260,13 +260,13 @@ export function applyImport() {
   V.nolog = new Set(
     V.imp.rows
       .filter(
-        (r, i) =>
+        (r: any, i: number) =>
           on.has(i) && r.kind === 'upd' && (r.p.status === 'done' || (r.p.umfang != null && r.b.status === 'done'))
       )
-      .map(r => r.b.id)
+      .map((r: any) => r.b.id)
   );
   change(() => {
-    V.imp.rows.forEach((r, i) => {
+    V.imp.rows.forEach((r: any, i: number) => {
       if (!on.has(i)) return;
       n++;
       if (r.kind === 'pr') {
@@ -309,7 +309,7 @@ export function applyImport() {
   }, '');
   V.nolog = null;
   /* Cover speichern (ausgewählt und angehakt) */
-  V.imp.rows.forEach((r, i) => {
+  V.imp.rows.forEach((r: any, i: number) => {
     if (!on.has(i) || !r.cov) return;
     const c = document.querySelector(`#sh2 [data-cov="${i}"]`);
     if (!c || !c.checked) return;

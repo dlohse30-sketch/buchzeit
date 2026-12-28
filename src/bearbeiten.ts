@@ -1,5 +1,6 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
-import {WM, WY, Wunschliste, uid} from './modell.js';
+import {Book, WM, WY, Wunschliste, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
 import {fdate} from './grundlagen.js';
@@ -45,9 +46,9 @@ import {genreList} from './auswertung.js';
 import {openStand, standShot} from './hoerstand.js';
 import {colJoin, colKnown, colOwned, openSplit} from './sammelband.js';
 /* ---------- Bearbeiten ---------- */
-export let draft = null;
-export let ins = null;
-export function yearRange(y) {
+export let draft: any = null;
+export let ins: any = null;
+export function yearRange(y: any) {
   const t = new Date().getFullYear(),
     ys = S.books.filter(b => !isWish(b)).map(b => b.year);
   if (y === WY) y = t;
@@ -63,25 +64,26 @@ export const SPT = [
   ['album', 'Album'],
   ['own', 'Gekauft']
 ];
-export const sptOf = d => (d.owned ? 'own' : d.spoT === 'album' ? 'album' : 'plus');
+export const sptOf = (d: any) => (d.owned ? 'own' : d.spoT === 'album' ? 'album' : 'plus');
 /* Merkliste gewählt: Quartal und Monat ausgrauen */
 export function wishUI() {
   const w = +$('#f_y').value === WY;
   for (const id of ['#f_q', '#f_m']) $(id).disabled = w;
 }
-export function fillMonths(q, sel) {
+export function fillMonths(q: any, sel: any) {
   const o = [];
   for (let m = (q - 1) * 3 + 1; m <= q * 3; m++)
     o.push(`<option value="${m}"${m === sel ? ' selected' : ''}>${MN[m - 1]}</option>`);
   $('#f_m').innerHTML = o.join('');
 }
-export const readHM = (a, b) => Math.max(0, (Math.floor(+$(a).value) || 0) * 60 + (Math.floor(+$(b).value) || 0));
+export const readHM = (a: any, b: any) =>
+  Math.max(0, (Math.floor(+$(a).value) || 0) * 60 + (Math.floor(+$(b).value) || 0));
 export function paint() {
   for (const c of document.querySelectorAll('#f_st [data-st]'))
     c.setAttribute('aria-pressed', String(c.dataset.st === draft.status));
   document.querySelectorAll('#f_r button').forEach((b, i) => b.classList.toggle('on', i < draft.rating));
 }
-export function syncProg(src?) {
+export function syncProg(src?: string) {
   const d = draft;
   d.umfang = readHM('#f_dh', '#f_dm');
   if (src === 'h') d.stand = readHM('#f_hh', '#f_hm');
@@ -110,7 +112,7 @@ export function syncProg(src?) {
     `${d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0} % · ${fmt(d.stand)} von ${fmt(d.umfang)} gehört`;
   paint();
 }
-export function openSheet(id, preset?) {
+export function openSheet(id: string, preset?: any) {
   V.fcov = null;
   V.fcovD = null;
   const b = id ? find(id) : null;
@@ -159,8 +161,8 @@ export function openSheet(id, preset?) {
   }`;
   if (simple()) {
     const sh = $('#shc'),
-      mv = [];
-    let h = sh.innerHTML.replace(/<!--mv-->([\s\S]*?)<!--\/mv-->/g, (_, x) => (mv.push(x), ''));
+      mv: any[] = [];
+    let h = sh.innerHTML.replace(/<!--mv-->([\s\S]*?)<!--\/mv-->/g, (_: any, x: any) => (mv.push(x), ''));
     const open = !!(d.narrator || d.series || d.note || d.thought || d.giftFrom || d.stand || d.lang || d.pinned);
     h = h.replace(
       '<!--more-->',
@@ -243,11 +245,11 @@ export async function saveSheet() {
   closeSheet();
 }
 /* Ansage nach dem Verschieben: welches Buch, welcher Platz in welchem Monat (Bildschirmleser lesen die Meldung vor) */
-export function moveMsg(b) {
+export function moveMsg(b: Book) {
   const mb = inMonth(b.year, b.month);
   return `„${b.title || 'Buch'}“ jetzt Platz ${mb.indexOf(b) + 1} von ${mb.length} im ${MN[b.month - 1]} ${b.year}`;
 }
-export function moveStep(b, dir) {
+export function moveStep(b: any, dir: number) {
   const mb = inMonth(b.year, b.month),
     i = mb.indexOf(b),
     nb = mb[i + dir];
@@ -270,12 +272,12 @@ export function moveStep(b, dir) {
 }
 
 /* ---------- Liste: Tippen, Abhaken, Ziehen ---------- */
-export let list;
+export let list: any;
 
-export let drag = null;
+export let drag: any = null;
 export const clearMarks = () => document.querySelectorAll('.db,.da').forEach(x => x.classList.remove('db', 'da'));
 
-export function endDrag(e) {
+export function endDrag(e: any) {
   if (!drag || e.pointerId !== drag.pid) return;
   const {row, id, tgt, after} = drag;
   drag = null;
@@ -316,7 +318,7 @@ export function setTab() {
 /* ＋: Auswahl, wie ein Buch oder der Hörstand dazukommt */
 
 /* ---------- Sicherung ---------- */
-export const exportText = (cov?) =>
+export const exportText = (cov?: boolean) =>
   JSON.stringify(
     {
       app: 'buchzeit',
@@ -338,7 +340,7 @@ export function showText() {
   t.select();
 }
 
-export async function importText(txt) {
+export async function importText(txt: string) {
   let d;
   try {
     d = JSON.parse(txt);
@@ -400,7 +402,7 @@ export async function importText(txt) {
     S.books = arr
       .slice(0, 2000)
       .map(mk)
-      .map(b => {
+      .map((b: Buchartig) => {
         if (seen.has(b.id)) b.id = uid();
         seen.add(b.id);
         return b;
@@ -434,7 +436,13 @@ export async function importText(txt) {
 }
 
 /* ---------- Ausgeben: Plan, Merkliste, Wunschliste oder alles ---------- */
-export const STN = {open: 'offen', run: 'läuft', pause: 'pausiert', done: 'gehört', dnf: 'abgebrochen'};
+export const STN: Record<string, string> = {
+  open: 'offen',
+  run: 'läuft',
+  pause: 'pausiert',
+  done: 'gehört',
+  dnf: 'abgebrochen'
+};
 export const STI = {open: '☐', run: '▶', pause: '⏸', done: '✓', dnf: '✗'};
 export const outBooks = () =>
   S.books.filter(b => !isWish(b)).sort((a, b) => a.year - b.year || a.month - b.month || a.order - b.order);
@@ -460,18 +468,18 @@ export function outUI() {
     $('#outglw').classList.toggle('hide', o.w !== 'gift' || !L.length);
   }
 }
-const covTag = (b, o) => {
+const covTag = (b: Book, o: Record<string, any>) => {
   if (!o.cov) return '';
   const d = covOf(b.id);
   return d ? `<img class="cv" src="${d}" alt="">` : '<span class="cv"></span>';
 };
-const liRow = (b, o, pre = '') => {
+const liRow = (b: Book, o: Record<string, any>, pre = '') => {
   const sub = [b.author, b.series].filter(Boolean).join(' · ');
   return `<li class="${b.status}">${pre || `<span class="i">${STI[b.status]}</span>`}${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${sub ? `<br><small>${esc(sub)}</small>` : ''}</span><span class="l">${hm(b.umfang)}${b.rating ? `<br><small>${'★'.repeat(b.rating)}</small>` : ''}</span></li>`;
 };
-const sumH = L =>
-  `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(L.reduce((s, x) => s + x.umfang, 0) / 60)} Std.`;
-function outPlanHTML(o) {
+const sumH = (L: any) =>
+  `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(L.reduce((s: any, x: any) => s + x.umfang, 0) / 60)} Std.`;
+function outPlanHTML(o: Record<string, any>) {
   const bs = outBooks();
   let h = '',
     y = 0,
@@ -494,7 +502,7 @@ function outPlanHTML(o) {
   return h || '<p class="meta">Keine Bücher im Plan.</p>';
 }
 /* Merkliste: in ihrer Reihenfolge, nach Reihen gruppiert (Einzelbücher zuletzt) */
-function outWishHTML(o, top = 'h2') {
+function outWishHTML(o: Record<string, any>, top = 'h2') {
   const L = wishList();
   if (!L.length) return `<${top}>Merkliste</${top}><p class="meta">Die Merkliste ist leer.</p>`;
   const g = new Map();
@@ -511,11 +519,11 @@ function outWishHTML(o, top = 'h2') {
   for (const k of keys)
     h += `<h3>${k ? esc(k) : 'Einzelbücher'}</h3><ul>${g
       .get(k)
-      .map(b => liRow(b, o))
+      .map((b: Book) => liRow(b, o))
       .join('')}</ul>`;
   return h;
 }
-function outGiftHTML(o, top = 'h2') {
+function outGiftHTML(o: Record<string, any>, top = 'h2') {
   const L = o.none ? glNone() : giftList(o.gl),
     n = o.none ? 'noch auf keiner Liste' : (glGet(o.gl) || {}).n;
   let h = `<${top}>🎁 Wunschliste${n ? (o.none ? ' – ' + n : ' „' + esc(n) + '“') : ''} <small>${sumH(L)}</small></${top}>`;
@@ -528,10 +536,11 @@ function outGiftHTML(o, top = 'h2') {
   });
   return h + '</ul>';
 }
-export function outList(sel) {
+export function outList(sel: any) {
   const o = {w: 'plan', gl: '__all', cov: false, ...(sel || {})};
   const T =
-    {plan: 'BuchZeit – Plan', wish: 'Merkliste', gift: 'Wunschliste', all: 'BuchZeit – alles'}[o.w] || 'BuchZeit';
+    ({plan: 'BuchZeit – Plan', wish: 'Merkliste', gift: 'Wunschliste', all: 'BuchZeit – alles'} as any)[o.w] ||
+    'BuchZeit';
   let h = '';
   if (o.w === 'plan') h = outPlanHTML(o);
   else if (o.w === 'wish') h = outWishHTML(o);
@@ -564,9 +573,9 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:#4b3f
 @media print{button{display:none}body{padding:0;font-size:12px}.cv{width:34px;height:34px}}
 </style></head><body><h1>${T}</h1><p class="meta">Stand ${today().split('-').reverse().join('.')} · ${meta}</p><button onclick="print()">Drucken / als PDF</button>${h}</body></html>`;
 }
-export function outCsv(sel) {
+export function outCsv(sel: any) {
   const o = {w: 'plan', gl: '__all', ...(sel || {})};
-  const q = v => {
+  const q = (v: string) => {
     v = String(v ?? '');
     return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   };
@@ -593,7 +602,7 @@ export function outCsv(sel) {
       'Erzählt am'
     ]
   ];
-  const row = (area, list, b) =>
+  const row = (area: string, list: string, b: any) =>
     rows.push([
       area,
       list,
@@ -626,7 +635,7 @@ export function outCsv(sel) {
   }
   return '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n');
 }
-export async function outSave(name, data) {
+export async function outSave(name: string, data: any) {
   try {
     await PF.speichern(name, data);
     toast('Datei gespeichert');
@@ -641,7 +650,7 @@ export async function outSave(name, data) {
 }
 
 /* ---------- Tabelle laden (CSV) ---------- */
-export function parseCsv(t) {
+export function parseCsv(t: any) {
   t = t.replace(/^﻿/, '');
   const sep =
     (t.split(/\r?\n/)[0].match(/;/g) || []).length >= (t.split(/\r?\n/)[0].match(/,/g) || []).length ? ';' : ',';
@@ -676,14 +685,14 @@ export function parseCsv(t) {
   if (row.some(x => x.trim())) rows.push(row);
   return rows;
 }
-export async function importCsv(txt) {
+export async function importCsv(txt: string | string[]) {
   const rows = parseCsv(txt);
   if (rows.length < 2) {
     toast('Keine Zeilen in der Tabelle gefunden');
     return;
   }
   const H = rows[0].map(h => h.trim().toLowerCase()),
-    col = n => H.findIndex(h => h.startsWith(n));
+    col = (n: string) => H.findIndex(h => h.startsWith(n));
   const c = {
     y: col('jahr'),
     m: col('monat'),
@@ -709,21 +718,27 @@ export async function importCsv(txt) {
     toast('Spalte „Titel“ fehlt – ist das eine BuchZeit-Tabelle?');
     return;
   }
-  const RS = {offen: 'open', läuft: 'run', pausiert: 'pause', gehört: 'done', abgebrochen: 'dnf'};
-  const num = v => {
+  const RS: Record<string, string> = {
+    offen: 'open',
+    läuft: 'run',
+    pausiert: 'pause',
+    gehört: 'done',
+    abgebrochen: 'dnf'
+  };
+  const num = (v: string | number) => {
     v = String(v || '').trim();
     if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
     const x = parseFloat(v);
     return Number.isFinite(x) ? x : NaN;
   };
-  const norm = s =>
+  const norm = (s: string) =>
     String(s || '')
       .trim()
       .toLowerCase()
       .replace(/\s+/g, ' ');
   const items = [];
   for (const r of rows.slice(1)) {
-    const g = i => (i >= 0 ? String(r[i] ?? '').trim() : '');
+    const g = (i: any) => (i >= 0 ? String(r[i] ?? '').trim() : '');
     const title = g(c.t);
     if (!title) continue;
     const it: any = {title};
@@ -743,8 +758,9 @@ export async function importCsv(txt) {
     if (c.n >= 0) it.narrator = g(c.n);
     if (c.s >= 0) it.series = g(c.s);
     if (c.no >= 0) it.note = g(c.no);
-    /* Tabellen bis Dez. 2026 hatten eine Nachkommastelle (6 Min.) – dort Rundung tolerieren */ const rough = v =>
-      !/[.,]\d{2}/.test(v);
+    /* Tabellen bis Dez. 2026 hatten eine Nachkommastelle (6 Min.) – dort Rundung tolerieren */ const rough = (
+      v: any
+    ) => !/[.,]\d{2}/.test(v);
     const l = num(g(c.l));
     if (l >= 0) {
       it.umfang = Math.round(l * 60);
@@ -802,8 +818,8 @@ export async function importCsv(txt) {
     return;
   }
   const used = new Set(),
-    plan = [],
-    gifts = [];
+    plan: any[] = [],
+    gifts: any[] = [];
   for (const it of items) {
     if (it.area === 'gift') {
       const b =
@@ -883,15 +899,15 @@ export async function importCsv(txt) {
       b.order = o;
     });
     /* Wunschlisten: Reihenfolge und Auswahl aus der Tabelle; fehlende Wünsche sind in dieser Liste nicht dabei */
-    const inPlan = new Set(plan.filter(p => p.b).map(p => p.b.id)),
-      LS2 = [];
+    const inPlan: any = new Set(plan.filter(p => p.b).map(p => p.b.id)),
+      LS2: [string, string[]][] = [];
     for (const name of ['', ...gNames]) {
       let id = name ? (glLists().find(([, l]) => l.n.toLowerCase() === name.toLowerCase()) || [])[0] : null;
       if (!id && name) {
         id = 'gl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
         S.gl[id] = Wunschliste.neu(name);
       }
-      const ids = [];
+      const ids: any[] = [];
       for (const g of gifts.filter(g => g.it.list === name)) {
         let b = g.b;
         if (!b) {
@@ -944,7 +960,7 @@ export async function bkDownload() {
   }
 }
 export function init() {
-  $('#shc').addEventListener('click', e => {
+  $('#shc').addEventListener('click', (e: any) => {
     const sr = e.target.closest('[data-src]');
     if (sr) {
       draft.src = draft.src === sr.dataset.src ? '' : sr.dataset.src;
@@ -1021,7 +1037,7 @@ export function init() {
     else if (act === 'tellw') tellShare(b.giftFrom, b.id);
     else if (act === 'join') colJoin(b);
   });
-  $('#shc').addEventListener('input', e => {
+  $('#shc').addEventListener('input', (e: any) => {
     const id = e.target.id;
     if (id === 'f_t') e.target.removeAttribute('aria-invalid');
     if (id === 'f_dh' || id === 'f_dm') syncProg('d');
@@ -1029,7 +1045,7 @@ export function init() {
     if (id === 'f_rh' || id === 'f_rm') syncProg('r');
     if (id === 'f_p') syncProg('p');
   });
-  $('#shc').addEventListener('change', e => {
+  $('#shc').addEventListener('change', (e: any) => {
     if (e.target.id === 'f_q') fillMonths(+e.target.value, 0);
     if (e.target.id === 'f_y') wishUI();
     if (e.target.id === 'f_covf' && e.target.files[0]) {
@@ -1049,12 +1065,12 @@ export function init() {
     }
     if (e.target.id === 'f_o') $('#f_gw').classList.toggle('hide', e.target.checked);
   });
-  $('#ov').addEventListener('click', e => {
+  $('#ov').addEventListener('click', (e: any) => {
     if (e.target.id === 'ov') closeSheet();
   });
 
   list = $('#list');
-  list.addEventListener('click', e => {
+  list.addEventListener('click', (e: any) => {
     if (e.target.closest('#past')) {
       V.showPast = !V.showPast;
       renderList();
@@ -1112,7 +1128,7 @@ export function init() {
     }
     if (e.target.closest('[data-ed]')) openSheet(b.id);
   });
-  list.addEventListener('pointerdown', e => {
+  list.addEventListener('pointerdown', (e: any) => {
     const g = e.target.closest('[data-grip]');
     if (!g) return;
     e.preventDefault();
@@ -1123,7 +1139,7 @@ export function init() {
     } catch (x) {}
     row.classList.add('dragging');
   });
-  list.addEventListener('pointermove', e => {
+  list.addEventListener('pointermove', (e: any) => {
     if (!drag || e.pointerId !== drag.pid) return;
     if (e.clientY < 90) scrollBy(0, -14);
     else if (e.clientY > innerHeight - 90) scrollBy(0, 14);
@@ -1139,7 +1155,7 @@ export function init() {
   });
   list.addEventListener('pointerup', endDrag);
   list.addEventListener('pointercancel', endDrag);
-  document.querySelector('nav.tabs').addEventListener('click', e => {
+  document.querySelector('nav.tabs').addEventListener('click', (e: any) => {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
     V.tab = b.dataset.tab;
@@ -1147,18 +1163,18 @@ export function init() {
     render();
   });
   /* Reiter mit Pfeiltasten wechseln (Tastatur, Bildschirmleser) */
-  document.querySelector('nav.tabs').addEventListener('keydown', e => {
+  document.querySelector('nav.tabs').addEventListener('keydown', (e: any) => {
     const T = [...document.querySelectorAll('nav.tabs [data-tab]')],
       i = T.indexOf(e.target);
     if (i < 0) return;
-    const j = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: T.length - 1}[e.key];
+    const j = ({ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: T.length - 1} as any)[e.key];
     if (j == null) return;
     e.preventDefault();
     const n = T[(j + T.length) % T.length];
     n.focus();
     n.click();
   });
-  $('#chips').addEventListener('click', e => {
+  $('#chips').addEventListener('click', (e: any) => {
     const c = e.target.closest('[data-f]');
     if (!c) return;
     V.filter = c.dataset.f;
@@ -1166,7 +1182,7 @@ export function init() {
       x.setAttribute('aria-pressed', String(x.dataset.f === V.filter));
     renderList();
   });
-  $('#q').addEventListener('input', e => {
+  $('#q').addEventListener('input', (e: any) => {
     V.query = e.target.value;
     renderList();
   });
@@ -1181,7 +1197,7 @@ export function init() {
       localStorage.setItem('buchzeit.det', $('#hdet').open ? '1' : '0');
     } catch (e) {}
   });
-  $('#pace').addEventListener('click', e => {
+  $('#pace').addEventListener('click', (e: any) => {
     const g = e.target.closest('[data-go]');
     if (g) {
       goMonth(+g.dataset.go);
@@ -1224,16 +1240,16 @@ export function init() {
       openSheet(null, {year: view.y, month: view.m});
     }
   });
-  $('#tellask').addEventListener('change', e => {
+  $('#tellask').addEventListener('change', (e: any) => {
     S.tellAsk = e.target.checked;
     persist();
   });
-  $('#pcov').addEventListener('change', e => {
+  $('#pcov').addEventListener('change', (e: any) => {
     S.pcov = e.target.checked;
     persist();
     render();
   });
-  $('#spd').addEventListener('input', e => {
+  $('#spd').addEventListener('input', (e: any) => {
     S.speed = Math.round(+e.target.value * 100) / 100;
     speedLog();
     $('#spdv').textContent = spT();
@@ -1250,7 +1266,7 @@ export function init() {
       toast('Text unten markiert – bitte kopieren');
     }
   });
-  $('#fi').addEventListener('change', async e => {
+  $('#fi').addEventListener('change', async (e: any) => {
     const f = e.target.files[0];
     e.target.value = '';
     if (f) importText(await f.text());
@@ -1266,8 +1282,8 @@ export function init() {
     }
     importText(t.value);
   });
-  const OWN = {plan: 'plan', wish: 'merkliste', gift: 'wuensche', all: 'alles'};
-  $('#outw').addEventListener('click', e => {
+  const OWN: Record<string, string> = {plan: 'plan', wish: 'merkliste', gift: 'wuensche', all: 'alles'};
+  $('#outw').addEventListener('click', (e: any) => {
     const x = e.target.closest('[data-ow]');
     if (!x) return;
     for (const c of document.querySelectorAll('#outw [data-ow]')) c.setAttribute('aria-pressed', String(c === x));
@@ -1280,12 +1296,12 @@ export function init() {
   $('#outc').addEventListener('click', () =>
     outSave(`buchzeit-${OWN[outSel().w]}-tabelle-${today()}.csv`, outCsv(outSel()))
   );
-  $('#inc').addEventListener('change', async e => {
+  $('#inc').addEventListener('change', async (e: any) => {
     const f = e.target.files[0];
     e.target.value = '';
     if (f) importCsv(await f.text());
   });
-  list.addEventListener('keydown', e => {
+  list.addEventListener('keydown', (e: any) => {
     const g = e.target.closest('[data-grip]');
     if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();

@@ -1,3 +1,4 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – erfolge */
 import {Book} from './modell.js';
 import {isWish, simple} from './grundlagen.js';
@@ -48,16 +49,16 @@ export function serStats(): Record<string, {total: number; done: number}> {
 }
 /* Zwischenspeicher, wird bei Änderungen geleert */
 serStats.c = null;
-export const qLabel = k => `Q${(k % 12) / 3 + 1} ${Math.floor(k / 12)}`;
+export const qLabel = (k: number) => `Q${(k % 12) / 3 + 1} ${Math.floor(k / 12)}`;
 /* Hörprotokoll pro Tag */
 /* Erlaubte Tage fürs Nachtragen: heute bis 60 Tage zurück */
-export function okLogDay(k) {
+export function okLogDay(k: string) {
   if (typeof k !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(k)) return false;
   const n = dayNum(k),
     t = dayNum(today());
   return n <= t && n >= t - 60;
 }
-export function logDelta(d, k?) {
+export function logDelta(d: number, k?: string) {
   if (!d) return;
   if (!okLogDay(k)) k = today();
   S.log[k] = Math.max(0, (S.log[k] || 0) + Math.round(d));
@@ -68,18 +69,18 @@ export function logDelta(d, k?) {
   while (ks.length > 420) delete S.log[ks.shift()];
   V.setDirty = true;
 }
-export const monday = dt => {
+export const monday = (dt: Date) => {
   const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
   x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
   return x;
 };
-export const dkey = x =>
+export const dkey = (x: Date) =>
   `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 export function weekInfo() {
   const d = paceDay().d,
     ks = Object.keys(S.log).sort(),
     now = monday(new Date());
-  const wsum = m => {
+  const wsum = (m: string | number | Date) => {
     let s = 0;
     for (let i = 0; i < 7; i++) {
       const x = new Date(m);
@@ -88,7 +89,7 @@ export function weekInfo() {
     }
     return s;
   };
-  const wtarget = m => d * 7 * facK(ymi(m.getFullYear(), m.getMonth() + 1));
+  const wtarget = (m: Date) => d * 7 * facK(ymi(m.getFullYear(), m.getMonth() + 1));
   let streak = 0,
     best = 0;
   if (ks.length) {
@@ -103,9 +104,9 @@ export function weekInfo() {
   }
   return {streak, best, cur: wsum(now), target: wtarget(now), has: ks.length > 0};
 }
-export function afterDone(beforeArr, newIds) {
+export function afterDone(beforeArr: any, newIds: string[]) {
   const cur = curK(),
-    ev = [];
+    ev: any[] = [];
   const ser = serStats();
   for (const id of newIds) {
     const b = find(id);
@@ -133,12 +134,12 @@ export function afterDone(beforeArr, newIds) {
     ca = (bmA[cur] || {min: 0}).min;
   if (prevBest > 0 && cb <= prevBest && ca > prevBest)
     ev.push({t: 'Neuer Rekord: bester Monat', x: `${hrs(ca)} in ${MN[cur % 12]} – bisher ${hrs(prevBest)}.`});
-  const fin = (arr, a, b) => {
-    const xs = arr.filter(x => {
+  const fin = (arr: any, a: number, b: number) => {
+    const xs = arr.filter((x: Buchartig) => {
       const k = kOf(x);
       return k >= a && k <= b;
     });
-    return xs.length && xs.every(x => x.status === 'done' || x.status === 'dnf');
+    return xs.length && xs.every((x: any) => x.status === 'done' || x.status === 'dnf');
   };
   const qa = cur - (cur % 3);
   if (!fin(beforeArr, qa, qa + 2) && fin(S.books, qa, qa + 2))
@@ -169,7 +170,7 @@ export function afterDone(beforeArr, newIds) {
   return open ? `noch ${open} bis zum Monatsziel` : '';
 }
 /* Monatsrückblick */
-export function recapHTML(k) {
+export function recapHTML(k: number) {
   const bm = doneByMonth(S.books),
     x = bm[k] || {min: 0, n: 0},
     d = paceDay().d,
@@ -182,7 +183,7 @@ export function recapHTML(k) {
     pd = plan.filter(b => b.status === 'done').length;
   const rec = records(S.books),
     isRec = rec.month && rec.month.k === k && x.min > 0;
-  const cmp = (a, b) => (!b ? '' : a >= b ? `+${hrs(a - b)}` : `−${hrs(b - a)}`);
+  const cmp = (a: number, b: number) => (!b ? '' : a >= b ? `+${hrs(a - b)}` : `−${hrs(b - a)}`);
   const list = S.books
     .filter(b => b.status === 'done' && b.done && ymi(+b.done.slice(0, 4), +b.done.slice(5, 7)) === k)
     .sort((a, b) => a.done.localeCompare(b.done));
@@ -232,7 +233,7 @@ export function achHTML() {
 
 /* ---------- Nochmal hören ---------- */
 
-export function openAgain(b) {
+export function openAgain(b: Book | Buchartig) {
   const cur = curK(),
     open = S.books.filter(isOpen),
     end = open.length ? Math.max(...open.map(kOf)) : cur,
@@ -240,7 +241,7 @@ export function openAgain(b) {
   const n = Math.max(...S.books.filter(x => rootOf(x) === r).map(x => x.round || 1)) + 1;
   sheetOnly('again');
   V.again = {id: b.id, n};
-  const ym = k => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
+  const ym = (k: number) => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
   openSheet2(`<h3>„${esc(b.title)}“ nochmal hören</h3>
   <p class="meta">Es entsteht ein neuer Eintrag „${n}. Mal“. Der bisherige Durchgang bleibt als gehört in Statistik und Rückblick.</p>
   <span class="lbl">Einplanen</span>
@@ -252,11 +253,11 @@ export function openAgain(b) {
 }
 
 export function init() {
-  $('#vstats').addEventListener('click', e => {
+  $('#vstats').addEventListener('click', (e: any) => {
     const r = e.target.closest('[data-recap]');
     if (r) openSheet2(recapHTML(+r.dataset.recap));
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (!V.again || $('#ov2').classList.contains('hide')) return;
     const w = e.target.closest('[data-aw]');
     if (w) {

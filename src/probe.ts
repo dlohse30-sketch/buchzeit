@@ -27,7 +27,7 @@ export async function demoStart() {
   }
 }
 /* Beispiel-Cover in den eigenen Bildspeicher des Probemodus legen (vorher leeren) */
-export function demoCovers(c) {
+export function demoCovers(c: any) {
   return new Promise<void>(ok => {
     try {
       const r = indexedDB.open('buchzeit-cover-demo', 1);
@@ -54,11 +54,11 @@ export function demoCovers(c) {
   });
 }
 /* Beispieldaten stammen vom 15.12.2026: alle Daten so verschieben, dass sie zum heutigen Tag passen */
-export function demoShift(d) {
+export function demoShift(d: any) {
   const ref = d.stand || '2026-12-15',
     D = Math.round((Date.parse(today()) - Date.parse(ref)) / 864e5);
   if (!D) return;
-  const sh = x => {
+  const sh = (x: string) => {
     if (!/^\d{4}-\d\d-\d\d$/.test(x || '')) return x;
     const t = new Date(Date.parse(x) + D * 864e5);
     return t.toISOString().slice(0, 10);
@@ -95,7 +95,7 @@ export function demoEnd() {
 /* Knopf im Willkommensfenster und auf der leeren Startseite */
 
 /* ---------- Zurücksetzen ---------- */
-export const RST = {
+export const RST: Record<string, {t: string; ok: string; weg: string; bleibt: string}> = {
   a: {
     t: 'Erfolge zurücksetzen',
     ok: 'Erfolge zurücksetzen',
@@ -116,8 +116,8 @@ export const RST = {
     bleibt: 'nichts – die App startet wie neu installiert, mit dem Willkommensfenster.'
   }
 };
-export let rsLv = null;
-export function openReset(lv) {
+export let rsLv: any = null;
+export function openReset(lv: string | number) {
   const c = RST[lv];
   if (!c) return;
   sheetOnly('rs');
@@ -131,9 +131,9 @@ export function openReset(lv) {
   <input type="text" id="rsin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="LÖSCHEN eintippen">
   <div class="acts"><button class="btn del" id="rsok" disabled>${c.ok}</button><button class="btn" data-close>Abbrechen</button></div>`);
 }
-export const rsMatch = v => /^l(ö|oe|o)schen$/i.test(String(v || '').trim());
+export const rsMatch = (v: any) => /^l(ö|oe|o)schen$/i.test(String(v || '').trim());
 
-export async function doReset(lv, withDrive) {
+export async function doReset(lv: string, withDrive: boolean) {
   /* 1. Sicherung */
   try {
     await PF.speichern(`buchzeit-vor-zuruecksetzen-${today()}.json`, exportText());
@@ -250,13 +250,13 @@ export function init() {
       em.after(x);
     }
   }).observe(document.body, {subtree: true, childList: true});
-  $('#sh2').addEventListener('input', e => {
+  $('#sh2').addEventListener('input', (e: any) => {
     if (e.target.id === 'rsin' && $('#rsok')) $('#rsok').disabled = !rsMatch(e.target.value);
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (e.target.id === 'rsok' && !e.target.disabled && rsLv) doReset(rsLv, !!($('#rsdrv') && $('#rsdrv').checked));
   });
-  $('#rsbox').addEventListener('click', e => {
+  $('#rsbox').addEventListener('click', (e: any) => {
     const t = e.target.closest('[data-rs]');
     if (t) openReset(t.dataset.rs);
   });

@@ -8,10 +8,10 @@ export const CSIZE = 160,
   CQ = 0.78;
 /* ---------- Speicher ---------- */
 export const COV = new Map(); /* id → {d: Daten-URL ('' = gelöscht), t: Zeit} */
-let dbP = null;
+let dbP: Promise<IDBDatabase> = null;
 export function covDb() {
   if (!dbP)
-    dbP = new Promise((ok, no) => {
+    dbP = new Promise<IDBDatabase>((ok, no) => {
       try {
         /* Probemodus: eigener Bildspeicher, damit Beispiel-Cover nie zu deinen echten kommen */
         const r = indexedDB.open(DEMO ? 'buchzeit-cover-demo' : 'buchzeit-cover', 1);
@@ -52,14 +52,14 @@ export async function covLoad() {
     });
   } catch (e) {}
 }
-export async function covPut(id, v) {
+export async function covPut(id: string, v: any) {
   COV.set(id, v);
   try {
     const db = await covDb();
     await new Promise<void>((ok, no) => {
       const tx = db.transaction('c', 'readwrite');
       tx.objectStore('c').put(v, id);
-      tx.oncomplete = ok;
+      tx.oncomplete = () => ok();
       tx.onerror = () => no(tx.error);
     });
   } catch (e) {}
@@ -67,11 +67,11 @@ export async function covPut(id, v) {
 export let covDirty = false;
 export const covClean = () => (covDirty = false);
 export const covDirtySet = () => (covDirty = true);
-export const covOf = id => {
+export const covOf = (id: string) => {
   const v = COV.get(id);
   return v && v.d ? v.d : '';
 };
-export async function covSet(id, d) {
+export async function covSet(id: string, d: string) {
   await covPut(id, {d: d || '', t: Date.now()});
   covDirty = true;
   try {
@@ -80,7 +80,7 @@ export async function covSet(id, d) {
   } catch (e) {}
 }
 /* Abgleich: je Buch gilt der neuere Stand (auch Löschungen) */
-export async function covMerge(o) {
+export async function covMerge(o: Record<string, any>) {
   let ch = false;
   if (!o || typeof o !== 'object') return false;
   for (const id in o) {
@@ -110,7 +110,7 @@ export function covOut() {
 export const covCount = () => [...COV.values()].filter(v => v.d).length;
 
 /* ---------- Ausschneiden ---------- */
-export async function fileBitmap(file) {
+export async function fileBitmap(file: any) {
   if (window.createImageBitmap)
     try {
       return await createImageBitmap(file);
@@ -128,7 +128,7 @@ export async function fileBitmap(file) {
 }
 /* Lage des Covers finden: der größte „unruhige“ Block (Bild) im oberen Teil des Screenshots;
    Text sind dünne Streifen, Hintergründe sind ruhig. Ergebnis in Pixeln des Originals oder null. */
-export function covDetect(img) {
+export function covDetect(img: any) {
   const iw = img.width,
     ih = img.height,
     w = 180,
@@ -157,7 +157,7 @@ export function covDetect(img) {
     }
   /* Zeilen mit vielen unruhigen Punkten, längster zusammenhängender Lauf im oberen 75 % */
   const lim = Math.round(h * 0.75),
-    rowOk = y => {
+    rowOk = (y: number) => {
       let n = 0;
       for (let i = 0; i < w; i++) n += busy[y * w + i];
       return n > w * 0.18;
@@ -201,7 +201,7 @@ export function covDetect(img) {
   return {x: (cx - s / 2) / sc, y: (cy - s / 2) / sc, s: s / sc};
 }
 /* Ausschnitt → kleines JPEG */
-export function covCut(img, r) {
+export function covCut(img: any, r: any) {
   const c = document.createElement('canvas');
   c.width = c.height = CSIZE;
   const x = c.getContext('2d');
@@ -210,34 +210,34 @@ export function covCut(img, r) {
   return c.toDataURL('image/jpeg', CQ);
 }
 /* Vorgabe, wenn nichts erkannt wird: Mitte oben, halbe Breite */
-export const covDefault = img => ({x: img.width * 0.26, y: img.height * 0.13, s: img.width * 0.48});
-export async function covFromFile(file) {
+export const covDefault = (img: any) => ({x: img.width * 0.26, y: img.height * 0.13, s: img.width * 0.48});
+export async function covFromFile(file: ImageBitmapSource | MediaSource) {
   const img = await fileBitmap(file),
     r = covDetect(img);
   return {img, r: r || covDefault(img), auto: !!r};
 }
 
 /* ---------- Auswahl im Import und im Buch ---------- */
-export function covPick(i, c) {
+export function covPick(i: any, c: any) {
   return `<span class="covp"><img src="${covCut(c.img, c.r)}" alt="Cover" class="cv cvl" data-covimg="${i}"><span><label class="chk"><input type="checkbox" data-cov="${i}"${c.auto ? ' checked' : ''}> Cover übernehmen</label>${c.auto ? '' : '<small class="meta">Cover nicht sicher erkannt – Ausschnitt prüfen.</small>'}<button type="button" class="lnk" data-covadj="${i}">Ausschnitt anpassen</button></span></span><span class="covs hide" data-covsl="${i}">${covSliders(c, i)}</span>`;
 }
-export const covSliders = (c, i) => {
+export const covSliders = (c: any, i: string) => {
   const w = c.img.width,
     h = c.img.height,
-    v = k => Math.round(c.r[k]);
+    v = (k: string) => Math.round(c.r[k]);
   return `<label class="f">Links/rechts<input type="range" class="rng" data-covk="x" data-covi="${i}" min="0" max="${w}" value="${v('x')}"></label>
   <label class="f">Oben/unten<input type="range" class="rng" data-covk="y" data-covi="${i}" min="0" max="${h}" value="${v('y')}"></label>
   <label class="f">Größe<input type="range" class="rng" data-covk="s" data-covi="${i}" min="${Math.round(w * 0.15)}" max="${w}" value="${v('s')}"></label>`;
 };
 /* Regler bewegen: Ausschnitt im Bild halten und Vorschau erneuern */
-export function covSlide(c, k, val) {
+export function covSlide(c: any, k: string | number, val: string | number) {
   c.r[k] = +val;
   c.r.s = Math.min(c.r.s, c.img.width, c.img.height);
   c.r.x = Math.max(0, Math.min(c.r.x, c.img.width - c.r.s));
   c.r.y = Math.max(0, Math.min(c.r.y, c.img.height - c.r.s));
   return covCut(c.img, c.r);
 }
-export const covImg = (id, cls = '') => {
+export const covImg = (id: string, cls = '') => {
   const d = covOf(id);
   return d ? `<img src="${d}" alt="" class="cv ${cls}" loading="lazy">` : '';
 };

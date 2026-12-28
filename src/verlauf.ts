@@ -16,7 +16,7 @@ export function speedLog() {
   if (H.length > 400) H.splice(0, H.length - 400);
 }
 /* Geschwindigkeit an einem Tag (Tagesnummer); vor dem ersten Eintrag unbekannt */
-export function speedAt(d) {
+export function speedAt(d: number) {
   let v = null;
   for (const [k, s] of S.spdH) {
     if (dayNum(k) > d) break;
@@ -51,8 +51,8 @@ export function tempoSeries() {
   }
   return pts;
 }
-export let tempoSel = null;
-export function tempoInfo(p) {
+export let tempoSel: number = null;
+export function tempoInfo(p: any) {
   return `<b>4 Wochen bis ${dnLabel(p.end)}:</b> ${hm(p.v)} Std. Buchzeit pro Tag${p.real != null ? ` · ${hm(p.real)} Std. echte Hörzeit` : ''}`;
 }
 export function tempoHTML() {
@@ -62,8 +62,8 @@ export function tempoHTML() {
   const W = 340,
     H = 120,
     mx = Math.max(30, ...P.map(p => Math.max(p.v, p.real || 0))) * 1.1,
-    x = i => (i / (P.length - 1)) * W,
-    y = v => H - (v / mx) * H;
+    x = (i: number) => (i / (P.length - 1)) * W,
+    y = (v: number) => H - (v / mx) * H;
   const line = P.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
   const R = P.filter(p => p.real != null),
     rline = P.map((p, i) => (p.real != null ? `${x(i).toFixed(1)},${y(p.real).toFixed(1)}` : null))
@@ -78,7 +78,7 @@ export function tempoHTML() {
       `<rect x="${(x(i) - W / (P.length - 1) / 2).toFixed(1)}" y="0" width="${(W / (P.length - 1)).toFixed(1)}" height="${H}" fill="transparent" data-tw="${i}"/>`
   ).join('');
   const t0 = dnDate(P[0].end),
-    lab = d => `${MN[d.getUTCMonth()].slice(0, 3)} ${String(d.getUTCFullYear()).slice(2)}`;
+    lab = (d: any) => `${MN[d.getUTCMonth()].slice(0, 3)} ${String(d.getUTCFullYear()).slice(2)}`;
   return `<h2>Hörtempo</h2>
   <p class="meta">Buchstunden pro Tag, gleitend über 4 Wochen. Jetzt <b>${hm(now.v)} Std.</b> · höchster Wert ${hm(P[hi].v)} (bis ${dnLabel(P[hi].end)}) · niedrigster ${hm(P[lo].v)}</p>
   <svg class="tline" viewBox="-4 -6 ${W + 8} ${H + 12}" role="img" aria-label="Hörtempo der letzten ${P.length} Wochen, zuletzt ${hm(now.v)} Stunden pro Tag">
@@ -94,9 +94,9 @@ export function tempoHTML() {
 /* ---------- Wochentage ---------- */
 export const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
   WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-export let wdSel = null;
+export let wdSel: number = null;
 /* Schnitt je Wochentag im Zeitraum der Monate a…b (nur Tage bis heute, ab dem ersten Hörtag) */
-export function wdStats(a, b) {
+export function wdStats(a: number, b: number) {
   const {o} = dayMap(),
     keys = Object.keys(o).map(Number),
     td = dayNum(today());
@@ -114,7 +114,7 @@ export function wdStats(a, b) {
   }
   return s.map((v, i) => ({i, avg: n[i] ? v / n[i] : 0, n: n[i]}));
 }
-export function wdHTML(a, b) {
+export function wdHTML(a: number, b: number) {
   const W = wdStats(a, b);
   if (!W || W.every(x => !x.avg)) return '';
   const mx = Math.max(1, ...W.map(x => x.avg)),
@@ -127,7 +127,7 @@ export function wdHTML(a, b) {
 
 /* ---------- Highlights ---------- */
 export let hlYear = 0; /* 0 = alle Jahre */
-export const hlBooks = y =>
+export const hlBooks = (y: string | number) =>
   S.books
     .filter(b => b.status === 'done' && b.rating >= 4 && !b.reOf && (!y || (b.done || '').startsWith(y + '')))
     .sort((p, q) => q.rating - p.rating || (q.done || '').localeCompare(p.done || ''));
@@ -148,7 +148,7 @@ export function hlHTML() {
   ${hlYear ? `<div class="acts"><button class="btn" data-hlcard="${hlYear}">Bestenliste ${hlYear} als Bild</button></div>` : ys.length ? `<p class="meta">Für die Bestenliste als Bild ein Jahr wählen.</p>` : ''}
   <p class="meta">Gedanken oder eine Lieblingsstelle trägst du im Buch unter „Gedanken / Lieblingsstelle“ ein.</p>`;
 }
-export function bestCard(y) {
+export function bestCard(y: number) {
   const L = hlBooks(y),
     five = L.filter(b => b.rating === 5),
     au: Record<string, any> = {};
@@ -171,7 +171,7 @@ export function bestCard(y) {
 }
 
 export function init() {
-  $('#vstats').addEventListener('click', e => {
+  $('#vstats').addEventListener('click', (e: any) => {
     const t = e.target.closest('[data-tw]');
     if (t) {
       tempoSel = +t.dataset.tw;

@@ -1,3 +1,4 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – drive: Abgleich über Google Drive (versteckter App-Ordner).
    Die Daten liegen als eine Datei „buchzeit.json“ im App-Ordner des eigenen Drive.
    Jedes Gerät liest die Datei, führt sie mit seinen eigenen Änderungen zusammen und schreibt sie zurück. */
@@ -17,22 +18,22 @@ export const DFILE = 'buchzeit.json',
   CFILE = 'buchzeit-cover.json'; /* Cover: eigene Datei, damit der Abgleich des Plans klein und schnell bleibt */
 /* Dateien vom alten Namen „Hörplan“: werden nach einem erfolgreichen Abgleich einmal gelöscht */
 export const ALT_FILES = ['hoerplan.json', 'hoerplan-cover.json'];
-export const dget = k => {
+export const dget = (k: string) => {
   try {
     return localStorage.getItem(k);
   } catch (e) {
     return null;
   }
 };
-export const dset = (k, v) => {
+export const dset = (k: string, v: string) => {
   try {
     v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
   } catch (e) {}
 };
-export let DRV;
+export let DRV: any;
 
 /* ---------- Anmeldung (Google Identity Services, über die Plattform) ---------- */
-export function driveToken(interactive) {
+export function driveToken(interactive: boolean) {
   if (DRV.tok && Date.now() < DRV.exp - 60000) return Promise.resolve(DRV.tok);
   /* Ohne Tippen nie ein Google-Fenster öffnen: Als installierte App springt das sonst zwischen App und Anmeldung hin und her */
   if (!interactive) return Promise.reject({code: 'auth'});
@@ -55,7 +56,7 @@ export function dropToken() {
 }
 
 /* ---------- Drive-Schnittstelle ---------- */
-export async function dfetch(url, opt: RequestInit & Record<string, any> = {}) {
+export async function dfetch(url: RequestInfo | URL, opt: RequestInit & Record<string, any> = {}) {
   const r = await fetch(url, {...opt, headers: {...(opt.headers || {}), Authorization: 'Bearer ' + DRV.tok}});
   if (r.status === 401) {
     dropToken();
@@ -78,11 +79,11 @@ export async function dFind(name = DFILE) {
   const j = await r.json();
   return (j.files && j.files[0]) || null;
 }
-export async function dMeta(id) {
+export async function dMeta(id: string) {
   const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,version`);
   return r.json();
 }
-export async function dRead(id) {
+export async function dRead(id: string) {
   const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`);
   const t = await r.text();
   let d;
@@ -95,7 +96,7 @@ export async function dRead(id) {
     throw {code: 'bad'};
   return d;
 }
-export async function dCreate(body, name = DFILE) {
+export async function dCreate(body: string, name = DFILE) {
   const b = 'hp' + Math.random().toString(36).slice(2);
   const data = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name, parents: ['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
   const r = await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version', {
@@ -105,7 +106,7 @@ export async function dCreate(body, name = DFILE) {
   });
   return r.json();
 }
-export async function dWrite(id, body) {
+export async function dWrite(id: string, body: string) {
   const r = await dfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,version`, {
     method: 'PATCH',
     headers: {'Content-Type': 'application/json'},
@@ -174,9 +175,9 @@ export function driveState() {
     settings: {speed: S.speed, col: S.col, ...paceOut(), ...extraOut(), dismissed: S.dismissed}
   };
 }
-export function driveMerge(rem) {
+export function driveMerge(rem: any) {
   const local = new Map(S.books.map(b => [b.id, b]));
-  const rb = Array.isArray(rem.books) ? rem.books.filter(b => b && typeof b.id === 'string').map(mk) : [];
+  const rb = Array.isArray(rem.books) ? rem.books.filter((b: Buchartig) => b && typeof b.id === 'string').map(mk) : [];
   const out = [],
     seen = new Set();
   for (const r of rb) {
@@ -190,7 +191,7 @@ export function driveMerge(rem) {
     }
     if (p === 'upd' && l) {
       const o = {...r};
-      for (const f of pf.get(r.id) || []) o[f] = l[f];
+      for (const f of pf.get(r.id) || []) o[f] = (l as any)[f];
       out.push(mk(o));
       continue;
     }
@@ -226,8 +227,8 @@ export function driveMerge(rem) {
 }
 
 /* Ein anderes Gerät hat zurückgesetzt: dessen Stand vollständig übernehmen, nichts zusammenführen */
-export function driveAdopt(rem) {
-  S.books = Array.isArray(rem.books) ? rem.books.filter(b => b && typeof b.id === 'string').map(mk) : [];
+export function driveAdopt(rem: any) {
+  S.books = Array.isArray(rem.books) ? rem.books.filter((b: Buchartig) => b && typeof b.id === 'string').map(mk) : [];
   const st = rem.settings && typeof rem.settings === 'object' ? rem.settings : {};
   S.log = {};
   S.ach = null;
@@ -248,12 +249,12 @@ export function driveAdopt(rem) {
 }
 
 /* ---------- Abgleich ---------- */
-export function driveSchedule(ms?) {
+export function driveSchedule(ms?: number) {
   if (!DRV.on) return;
   clearTimeout(DRV.timer);
   DRV.timer = setTimeout(() => driveSync(false), ms ?? 1500);
 }
-export async function driveSync(interactive) {
+export async function driveSync(interactive: boolean) {
   if (!DRV.on) return;
   if (DRV.busy) {
     DRV.again = true;
@@ -407,21 +408,23 @@ export function driveOff() {
 }
 
 /* ---------- Anzeige ---------- */
-export const hhmm = t => {
+export const hhmm = (t: string | number | Date) => {
   const d = new Date(t);
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 };
 export function driveLine() {
   if (!DRV.on) return 'nur auf diesem Gerät';
   return (
-    {
-      sync: 'gleicht ab …',
-      ok: 'Google Drive · ' + (DRV.last ? hhmm(DRV.last) : 'verbunden'),
-      auth: 'Google Drive · nicht abgeglichen',
-      off: 'Google Drive · offline',
-      err: 'Google Drive · Fehler',
-      idle: 'Google Drive'
-    }[DRV.st] || 'Google Drive'
+    (
+      {
+        sync: 'gleicht ab …',
+        ok: 'Google Drive · ' + (DRV.last ? hhmm(DRV.last) : 'verbunden'),
+        auth: 'Google Drive · nicht abgeglichen',
+        off: 'Google Drive · offline',
+        err: 'Google Drive · Fehler',
+        idle: 'Google Drive'
+      } as any
+    )[DRV.st] || 'Google Drive'
   );
 }
 export function renderDrive() {

@@ -16,9 +16,9 @@ import {splitNar} from './reihen.js';
 import {renderWish, wishPlanSheet} from './merkliste.js';
 
 /* ---------- Liste ---------- */
-export const giftOpen = b => b.gift && !b.owned && b.status !== 'done' && b.status !== 'dnf';
+export const giftOpen = (b: Book) => b.gift && !b.owned && b.status !== 'done' && b.status !== 'dnf';
 /* Grundordnung: Merkliste in ihrer Reihenfolge, dann eingeplante nach Monat */
-export const giftAuto = (a, b) =>
+export const giftAuto = (a: Buchartig, b: Buchartig) =>
   Number(isWish(b)) - Number(isWish(a)) || (isWish(a) ? a.order - b.order : kOf(a) - kOf(b) || a.order - b.order);
 /* ---------- Benannte Listen ----------
    Jede Liste enthält nur, was eingehakt ist (i), in eigener Reihenfolge (o). Neue Wünsche stehen auf keiner Liste.
@@ -40,7 +40,7 @@ export function glMig() {
   }
   if (ch) persist();
 }
-export function glGet(id) {
+export function glGet(id: any) {
   glMig();
   const l = S.gl[id];
   return l && !l.del && id !== 'std' ? l : null;
@@ -52,7 +52,7 @@ export const glLists = () => {
     .sort((a, b) => a[1].n.localeCompare(b[1].n, 'de'));
 };
 /* Wünsche in der Reihenfolge der Liste (ohne Liste: alle Wünsche, automatisch geordnet) */
-export function giftOrdered(id?) {
+export function giftOrdered(id?: string) {
   const l = id && glGet(id),
     L = S.books.filter(giftOpen),
     pos = new Map((l ? l.o : []).map((x, i) => [x, i])),
@@ -61,22 +61,22 @@ export function giftOrdered(id?) {
   return [...own, ...rest];
 }
 /* Wünsche, die auf dieser Liste stehen; ohne Liste: alle Wünsche */
-export function giftList(id) {
+export function giftList(id: string) {
   const l = id && id !== '__all' && glGet(id);
   if (!l) return id && id !== '__all' ? [] : giftOrdered();
   return giftOrdered(id).filter(b => l.has(b.id));
 }
 /* andere Listen, auf denen ein Wunsch steht ([id, Liste]); shared: nur verschickte */
-export const glOthers = (b, id, shared) =>
+export const glOthers = (b: Book, id: string, shared: boolean) =>
   glLists().filter(([k, l]) => k !== id && l.has(b.id) && (!shared || l.isSent()));
 /* Bücher dieser Liste, die schon auf einer anderen verschickten Liste stehen */
-export const glDup = id => giftList(id).filter(b => glOthers(b, id, true).length);
+export const glDup = (id: string) => giftList(id).filter(b => glOthers(b, id, true).length);
 /* Wünsche, die auf keiner Liste stehen */
 export const glNone = () => giftOrdered().filter(b => !glOthers(b, '', false).length);
-export const giftWhere = b => (isWish(b) ? 'Merkliste' : `${MN[b.month - 1]} ${b.year}`);
+export const giftWhere = (b: Book | Buchartig) => (isWish(b) ? 'Merkliste' : `${MN[b.month - 1]} ${b.year}`);
 
 /* ---------- Text ---------- */
-export function giftLink(b) {
+export function giftLink(b: Book) {
   const q = [
     String(b.title)
       .replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ')
@@ -89,8 +89,8 @@ export function giftLink(b) {
   if (b.src === 'spo') return 'https://open.spotify.com/search/' + encodeURIComponent(q);
   return '';
 }
-export const SRCN = {aud: 'Audible', spo: 'Spotify'};
-export function giftDetails(b, o) {
+export const SRCN: Record<string, string> = {aud: 'Audible', spo: 'Spotify'};
+export function giftDetails(b: Book, o: Record<string, any>) {
   const nar = splitNar(b.narrator);
   return [
     nar.length ? `gelesen von ${nar.join(', ')}` : '',
@@ -99,10 +99,10 @@ export function giftDetails(b, o) {
     SRCN[b.src] || ''
   ].filter(Boolean);
 }
-export function giftText(L, o) {
+export function giftText(L: Book[], o: Record<string, any>) {
   const d = today().slice(8, 10) + '.' + today().slice(5, 7) + '.';
   let t = `🎁 Meine Hörbuch-Wünsche (Stand ${d})\n`;
-  L.forEach((b, i) => {
+  L.forEach((b: Book, i: number) => {
     t += `\n${i + 1}. ${b.title}${b.author ? ' – ' + b.author : ''}`;
     const x = giftDetails(b, o);
     if (x.length) t += `\n   ${x.join(' · ')}`;
@@ -116,7 +116,7 @@ export function giftText(L, o) {
 
 /* ---------- Bild ---------- */
 /* Zeilenumbruch statt Abschneiden: höchstens max Zeilen, erst die letzte wird gekürzt */
-export function wrap(x, t, w, max) {
+export function wrap(x: CanvasRenderingContext2D, t: string, w: number, max: number) {
   const words = String(t).split(/\s+/).filter(Boolean),
     out = [];
   let line = '';
@@ -144,7 +144,7 @@ const F = 'Manrope, system-ui, sans-serif',
   TXW = W - 240,
   CV = 112; /* Cover im Bild */
 /* Zeilen eines Eintrags: Titel (fett, bis 3 Zeilen), Autor·in, Details (bis 2 Zeilen) */
-export function giftRows(x, b, o, cv) {
+export function giftRows(x: CanvasRenderingContext2D, b: Book, o: Record<string, any>, cv: any) {
   const tw = cv ? TXW - CV - 24 : TXW;
   x.font = `800 38px ${F}`;
   const t = wrap(x, b.title, tw, 3);
@@ -154,26 +154,26 @@ export function giftRows(x, b, o, cv) {
   const d = wrap(x, giftDetails(b, o).join(' · '), tw, 2);
   return {t, a, d, cv, h: Math.max(cv ? CV + 36 : 0, 34 + t.length * 46 + a.length * 38 + d.length * 36 + 22)};
 }
-const loadImg = src =>
+const loadImg = (src: string) =>
   new Promise(ok => {
     const im = new Image();
     im.onload = () => ok(im);
     im.onerror = () => ok(null);
     im.src = src;
   });
-export async function giftImages(L, o) {
+export async function giftImages(L: any, o: Record<string, any>) {
   try {
     await document.fonts.ready;
   } catch (e) {}
   const m = document.createElement('canvas').getContext('2d'),
-    I = await Promise.all(L.map(b => (covOf(b.id) ? loadImg(covOf(b.id)) : null))),
-    R = L.map((b, i) => giftRows(m, b, o, I[i])),
+    I = await Promise.all(L.map((b: Buchartig) => (covOf(b.id) ? loadImg(covOf(b.id)) : null))),
+    R = L.map((b: Book, i: string | number) => giftRows(m, b, o, (I as any)[i])),
     foot = o.ed ? 190 : 120,
     pages = [];
   /* Seiten nach Platz füllen */
-  let cur = [],
+  let cur: any[] = [],
     h = 300;
-  R.forEach((r, i) => {
+  R.forEach((r: any, i: number) => {
     if (cur.length && h + r.h + 14 > HMAX - foot) {
       pages.push(cur);
       cur = [];
@@ -197,8 +197,8 @@ export async function giftImages(L, o) {
     );
   return out;
 }
-export function giftPage(B, p, np, o, n, foot) {
-  const H = Math.max(760, 300 + B.reduce((s, [, r]) => s + r.h + 14, 0) + foot),
+export function giftPage(B: any, p: number, np: number, o: Record<string, any>, n: number, foot: number) {
+  const H = Math.max(760, 300 + B.reduce((s: any, [, r]: any) => s + r.h + 14, 0) + foot),
     K = new Karte(W, H)
       .hintergrund()
       .kopf(
@@ -256,7 +256,7 @@ export function giftPage(B, p, np, o, n, foot) {
 }
 
 /* ---------- Teilen-Fenster ---------- */
-export function giftShare(lid?) {
+export function giftShare(lid?: string) {
   const L = S.books.filter(giftOpen);
   if (!L.length) {
     toast('Noch keine Wünsche – im Buch „🎁 Auf meiner Wunschliste“ anhaken');
@@ -284,7 +284,7 @@ export function giftShare(lid?) {
 }
 let gTimer = 0;
 export const glCur = () => (glGet(S.glCur) ? S.glCur : (glLists()[0] || [''])[0]);
-const shTxt = l => (l.sh ? `verschickt am ${fdate(l.sh)}` : 'noch nicht verschickt');
+const shTxt = (l: any) => (l.sh ? `verschickt am ${fdate(l.sh)}` : 'noch nicht verschickt');
 export function glBox() {
   const cur = glCur(),
     edit = V.glEdit,
@@ -303,7 +303,7 @@ export function glBox() {
   <p class="meta">„${esc(l.n)}“: ${shTxt(l)}. Auf einer Liste steht nur, was du einhakst – neue Wünsche kommen auf keine Liste.</p>`;
   if (edit) setTimeout(() => $('#glin') && $('#glin').focus(), 30);
 }
-const othTxt = (b, id) =>
+const othTxt = (b: Book, id: string) =>
   glOthers(b, id, false)
     .map(([, x]) => `„${esc(x.n)}“${x.sh ? ` (verschickt am ${fdate(x.sh)})` : ''}`)
     .join(', ');
@@ -321,7 +321,7 @@ export function giftRefresh() {
     R = A.filter(b => !inc.has(b.id)),
     N = R.filter(b => !glOthers(b, id, false).length),
     O = R.filter(b => glOthers(b, id, false).length);
-  const off = b =>
+  const off = (b: Book) =>
     `<li data-gid="${esc(b.id)}" class="gx"><input type="checkbox" data-gx aria-label="„${esc(b.title)}“ auf diese Liste"><span><b>${esc(b.title)}</b><small class="meta">${esc(giftWhere(b))}${glOthers(b, id, false).length ? ' · auf ' + othTxt(b, id) : ''}</small></span></li>`;
   $('#gord').innerHTML =
     (L.length ? '' : '<li class="ghd meta">Noch nichts auf dieser Liste – unten einhaken.</li>') +
@@ -351,13 +351,13 @@ export function giftRefresh() {
     V.gsh.setzeBilder(bl.map((b, i) => ({blob: b, file: `wunschliste${bl.length > 1 ? '-' + (i + 1) : ''}.png`})));
     const G = V.gsh.bilder;
     $('#gimgs').innerHTML = G.map(
-      (g, i) =>
+      (g: any, i: number) =>
         `<img src="${g.url}" class="cardimg" alt="Wunschliste als Bild${G.length > 1 ? ', Seite ' + (i + 1) : ''}">`
     ).join('');
   }, 250);
 }
 /* Reihenfolge fürs Teilen festhalten (alle aktuellen Wünsche nummeriert) */
-export function giftMove(id, d) {
+export function giftMove(id: string, d: number) {
   const lid = glCur(),
     L = giftList(lid),
     i = L.findIndex(b => b.id === id),
@@ -366,7 +366,7 @@ export function giftMove(id, d) {
   [L[i], L[j]] = [L[j], L[i]];
   const l = glGet(lid),
     keep = new Set(L.map(b => b.id));
-  l.setOrder([...L.map(b => b.id), ...l.o.filter(x => !keep.has(x))]);
+  l.setOrder([...L.map(b => b.id), ...l.o.filter((x: string) => !keep.has(x))]);
   persist();
   giftRefresh();
   const btn = document.querySelector(`[data-gid="${CSS.escape(id)}"] [data-g${d < 0 ? 'up' : 'dn'}]`);
@@ -376,7 +376,7 @@ export function giftMove(id, d) {
 
 /* ---------- Geschenkt bekommen ---------- */
 /* ---------- Bekommen: wer hat mir was geschenkt ---------- */
-export const isGot = b => !!b && Book.prototype.isGot.call(b);
+export const isGot = (b: Book) => !!b && Book.prototype.isGot.call(b);
 export const GOT_NONE = 'Ohne Angabe';
 /* bisher verwendete Namen, häufigste zuerst (für Vorschläge) */
 export function gotNames() {
@@ -409,13 +409,15 @@ export function gotGroups(y = 0) {
     g.get(k).L.push(b);
   }
   for (const v of g.values())
-    v.L.sort((p, q) => (q.giftAt || '').localeCompare(p.giftAt || '') || p.title.localeCompare(q.title, 'de'));
+    v.L.sort(
+      (p: any, q: any) => (q.giftAt || '').localeCompare(p.giftAt || '') || p.title.localeCompare(q.title, 'de')
+    );
   return [...g.values()].sort(
     (p, q) =>
       Number(p.n === GOT_NONE) - Number(q.n === GOT_NONE) || q.L.length - p.L.length || p.n.localeCompare(q.n, 'de')
   );
 }
-const gotState = b =>
+const gotState = (b: Buchartig) =>
   b.status === 'done'
     ? '✓ gehört' + (b.rating ? ' · ' + '★'.repeat(b.rating) : '')
     : b.status === 'dnf'
@@ -427,7 +429,7 @@ export function gotHTML(q = '') {
   const ys = gotYears(),
     y = ys.includes(V.gotY) ? V.gotY : 0,
     G = gotGroups(y)
-      .map(g => ({...g, all: g.L, L: g.L.filter(b => qHit(b, q) || g.n.toLowerCase().includes(q))}))
+      .map(g => ({...g, all: g.L, L: g.L.filter((b: Buchartig) => qHit(b, q) || g.n.toLowerCase().includes(q))}))
       .filter(g => g.L.length),
     n = G.reduce((s, g) => s + g.L.length, 0);
   if (!S.books.some(isGot))
@@ -435,49 +437,53 @@ export function gotHTML(q = '') {
   return `<p class="meta">${n} ${n === 1 ? 'Buch' : 'Bücher'} geschenkt bekommen${y ? ' ' + y : ''}${q ? ` – passend zur Suche · <button type="button" class="lnk" data-wqclr>Suche leeren</button>` : ''}.</p>
   ${ys.length ? `<div class="chips">${[0, ...ys].map(v => `<button class="chip" data-gy="${v}" aria-pressed="${v === y}">${v || 'Alle Jahre'}</button>`).join('')}</div>` : ''}
   ${G.map(
-    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s, b) => s + (b.umfang || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some(b => !b.thankAt) ? ` · ${g.L.filter(b => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button>`}</div>
-    <div class="wl">${g.L.map(b => `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.author, b.giftAt ? fdate(b.giftAt) : '', gotState(b), b.thankAt ? '💝 bedankt' : '', b.toldAt ? '💬 erzählt' : ''].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div></div>`
+    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s: any, b: Buchartig) => s + (b.umfang || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some((b: Buchartig) => !b.thankAt) ? ` · ${g.L.filter((b: Buchartig) => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button>`}</div>
+    <div class="wl">${g.L.map((b: Buchartig) => `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.author, b.giftAt ? fdate(b.giftAt) : '', gotState(b), b.thankAt ? '💝 bedankt' : '', b.toldAt ? '💬 erzählt' : ''].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div></div>`
   ).join('')}
   <p class="meta">Name oder Datum ändern: im Buch auf „ändern“ neben dem Geschenk tippen.</p>`;
 }
-export function thankCard(name, y = 0, ids = null) {
+export function thankCard(name: string, y = 0, ids: any = null) {
   const g = gotGroups(y).find(x => x.n.toLowerCase() === String(name).toLowerCase());
   const L = ids ? ids.map(find).filter(Boolean) : g ? g.L : [],
-    done = L.filter(b => b.status === 'done'),
-    best = Math.max(0, ...done.map(b => b.rating || 0));
+    done = L.filter((b: Buchartig) => b.status === 'done'),
+    best = Math.max(0, ...done.map((b: Buchartig) => b.rating || 0));
   return {
     file: `buchzeit-danke-${String(name).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}${y ? '-' + y : ''}.png`,
     title: `Danke, ${g ? g.n : name}!`,
     sub: `Diese Hörbücher hast du mir geschenkt${y ? ' · ' + y : ''}`,
     kpis: [
       [String(L.length), L.length === 1 ? 'Hörbuch' : 'Hörbücher'],
-      [Math.round(L.reduce((s, b) => s + (b.umfang || 0), 0) / 60) + ' Std.', 'zum Hören'],
+      [Math.round(L.reduce((s: any, b: Buchartig) => s + (b.umfang || 0), 0) / 60) + ' Std.', 'zum Hören'],
       [`${done.length} / ${L.length}`, 'schon gehört'],
       [best ? '★'.repeat(best) : '–', 'beste Bewertung']
     ],
-    list: L.map(b => `${b.title}${b.author ? ' – ' + b.author : ''}${b.status === 'done' ? '  ✓' : ''}`),
+    list: L.map((b: Buchartig) => `${b.title}${b.author ? ' – ' + b.author : ''}${b.status === 'done' ? '  ✓' : ''}`),
     listTitle: 'Deine Geschenke',
     foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
   };
 }
 /* ---------- Danke sagen: Auswahl, Bild und Text, gemerkt pro Buch ---------- */
-const andList = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]);
-export const thankGreet = name => S.thg[String(name).toLowerCase()] || `Hallo ${name},`;
-export function thankText(name, L) {
-  const t = L.map(b => `„${b.title}“`),
-    heard = L.filter(b => b.status === 'done');
+const andList = (a: any) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]);
+export const thankGreet = (name: string) => S.thg[String(name).toLowerCase()] || `Hallo ${name},`;
+export function thankText(name: string, L: any) {
+  const t = L.map((b: Buchartig) => `„${b.title}“`),
+    heard = L.filter((b: Buchartig) => b.status === 'done');
   let s = `${thankGreet(name)}\n\nvielen Dank für ${andList(t)}! Ich habe mich sehr darüber gefreut.`;
   if (heard.length)
-    s += `\n\n${heard.length === 1 ? 'Schon gehört' : 'Schon gehört'}: ${andList(heard.map(b => `„${b.title}“${b.rating ? ' ' + '★'.repeat(b.rating) : ''}`))}.`;
+    s += `\n\n${heard.length === 1 ? 'Schon gehört' : 'Schon gehört'}: ${andList(heard.map((b: Buchartig) => `„${b.title}“${b.rating ? ' ' + '★'.repeat(b.rating) : ''}`))}.`;
   return s;
 }
 let tTimer = 0;
-export function thankShare(name) {
+export function thankShare(name: string) {
   const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
   if (!g) return;
-  const open = g.L.filter(b => !b.thankAt);
+  const open = g.L.filter((b: Buchartig) => !b.thankAt);
   const f = new TeilenFenster('tsh');
-  Object.assign(f, {n: g.n, sel: new Set((open.length ? open : g.L).map(b => b.id)), q: open.length ? 'open' : 'all'});
+  Object.assign(f, {
+    n: g.n,
+    sel: new Set((open.length ? open : g.L).map((b: Buchartig) => b.id)),
+    q: open.length ? 'open' : 'all'
+  });
   f.oeffnen(`<h3>💝 Danke, ${esc(g.n)}!</h3>
   <div id="timg" class="gimgs"><p><span class="spin"></span></p></div>
   <label class="f" for="tgreet">Anrede</label><input type="text" id="tgreet" maxlength="120" value="${esc(thankGreet(g.n))}">
@@ -494,20 +500,20 @@ export function thankRefresh() {
   const g = gotGroups(0).find(x => x.n.toLowerCase() === t.n.toLowerCase());
   if (!g) return;
   const dates = [...new Set<string>(g.L.map((b: Buchartig) => b.giftAt).filter(Boolean))].sort().reverse(),
-    nOpen = g.L.filter(b => !b.thankAt).length;
+    nOpen = g.L.filter((b: Buchartig) => !b.thankAt).length;
   $('#tq').innerHTML = [
     nOpen ? ['open', `Noch ohne Danke (${nOpen})`] : null,
-    ...dates.map(d => [d, `${fdate(d)} (${g.L.filter(b => b.giftAt === d).length})`]),
+    ...dates.map(d => [d, `${fdate(d)} (${g.L.filter((b: Buchartig) => b.giftAt === d).length})`]),
     ['all', `Alle (${g.L.length})`]
   ]
     .filter(Boolean)
     .map(([k, l]) => `<button type="button" class="chip" data-tq="${k}" aria-pressed="${t.q === k}">${esc(l)}</button>`)
     .join('');
   $('#tsel').innerHTML = g.L.map(
-    b =>
+    (b: Buchartig) =>
       `<li class="${t.sel.has(b.id) ? '' : 'off'}"><label class="chk"><input type="checkbox" data-tx="${esc(b.id)}"${t.sel.has(b.id) ? ' checked' : ''}> <span><b>${esc(b.title)}</b><small class="meta"> · ${b.giftAt ? fdate(b.giftAt) : 'ohne Datum'}${b.thankAt ? ' · 💝 bedankt am ' + fdate(b.thankAt) : ''}</small></span></label></li>`
   ).join('');
-  const L = g.L.filter(b => t.sel.has(b.id));
+  const L = g.L.filter((b: Buchartig) => t.sel.has(b.id));
   $('#ttext').textContent = L.length ? thankText(t.n, L) : 'Kein Buch ausgewählt.';
   clearTimeout(tTimer);
   tTimer = setTimeout(async () => {
@@ -520,7 +526,7 @@ export function thankRefresh() {
     const o = thankCard(
       t.n,
       0,
-      L.map(b => b.id)
+      L.map((b: Buchartig) => b.id)
     );
     let blob = null;
     try {
@@ -555,13 +561,13 @@ async function thankDone() {
   closeSheet2();
 }
 /* ---------- Erzählen: dem Schenkenden sagen, wie das Buch war ---------- */
-const starStr = r => (r ? '★'.repeat(r) + '☆'.repeat(Math.max(0, 5 - r)) : '');
+const starStr = (r: number) => (r ? '★'.repeat(r) + '☆'.repeat(Math.max(0, 5 - r)) : '');
 /* gehörte Geschenke dieser Person, die noch nicht erzählt sind (plus die gerade gewählten) */
-export function tellCands(name, sel = new Set()) {
+export function tellCands(name: string, sel = new Set()) {
   const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
   if (!g || g.n === GOT_NONE) return [];
-  return g.L.filter(b => b.status === 'done' && (!b.toldAt || sel.has(b.id))).sort(
-    (p, q) => (q.done || '').localeCompare(p.done || '') || p.title.localeCompare(q.title, 'de')
+  return g.L.filter((b: Buchartig) => b.status === 'done' && (!b.toldAt || sel.has(b.id))).sort(
+    (p: any, q: any) => (q.done || '').localeCompare(p.done || '') || p.title.localeCompare(q.title, 'de')
   );
 }
 /* Ansicht „Erzählen“: gehörte Geschenke je Person, Offenes zuerst */
@@ -570,22 +576,25 @@ export function tellHTML(q = '') {
   const all = gotGroups(0).filter(g => g.n !== GOT_NONE),
     G = all
       .map(g => {
-        const H = g.L.filter(b => b.status === 'done' && (qHit(b, q) || g.n.toLowerCase().includes(q)));
-        const ord = (p, r) => (r.done || '').localeCompare(p.done || '') || p.title.localeCompare(r.title, 'de');
+        const H = g.L.filter((b: Buchartig) => b.status === 'done' && (qHit(b, q) || g.n.toLowerCase().includes(q)));
+        const ord = (p: any, r: any) =>
+          (r.done || '').localeCompare(p.done || '') || p.title.localeCompare(r.title, 'de');
         return {
           n: g.n,
-          open: H.filter(b => !b.toldAt).sort(ord),
-          told: H.filter(b => b.toldAt).sort((p, r) => r.toldAt.localeCompare(p.toldAt) || ord(p, r)),
+          open: H.filter((b: Buchartig) => !b.toldAt).sort(ord),
+          told: H.filter((b: Buchartig) => b.toldAt).sort(
+            (p: any, r: any) => r.toldAt.localeCompare(p.toldAt) || ord(p, r)
+          ),
           rest: g.L.length
         };
       })
       .filter(g => g.open.length || g.told.length)
       .sort((p, r) => r.open.length - p.open.length || p.n.localeCompare(r.n, 'de')),
-    none = q ? [] : all.filter(g => !g.L.some(b => b.status === 'done')),
+    none = q ? [] : all.filter(g => !g.L.some((b: Buchartig) => b.status === 'done')),
     nOpen = tellOpen().length;
   if (!all.length)
     return '<p class="meta">Noch keine Geschenke mit Namen. Trag im Buch bei „🎁 Geschenkt bekommen“ ein, von wem es ist – nach dem Hören kannst du hier erzählen, wie es war.</p>';
-  const row = b =>
+  const row = (b: Buchartig) =>
     `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.done ? 'gehört am ' + fdate(b.done) : 'gehört', b.rating ? '★'.repeat(b.rating) : '', b.toldAt ? '💬 erzählt am ' + fdate(b.toldAt) : 'noch nicht erzählt'].filter(Boolean).join(' · '))}</small></button></div>`;
   return `<p class="meta">${nOpen ? `${nOpen} gehörte${nOpen === 1 ? 's Geschenk' : ' Geschenke'} noch nicht erzählt.` : 'Alles Gehörte ist erzählt.'}${q ? ` · <button type="button" class="lnk" data-wqclr>Suche leeren</button>` : ''}</p>
   ${G.length ? '' : q ? '<p class="meta">Keine Treffer.</p>' : ''}
@@ -596,19 +605,21 @@ export function tellHTML(q = '') {
   ${none.length ? `<p class="meta">Noch nichts gehört: ${none.map(g => `${esc(g.n)} (${g.L.length} ${g.L.length === 1 ? 'Geschenk' : 'Geschenke'})`).join(', ')}.</p>` : ''}
   <p class="meta">Nach dem Abhaken eines geschenkten Buchs fragt die App von selbst. Im Buch lässt sich „erzählt“ auch von Hand setzen oder zurücknehmen.</p>`;
 }
-export function tellText(name, L, stars = true) {
+export function tellText(name: string, L: any, stars = true) {
   if (!L.length) return '';
-  const t = L.map(b => `„${b.title}“${stars && b.rating && L.length > 1 ? ' (' + starStr(b.rating) + ')' : ''}`);
+  const t = L.map(
+    (b: Buchartig) => `„${b.title}“${stars && b.rating && L.length > 1 ? ' (' + starStr(b.rating) + ')' : ''}`
+  );
   let s = `${thankGreet(name)}\n\nich habe ${andList(t)} fertig gehört`;
   s += L.length === 1 && stars && L[0].rating ? ` – ${starStr(L[0].rating)}.` : '.';
-  const th = L.filter(b => (b.thought || '').trim());
+  const th = L.filter((b: Buchartig) => (b.thought || '').trim());
   if (L.length === 1 && th.length) s += `\n\nMir hat besonders gefallen: ${th[0].thought.trim()}`;
   else for (const b of th) s += `\n\nZu „${b.title}“: ${b.thought.trim()}`;
   s += `\n\nNochmal danke für ${L.length === 1 ? 'das schöne Geschenk' : 'die schönen Geschenke'}!`;
   return s;
 }
 /* eigenes Bild mit Cover, Titel und Sternen */
-export async function tellCard(name, L, stars = true) {
+export async function tellCard(name: string, L: any, stars = true) {
   await Karte.schrift();
   const K = new Karte()
       .hintergrund()
@@ -618,9 +629,9 @@ export async function tellCard(name, L, stars = true) {
         {gross: 76, klein: 56}
       ),
     {x, W, F} = K,
-    fit = (t, max) => K.fit(t, max),
-    cover = (img, cx, cy, sz) => K.cover(img, cx, cy, sz);
-  const imgs = await Promise.all(L.slice(0, 4).map(b => (covOf(b.id) ? loadImg(covOf(b.id)) : null)));
+    fit = (t: any, max: number) => K.fit(t, max),
+    cover = (img: HTMLImageElement, cx: number, cy: number, sz: number) => K.cover(img, cx, cy, sz);
+  const imgs = await Promise.all(L.slice(0, 4).map((b: Buchartig) => (covOf(b.id) ? loadImg(covOf(b.id)) : null)));
   if (L.length === 1) {
     const b = L[0],
       sz = 560;
@@ -643,7 +654,7 @@ export async function tellCard(name, L, stars = true) {
   } else {
     const sz = 200,
       gap = 34;
-    L.slice(0, 4).forEach((b, i) => {
+    L.slice(0, 4).forEach((b: Buchartig, i: number) => {
       const y = 320 + ((4 - Math.min(4, L.length)) * (sz + gap)) / 2 + i * (sz + gap);
       cover(imgs[i], 72, y, sz);
       x.fillStyle = '#fff';
@@ -668,13 +679,18 @@ export async function tellCard(name, L, stars = true) {
   return K.blob();
 }
 let elTimer = 0;
-export function tellShare(name, id = '') {
+export function tellShare(name: string, id = '') {
   const first = id ? new Set([id]) : new Set(),
     C = tellCands(name, first);
   if (!C.length) return toast('Noch kein gehörtes Geschenk zum Erzählen.');
   const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
   const f = new TeilenFenster('tel');
-  Object.assign(f, {n: g.n, sel: id && C.some(b => b.id === id) ? first : new Set([C[0].id]), stars: true, ed: false});
+  Object.assign(f, {
+    n: g.n,
+    sel: id && C.some((b: Buchartig) => b.id === id) ? first : new Set([C[0].id]),
+    stars: true,
+    ed: false
+  });
   f.oeffnen(`<h3>💬 ${esc(g.n)} erzählen</h3>
   <div id="eimg" class="gimgs"><p><span class="spin"></span></p></div>
   <label class="chk"><input type="checkbox" id="estars" checked> Sterne zeigen</label>
@@ -690,11 +706,11 @@ export function tellRefresh(txt = true) {
   const t = V.tel;
   if (!t || !$('#esel')) return;
   const C = tellCands(t.n, t.sel),
-    L = C.filter(b => t.sel.has(b.id));
+    L = C.filter((b: Buchartig) => t.sel.has(b.id));
   $('#esl').classList.toggle('hide', C.length < 2);
   $('#esel').classList.toggle('hide', C.length < 2);
   $('#esel').innerHTML = C.map(
-    b =>
+    (b: Buchartig) =>
       `<li class="${t.sel.has(b.id) ? '' : 'off'}"><label class="chk"><input type="checkbox" data-ex="${esc(b.id)}"${t.sel.has(b.id) ? ' checked' : ''}> <span><b>${esc(b.title)}</b><small class="meta"> · gehört${b.done ? ' am ' + fdate(b.done) : ''}${b.rating ? ' · ' + '★'.repeat(b.rating) : ''}</small></span></label></li>`
   ).join('');
   if (txt || !t.ed) {
@@ -743,7 +759,7 @@ async function tellDone() {
   closeSheet2();
 }
 /* Erinnerung direkt nach dem Abhaken eines geschenkten Buchs */
-export function tellRemind(ids) {
+export function tellRemind(ids: string[]) {
   if (S.tellAsk === false || ids.length > 3) return; /* nicht beim Laden einer Sicherung */
   const b = ids.map(find).find(b => b && Book.prototype.canTell.call(b));
   if (!b) return;
@@ -768,7 +784,7 @@ export function tellRemind(ids) {
   setTimeout(go, 1400);
 }
 /* Geschenkt bekommen – auch zum Nachtragen oder Ändern von Name und Datum */
-export function giftedSheet(b) {
+export function giftedSheet(b: Book) {
   sheetOnly('');
   V.gid = b.id;
   const ed = isGot(b) && !b.gift,
@@ -792,7 +808,7 @@ export function giftedSheet(b) {
 
 export function init() {
   SP.on('fertig', tellRemind);
-  $('#sh2').addEventListener('input', e => {
+  $('#sh2').addEventListener('input', (e: any) => {
     if (e.target.id === 'etext' && V.tel) {
       V.tel.ed = true;
       $('#eredo').classList.remove('hide');
@@ -803,11 +819,11 @@ export function init() {
     persist();
     $('#ttext').textContent = (() => {
       const g = gotGroups(0).find(x => x.n.toLowerCase() === V.tsh.n.toLowerCase()),
-        L = g ? g.L.filter(b => V.tsh.sel.has(b.id)) : [];
+        L = g ? g.L.filter((b: Buchartig) => V.tsh.sel.has(b.id)) : [];
       return L.length ? thankText(V.tsh.n, L) : 'Kein Buch ausgewählt.';
     })();
   });
-  $('#sh2').addEventListener('click', async e => {
+  $('#sh2').addEventListener('click', async (e: any) => {
     if (V.tel) {
       const t = V.tel;
       if (e.target.id === 'estars') {
@@ -829,7 +845,7 @@ export function init() {
       if (e.target.id === 'ecopy' || e.target.id === 'eshare' || e.target.id === 'esave') {
         if (!t.sel.size) return toast('Erst mindestens ein Buch auswählen');
         const ok = await t.aktion(
-          {ecopy: 'kopieren', esave: 'speichern', eshare: 'teilen'}[e.target.id],
+          ({ecopy: 'kopieren', esave: 'speichern', eshare: 'teilen'} as any)[e.target.id],
           $('#etext').value
         );
         if (ok) tellDone();
@@ -843,7 +859,9 @@ export function init() {
           k = q.dataset.tq;
         V.tsh.q = k;
         V.tsh.sel = new Set(
-          g.L.filter(b => (k === 'all' ? true : k === 'open' ? !b.thankAt : b.giftAt === k)).map(b => b.id)
+          g.L.filter((b: Buchartig) => (k === 'all' ? true : k === 'open' ? !b.thankAt : b.giftAt === k)).map(
+            (b: Buchartig) => b.id
+          )
         );
         thankRefresh();
         return;
@@ -858,10 +876,10 @@ export function init() {
       }
       if (e.target.id === 'tcopy' || e.target.id === 'tshare' || e.target.id === 'tsave') {
         const g = gotGroups(0).find(x => x.n.toLowerCase() === V.tsh.n.toLowerCase()),
-          L = g ? g.L.filter(b => V.tsh.sel.has(b.id)) : [];
+          L = g ? g.L.filter((b: Buchartig) => V.tsh.sel.has(b.id)) : [];
         if (!L.length) return toast('Erst mindestens ein Buch auswählen');
         const ok = await V.tsh.aktion(
-          {tcopy: 'kopieren', tsave: 'speichern', tshare: 'teilen'}[e.target.id],
+          ({tcopy: 'kopieren', tsave: 'speichern', tshare: 'teilen'} as any)[e.target.id],
           thankText(V.tsh.n, L)
         );
         if (ok) thankDone();
@@ -993,7 +1011,7 @@ export function init() {
     if (D.length) {
       const ok = await ask(
         'Schon auf einer anderen Liste',
-        `${andList(D.map(b => `„${b.title}“`))} ${D.length === 1 ? 'steht' : 'stehen'} schon auf einer verschickten Liste (${[...new Set(D.flatMap(b => glOthers(b, lid, true).map(([, x]) => x.n)))].join(', ')}). Dann wird es vielleicht doppelt geschenkt.`,
+        `${andList(D.map(b => `„${b.title}“`))} ${D.length === 1 ? 'steht' : 'stehen'} schon auf einer verschickten Liste (${[...new Set(D.flatMap((b: Book) => glOthers(b, lid, true).map(([, x]) => x.n)))].join(', ')}). Dann wird es vielleicht doppelt geschenkt.`,
         'Trotzdem teilen',
         'Herausnehmen'
       );
@@ -1008,10 +1026,14 @@ export function init() {
     }
     const L = giftList(lid),
       text = giftText(L, S.gopt);
-    const done = await V.gsh.aktion({gcopy: 'kopieren', gsave: 'speichern', gshare: 'teilen'}[e.target.id], text, {
-      kopiert: 'Text kopiert – in WhatsApp einfügen',
-      ohneTeilen: 'Teilen geht hier nicht – Text wurde kopiert'
-    });
+    const done = await V.gsh.aktion(
+      ({gcopy: 'kopieren', gsave: 'speichern', gshare: 'teilen'} as any)[e.target.id],
+      text,
+      {
+        kopiert: 'Text kopiert – in WhatsApp einfügen',
+        ohneTeilen: 'Teilen geht hier nicht – Text wurde kopiert'
+      }
+    );
     if (
       done &&
       (await ask(
@@ -1026,7 +1048,7 @@ export function init() {
       giftRefresh();
     }
   });
-  $('#sh2').addEventListener('change', e => {
+  $('#sh2').addEventListener('change', (e: any) => {
     if (!V.gsh) return;
     if (e.target.id === 'glsel') {
       if (e.target.value === '__new') V.glEdit = 'new';
@@ -1046,9 +1068,9 @@ export function init() {
       giftRefresh();
       return;
     }
-    const k = {go_len: 'len', go_link: 'link', go_ed: 'ed'}[e.target.id];
+    const k = ({go_len: 'len', go_link: 'link', go_ed: 'ed'} as any)[e.target.id];
     if (!k) return;
-    S.gopt[k] = e.target.checked;
+    (S.gopt as any)[k] = e.target.checked;
     persist();
     giftRefresh();
   });

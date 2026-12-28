@@ -1,3 +1,4 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – reihen */
 import {serState} from './grundlagen.js';
 import {closeSheet2, openSheet2} from './fenster.js';
@@ -31,13 +32,13 @@ import {
 import {render, showMonth} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
 /* ---------- Sprecher-Statistik ---------- */
-export const splitNar = s =>
+export const splitNar = (s: string) =>
   String(s || '')
     .split(/\s*(?:,|;|&|\bund\b|\/)\s*/)
     .map(x => x.trim())
     .filter(x => x && x.length > 1);
-export function narHTML(B) {
-  const H = B.some(x => heardOf(x) > 0),
+export function narHTML(B: Buchartig[]) {
+  const H = B.some((x: Buchartig) => heardOf(x) > 0),
     val = H ? heardOf : planOf,
     o: Record<string, any> = {};
   let none = 0;
@@ -65,7 +66,7 @@ export function narHTML(B) {
   return `${ttl}${top.map(([n, v]) => `<button class="br wide" data-nar="${esc(n)}" aria-label="${esc(n)}: alle Bücher im Plan zeigen"><span>${esc(n)} <small class="meta">(${v.c})</small></span><span class="t"><i style="width:${(v.m / mx) * 100}%"></i></span><em>${Math.round(v.m / 60)} Std.</em></button>`).join('')}
   <p class="meta">In Klammern: Anzahl der Bücher. Antippen zeigt alle Bücher mit dieser Stimme im Plan.${none ? ` ${none} ${none === 1 ? 'Buch' : 'Bücher'} in diesem Zeitraum ohne Sprecher.` : ''}</p>`;
 }
-export function showInPlan(q) {
+export function showInPlan(q: any) {
   V.tab = 'plan';
   V.filter = 'all';
   V.query = q;
@@ -76,7 +77,7 @@ export function showInPlan(q) {
   render();
   window.scrollTo({top: document.querySelector('nav.tabs').offsetTop, behavior: 'smooth'});
 }
-export function planReset(f?) {
+export function planReset(f?: string) {
   V.tab = 'plan';
   V.filter = f || 'all';
   V.query = '';
@@ -84,7 +85,7 @@ export function planReset(f?) {
   for (const x of document.querySelectorAll('#chips [data-f]'))
     x.setAttribute('aria-pressed', String(x.dataset.f === V.filter));
 }
-export function goBook(id) {
+export function goBook(id: string) {
   const b = find(id);
   if (!b) return;
   planReset();
@@ -114,13 +115,15 @@ export function seriesList() {
   for (const k in g) {
     const bs = g[k];
     if (bs.length < 2) continue;
-    bs.sort((a, b) => (serNum(a) || 0) - (serNum(b) || 0) || kOf(a) - kOf(b) || a.order - b.order);
-    const done = bs.filter(b => b.status === 'done').length,
+    bs.sort(
+      (a: Buchartig, b: Buchartig) => (serNum(a) || 0) - (serNum(b) || 0) || kOf(a) - kOf(b) || a.order - b.order
+    );
+    const done = bs.filter((b: Buchartig) => b.status === 'done').length,
       open = bs.filter(isOpen),
       wish = bs.filter(isWish),
-      run = bs.filter(b => (b.status === 'run' || b.status === 'pause') && !isWish(b)),
+      run = bs.filter((b: Buchartig) => (b.status === 'run' || b.status === 'pause') && !isWish(b)),
       st = serState(k);
-    const nums = bs.map(serNum).filter(n => n >= 1),
+    const nums = bs.map(serNum).filter((n: number) => n >= 1),
       ints = new Set<number>(nums.map(Math.floor)),
       gaps = [];
     if (nums.length >= 2) {
@@ -128,14 +131,18 @@ export function seriesList() {
     }
     const nextB =
       run[0] ||
-      open.slice().sort((a, b) => (serNum(a) || 0) - (serNum(b) || 0) || kOf(a) - kOf(b) || a.order - b.order)[0] ||
-      wish.slice().sort((a, b) => (serNum(a) || 0) - (serNum(b) || 0) || a.order - b.order)[0] ||
+      open
+        .slice()
+        .sort(
+          (a: Buchartig, b: Buchartig) => (serNum(a) || 0) - (serNum(b) || 0) || kOf(a) - kOf(b) || a.order - b.order
+        )[0] ||
+      wish.slice().sort((a: Buchartig, b: Buchartig) => (serNum(a) || 0) - (serNum(b) || 0) || a.order - b.order)[0] ||
       null;
-    const seq = open.filter(b => issues(b).seq !== null).length;
+    const seq = open.filter((b: Buchartig) => issues(b).seq !== null).length;
     const lastDone =
       bs
-        .filter(b => b.done)
-        .map(b => b.done)
+        .filter((b: Buchartig) => b.done)
+        .map((b: Buchartig) => b.done)
         .sort()
         .pop() || '';
     out.push({
@@ -145,7 +152,7 @@ export function seriesList() {
       done,
       open: open.length,
       rem: sum(open, rem),
-      owned: bs.filter(b => b.owned).length,
+      owned: bs.filter((b: Buchartig) => b.owned).length,
       wish: wish.length,
       st,
       gaps: st ? [] : gaps,
@@ -172,8 +179,8 @@ export function seriesList() {
       a.k.localeCompare(b.k)
   );
 }
-export let serSub = null;
-export function serRow(s) {
+export let serSub: number = null;
+export function serRow(s: any) {
   const pct = s.total ? (s.done / s.total) * 100 : 0,
     nb = s.nextB,
     n = nb && serNum(nb),
@@ -222,10 +229,11 @@ export function renderSeries() {
 }
 
 /* ---------- Reihe pausieren / beenden ---------- */
-export let serPend = null;
+export let serPend: any = null;
 /* noch nicht begonnene, eingeplante Bände einer Reihe */
-export const serPlanned = k => S.books.filter(b => serKey(b) === k && b.status === 'open' && !isWish(b) && !b.reOf);
-export function serAsk(k, st) {
+export const serPlanned = (k: string) =>
+  S.books.filter(b => serKey(b) === k && b.status === 'open' && !isWish(b) && !b.reOf);
+export function serAsk(k: string, st: string) {
   const P = serPlanned(k);
   if (!st || !P.length) {
     serSet(k, st, 'keep');
@@ -240,7 +248,7 @@ export function serAsk(k, st) {
   )}${P.length > 3 ? ' …' : ''}). Was soll damit passieren?</p>
   <div class="acts col"><button class="btn pri" data-ssa="wish">🔖 Auf die Merkliste</button><button class="btn" data-ssa="keep">Im Plan lassen</button><button class="btn del" data-ssa="del">Aus dem Plan löschen</button><button class="btn" data-close>Abbrechen</button></div>`);
 }
-export function serSet(k, st, what) {
+export function serSet(k: any, st: string, what: string) {
   const P = serPlanned(k);
   change(
     () => {
@@ -302,7 +310,7 @@ export class ReihenAnsicht extends Ansicht {
   }
 }
 export function init() {
-  $('#vstats').addEventListener('click', e => {
+  $('#vstats').addEventListener('click', (e: any) => {
     const n = e.target.closest('[data-nar],[data-q]');
     if (n) {
       showInPlan(n.dataset.nar || n.dataset.q);
@@ -337,7 +345,7 @@ export function init() {
     const b = e.target.closest('[data-bid]');
     if (b) goBook(b.dataset.bid);
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     const a = e.target.closest('[data-ssa]');
     if (!a || !serPend) return;
     const {k, st} = serPend;

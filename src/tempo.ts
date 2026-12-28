@@ -1,3 +1,5 @@
+import type {Buchartig} from './typen.js';
+import type {Book} from './modell.js';
 /* BuchZeit – tempo */
 import {WK, audBuy, expFrac, find, isWish, spoPlus, wishList} from './grundlagen.js';
 import {credPaused} from './quellen.js';
@@ -45,7 +47,7 @@ export function measurePace() {
   }
   return s > 0 ? {d: s / den, measured: true} : {d: 2400 / 30.44, measured: false};
 }
-export function requiredD(G) {
+export function requiredD(G: number) {
   const top = computePlan(1440);
   if (top.endNew > G) return null;
   let lo = 1,
@@ -57,17 +59,17 @@ export function requiredD(G) {
   }
   return hi;
 }
-export function paceDay() {
+export function paceDay(): any {
   if (!V.rpD && V.pdCache) return V.pdCache;
-  const r = paceDay0();
+  const r: any = paceDay0();
   if (!V.rpD) V.pdCache = r;
   return r;
 }
-export function paceDay0() {
+export function paceDay0(): any {
   const mp = measurePace();
   if (C().pm === 'own') return {d: C().perDay * S.speed, label: `eigener Wert: ${hm(C().perDay)} Std. pro Tag`};
   if (C().pm === 'goal') {
-    const G = C().goal >= 0 ? C().goal : computePlan(mp.d).endOld,
+    const G: any = C().goal >= 0 ? C().goal : computePlan(mp.d).endOld,
       r = requiredD(G);
     if (r) return {d: r, label: `Zieldatum ${mLabel(G)}: ${hm(r / S.speed)} Std. pro Tag nötig`, goal: G};
     return {d: mp.d, label: `Zieldatum ${mLabel(G)} nicht erreichbar – gemessenes Tempo`, goal: G, fail: true};
@@ -84,19 +86,19 @@ export function paceDay0() {
 /* Rechen-Baustein mit den Regeln dieser App */
 export const PLANER = new Planer({rest: b => rem(b), reihe: b => serKey(b), band: b => serNum(b)});
 /* Reihen-Abstand: mindestens G andere Bücher zwischen zwei Bänden derselben Reihe (Reihenfolge bleibt) */
-export function gapOrder(queue, G) {
+export function gapOrder(queue: any, G: number) {
   return PLANER.abstand(queue, G);
 }
 /* Merkliste-Buch braucht ein Audible-Guthaben? (Sammelband nur, wenn noch kein Teil im Plan steht) */
-export const wishCred = b =>
+export const wishCred = (b: Book) =>
   b.src === 'aud' && !b.owned && !(b.cid && S.books.some(x => x.cid === b.cid && x !== b && !isWish(x)));
 
-export function computePlan(dIn?, opt?) {
+export function computePlan(dIn?: number, opt?: any): any {
   const t = new Date(),
     cur = curK(),
     dim = dimK(cur),
     left = dim - t.getDate() + 1;
-  const d = dIn ?? paceDay().d,
+  const d: any = dIn ?? paceDay().d,
     pinRem: Record<string, any> = {},
     pinM = {} as Record<string, Record<number, number>>,
     queue = [];
@@ -157,7 +159,7 @@ export function computePlan(dIn?, opt?) {
 /* Lücken füllen: freie Zeit je Monat (ab nächstem Monat bis Planende) mit Büchern von oben aus der Merkliste */
 export const FILL_MIN = 180,
   FILL_TOL = 1.1;
-export function fillGaps(res, cap, cur, last, skip) {
+export function fillGaps(res: any, cap: any, cur: number, last: number, skip: any) {
   const used: Record<string, any> = {},
     spo: Record<string, any> = {},
     buy: Record<string, any> = {};
@@ -171,7 +173,7 @@ export function fillGaps(res, cap, cur, last, skip) {
     if (k >= cur && audBuy(b)) buy[k] = (buy[k] || 0) + 1;
   }
   /* Guthaben-Stand je Monat nach dem neuen Plan */
-  const credOk = k => {
+  const credOk = (k: number) => {
     const c = S.cred,
       k0 = c.k >= 0 ? c.k : cur;
     let bal = c.n;
@@ -183,7 +185,7 @@ export function fillGaps(res, cap, cur, last, skip) {
     return true;
   };
   /* Reihe: alle früheren Bände gehört oder spätestens in Monat k eingeplant */
-  const serOk = (b, k) => {
+  const serOk = (b: Book | Buchartig, k: number) => {
     const n = serNum(b);
     if (!(n >= 1) || !b.series) return true;
     const s = serKey(b);
@@ -256,7 +258,7 @@ export function renderHint0() {
 export const rpChanged = () => V.rp && V.rpD && JSON.stringify(V.rpD) !== V.rp0;
 
 export const FACS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-export const fx = v => '×' + String(v).replace('.', ',');
+export const fx = (v: number) => '×' + String(v).replace('.', ',');
 export function previewReplan() {
   sheetOnly('rp');
   const cur = curK();
@@ -325,14 +327,14 @@ export function rpUpdate() {
     head += `<p class="meta w1">Das Ziel ist nicht erreichbar, weil feste Bücher später liegen. Gezeigt wird dein gemessenes Tempo.</p>`;
   const ch = rpChanged(),
     go = $('#rpgo');
-  const ro = p.res.some((x, i) => x.b.order !== (i + 1) * 10);
+  const ro = p.res.some((x: any, i: number) => x.b.order !== (i + 1) * 10);
   const gapNote = p.gapMiss
     ? `<p class="meta w1">Der Abstand zwischen Bänden ließ sich bei ${p.gapMiss} ${p.gapMiss === 1 ? 'Buch' : 'Büchern'} nicht einhalten – es gibt zu wenige andere Bücher. Sie stehen am Ende.</p>`
     : '';
   const fillHTML =
     C().fill && wishList().length
       ? p.fill.length || V.rpX.size
-        ? `<h4>Aus der Merkliste</h4><ul class="chg fill">${p.fill.map(f => `<li><label class="chk"><input type="checkbox" checked data-rpx="${esc(f.b.id)}"> <span><b>${esc(f.b.title)}</b><span class="meta">Merkliste → ${mShort(f.k)}</span></span></label></li>`).join('')}${[
+        ? `<h4>Aus der Merkliste</h4><ul class="chg fill">${p.fill.map((f: any) => `<li><label class="chk"><input type="checkbox" checked data-rpx="${esc(f.b.id)}"> <span><b>${esc(f.b.title)}</b><span class="meta">Merkliste → ${mShort(f.k)}</span></span></label></li>`).join('')}${[
             ...V.rpX
           ]
             .map(id => find(id))
@@ -354,11 +356,11 @@ export function rpUpdate() {
   }
   go.disabled = false;
   go.textContent = 'Übernehmen';
-  const mv = p.moved.filter(x => !x.fill),
+  const mv = p.moved.filter((x: any) => !x.fill),
     list = mv
       .slice(0, 12)
       .map(
-        x =>
+        (x: any) =>
           `<li><span><b>${esc(x.b.title)}</b><span class="meta">${mShort(x.from)} → ${mShort(x.to)}</span></span></li>`
       )
       .join('');
@@ -386,7 +388,7 @@ export function renderSetPace() {
 }
 
 export function init() {
-  $('#ov2').addEventListener('click', async e => {
+  $('#ov2').addEventListener('click', async (e: any) => {
     if (e.target.id === 'ov2' || e.target.closest('[data-close]')) {
       if (
         rpChanged() &&
@@ -396,7 +398,7 @@ export function init() {
       closeSheet2();
     }
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (!V.rp) return;
     const m = e.target.closest('[data-pm]');
     if (m) {
@@ -407,13 +409,13 @@ export function init() {
     if (e.target.id === 'rpgo') {
       const q = computePlan(undefined, {fill: !!C().fill && wishList().length > 0, skip: V.rpX}),
         nd = JSON.parse(JSON.stringify(V.rpD));
-      if (!q.moved.length && !rpChanged() && !q.res.some((x, i) => x.b.order !== (i + 1) * 10)) return;
+      if (!q.moved.length && !rpChanged() && !q.res.some((x: any, i: number) => x.b.order !== (i + 1) * 10)) return;
       V.rp = false;
       V.rpD = null;
       change(
         () => {
           Object.assign(S, nd);
-          q.res.forEach((x, i) => {
+          q.res.forEach((x: any, i: number) => {
             const y = Math.floor(x.k / 12),
               m = (x.k % 12) + 1,
               o = (i + 1) * 10;
@@ -421,7 +423,7 @@ export function init() {
             if (x.b.month !== m) x.b.month = m;
             if (x.b.order !== o) x.b.order = o;
           });
-          q.fill.forEach((f, i) => {
+          q.fill.forEach((f: any, i: number) => {
             f.b.year = Math.floor(f.k / 12);
             f.b.month = (f.k % 12) + 1;
             f.b.order = (q.res.length + i + 1) * 10;
@@ -438,7 +440,7 @@ export function init() {
       render();
     }
   });
-  $('#sh2').addEventListener('input', e => {
+  $('#sh2').addEventListener('input', (e: any) => {
     if (!V.rp) return;
     const id = e.target.id;
     if (id === 'rpc') {
@@ -450,7 +452,7 @@ export function init() {
       rpSave();
     }
   });
-  $('#sh2').addEventListener('change', e => {
+  $('#sh2').addEventListener('change', (e: any) => {
     if (!V.rp) return;
     const id = e.target.id;
     if (id === 'rpgap') {

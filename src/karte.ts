@@ -102,7 +102,7 @@ export class Karte {
     return this;
   }
   /** fertiges Bild als PNG @returns */
-  blob() {
-    return new Promise(r => this.c.toBlob(r, 'image/png'));
+  blob(): Promise<Blob> {
+    return new Promise<Blob>(r => this.c.toBlob(r, 'image/png'));
   }
 }

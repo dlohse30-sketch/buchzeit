@@ -1,3 +1,4 @@
+import type {Buchartig} from './typen.js';
 /* BuchZeit – merkliste: Bücher ohne Monat („irgendwann hören“).
    Sie liegen im Platzhalter-Monat WK, sind fest (pinned) und zählen nirgends als geplant. */
 import {Book, WM, WY} from './modell.js';
@@ -38,13 +39,13 @@ export const wishEnd = () => {
   const o = wishList().map(b => b.order);
   return (o.length ? Math.max(...o) : 0) + 1000;
 };
-export function toWish(b) {
+export function toWish(b: Book) {
   b.year = WY;
   b.month = WM;
   b.order = wishEnd();
   b.pinned = true;
 }
-export function fromWish(b, k) {
+export function fromWish(b: Book, k: number) {
   const y = Math.floor(k / 12),
     m = (k % 12) + 1,
     o = S.books.filter(x => x.year === y && x.month === m && x !== b).map(x => x.order);
@@ -54,13 +55,13 @@ export function fromWish(b, k) {
   b.pinned = false;
 }
 /* Bücher, die ab Monat k noch nicht begonnen sind (laufende, pausierte und gehörte bleiben) */
-export const wishMovable = k =>
+export const wishMovable = (k: number) =>
   S.books
     .filter(b => !isWish(b) && kOf(b) >= k && b.status === 'open' && !b.stand)
     .sort((a, b) => kOf(a) - kOf(b) || a.order - b.order);
 
 /* Vorschlag für „Einplanen“: erster Monat ab jetzt, in dem das Buch bei deinem Tempo noch Platz hat */
-export function wishSuggest(b) {
+export function wishSuggest(b: Buchartig) {
   const cur = curK(),
     d = paceDay().d || 60,
     t = new Date(),
@@ -79,7 +80,7 @@ export function wishSuggest(b) {
 }
 
 /* ---------- Ansicht ---------- */
-export function wishRow(b, i, nogrip) {
+export function wishRow(b: Book, i: number, nogrip: boolean) {
   const sc = SRC.find(x => x[0] === b.src),
     sub = [b.author, b.series].filter(Boolean).join(' · ');
   return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : '<button class="grip" data-wgrip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button>'}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.umfang ? Book.prototype.laenge.call(b) : 'Länge fehlt'}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ' (Album)' : ''}</small></button><button class="btn sm" data-wplan>Einplanen …</button></div>`;
@@ -91,13 +92,13 @@ export const WFI = [
   ['own', 'Gekauft'],
   ['nown', 'Noch nicht gekauft']
 ];
-const wfOk = b => {
+const wfOk = (b: Book) => {
   const f = V.wf || 'all';
   return f === 'all' || (f === 'gift' ? b.gift && !b.owned : f === 'own' ? b.owned : !b.owned);
 };
 const wqBox = () =>
   `<div class="tools wtools"><input type="search" id="wq" placeholder="Titel, Autor, Sprecher, Reihe suchen" aria-label="Suchen" autocomplete="off" value="${esc(V.wq || '')}"></div>`;
-const wCount = (n, all) =>
+const wCount = (n: number, all: number) =>
   `<p class="meta wcnt">${n} von ${all} ${all === 1 ? 'Buch' : 'Büchern'}${V.wq && V.wq.trim() ? ' · <button type="button" class="lnk" data-wqclr>Suche leeren</button>' : ''}</p>`;
 export function wishRes() {
   const q = (V.wq || '').trim().toLowerCase();
@@ -170,7 +171,7 @@ export function renderWish() {
     )}</select></div><div><span class="f">&nbsp;</span><button class="btn" id="wmove">Verschieben</button></div></div></details>`;
 }
 
-export function wishPlanSheet(b) {
+export function wishPlanSheet(b: Book) {
   sheetOnly('');
   const cur = curK(),
     sg = wishSuggest(b);
@@ -184,7 +185,7 @@ export function wishPlanSheet(b) {
 }
 
 /* ---------- Reihenfolge ändern ---------- */
-export function wishMove(id, to) {
+export function wishMove(id: string, to: number) {
   const L = wishList(),
     i = L.findIndex(b => b.id === id);
   if (i < 0 || to < 0 || to >= L.length || to === i) return;
@@ -283,12 +284,12 @@ export class MerklisteAnsicht extends Ansicht {
 
 export function init() {
   const el = $('#vwish');
-  el.addEventListener('input', e => {
+  el.addEventListener('input', (e: any) => {
     if (e.target.id !== 'wq') return;
     V.wq = e.target.value;
     $('#wres').innerHTML = wishRes();
   });
-  $('#sh2').addEventListener('click', e => {
+  $('#sh2').addEventListener('click', (e: any) => {
     if (e.target.id !== 'wpok' || !V.wplan) return;
     const b = find(V.wplan),
       k = +$('#wpk').value;
@@ -298,7 +299,7 @@ export function init() {
     change(() => fromWish(b, k), `„${b.title}“ eingeplant im ${MN[k % 12]} ${Math.floor(k / 12)}`);
   });
   /* Pfeiltasten auf dem Griff */
-  el.addEventListener('keydown', e => {
+  el.addEventListener('keydown', (e: any) => {
     const g = e.target.closest('[data-wgrip]');
     if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
@@ -311,8 +312,8 @@ export function init() {
     });
   });
   /* Ziehen am Griff */
-  let dr = null;
-  el.addEventListener('pointerdown', e => {
+  let dr: any = null;
+  el.addEventListener('pointerdown', (e: any) => {
     const g = e.target.closest('[data-wgrip]');
     if (!g) return;
     e.preventDefault();
@@ -323,10 +324,10 @@ export function init() {
     } catch (x) {}
     row.classList.add('dragging');
   });
-  el.addEventListener('pointermove', e => {
+  el.addEventListener('pointermove', (e: any) => {
     if (!dr || e.pointerId !== dr.pid) return;
     dr.row.style.transform = `translateY(${e.clientY - dr.y0}px)`;
-    const rows = [...el.querySelectorAll('[data-wid]')].filter(r => r !== dr.row);
+    const rows: any = [...el.querySelectorAll('[data-wid]')].filter(r => r !== dr.row);
     let to = rows.length;
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i].getBoundingClientRect();
@@ -337,7 +338,7 @@ export function init() {
     }
     dr.to = to;
   });
-  const end = e => {
+  const end: any = (e: any) => {
     if (!dr || e.pointerId !== dr.pid) return;
     const {id, row, to} = dr;
     dr = null;

@@ -11,7 +11,7 @@ import {JCAP, JODDS, QC} from './aufgaben.js';
 
 /* Werte für die Platzhalter – kommen aus den Regeln in 14-aufgaben */
 export function guideVars() {
-  const p = x => '+' + Math.round((x - 1) * 100) + ' %';
+  const p = (x: number) => '+' + Math.round((x - 1) * 100) + ' %';
   return {
     wahl: QC.wahl,
     f1: p(QC.F[0]),
@@ -29,14 +29,14 @@ export function guideVars() {
   };
 }
 export function guideOdds() {
-  const pc = x => Math.round(x * 100) + ' %',
-    t = v => {
-      const o = JODDS[v];
+  const pc = (x: number) => Math.round(x * 100) + ' %',
+    t = (v: string | number) => {
+      const o = (JODDS as any)[v];
       return `<tr><td>${v}</td><td>${pc(o.b)}</td><td>${pc(o.s)}</td><td>${pc(o.g)}</td><td>${pc(1 - Math.pow(1 - o.g, QC.rr + 1))}</td></tr>`;
     };
   return `<table class="qtab"><tr><th></th><th>Bronze</th><th>Silber</th><th>Gold</th><th>Gold mit ${QC.rr}× neu</th></tr>${['leicht', 'mittel', 'schwer'].map(t).join('')}</table>`;
 }
-export function gfill(s, V) {
+export function gfill(s: string, V: any) {
   return String(s).replace(/\{(\w+)\}/g, (m, k) => (k in V ? V[k] : m));
 }
 
@@ -340,7 +340,7 @@ export function renderGuide() {
   }
 }
 /* „Zeigen“: an die passende Stelle springen und sie kurz hervorheben */
-export function guideGo(go) {
+export function guideGo(go: any) {
   V.tab = go.tab;
   if (go.wm) V.wmode = go.wm;
   if (go.ssub) setStatSub(go.ssub);

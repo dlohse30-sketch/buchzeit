@@ -1,3 +1,5 @@
+import type {Buchartig} from './typen.js';
+import type {Book} from './modell.js';
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -56,7 +58,7 @@ export class Stufen {
 }
 export const STUFEN = new Stufen(LEVELS);
 export const levelOf = (h: number) => STUFEN.von(h);
-export const fmtN = n => n.toLocaleString('de-DE');
+export const fmtN = (n: number) => n.toLocaleString('de-DE');
 /* Reihen mit Stunden (ohne Wiederholungen) */
 export function seriesHours() {
   const o: Record<string, any> = {};
@@ -74,7 +76,7 @@ export function seriesHours() {
   }
   return Object.values(o).filter(x => x.n > 1);
 }
-export const qOfDone = b => {
+export const qOfDone = (b: Book) => {
   const [y, m] = b.done.split('-').map(Number);
   return y * 4 + Math.floor((m - 1) / 3);
 };
@@ -116,7 +118,7 @@ export function achAll() {
   const done = S.books.filter(b => b.status === 'done'),
     h = totalDone(S.books) / 60,
     nb = done.length,
-    A = [];
+    A: Abzeichen[] = [];
 
   const add: (id: string, cat: string, t: string, x: string, ok: any, p: number, pt?: string) => number = (
     id,
@@ -181,7 +183,11 @@ export function achAll() {
   }
   const fullK = Object.keys(byK)
     .map(Number)
-    .filter(k => byK[k].every(b => b.status === 'done' || b.status === 'dnf') && byK[k].some(b => b.status === 'done'));
+    .filter(
+      k =>
+        byK[k].every((b: Buchartig) => b.status === 'done' || b.status === 'dnf') &&
+        byK[k].some((b: Buchartig) => b.status === 'done')
+    );
   for (const m of [1, 3, 6, 12])
     add(
       'pm' + m,
@@ -198,7 +204,9 @@ export function achAll() {
     (qs[q] = qs[q] || []).push(...byK[k]);
   }
   const fullQ = Object.values(qs).filter(
-    a => a.every(b => b.status === 'done' || b.status === 'dnf') && a.some(b => b.status === 'done')
+    a =>
+      a.every((b: Buchartig) => b.status === 'done' || b.status === 'dnf') &&
+      a.some((b: Buchartig) => b.status === 'done')
   ).length;
   for (const m of [1, 4])
     add(
@@ -323,7 +331,7 @@ export function achAll() {
   return A;
 }
 /* Freischalten: beim ersten Mal still, danach mit Feier */
-export function achSync(silent) {
+export function achSync(silent: boolean) {
   if (store.mode === 'loading' || !S.books.length) return [];
   const first = S.ach === null;
   if (first) S.ach = {};
@@ -350,7 +358,7 @@ export function achSync(silent) {
 /* Für das Feier-Fenster: nur, was die bestehenden Feiern nicht schon zeigen */
 export function achEvents() {
   if (!S.gam || simple()) return [];
-  let qe = [];
+  let qe: any[] = [];
   try {
     qe = questEvents();
   } catch (e) {}
@@ -375,11 +383,11 @@ export const CATS = [
   'Vielfalt',
   'Besondere'
 ];
-export function badge(a) {
+export function badge(a: any) {
   return `<div class="bdg${a.ok ? ' on' : ''}" title="${esc(a.x)}"><b aria-hidden="true">${a.ok ? '★' : '☆'}</b><span class="bt">${esc(a.t)}</span><span class="bx">${a.ok ? (S.ach && /^\d{4}-/.test(S.ach[a.id] || '') ? 'seit ' + S.ach[a.id].split('-').reverse().join('.') : 'erreicht') : a.pt}</span>${a.ok ? '' : `<i class="bp"><i style="width:${Math.round(a.p * 100)}%"></i></i>`}</div>`;
 }
 export let achSub = 'ov';
-export const stars = (n, t) => {
+export const stars = (n: number, t: number) => {
   const m = Math.min(t, 10);
   const f = Math.round((n / t) * m);
   return '★'.repeat(f) + '☆'.repeat(m - f);
@@ -426,7 +434,7 @@ export function renderAch() {
     const fin = SH.filter(s => s.nd === s.n),
       run = SH.filter(s => s.nd < s.n && s.done > 0),
       wait = SH.filter(s => s.done === 0);
-    const bar = s => {
+    const bar = (s: any) => {
       const p = s.done / s.total;
       return `<div class="mam"><div class="mamh"><b>${esc(s.k)}</b><span class="meta">${s.nd} / ${s.n} Bände · ${Math.round(s.done / 60)} / ${Math.round(s.total / 60)} Std.</span></div>
       <div class="mamt"><i style="width:${p * 100}%"></i>${[25, 50, 75].map(q => `<u style="left:${q}%" class="${p * 100 >= q ? 'ok' : ''}"></u>`).join('')}</div>
@@ -489,7 +497,7 @@ export function init() {
     render();
     window.scrollTo({top: document.querySelector('nav.tabs').offsetTop, behavior: 'smooth'});
   });
-  $('#gamon').addEventListener('change', e => {
+  $('#gamon').addEventListener('change', (e: any) => {
     try {
       setPause(!e.target.checked);
     } catch (x) {
