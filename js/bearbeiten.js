@@ -990,7 +990,7 @@ export function init() {
     else if (act === 'again') openAgain(b);
     else if (act === 'del')
       change(() => {
-        S.books = S.books.filter(x => x.id !== b.id);
+        S.entfernen(x => x.id === b.id);
       }, `„${b.title}“ gelöscht`);
     else if (act === 'split') openSplit(b);
     else if (act === 'wish') change(() => toWish(b), `„${b.title}“ auf der Merkliste`);

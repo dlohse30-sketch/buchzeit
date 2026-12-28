@@ -248,7 +248,7 @@ export function serSet(k, st, what) {
       if (st && what === 'wish') for (const b of P) toWish(b);
       if (st && what === 'del') {
         const ids = new Set(P.map(b => b.id));
-        S.books = S.books.filter(b => !ids.has(b.id));
+        S.entfernen(b => ids.has(b.id));
       }
     },
     `Reihe „${k}“ ${!st ? 'wieder aktiv' : st === 'pause' ? 'pausiert' : 'beendet'}${st && what === 'wish' ? ' · Bände auf der Merkliste' : st && what === 'del' ? ' · Bände gelöscht' : ''}`

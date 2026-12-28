@@ -27,6 +27,7 @@ import {previewReplan} from './tempo.js';
 import {V} from './zustand.js';
 import {parseBooksText, parseColText, parseStandText} from './text.js';
 import {Book, Wunschliste} from './modell.js';
+import {Bibliothek} from './bibliothek.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {change, undo} from './speichern.js';
@@ -132,6 +133,7 @@ export function init() {
     giftList,
     giftedSheet,
     Book,
+    Bibliothek,
     Wunschliste,
     thankShare,
     tellShare,

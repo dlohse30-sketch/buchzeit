@@ -308,7 +308,7 @@ export function doSplit(b) {
     n0 = qq && qq.rp ? Math.max(1, (qq.ids || []).filter(x => qq.rp[x] === b.id && !find(x)).length) : 1;
   change(
     () => {
-      S.books = S.books.filter(x => x.id !== b.id);
+      S.entfernen(x => x.id === b.id);
       rows.forEach((r, i) => {
         const k = kOf(b) + (per ? Math.max(0, i - n0 + 1) : 0),
           y = Math.floor(k / 12),
@@ -355,7 +355,7 @@ export function doSplit(b) {
             c.month = (k % 12) + 1;
             c.order = endOrder(c.year, c.month);
           }
-          S.books = S.books.filter(x => x.id !== o.id);
+          S.entfernen(x => x.id === o.id);
         }
         S.books.push(c);
       });
@@ -390,7 +390,7 @@ export async function colJoin(b) {
     pos = colPos(b.cid),
     done = k.every(x => x.status === 'done');
   change(() => {
-    S.books = S.books.filter(x => x.cid !== b.cid);
+    S.entfernen(x => x.cid === b.cid);
     const o = {
       ...f,
       id: f.cof && !find(f.cof) ? f.cof : uid(),

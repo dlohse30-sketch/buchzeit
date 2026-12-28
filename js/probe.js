@@ -4,7 +4,7 @@ import {LOCAL_DL} from './geraet.js';
 import {$, DEMO, LS, S, markDel, today, undoStack} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
-import {S_DEF, saveLocal} from './speichern.js';
+import {saveLocal} from './speichern.js';
 import {render} from './ansichten.js';
 import {exportText} from './bearbeiten.js';
 import {DRV, driveOff, driveSync, dropToken, dset} from './drive.js';
@@ -165,7 +165,7 @@ export async function doReset(lv, withDrive) {
     S.dismissed = -1;
     S.col = {};
   } else if (lv === 'x') {
-    Object.assign(S, JSON.parse(JSON.stringify(S_DEF)));
+    S.zuruecksetzen();
     S.ach = null;
     S.qst = {};
   }

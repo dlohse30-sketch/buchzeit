@@ -45,3 +45,22 @@ def test_wunschliste_klasse(app):
     assert pg.ev("Object.keys(hp.Wunschliste.neu('X'))") == ['n', 'o', 'x', 'i', 'sh', 't']
     assert pg.ev("hp.Wunschliste.geloescht('X').del") is True
     assert pg.ev("JSON.stringify(hp.glLists()[0][1])") == pg.ev("JSON.stringify({...hp.glLists()[0][1]})")
+
+
+def test_bibliothek(app):
+    pg = app()
+    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'min': 600, **ym(pg, 0)},
+                   {'id': 'w', 'title': 'Merk', 'min': 60, 'year': 2199, 'month': 12, 'pinned': True}])
+    assert pg.ev("hp.S instanceof hp.Bibliothek")
+    assert pg.ev("hp.S.find('a').title") == 'Elantris' and pg.ev("hp.S.wishList().map(b=>b.id)") == ['w']
+    # gespeicherte Felder wie bisher (Sicherung, Drive)
+    assert pg.ev("Object.keys(hp.S.extras())") == ['log', 'recap', 'spoQ', 'defSrc', 'cred', 'srcMig', 'onb', 'ui', 'uiT', 'uiAt', 'onbAt', 'hint', 'ach', 'gam', 'qst', 'gpz', 'spoDay', 'serSt', 'gap', 'fill', 'cpz', 'spdH', 'gopt', 'thg', 'gl', 'glCur', 'pcov', 'tellAsk', 'logFix']
+    assert pg.ev("Object.keys(hp.S.tempo())") == ['paceWin', 'pm', 'corr', 'perDay', 'goal', 'seas']
+    # Zusammenführen: jüngere Änderung gewinnt, ungültige Werte werden verworfen
+    pg.ev("hp.S.laden({serSt:{X:{st:'pause',t:5}}, spoQ:999, gl:{l1:{n:'Oma',i:['a'],t:3}}})")
+    pg.ev("hp.S.laden({serSt:{X:{st:'end',t:2}}})")
+    assert pg.ev("[hp.S.serState('X'), hp.S.spoQ, hp.S.gl.l1 instanceof hp.Wunschliste]") == ['pause', 12, True]
+    pg.ev("hp.S.entfernen(b=>b.id==='w')")
+    assert pg.ev("hp.S.books.map(b=>b.id)") == ['a']
+    pg.ev("hp.S.speed=1.5; hp.S.zuruecksetzen()")
+    assert pg.ev("[hp.S.books.length, hp.S.speed, hp.S instanceof hp.Bibliothek, Object.keys(hp.S.gl).length]") == [0, 1, True, 0]

@@ -31,5 +31,6 @@ def test_neu_nach_update(app):
     pg.ev("hp.showTab('set');document.querySelector('#setguide').open=true;document.querySelector('#newsb').click()"); pg.wait_for_timeout(200)
     t = pg.ev("document.querySelector('#sh2').innerText")
     assert 'Was ist neu' in t and 'Merkliste' in t
-    pg.ev("[...document.querySelectorAll('#sh2 [data-ngo]')].find(b=>b.closest('li').textContent.includes('Danke wie bei der Wunschliste')).click()"); pg.wait_for_timeout(300)
+    # „Ansehen“ führt zur passenden Stelle (hier: Erzählen unter 🔖)
+    pg.ev("[...document.querySelectorAll('#sh2 [data-ngo]')].find(b=>b.closest('li').textContent.includes('💬 Erzählen')).click()"); pg.wait_for_timeout(300)
     assert pg.ev('hp.tab') == 'wish' and pg.ev("document.querySelector('#ov2').classList.contains('hide')")

@@ -1,6 +1,7 @@
 /* Hörplan – grundlagen */
 import {V} from './zustand.js';
-import {Book, WY, WM, Wunschliste, int} from './modell.js';
+import {Book, WY, WM} from './modell.js';
+import {Bibliothek} from './bibliothek.js';
 import {saveLocal, schedule} from './speichern.js';
 import {qMerge} from './aufgaben.js';
 import {colBuyer} from './sammelband.js';
@@ -55,161 +56,19 @@ export const LS = DEMO ? 'hoerplan.demo' : 'hoerplan.v1';
 /* neues Buch mit geprüften Feldern – siehe Book in modell.js */
 export const mk = o => new Book(o);
 
-export const S = {
-  books: [],
-  speed: 1,
-  col: {},
-  paceWin: 6,
-  dismissed: -1,
-  pm: 'meas',
-  corr: 0,
-  perDay: 90,
-  goal: -1,
-  seas: {},
-  log: {},
-  recap: -1,
-  spoQ: 12,
-  defSrc: 'aud',
-  cred: {n: 0, per: 1, k: -1},
-  srcMig: false,
-  onb: false,
-  ach: null,
-  gam: true,
-  qst: {},
-  gpz: {on: false, at: 0, t: 0},
-  spoDay: 0 /* Tag, an dem sich das Spotify-Kontingent erneuert (0 = nicht angegeben) */,
-  serSt: {} /* Reihe pausiert/beendet: {Reihe: {st: 'pause'|'end'|'', t}} */,
-  gap: 0 /* Umplanen: mindestens so viele andere Bücher zwischen zwei Bänden einer Reihe */,
-  fill: false /* Umplanen: Lücken aus der Merkliste füllen */,
-  cpz: {a: -1, b: -1} /* Audible-Abo pausiert von Monat a bis b */,
-  spdH: [] /* Verlauf der Hörgeschwindigkeit: [[Datum, Wert], …] */,
-  gopt: {len: true, link: true, ed: true} /* Wunschliste teilen: Längen, Links, „genau diese Ausgabe“ */,
-  ui: '' /* Ansicht: 'simple' (einfach), 'all' (alle Funktionen), '' (noch nicht gewählt) */,
-  uiT: 0,
-  uiAt: '' /* seit wann einfach */,
-  onbAt: '' /* Tag der Einrichtung */,
-  hint: {more: 0, ser: 0, drv: '', bk: 0} /* einmalige Hinweise */,
-  thg: {} /* Danke: eigene Anrede je Person {name klein: Anrede} */,
-  gl: {} /* benannte Wunschlisten: {id: {n: Name, o: [Reihenfolge], x: [nicht dabei], t, del}} */,
-  glCur: '',
-  pcov: true /* Cover im Plan zeigen */,
-  tellAsk: true /* nach einem geschenkten Buch ans Erzählen erinnern */,
-  logFix: {} /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
-};
+/* der ganze gespeicherte Stand – siehe Bibliothek in bibliothek.js */
+export const S = new Bibliothek();
+/* Einstellungen laden: Bibliothek.laden, dazu die Monatsaufgaben */
 export function loadExtra(d) {
   if (!d) return;
-  if (d.log && typeof d.log === 'object') {
-    const o = {};
-    for (const k in d.log)
-      if (/^\d{4}-\d\d-\d\d$/.test(k)) {
-        const v = Math.round(+d.log[k]);
-        if (v > 0 && v < 100000) o[k] = v;
-      }
-    S.log = o;
-  }
-  if (Number.isInteger(+d.recap)) S.recap = +d.recap;
-  const q = +d.spoQ;
-  if (q >= 0 && q <= 200) S.spoQ = Math.round(q);
-  if (['aud', 'spo', 'oth'].includes(d.defSrc)) S.defSrc = d.defSrc;
-  if (d.cred && typeof d.cred === 'object')
-    S.cred = {n: int(d.cred.n, 0, 99, 0), per: int(d.cred.per, 0, 12, 1), k: int(d.cred.k, -1, 1e6, -1)};
-  if (d.srcMig === true) S.srcMig = true;
-  if (d.onb === true) S.onb = true;
-  if (d.ach && typeof d.ach === 'object' && !Array.isArray(d.ach)) {
-    const o = {};
-    for (const k in d.ach) if (typeof d.ach[k] === 'string' && k.length < 200) o[k] = d.ach[k];
-    S.ach = {...o, ...(S.ach || {})};
-  }
-  if (typeof d.gam === 'boolean') S.gam = d.gam;
+  S.laden(d);
   if (d.qst && typeof qMerge === 'function')
     try {
       qMerge(d.qst);
     } catch (e) {}
-  if (d.gpz && typeof d.gpz === 'object' && Number.isInteger(d.gpz.at) && (+d.gpz.t || 0) >= (S.gpz.t || 0))
-    S.gpz = {on: !!d.gpz.on, at: d.gpz.at, t: +d.gpz.t || 0};
-  if (d.spoDay != null) S.spoDay = int(d.spoDay, 0, 31, 0);
-  if (d.gap != null) S.gap = int(d.gap, 0, 2, 0);
-  /* Wunschlisten: je Liste gilt die jüngere Änderung (auch Löschungen) */
-  if (d.gl && typeof d.gl === 'object' && !Array.isArray(d.gl)) {
-    const o = {...S.gl};
-    for (const k in d.gl) {
-      const v = d.gl[k];
-      if (!/^[a-z0-9]{1,20}$/.test(k) || !v || typeof v !== 'object') continue;
-      const t = +v.t || 0;
-      if (o[k] && (o[k].t || 0) > t) continue;
-      o[k] = new Wunschliste(v);
-    }
-    S.gl = o;
-  }
-  if (typeof d.pcov === 'boolean') S.pcov = d.pcov;
-  if (typeof d.tellAsk === 'boolean') S.tellAsk = d.tellAsk;
-  logFixMerge(d.logFix);
-  if (typeof d.glCur === 'string' && /^[a-z0-9]{1,20}$/.test(d.glCur)) S.glCur = d.glCur;
-  if (['simple', 'all'].includes(d.ui) && (+d.uiT || 0) >= S.uiT) {
-    S.ui = d.ui;
-    S.uiT = +d.uiT || 0;
-  }
-  if (typeof d.onbAt === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.onbAt) && !S.onbAt) S.onbAt = d.onbAt;
-  if (typeof d.uiAt === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.uiAt) && (!S.uiAt || d.uiAt < S.uiAt)) S.uiAt = d.uiAt;
-  if (d.hint && typeof d.hint === 'object') {
-    const h = d.hint,
-      rk = x => ['', 'later', 'done'].indexOf(x);
-    S.hint = {
-      more: h.more || S.hint.more ? 1 : 0,
-      ser: h.ser || S.hint.ser ? 1 : 0,
-      bk: h.bk || S.hint.bk ? 1 : 0,
-      drv: rk(h.drv) > rk(S.hint.drv) ? h.drv : S.hint.drv
-    };
-  }
-  if (d.thg && typeof d.thg === 'object' && !Array.isArray(d.thg)) {
-    const o = {...S.thg};
-    for (const k in d.thg) if (typeof d.thg[k] === 'string') o[String(k).slice(0, 80)] = d.thg[k].slice(0, 120);
-    S.thg = o;
-  }
-  if (d.gopt && typeof d.gopt === 'object')
-    S.gopt = {len: d.gopt.len !== false, link: d.gopt.link !== false, ed: d.gopt.ed !== false};
-  if (typeof d.fill === 'boolean') S.fill = d.fill;
-  if (d.cpz && typeof d.cpz === 'object') S.cpz = {a: int(d.cpz.a, -1, 1e6, -1), b: int(d.cpz.b, -1, 1e6, -1)};
-  /* Reihen-Status: je Reihe gilt die jüngere Änderung */
-  if (d.serSt && typeof d.serSt === 'object' && !Array.isArray(d.serSt)) {
-    const o = {...S.serSt};
-    for (const k in d.serSt) {
-      const v = d.serSt[k];
-      if (!v || typeof v !== 'object' || k.length > 200) continue;
-      const st = ['pause', 'end'].includes(v.st) ? v.st : '',
-        t = +v.t || 0;
-      if (!o[k] || t >= (o[k].t || 0)) o[k] = {st, t};
-    }
-    S.serSt = o;
-  }
-  /* Geschwindigkeitsverlauf: Einträge beider Seiten zusammenführen */
-  if (Array.isArray(d.spdH)) {
-    const m = new Map(S.spdH.map(x => [x[0], x[1]]));
-    for (const x of d.spdH)
-      if (Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && +x[1] >= 0.5 && +x[1] <= 4) m.set(x[0], +x[1]);
-    S.spdH = [...m].sort((a, b) => a[0].localeCompare(b[0])).slice(-400);
-  }
 }
-/* Korrigierte Tage überschreiben den Hörkalender (auch nach dem Zusammenführen mit anderen Geräten) */
-export function logFixMerge(f) {
-  if (f && typeof f === 'object' && !Array.isArray(f)) {
-    const o = {...S.logFix};
-    for (const k in f) {
-      const v = f[k];
-      if (!/^\d{4}-\d\d-\d\d$/.test(k) || !v || typeof v !== 'object') continue;
-      if (!o[k] || (+v.t || 0) > (o[k].t || 0)) o[k] = {v: int(v.v, 0, 1440, 0), t: +v.t || 0};
-    }
-    S.logFix = o;
-  }
-  logFixApply();
-}
-export function logFixApply() {
-  for (const k in S.logFix) {
-    const v = S.logFix[k].v;
-    if (v > 0) S.log[k] = v;
-    else delete S.log[k];
-  }
-}
+export const logFixMerge = f => S.logFixMerge(f);
+export const logFixApply = () => S.logFixApply();
 /* Reihen-Status lesen: '' (aktiv), 'pause' oder 'end' */
 /* Anteil des Monats, der bis heute gehört sein sollte. Im Monat der Einrichtung zählt erst ab diesem Tag. */
 export function expFrac(k, day, dim) {
@@ -224,70 +83,15 @@ export function expFrac(k, day, dim) {
 export const qHit = (b, q) =>
   !q || [b.title, b.author, b.narrator, b.series, b.genre, b.note, b.giftFrom].join(' ').toLowerCase().includes(q);
 /* Einfacher Modus: gewählt oder (ohne Wahl) eine ganz neue, leere App */
-export const simple = () => S.ui === 'simple' || (!S.ui && !S.onb && !S.books.length);
-export const serState = k => (S.serSt[k] && S.serSt[k].st) || '';
-export const extraOut = () => ({
-  log: S.log,
-  recap: S.recap,
-  spoQ: S.spoQ,
-  defSrc: S.defSrc,
-  cred: S.cred,
-  srcMig: S.srcMig,
-  onb: S.onb,
-  ui: S.ui,
-  uiT: S.uiT,
-  uiAt: S.uiAt,
-  onbAt: S.onbAt,
-  hint: S.hint,
-  ach: S.ach,
-  gam: S.gam,
-  qst: S.qst,
-  gpz: S.gpz,
-  spoDay: S.spoDay,
-  serSt: S.serSt,
-  gap: S.gap,
-  fill: S.fill,
-  cpz: S.cpz,
-  spdH: S.spdH,
-  gopt: S.gopt,
-  thg: S.thg,
-  gl: S.gl,
-  glCur: S.glCur,
-  pcov: S.pcov,
-  tellAsk: S.tellAsk,
-  logFix: S.logFix
-});
-export function loadPace(d) {
-  if (!d) return;
-  const w = +d.paceWin;
-  if (w >= 1 && w <= 12) S.paceWin = Math.round(w);
-  if (['meas', 'own', 'goal'].includes(d.pm)) S.pm = d.pm;
-  const c = +d.corr;
-  if (c >= -20 && c <= 20) S.corr = Math.round(c / 5) * 5;
-  const p = +d.perDay;
-  if (p >= 15 && p <= 300) S.perDay = Math.round(p / 15) * 15;
-  if (Number.isInteger(+d.goal)) S.goal = +d.goal;
-  if (d.seas && typeof d.seas === 'object') {
-    const o = {};
-    for (let i = 1; i <= 12; i++) {
-      const v = +d.seas[i];
-      if ([0.5, 0.75, 1.25, 1.5, 2].includes(v)) o[i] = v;
-    }
-    S.seas = o;
-  }
-}
+export const simple = () => S.simple();
+export const serState = k => S.serState(k);
+export const extraOut = () => S.extras();
+export const loadPace = d => d && S.ladeTempo(d);
 
 export const C = () => V.rpD || S;
 export const dimK = k => new Date(Math.floor(k / 12), (k % 12) + 1, 0).getDate();
 export const facK = k => +C().seas[(k % 12) + 1] || 1;
-export const paceOut = () => ({
-  paceWin: S.paceWin,
-  pm: S.pm,
-  corr: S.corr,
-  perDay: S.perDay,
-  goal: S.goal,
-  seas: S.seas
-});
+export const paceOut = () => S.tempo();
 export const T = new Date();
 export const view = {y: T.getFullYear(), m: T.getMonth() + 1};
 
@@ -341,7 +145,7 @@ const P = Book.prototype;
 export const isWish = b => !!b && P.isWish.call(b);
 export const isOpen = b => P.isOpen.call(b);
 export const isOpenW = b => P.isOpenW.call(b);
-export const wishList = () => S.books.filter(isWish).sort((a, b) => a.order - b.order);
+export const wishList = () => S.wishList();
 export const SRC = [
   ['aud', 'Audible', 'AUD'],
   ['spo', 'Spotify', 'SPO'],
@@ -383,7 +187,7 @@ export const hm = x => {
 };
 export const hrs = x => (x / 60).toLocaleString('de-DE', {maximumFractionDigits: x < 600 ? 1 : 0}) + ' Std.';
 export const spT = () => S.speed.toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 2}) + '×';
-export const find = id => S.books.find(b => b.id === id);
+export const find = id => S.find(id);
 export const inMonth = (y, m) => S.books.filter(b => b.year === y && b.month === m).sort((a, b) => a.order - b.order);
 export const endOrder = (y, m, ex) => {
   const o = inMonth(y, m)

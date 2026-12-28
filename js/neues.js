@@ -6,6 +6,15 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026-12-28-40',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 3: Alles, was die App speichert, ist jetzt ein Objekt „Bibliothek“ mit klaren Regeln fürs Laden und Zusammenführen. Für dich ändert sich nichts.'
+      }
+    ]
+  },
+  {
     v: '2026-12-28-39',
     d: '2026-12-28',
     p: [

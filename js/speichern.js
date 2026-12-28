@@ -30,7 +30,6 @@ import {achEvents} from './spiel.js';
 import {drawSheet} from './aufgaben.js';
 import {DRV, driveSchedule} from './drive.js';
 /* ---------- Speichern ---------- */
-export let S_DEF;
 
 export function migrateSrc() {
   if (S.srcMig || !S.books.length || store.mode === 'loading') return;
@@ -212,7 +211,7 @@ export function undo() {
   if (o && o.s && typeof o.s === 'object' && !Array.isArray(o)) {
     if (JSON.stringify(o.s) !== JSON.stringify(S.serSt)) {
       const t = Date.now(),
-        n = {};
+        n = /** @type {Record<string, {st: string, t: number}>} */ ({});
       /* zurückgenommene Reihen-Änderungen mit neuer Zeit, damit der Abgleich sie übernimmt */
       for (const k of new Set([...Object.keys(o.s), ...Object.keys(S.serSt)]))
         n[k] = {st: (o.s[k] && o.s[k].st) || '', t};
@@ -256,7 +255,6 @@ export function start() {
 }
 
 export function init() {
-  S_DEF = JSON.parse(JSON.stringify(S));
   try {
     const d = JSON.parse(localStorage.getItem(LS) || 'null');
     if (d && Array.isArray(d.books)) {

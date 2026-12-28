@@ -227,3 +227,5 @@ export class Wunschliste {
     return !!this.sh;
   }
 }
+/** @param {Book} b – für filter() (liegt auf der Merkliste) */
+export const isWishB = b => Book.prototype.isWish.call(b);
