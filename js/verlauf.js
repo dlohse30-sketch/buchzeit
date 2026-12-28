@@ -161,7 +161,7 @@ export function bestCard(y) {
     kpis: [
       [String(L.length), 'Highlights'],
       [String(five.length), five.length === 1 ? 'mit 5 Sternen' : 'mit 5 Sternen'],
-      [hrs(L.reduce((s, b) => s + b.min, 0)), 'Hörzeit'],
+      [hrs(L.reduce((s, b) => s + b.umfang, 0)), 'Hörzeit'],
       [L[0] ? '★'.repeat(L[0].rating) : '–', 'beste Bewertung']
     ],
     list: L.map(b => `${'★'.repeat(b.rating)}  ${b.title}${b.author ? ' – ' + b.author : ''}`),

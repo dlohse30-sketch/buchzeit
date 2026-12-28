@@ -20,9 +20,9 @@ def sheets(pg, n=4):
 
 
 def dezember_gemeistert(pg):
-    add_books(pg, [{'id': 'd1', 'title': 'Dezember fertig', 'min': 600, 'year': 2026, 'month': 12},
-                   {'id': 'j1', 'title': 'Januar-Buch', 'min': 600, 'year': 2027, 'month': 1},
-                   {'id': 'j2', 'title': 'Noch ein Januar-Buch', 'min': 400, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'd1', 'title': 'Dezember fertig', 'umfang': 600, 'year': 2026, 'month': 12},
+                   {'id': 'j1', 'title': 'Januar-Buch', 'umfang': 600, 'year': 2027, 'month': 1},
+                   {'id': 'j2', 'title': 'Noch ein Januar-Buch', 'umfang': 400, 'year': 2027, 'month': 1}])
     pg.ev("hp.S.qst={};hp.questEnsure();hp.closeSheet2()")
 
 
@@ -61,7 +61,7 @@ def test_monats_und_jahreswechsel(app):
 
 def test_pause_im_wahlfenster_und_danach(app):
     pg = app(time='2027-01-03T09:00:00+03:00')
-    add_books(pg, [{'id': 'a', 'title': 'Buch', 'min': 600, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 600, 'year': 2027, 'month': 1}])
     jan = 2027 * 12
     pg.ev('hp.S.qst={};hp.questEnsure();hp.closeSheet2()')
     pg.ev('hp.setPause(true)')                       # in den ersten 7 Tagen: gilt sofort

@@ -382,7 +382,7 @@ export function yearCard(y) {
     .map(([s]) => s);
   const best = bars.reduce((m, b, i) => (b[1] > bars[m][1] ? i : m), 0),
     au = {};
-  for (const b of yb) au[b.author] = (au[b.author] || 0) + b.min;
+  for (const b of yb) au[b.author] = (au[b.author] || 0) + b.umfang;
   const ta = Object.entries(au).sort((p, q) => q[1] - p[1])[0];
   return {
     file: `hoerplan-${y}.png`,

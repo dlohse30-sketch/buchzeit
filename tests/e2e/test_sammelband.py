@@ -13,14 +13,14 @@ def split(pg, bid, click_per=None):
 
 
 def kids(pg):
-    return pg.ev("hp.S.books.filter(b=>b.cid).sort((a,b)=>a.ci-b.ci).map(b=>({t:b.title,s:b.status,h:b.heard,m:b.min,n:b.narrator,ym:b.year+'-'+b.month,own:b.owned}))")
+    return pg.ev("hp.S.books.filter(b=>b.cid).sort((a,b)=>a.ci-b.ci).map(b=>({t:b.title,s:b.status,h:b.stand,m:b.umfang,n:b.narrator,ym:b.year+'-'+b.month,own:b.owned}))")
 
 
 def test_sherlock_aufteilen_guthaben_hoerstand_zusammenfuegen(app):
     pg = app()
     add_books(pg, [{'id': 'sh', 'title': 'Sherlock Holmes: The Definitive', 'author': 'Arthur Conan Doyle', 'narrator': 'Stephen Fry',
-                    'min': 4317, 'src': 'aud', 'year': 2026, 'month': 12},
-                   {'id': 'x', 'title': 'Anderes', 'min': 600, 'src': 'aud', 'year': 2026, 'month': 12}])
+                    'umfang': 4317, 'src': 'aud', 'year': 2026, 'month': 12},
+                   {'id': 'x', 'title': 'Anderes', 'umfang': 600, 'src': 'aud', 'year': 2026, 'month': 12}])
     pg.ev("hp.S.cred={n:2,per:1,k:-1}")
     need = pg.ev("hp.credPlan(12).map(r=>r.need).join(',')")
     split(pg, 'sh')
@@ -39,7 +39,7 @@ def test_sherlock_aufteilen_guthaben_hoerstand_zusammenfuegen(app):
     # zusammenfügen
     pg.ev("hp.closeSheet2();hp.openSheet(hp.S.books.find(b=>b.ci===3).id)"); pg.ev('hp.closeSheet2()')
     pg.click('#shc [data-a=join]'); pg.click('#cfok'); pg.wait_for_timeout(200)
-    assert pg.ev("hp.S.books.filter(b=>/Sherlock/.test(b.title)).map(b=>b.min)") == [4317]
+    assert pg.ev("hp.S.books.filter(b=>/Sherlock/.test(b.title)).map(b=>b.umfang)") == [4317]
 
 
 def test_narnia_sprecher_und_ersetzen_gekuerzter_ausgaben(app):
@@ -49,11 +49,11 @@ def test_narnia_sprecher_und_ersetzen_gekuerzter_ausgaben(app):
     books = []
     for i, t in enumerate(T):
         k = 2026 * 12 + 10 + i
-        books.append({'id': f'n{i+1}', 'title': t, 'series': f'Die Chroniken von Narnia {i+1}', 'min': 150,
+        books.append({'id': f'n{i+1}', 'title': t, 'series': f'Die Chroniken von Narnia {i+1}', 'umfang': 150,
                       'year': k // 12, 'month': k % 12 + 1, 'src': 'aud'})
-    books[0].update(status='done', heard=150, done='2026-11-20')
+    books[0].update(status='done', stand=150, done='2026-11-20')
     books.append({'id': 'col', 'title': NARNIA, 'author': 'C. S. Lewis', 'narrator': 'Kenneth Branagh, Alex Jennings und mehr',
-                  'min': 2025, 'year': 2026, 'month': 12, 'src': 'aud', 'owned': True})
+                  'umfang': 2025, 'year': 2026, 'month': 12, 'src': 'aud', 'owned': True})
     add_books(pg, books)
     split(pg, 'col')
     k = kids(pg)
@@ -65,7 +65,7 @@ def test_narnia_sprecher_und_ersetzen_gekuerzter_ausgaben(app):
 
 def test_hoerstand_screenshot_narnia(app):
     pg = app()
-    add_books(pg, [{'id': 'col', 'title': NARNIA, 'author': 'C. S. Lewis', 'min': 2025, 'year': 2026, 'month': 12}])
+    add_books(pg, [{'id': 'col', 'title': NARNIA, 'author': 'C. S. Lewis', 'umfang': 2025, 'year': 2026, 'month': 12}])
     split(pg, 'col')
     for name, done, heard in [('player-narnia-2.txt', 0, 42), ('player-narnia-3.txt', 1, 45)]:
         pg.ev('t=>{window.__ocrStub=[t]}', ocr_text(name))
@@ -90,8 +90,8 @@ def test_import_checkbox_und_liste_als_text(app):
 
 def test_monatsaufgabe_liste_ersetzen_und_haken(app):
     pg = app()
-    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'min': 1800, 'year': 2026, 'month': 12, 'status': 'done', 'heard': 1800, 'done': '2026-12-10'},
-                   {'id': 'col', 'title': NARNIA, 'min': 2025, 'year': 2026, 'month': 12, 'owned': True, 'src': 'aud'}])
+    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'umfang': 1800, 'year': 2026, 'month': 12, 'status': 'done', 'stand': 1800, 'done': '2026-12-10'},
+                   {'id': 'col', 'title': NARNIA, 'umfang': 2025, 'year': 2026, 'month': 12, 'owned': True, 'src': 'aud'}])
     pg.ev("""(()=>{hp.S.qst={};hp.questEnsure();hp.closeSheet2();const q=hp.S.qst[hp.curK()];q.ids=['h','x1','x2','x3'];
       q.nm={h:'Held aller Zeiten',x1:'Das Wunder von Narnia',x2:'Der König von Narnia',x3:'Der Ritt nach Narnia'};
       q.a[0]={t:'plan',l:1};q.st[q.v?hp.qKey(q.a[0]):'plan']='2026-12-20';hp.qSave();hp.render()})()""")

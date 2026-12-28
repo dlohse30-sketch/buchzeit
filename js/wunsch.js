@@ -94,7 +94,7 @@ export function giftDetails(b, o) {
   return [
     nar.length ? `gelesen von ${nar.join(', ')}` : '',
     b.lang === 'en' ? 'englische Ausgabe' : '',
-    o.len && b.min ? `${Math.floor(b.min / 60)} Std.${b.min % 60 ? ' ' + (b.min % 60) + ' Min.' : ''}` : '',
+    o.len && b.umfang ? `${Math.floor(b.umfang / 60)} Std.${b.umfang % 60 ? ' ' + (b.umfang % 60) + ' Min.' : ''}` : '',
     SRCN[b.src] || ''
   ].filter(Boolean);
 }
@@ -360,7 +360,7 @@ export function giftRefresh() {
   $('#gshare').disabled = !L.length;
   {
     const nn = L.filter(b => !b.narrator.trim()),
-      nl = L.filter(b => !b.min);
+      nl = L.filter(b => !b.umfang);
     $('#gmiss').innerHTML =
       nn.length || nl.length
         ? `Fehlende Angaben – im Buch ergänzen, damit die richtige Ausgabe gefunden wird:${nn.length ? `<br>ohne Sprecher·in: ${nn.map(b => `<button type="button" class="lnk" data-gfix="${esc(b.id)}">${esc(b.title)}</button>`).join(', ')}` : ''}${nl.length ? `<br>ohne Länge: ${nl.map(b => `<button type="button" class="lnk" data-gfix="${esc(b.id)}">${esc(b.title)}</button>`).join(', ')}` : ''}`
@@ -449,7 +449,7 @@ const gotState = b =>
     ? '✓ gehört' + (b.rating ? ' · ' + '★'.repeat(b.rating) : '')
     : b.status === 'dnf'
       ? 'abgebrochen'
-      : b.heard > 0 || b.status === 'run' || b.status === 'pause'
+      : b.stand > 0 || b.status === 'run' || b.status === 'pause'
         ? 'läuft'
         : 'noch nicht begonnen';
 export function gotHTML(q = '') {
@@ -464,7 +464,7 @@ export function gotHTML(q = '') {
   return `<p class="meta">${n} ${n === 1 ? 'Buch' : 'Bücher'} geschenkt bekommen${y ? ' ' + y : ''}${q ? ` – passend zur Suche · <button type="button" class="lnk" data-wqclr>Suche leeren</button>` : ''}.</p>
   ${ys.length ? `<div class="chips">${[0, ...ys].map(v => `<button class="chip" data-gy="${v}" aria-pressed="${v === y}">${v || 'Alle Jahre'}</button>`).join('')}</div>` : ''}
   ${G.map(
-    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s, b) => s + (b.min || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some(b => !b.thankAt) ? ` · ${g.L.filter(b => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button>`}</div>
+    g => `<div class="gotg"><div class="gotn"><span><b>${esc(g.n)}</b><small class="meta"> · ${g.L.length} ${g.L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(g.L.reduce((s, b) => s + (b.umfang || 0), 0) / 60)} Std.${g.n !== GOT_NONE && g.L.some(b => !b.thankAt) ? ` · ${g.L.filter(b => !b.thankAt).length} noch ohne Danke` : ''}</small></span>${g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 Danke</button>`}</div>
     <div class="wl">${g.L.map(b => `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc([b.author, b.giftAt ? fdate(b.giftAt) : '', gotState(b), b.thankAt ? '💝 bedankt' : '', b.toldAt ? '💬 erzählt' : ''].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div></div>`
   ).join('')}
   <p class="meta">Name oder Datum ändern: im Buch auf „ändern“ neben dem Geschenk tippen.</p>`;
@@ -480,7 +480,7 @@ export function thankCard(name, y = 0, ids = null) {
     sub: `Diese Hörbücher hast du mir geschenkt${y ? ' · ' + y : ''}`,
     kpis: [
       [String(L.length), L.length === 1 ? 'Hörbuch' : 'Hörbücher'],
-      [Math.round(L.reduce((s, b) => s + (b.min || 0), 0) / 60) + ' Std.', 'zum Hören'],
+      [Math.round(L.reduce((s, b) => s + (b.umfang || 0), 0) / 60) + ' Std.', 'zum Hören'],
       [`${done.length} / ${L.length}`, 'schon gehört'],
       [best ? '★'.repeat(best) : '–', 'beste Bewertung']
     ],

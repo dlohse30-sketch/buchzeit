@@ -16,8 +16,8 @@ export const WY = 2199,
 
 /* ---------- Medium (Etappe 5): Hören oder Lesen ----------
    Jedes Medium weiß selbst, in welcher Einheit es zählt, wie es Mengen anzeigt und welches Tempo sinnvoll ist.
-   Gespeichert wird bei allen Büchern in denselben Feldern: min = Umfang, heard = Fortschritt –
-   beim Hören in Minuten, beim Lesen in Seiten. Außerhalb dieses Moduls nur über die Methoden von Book zugreifen. */
+   Alle Bücher haben dieselben Felder: umfang (Länge) und stand (so weit gehört bzw. gelesen) –
+   beim Hören in Minuten, beim Lesen in Seiten. Bis Format 3 hießen sie min und heard (wird beim Laden übernommen). */
 export class Medium {
   /** @param {'hoer'|'lese'} id @param {string} name @param {string} icon */
   constructor(id, name, icon) {
@@ -99,8 +99,8 @@ export class Book {
     /** @type {string} */ this.upd;
     /** @type {string} */ this.start;
     /** @type {string} */ this.reOf;
-    /** @type {number} */ this.min;
-    /** @type {number} */ this.heard;
+    /** @type {number} Länge: Minuten bzw. Seiten */ this.umfang;
+    /** @type {number} so weit gehört bzw. gelesen */ this.stand;
     /** @type {number} */ this.pauseDays;
     /** @type {number} */ this.giftOrd;
     /** @type {number} */ this.rating;
@@ -126,8 +126,8 @@ export class Book {
       author: str(o.author),
       narrator: str(o.narrator),
       series: str(o.series),
-      min: int(o.min, 0, 100000, 0),
-      heard: int(o.heard, 0, 100000, 0),
+      umfang: int(o.umfang ?? o.min, 0, 100000, 0) /* bis Format 3: min */,
+      stand: int(o.stand ?? o.heard, 0, 100000, 0) /* bis Format 3: heard */,
       status: ['open', 'run', 'pause', 'done', 'dnf'].includes(o.status) ? o.status : 'open',
       genre: str(o.genre).slice(0, 60),
       src: ['aud', 'spo', 'oth'].includes(o.src) ? o.src : '',
@@ -192,17 +192,17 @@ export class Book {
   med() {
     return MEDIEN[this.medium] || MEDIEN.hoer;
   }
-  /** Umfang des Buchs */
-  umfang() {
-    return this.min;
-  }
-  /** schon gehört bzw. gelesen */
+  /** schon gehört bzw. gelesen (fertig: der ganze Umfang) */
   fortschritt() {
-    return Book.prototype.heardMin.call(this);
+    return this.status === 'done' ? this.umfang : Math.min(this.stand, this.umfang);
   }
-  /** noch offen */
+  /** noch offen (fertig oder abgebrochen: nichts) */
   rest() {
-    return Book.prototype.remaining.call(this);
+    return this.status === 'done' || this.status === 'dnf' ? 0 : Math.max(0, this.umfang - this.stand);
+  }
+  /** was im Plan zählt (abgebrochen: nur das Gehörte bzw. Gelesene) */
+  planUmfang() {
+    return this.status === 'dnf' ? Math.min(this.stand, this.umfang) : this.umfang;
   }
   einheit() {
     return Book.prototype.med.call(this).einheit;
@@ -210,18 +210,6 @@ export class Book {
   /** Menge in der Einheit dieses Buchs anzeigen @param {number} x */
   menge(x) {
     return Book.prototype.med.call(this).menge(x);
-  }
-  /* ---------- in Minuten (bisherige Namen; beim Lesen: Seiten) ---------- */
-  heardMin() {
-    return this.status === 'done' ? this.min : Math.min(this.heard, this.min);
-  }
-  /* Restminuten */
-  remaining() {
-    return this.status === 'done' || this.status === 'dnf' ? 0 : Math.max(0, this.min - this.heard);
-  }
-  /* Minuten, die im Plan zählen (abgebrochen: nur das Gehörte) */
-  planMin() {
-    return this.status === 'dnf' ? Math.min(this.heard, this.min) : this.min;
   }
   /* geschenkt bekommen */
   isGot() {

@@ -76,7 +76,7 @@ def test_import_mit_cover_und_anzeige(app, shot):
 
 def test_cover_im_buch(app, shot):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'c1', 'title': 'Ohne Bild', 'min': 300, **ym(pg, 1)}])
+    add_books(pg, [{'id': 'c1', 'title': 'Ohne Bild', 'umfang': 300, **ym(pg, 1)}])
     pg.ev("hp.openSheet('c1')"); pg.wait_for_timeout(100)
     pg.set_input_files('#f_covf', shot[0]); pg.wait_for_selector('img[data-covimg="f"]', timeout=5000)
     pg.click('#f_covadj')
@@ -90,7 +90,7 @@ def test_cover_im_buch(app, shot):
 
 def test_drive_und_sicherung(app, drive, shot):
     A = app(); A.ev('hp.S.gam=false')
-    add_books(A, [{'id': 'd1', 'title': 'Geteilt', 'min': 300, **ym(A, 1)}])
+    add_books(A, [{'id': 'd1', 'title': 'Geteilt', 'umfang': 300, **ym(A, 1)}])
     A.ev('hp.driveOn()'); A.wait_for_timeout(1200)
     A.ev("hp.covSet('d1','data:image/jpeg;base64,AAAA')"); A.wait_for_timeout(200)
     A.ev('hp.driveSync(false)'); A.wait_for_timeout(1000)
@@ -119,8 +119,8 @@ def test_mehrere_screenshots_mit_detailseite(app, shot):
 
 def test_cover_im_plan(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'p1', 'title': 'Mit Bild', 'min': 300, 'src': 'aud', 'owned': True, **ym(pg, 0)},
-                   {'id': 'p2', 'title': 'Ohne Bild', 'min': 300, 'src': 'spo', **ym(pg, 0)}])
+    add_books(pg, [{'id': 'p1', 'title': 'Mit Bild', 'umfang': 300, 'src': 'aud', 'owned': True, **ym(pg, 0)},
+                   {'id': 'p2', 'title': 'Ohne Bild', 'umfang': 300, 'src': 'spo', **ym(pg, 0)}])
     pg.ev("hp.covSet('p1','data:image/jpeg;base64,AAAA')"); pg.wait_for_timeout(100)
     pg.ev("hp.render()")
     assert pg.ev("!!document.querySelector('.row[data-id=p1] img.cvp')")
@@ -136,8 +136,8 @@ def test_cover_im_plan(app):
 
 def test_cover_datei_laden(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'k1', 'title': 'Eins', 'min': 300, **ym(pg, 1)},
-                   {'id': 'k2', 'title': 'Zwei', 'min': 300, **ym(pg, 1)}])
+    add_books(pg, [{'id': 'k1', 'title': 'Eins', 'umfang': 300, **ym(pg, 1)},
+                   {'id': 'k2', 'title': 'Zwei', 'umfang': 300, **ym(pg, 1)}])
     pg.ev("hp.covSet('k2','data:image/jpeg;base64,BBBB')"); pg.wait_for_timeout(100)
     n0 = pg.ev('hp.S.books.length')
     f = '{"app":"hoerplan","covers":{"k1":{"d":"data:image/jpeg;base64,AAAA"},"k2":{"d":"data:image/jpeg;base64,CCCC"},"xx":{"d":"data:image/jpeg;base64,DDDD"}}}'

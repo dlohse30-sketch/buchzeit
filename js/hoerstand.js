@@ -94,13 +94,13 @@ export function standInputs(fill) {
       Math.round(
         fill ??
           (m === 'crem'
-            ? Math.max(0, colTot(b.cid) - colStart(b) - b.heard)
+            ? Math.max(0, colTot(b.cid) - colStart(b) - b.stand)
             : m === 'rem'
-              ? Math.max(0, b.min - b.heard)
+              ? Math.max(0, b.umfang - b.stand)
               : m === 'heard'
-                ? b.heard
-                : b.min
-                  ? Math.round((b.heard / b.min) * 100)
+                ? b.stand
+                : b.umfang
+                  ? Math.round((b.stand / b.umfang) * 100)
                   : 0)
       )
     );
@@ -116,19 +116,19 @@ export function standHeard() {
   const b = standBook();
   if (!b) return 0;
   const m = V.stand.mode;
-  if (m === 'pct') return Math.round((b.min * Math.min(100, Math.max(0, +$('#hsp1').value || 0))) / 100);
+  if (m === 'pct') return Math.round((b.umfang * Math.min(100, Math.max(0, +$('#hsp1').value || 0))) / 100);
   if (m === 'crem') {
     const v = (Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0);
-    return Math.min(b.min, Math.max(0, colTot(b.cid) - v - colStart(b)));
+    return Math.min(b.umfang, Math.max(0, colTot(b.cid) - v - colStart(b)));
   }
   const v = (Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0);
-  return Math.min(b.min, Math.max(0, m === 'rem' ? b.min - v : v));
+  return Math.min(b.umfang, Math.max(0, m === 'rem' ? b.umfang - v : v));
 }
 export function standPrev() {
   const b = standBook(),
     p = $('#hsp');
   if (!b || !p) return;
-  if (!b.min) {
+  if (!b.umfang) {
     p.textContent = 'Länge fehlt – bitte zuerst beim Buch eintragen.';
     return;
   }
@@ -137,13 +137,13 @@ export function standPrev() {
       w = colWhere(b.cid, v),
       k = colKids(b.cid),
       n = k.filter(x => x.ci < w.b.ci && x.status !== 'done').length;
-    p.textContent = `→ Buch ${w.b.ci} von ${k.length}: „${w.b.title}“, ${w.b.min ? Math.round((w.h / w.b.min) * 100) : 0} % gehört${n ? ` · ${n} ${n === 1 ? 'Buch wird' : 'Bücher werden'} abgehakt` : ''}`;
+    p.textContent = `→ Buch ${w.b.ci} von ${k.length}: „${w.b.title}“, ${w.b.umfang ? Math.round((w.h / w.b.umfang) * 100) : 0} % gehört${n ? ` · ${n} ${n === 1 ? 'Buch wird' : 'Bücher werden'} abgehakt` : ''}`;
     return;
   }
   const h = standHeard(),
-    r = b.min - h,
+    r = b.umfang - h,
     cur = curK();
-  let x = `→ ${Math.round((h / b.min) * 100)} % gehört, noch ${hm(r)} Std.`;
+  let x = `→ ${Math.round((h / b.umfang) * 100)} % gehört, noch ${hm(r)} Std.`;
   if (!V.stand.neu && kOf(b) === cur) {
     const ms = S.books.filter(y => kOf(y) === cur && y.id !== b.id);
     x += ` · Monatsrest danach: ${fmt((sum(ms, rem) + r) / S.speed)}`;
@@ -155,7 +155,7 @@ export function standPrev() {
 export function standSave(done) {
   const b = standBook();
   if (!b) return;
-  const h = done ? b.min : standHeard(),
+  const h = done ? b.umfang : standHeard(),
     neu = V.stand.neu;
   if (b.cid && !neu) {
     const dy = okLogDay(V.stand.day) ? V.stand.day : today();
@@ -189,11 +189,11 @@ export function standSave(done) {
         x = mk({...neu, year: y, month: m, order: endOrder(y, m)});
         S.books.push(x);
       }
-      x.heard = Math.min(h, x.min);
+      x.stand = Math.min(h, x.umfang);
       x.upd = dy;
-      if (done || (x.min && h >= x.min)) {
+      if (done || (x.umfang && h >= x.umfang)) {
         x.status = 'done';
-        x.heard = x.min;
+        x.stand = x.umfang;
         x.done = dy;
       } else x.status = h > 0 ? 'run' : 'open';
     },
@@ -266,9 +266,9 @@ export async function standShot(file) {
     V.stand.id = b.id;
     $('#hsb').value = b.id;
     $('#hsneu').classList.add('hide');
-    if (L && (isEst(b.note) || !b.min)) {
+    if (L && (isEst(b.note) || !b.umfang)) {
       change(() => {
-        b.min = L;
+        b.umfang = L;
         if (isEst(b.note)) b.note = '';
       }, '');
     }
@@ -278,8 +278,8 @@ export async function standShot(file) {
     V.stand.neu = {
       title: t,
       author: str(d.author),
-      min: L || (R !== null ? R : 0),
-      heard: 0,
+      umfang: L || (R !== null ? R : 0),
+      stand: 0,
       status: 'run',
       note: L ? '' : 'Länge fehlt'
     };
@@ -346,11 +346,11 @@ export function init() {
         V.stand.mode === 'crem'
           ? colTot(b.cid) - colStart(b) - h
           : V.stand.mode === 'rem'
-            ? b.min - h
+            ? b.umfang - h
             : V.stand.mode === 'heard'
               ? h
-              : b.min
-                ? Math.round((h / b.min) * 100)
+              : b.umfang
+                ? Math.round((h / b.umfang) * 100)
                 : 0
       );
       return;

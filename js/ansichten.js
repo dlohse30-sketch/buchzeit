@@ -141,7 +141,7 @@ export function renderHero() {
         yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + '')),
         w = weekInfo();
       det.push(
-        `<span class="tp">${y}: ${yb.length} Bücher${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => b.min))}${w.has ? ` · ${w.streak} ${w.streak === 1 ? 'Woche' : 'Wochen'} auf Kurs` : ''}</span>`
+        `<span class="tp">${y}: ${yb.length} Bücher${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => b.umfang))}${w.has ? ` · ${w.streak} ${w.streak === 1 ? 'Woche' : 'Wochen'} auf Kurs` : ''}</span>`
       );
     } catch (e) {}
   }
@@ -168,14 +168,14 @@ export function match(b) {
 }
 export function rowHTML(b) {
   const st = b.status,
-    pct = b.min ? Math.min(100, (b.heard / b.min) * 100) : 0;
+    pct = b.umfang ? Math.min(100, (b.stand / b.umfang) * 100) : 0;
   const is = issues(b),
     wc = is.lvl === 2 ? 'w2' : 'w1';
   const len = is.noLen
     ? `<span class="${wc}">Länge fehlt</span>`
     : is.est
-      ? `<span class="${wc}">~${hm(b.min)} Std.</span>`
-      : hm(b.min) + ' Std.';
+      ? `<span class="${wc}">~${hm(b.umfang)} Std.</span>`
+      : hm(b.umfang) + ' Std.';
   const stand =
     st === 'run'
       ? b.upd
@@ -424,8 +424,8 @@ export function renderStats() {
       .sort((x, y) => x.order - y.order)
       .map(x => {
         const h = heardOf(x),
-          p = x.min || 1;
-        return `<button class="br wide" data-bid="${esc(x.id)}"><span>${esc(x.title)}</span><span class="t"><i style="width:${Math.min(100, (h / p) * 100)}%"></i></span><em>${hm(h)} / ${hm(x.min)}</em></button>`;
+          p = x.umfang || 1;
+        return `<button class="br wide" data-bid="${esc(x.id)}"><span>${esc(x.title)}</span><span class="t"><i style="width:${Math.min(100, (h / p) * 100)}%"></i></span><em>${hm(h)} / ${hm(x.umfang)}</em></button>`;
       })
       .join('');
   } else {

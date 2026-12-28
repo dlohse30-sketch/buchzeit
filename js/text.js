@@ -533,7 +533,7 @@ export function hpByPeople(text, books, R) {
           .split(/,| und | and /)
           .some(has))
   );
-  if (R != null) C = C.filter(b => !b.min || b.min >= R - 5);
+  if (R != null) C = C.filter(b => !b.umfang || b.umfang >= R - 5);
   const run = C.filter(b => b.status === 'run');
   if (run.length === 1) return run[0];
   return C.length === 1 ? C[0] : null;
@@ -577,7 +577,7 @@ export function parseStandText(text, books) {
         if (hit.length && new Set(hit.map(x => x.id)).size === 1) b = hit[0];
         else if (/chapter|kapitel|teil|part/i.test(text)) {
           const ids = [...new Set(col.map(x => x.id))];
-          const tot = id => Math.max(...col.filter(x => x.id === id).map(x => x.min));
+          const tot = id => Math.max(...col.filter(x => x.id === id).map(x => x.umfang));
           const ok = ids.filter(id => R <= tot(id) && col.some(x => x.id === id && x.status === 'run'));
           if (ok.length === 1) b = col.find(x => x.id === ok[0] && x.status === 'run');
         }

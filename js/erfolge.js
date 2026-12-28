@@ -48,11 +48,11 @@ export function serStats() {
 serStats.c = null;
 export function spreadBook(b, add) {
   const end = dayNum(b.done);
-  let st = b.start ? dayNum(b.start) + (b.pauseDays || 0) : end - Math.max(0, Math.ceil(b.min / 90) - 1);
+  let st = b.start ? dayNum(b.start) + (b.pauseDays || 0) : end - Math.max(0, Math.ceil(b.umfang / 90) - 1);
   if (!(st <= end)) st = end;
   if (end - st > 400) st = end - 400;
   const n = end - st + 1,
-    per = b.min / n;
+    per = b.umfang / n;
   for (let d = st; d <= end; d++) {
     const x = new Date(d * 864e5);
     add(ymi(x.getUTCFullYear(), x.getUTCMonth() + 1), per, d);
@@ -87,13 +87,13 @@ export function records(books) {
     q[qk] = (q[qk] || 0) + bm[k].n;
   }
   for (const k in q) if (!r.quarter || q[k] > r.quarter.n) r.quarter = {k: +k, n: q[k]};
-  for (const b of books) if (b.status === 'done' && (!r.longest || b.min > r.longest.min)) r.longest = b;
+  for (const b of books) if (b.status === 'done' && (!r.longest || b.umfang > r.longest.umfang)) r.longest = b;
   return r;
 }
 export const totalDone = books =>
   sum(
     books.filter(b => b.status === 'done'),
-    b => b.min
+    b => b.umfang
   );
 export const qLabel = k => `Q${(k % 12) / 3 + 1} ${Math.floor(k / 12)}`;
 /* Hörprotokoll pro Tag */
@@ -238,7 +238,7 @@ export function recapHTML(k) {
   <div><b>${exp ? Math.round((x.min / exp) * 100) : 0} %</b><span>von deinem Tempo</span></div><div><b>${pd} / ${plan.length}</b><span>geplante Bücher gehört</span></div></div>
   ${isRec ? '<p class="fc">Bester Monat bisher!</p>' : ''}
   <p class="meta">Vormonat: ${hrs(prev.min)}${prev.min ? ` (${cmp(x.min, prev.min)})` : ''} · Ø der 6 Monate davor: ${hrs(avg)}${avg ? ` (${cmp(x.min, avg)})` : ''}</p>
-  ${list.length ? `<ul class="dl">${list.map(b => `<li><span>${esc(b.title)}</span><small>${hm(b.min)} Std.</small></li>`).join('')}</ul>` : ''}
+  ${list.length ? `<ul class="dl">${list.map(b => `<li><span>${esc(b.title)}</span><small>${hm(b.umfang)} Std.</small></li>`).join('')}</ul>` : ''}
   <div class="acts"><button class="btn pri" data-close>Schließen</button><button class="btn" data-mcard="${k}">Als Bild</button></div>`;
 }
 export let recapChecked = false;
@@ -266,14 +266,14 @@ export function achHTML() {
   return `<h2>Serie und Jahr</h2>
   <div class="kp"><div><b>${w.has ? w.streak + ' ' + (w.streak === 1 ? 'Woche' : 'Wochen') : '–'}</b><span>auf Kurs${w.best > w.streak ? ` · Bestwert ${w.best}` : ''}</span></div>
   <div><b>${hm(w.cur)} / ${hm(w.target)}</b><span>Std. diese Woche (Ziel 80 %)</span></div>
-  <div><b>${yb.length}</b><span>Bücher ${y}${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => b.min))}</span></div>
+  <div><b>${yb.length}</b><span>Bücher ${y}${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => b.umfang))}</span></div>
   <div><b>${Math.round(tot)} Std.</b><span>${next ? `nächster Meilenstein ${next} Std.` : 'alle Meilensteine erreicht'}</span></div></div>
   ${w.has ? '' : '<p class="meta">Die Wochen-Serie zählt ab dem ersten Hörstand oder Abhaken. Eine Woche gilt als auf Kurs, wenn du mindestens 80 % deines Tempos erreichst; eine schwache Woche zieht eine Woche ab.</p>'}
   <h2>Rekorde</h2><ul class="dl">
   ${r.month ? `<li><span>Bester Monat</span><small>${hrs(r.month.min)} · ${mShort(r.month.k)}</small></li>` : ''}
   ${r.monthN ? `<li><span>Meiste Bücher in einem Monat</span><small>${r.monthN.n} · ${mShort(r.monthN.k)}</small></li>` : ''}
   ${r.quarter ? `<li><span>Meiste Bücher in einem Quartal</span><small>${r.quarter.n} · ${qLabel(r.quarter.k)}</small></li>` : ''}
-  ${r.longest ? `<li><span>Längstes Buch: ${esc(r.longest.title)}</span><small>${hm(r.longest.min)} Std.</small></li>` : ''}
+  ${r.longest ? `<li><span>Längstes Buch: ${esc(r.longest.title)}</span><small>${hm(r.longest.umfang)} Std.</small></li>` : ''}
   ${S.books.some(b => b.reOf && b.status === 'done') ? `<li><span>Erneut gehört</span><small>${S.books.filter(b => b.reOf && b.status === 'done').length} ${S.books.filter(b => b.reOf && b.status === 'done').length === 1 ? 'Buch' : 'Bücher'}</small></li>` : ''}</ul>`;
 }
 
@@ -339,7 +339,7 @@ export function init() {
               series: b.series,
               genre: b.genre,
               src: b.src,
-              min: b.min,
+              umfang: b.umfang,
               owned: b.owned,
               reOf: rootOf(b),
               round: n,

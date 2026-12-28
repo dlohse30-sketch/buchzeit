@@ -28,7 +28,7 @@ import {V} from './zustand.js';
 import {parseBooksText, parseColText, parseStandText} from './text.js';
 import {Book, Wunschliste} from './modell.js';
 import {Bibliothek} from './bibliothek.js';
-import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, rem, today} from './grundlagen.js';
+import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {SP, bkCheck, change, undo} from './speichern.js';
 import {render} from './ansichten.js';
@@ -81,6 +81,7 @@ export function init() {
     logDelta,
     isOpen,
     heardOf,
+    pf,
     rem,
     closeSheet2,
     openSheet,

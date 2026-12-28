@@ -256,18 +256,18 @@ export function fillGaps(res, cap, cur, last, skip) {
       const b = W.find(
         x =>
           !at.has(x) &&
-          x.min > 0 &&
-          x.min <= free * FILL_TOL &&
+          x.umfang > 0 &&
+          x.umfang <= free * FILL_TOL &&
           serOk(x, k) &&
-          (!spoPlus(x) || (spo[k] || 0) + x.min <= S.spoQ * 60) &&
+          (!spoPlus(x) || (spo[k] || 0) + x.umfang <= S.spoQ * 60) &&
           (!wishCred(x) || credOk(k))
       );
       if (!b) break;
       at.set(b, k);
       out.push({b, k});
-      free -= b.min;
-      used[k] = (used[k] || 0) + b.min;
-      if (spoPlus(b)) spo[k] = (spo[k] || 0) + b.min;
+      free -= b.umfang;
+      used[k] = (used[k] || 0) + b.umfang;
+      if (spoPlus(b)) spo[k] = (spo[k] || 0) + b.umfang;
       if (wishCred(b)) buy[k] = (buy[k] || 0) + 1;
     }
   }

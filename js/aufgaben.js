@@ -694,7 +694,7 @@ export function qPlanList(q, k) {
       return `<li class="gone"><span aria-hidden="true">–</span> ${esc(t || 'Ein Buch')} <span class="meta">${wish ? 'auf der Merkliste' : 'gelöscht'} – zählt nicht mehr</span>${k === curK() && !q.fz ? ` <button type="button" class="lnk" data-qrep="${esc(id)}">Ersetzen</button>` : ''}</li>`;
     const ok = b.status === 'done' || b.status === 'dnf',
       mv = kOf(b) !== k;
-    return `<li${ok ? ' class="ok"' : ''}><span aria-hidden="true">${ok ? '✓' : '○'}</span> <button type="button" class="lnk" data-qbook="${b.id}">${esc(b.title)}</button>${ok ? '' : mv ? ` <span class="meta">inzwischen ${MS[kOf(b) % 12]} ${Math.floor(kOf(b) / 12) !== Math.floor(k / 12) ? Math.floor(kOf(b) / 12) : ''} geplant – zählt weiter</span>` : b.status === 'run' ? ` <span class="meta">${b.min ? Math.round((b.heard / b.min) * 100) : 0} % gehört</span>` : ''}</li>`;
+    return `<li${ok ? ' class="ok"' : ''}><span aria-hidden="true">${ok ? '✓' : '○'}</span> <button type="button" class="lnk" data-qbook="${b.id}">${esc(b.title)}</button>${ok ? '' : mv ? ` <span class="meta">inzwischen ${MS[kOf(b) % 12]} ${Math.floor(kOf(b) / 12) !== Math.floor(k / 12) ? Math.floor(kOf(b) / 12) : ''} geplant – zählt weiter</span>` : b.status === 'run' ? ` <span class="meta">${b.umfang ? Math.round((b.stand / b.umfang) * 100) : 0} % gehört</span>` : ''}</li>`;
   }).join(
     ''
   )}</ul><p class="meta">Zählt, was zu Monatsbeginn für ${MN[k % 12]} geplant war. Verschieben macht die Aufgabe nicht leichter; neu hinzugefügte Bücher zählen hier nicht.</p></details>`;

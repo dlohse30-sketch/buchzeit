@@ -63,7 +63,7 @@ export function wishFix() {
   const k = curK();
   for (const b of S.books) {
     if (!isWish(b)) continue;
-    if (b.status !== 'open' || b.heard > 0) {
+    if (b.status !== 'open' || b.stand > 0) {
       const y = Math.floor(k / 12),
         m = (k % 12) + 1,
         o = S.books.filter(x => x.year === y && x.month === m).map(x => x.order);
@@ -394,7 +394,7 @@ export function init() {
           else if (op === 'upd' && Array.isArray(fs))
             markUpd(
               id,
-              fs.filter(f => typeof f === 'string')
+              fs.filter(f => typeof f === 'string').map(f => ({min: 'umfang', heard: 'stand'})[f] || f)
             );
         }
       if (d.dirty === true) V.setDirty = true;

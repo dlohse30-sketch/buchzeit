@@ -82,31 +82,31 @@ export function paint() {
 }
 export function syncProg(src) {
   const d = draft;
-  d.min = readHM('#f_dh', '#f_dm');
-  if (src === 'h') d.heard = readHM('#f_hh', '#f_hm');
-  if (src === 'r') d.heard = Math.max(0, d.min - readHM('#f_rh', '#f_rm'));
-  if (src === 'p') d.heard = Math.round((d.min * $('#f_p').value) / 100);
-  d.heard = Math.min(d.heard, d.min);
+  d.umfang = readHM('#f_dh', '#f_dm');
+  if (src === 'h') d.stand = readHM('#f_hh', '#f_hm');
+  if (src === 'r') d.stand = Math.max(0, d.umfang - readHM('#f_rh', '#f_rm'));
+  if (src === 'p') d.stand = Math.round((d.umfang * $('#f_p').value) / 100);
+  d.stand = Math.min(d.stand, d.umfang);
   if (src && src !== 'd') {
-    if (d.heard > 0 && d.heard < d.min && (d.status === 'open' || d.status === 'done')) d.status = 'run';
-    if (d.min && d.heard >= d.min && d.status !== 'done') {
+    if (d.stand > 0 && d.stand < d.umfang && (d.status === 'open' || d.status === 'done')) d.status = 'run';
+    if (d.umfang && d.stand >= d.umfang && d.status !== 'done') {
       d.status = 'done';
       if (!$('#f_d').value) $('#f_d').value = today();
     }
-    if (d.heard === 0 && d.status === 'run') d.status = 'open';
+    if (d.stand === 0 && d.status === 'run') d.status = 'open';
   }
   if (src !== 'h') {
-    $('#f_hh').value = Math.floor(d.heard / 60);
-    $('#f_hm').value = d.heard % 60;
+    $('#f_hh').value = Math.floor(d.stand / 60);
+    $('#f_hm').value = d.stand % 60;
   }
   if (src !== 'r') {
-    const r = d.min - d.heard;
+    const r = d.umfang - d.stand;
     $('#f_rh').value = Math.floor(r / 60);
     $('#f_rm').value = r % 60;
   }
-  if (src !== 'p') $('#f_p').value = d.min ? Math.round((d.heard / d.min) * 100) : 0;
+  if (src !== 'p') $('#f_p').value = d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0;
   $('#f_pt').textContent =
-    `${d.min ? Math.round((d.heard / d.min) * 100) : 0} % · ${fmt(d.heard)} von ${fmt(d.min)} gehört`;
+    `${d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0} % · ${fmt(d.stand)} von ${fmt(d.umfang)} gehört`;
   paint();
 }
 export function openSheet(id, preset) {
@@ -126,7 +126,7 @@ export function openSheet(id, preset) {
   <label class="f" for="f_g">Genre</label><input type="text" id="f_g" list="f_gl" value="${esc(d.genre)}" autocomplete="off"><datalist id="f_gl">${genreList()
     .map(g => `<option value="${esc(g)}">`)
     .join('')}</datalist><!--/mv-->
-  <span class="lbl">Länge</span><div class="hm"><input type="number" id="f_dh" min="0" inputmode="numeric" aria-label="Länge Stunden" value="${Math.floor(d.min / 60)}"> Std. <input type="number" id="f_dm" min="0" max="59" inputmode="numeric" aria-label="Länge Minuten" value="${d.min % 60}"> Min.</div>
+  <span class="lbl">Länge</span><div class="hm"><input type="number" id="f_dh" min="0" inputmode="numeric" aria-label="Länge Stunden" value="${Math.floor(d.umfang / 60)}"> Std. <input type="number" id="f_dm" min="0" max="59" inputmode="numeric" aria-label="Länge Minuten" value="${d.umfang % 60}"> Min.</div>
   <div class="g3"><div><label class="f" for="f_y">Jahr</label><select id="f_y">${yearRange(d.year)
     .map(y => `<option${y === d.year ? ' selected' : ''}>${y}</option>`)
     .join(
@@ -152,7 +152,7 @@ export function openSheet(id, preset) {
     b
       ? isWish(b)
         ? `<div class="acts sep">${b.gift ? '<button class="btn" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}<button class="btn pri" data-a="plan">Einplanen …</button><button class="btn del" data-a="del">Löschen</button></div>`
-        : `<div class="acts sep">${b.gift ? '<button class="btn pri" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}${b.status === 'open' && !b.heard ? '<button class="btn" data-a="wish">🔖 Auf die Merkliste</button>' : ''}<button class="btn" data-a="before">+ Neues davor</button><button class="btn" data-a="after">+ Neues danach</button><button class="btn" data-a="up">↑ Nach oben</button><button class="btn" data-a="down">↓ Nach unten</button><button class="btn del" data-a="del">Löschen</button></div>${b.status === 'done' ? '<div class="acts"><button class="btn pri" data-a="again">↻ Nochmal hören</button></div>' : ''}
+        : `<div class="acts sep">${b.gift ? '<button class="btn pri" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}${b.status === 'open' && !b.stand ? '<button class="btn" data-a="wish">🔖 Auf die Merkliste</button>' : ''}<button class="btn" data-a="before">+ Neues davor</button><button class="btn" data-a="after">+ Neues danach</button><button class="btn" data-a="up">↑ Nach oben</button><button class="btn" data-a="down">↓ Nach unten</button><button class="btn del" data-a="del">Löschen</button></div>${b.status === 'done' ? '<div class="acts"><button class="btn pri" data-a="again">↻ Nochmal hören</button></div>' : ''}
   ${b.cid ? `<div class="box colinfo"><b>Buch ${b.ci} von ${b.cn}</b> aus dem Sammelband „${esc(b.ct)}“<p class="meta">Die Restzeit aus Audible gilt für den ganzen Band – beim Hörstand „Rest im Sammelband“ wählen. Gekauft wird der Band nur einmal.</p><div class="acts"><button class="btn" data-a="join">Wieder zu einem Hörbuch zusammenfügen</button></div></div>` : b.reOf ? '' : `<div class="acts"><button class="btn" data-a="split">${colKnown(b.title) ? 'Sammelband: in die enthaltenen Bücher aufteilen' : 'Enthält mehrere Bücher? Aufteilen'}</button></div>`}`
       : ''
   }`;
@@ -160,7 +160,7 @@ export function openSheet(id, preset) {
     const sh = $('#shc'),
       mv = [];
     let h = sh.innerHTML.replace(/<!--mv-->([\s\S]*?)<!--\/mv-->/g, (_, x) => (mv.push(x), ''));
-    const open = !!(d.narrator || d.series || d.note || d.thought || d.giftFrom || d.heard || d.lang || d.pinned);
+    const open = !!(d.narrator || d.series || d.note || d.thought || d.giftFrom || d.stand || d.lang || d.pinned);
     h = h.replace(
       '<!--more-->',
       `<details class="fmore"${open ? ' open' : ''}><summary>Mehr: Sprecher, Reihe, Fortschritt, Quelle, Notiz …</summary>${mv.join('')}</details>`
@@ -212,8 +212,8 @@ export async function saveSheet() {
   d.pinned = $('#f_pin').checked;
   d.note = $('#f_x').value.trim();
   d.done = d.status === 'done' || d.status === 'dnf' ? $('#f_d').value : '';
-  if (d.status === 'done') d.heard = d.min;
-  if (!find(d.id) || find(d.id).heard !== d.heard) d.upd = today();
+  if (d.status === 'done') d.stand = d.umfang;
+  if (!find(d.id) || find(d.id).stand !== d.stand) d.upd = today();
   const ex = find(d.id),
     c = {...d},
     ii = ins;
@@ -470,10 +470,10 @@ const covTag = (b, o) => {
 };
 const liRow = (b, o, pre = '') => {
   const sub = [b.author, b.series].filter(Boolean).join(' · ');
-  return `<li class="${b.status}">${pre || `<span class="i">${STI[b.status]}</span>`}${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${sub ? `<br><small>${esc(sub)}</small>` : ''}</span><span class="l">${hm(b.min)}${b.rating ? `<br><small>${'★'.repeat(b.rating)}</small>` : ''}</span></li>`;
+  return `<li class="${b.status}">${pre || `<span class="i">${STI[b.status]}</span>`}${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${sub ? `<br><small>${esc(sub)}</small>` : ''}</span><span class="l">${hm(b.umfang)}${b.rating ? `<br><small>${'★'.repeat(b.rating)}</small>` : ''}</span></li>`;
 };
 const sumH = L =>
-  `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(L.reduce((s, x) => s + x.min, 0) / 60)} Std.`;
+  `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(L.reduce((s, x) => s + x.umfang, 0) / 60)} Std.`;
 function outPlanHTML(o) {
   const bs = outBooks();
   let h = '',
@@ -527,7 +527,7 @@ function outGiftHTML(o, top = 'h2') {
   L.forEach((b, i) => {
     const d = giftDetails(b, {len: false}),
       x = [b.author, b.series, ...d].filter(Boolean).join(' · ');
-    h += `<li class="open"><span class="i">${i + 1}.</span>${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${x ? `<br><small>${esc(x)}</small>` : ''}</span><span class="l">${b.min ? hm(b.min) : ''}</span></li>`;
+    h += `<li class="open"><span class="i">${i + 1}.</span>${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${x ? `<br><small>${esc(x)}</small>` : ''}</span><span class="l">${b.umfang ? hm(b.umfang) : ''}</span></li>`;
   });
   return h + '</ul>';
 }
@@ -549,7 +549,7 @@ export function outList(sel) {
   const open = S.books.filter(b => !isWish(b) && (b.status === 'open' || b.status === 'run' || b.status === 'pause'));
   const meta =
     o.w === 'plan' || o.w === 'all'
-      ? `${open.length} Bücher im Plan offen, noch ${Math.round(open.reduce((s, b) => s + Math.max(0, b.min - b.heard), 0) / 60)} Std. · ☐ offen ▶ läuft ✓ gehört ✗ abgebrochen`
+      ? `${open.length} Bücher im Plan offen, noch ${Math.round(open.reduce((s, b) => s + Math.max(0, b.umfang - b.stand), 0) / 60)} Std. · ☐ offen ▶ läuft ✓ gehört ✗ abgebrochen`
       : o.w === 'gift'
         ? 'Bitte genau diese Ausgabe (gleiche Sprecherin bzw. gleicher Sprecher).'
         : '☐ offen ▶ läuft ✓ gehört ✗ abgebrochen';
@@ -605,8 +605,8 @@ export function outCsv(sel) {
       b.author,
       b.narrator,
       b.series,
-      (b.min / 60).toFixed(2).replace('.', ','),
-      (b.heard / 60).toFixed(2).replace('.', ','),
+      (b.umfang / 60).toFixed(2).replace('.', ','),
+      (b.stand / 60).toFixed(2).replace('.', ','),
       STN[b.status],
       b.owned ? 'ja' : '',
       b.rating || '',
@@ -749,13 +749,13 @@ export async function importCsv(txt) {
       !/[.,]\d{2}/.test(v);
     const l = num(g(c.l));
     if (l >= 0) {
-      it.min = Math.round(l * 60);
-      it.minRough = rough(g(c.l));
+      it.umfang = Math.round(l * 60);
+      it.umfangRough = rough(g(c.l));
     }
     const hh = num(g(c.h));
     if (hh >= 0) {
-      it.heard = Math.round(hh * 60);
-      it.heardRough = rough(g(c.h));
+      it.stand = Math.round(hh * 60);
+      it.standRough = rough(g(c.h));
     }
     const st = RS[g(c.st).toLowerCase()];
     if (st) it.status = st;
@@ -878,10 +878,10 @@ export async function importCsv(txt) {
         'toldAt'
       ])
         if (it[k] !== undefined) b[k] = it[k];
-      if (it.min !== undefined && Math.abs(it.min - b.min) > (it.minRough ? 6 : 1)) b.min = it.min;
-      if (it.heard !== undefined && Math.abs(it.heard - b.heard) > (it.heardRough ? 6 : 1))
-        b.heard = Math.min(it.heard, b.min || it.heard);
-      if (b.status === 'done' && b.min) b.heard = b.min;
+      if (it.umfang !== undefined && Math.abs(it.umfang - b.umfang) > (it.umfangRough ? 6 : 1)) b.umfang = it.umfang;
+      if (it.stand !== undefined && Math.abs(it.stand - b.stand) > (it.standRough ? 6 : 1))
+        b.stand = Math.min(it.stand, b.umfang || it.stand);
+      if (b.status === 'done' && b.umfang) b.stand = b.umfang;
       b.order = o;
     });
     /* Wunschlisten: Reihenfolge und Auswahl aus der Tabelle; fehlende Wünsche sind in dieser Liste nicht dabei */
@@ -976,7 +976,7 @@ export function init() {
     if (st) {
       draft.status = st.dataset.st;
       if (draft.status === 'done') {
-        draft.heard = readHM('#f_dh', '#f_dm');
+        draft.stand = readHM('#f_dh', '#f_dm');
         if (!$('#f_d').value) $('#f_d').value = today();
       }
       syncProg();
@@ -1099,11 +1099,11 @@ export function init() {
         () => {
           if (was) {
             b.status = 'open';
-            b.heard = 0;
+            b.stand = 0;
             b.done = '';
           } else {
             b.status = 'done';
-            b.heard = b.min;
+            b.stand = b.umfang;
             b.done = today();
             b.upd = today();
           }

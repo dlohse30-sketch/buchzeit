@@ -12,7 +12,7 @@ def stand_shot(pg, text):
 
 def test_player_mit_unbekanntem_buch(app):
     pg = app()
-    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'author': 'Brandon Sanderson', 'min': 1800, 'heard': 400, 'status': 'run', 'year': 2026, 'month': 12}])
+    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'author': 'Brandon Sanderson', 'umfang': 1800, 'stand': 400, 'status': 'run', 'year': 2026, 'month': 12}])
     msg = stand_shot(pg, 'Ein ganz neues Hörbuch\n5 St. 2 M. verbleibend')
     assert 'nicht gelesen' not in msg
     assert 'neues Hörbuch' in pg.ev("document.querySelector('#sh2').innerText")
@@ -20,23 +20,23 @@ def test_player_mit_unbekanntem_buch(app):
 
 def test_player_titel_nur_aehnlich(app):
     pg = app()
-    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'author': 'Brandon Sanderson', 'min': 1800, 'heard': 400, 'status': 'run', 'year': 2026, 'month': 12},
-                   {'id': 'n', 'title': 'Der Name des Windes', 'author': 'Patrick Rothfuss', 'min': 1700, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'author': 'Brandon Sanderson', 'umfang': 1800, 'stand': 400, 'status': 'run', 'year': 2026, 'month': 12},
+                   {'id': 'n', 'title': 'Der Name des Windes', 'author': 'Patrick Rothfuss', 'umfang': 1700, 'year': 2027, 'month': 1}])
     stand_shot(pg, 'Der Name des\n12 St. 3 M. verbleibend')
     assert pg.ev("document.querySelector('#hsb').value") == 'n'
 
 
 def test_tabelle_kleine_korrektur_wird_uebernommen(app):
     pg = app()
-    add_books(pg, [{'id': 'a', 'title': 'Buch A', 'author': 'X', 'min': 600, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'a', 'title': 'Buch A', 'author': 'X', 'umfang': 600, 'year': 2027, 'month': 1}])
     csv = pg.ev('hp.outCsv()')
     assert '10,00' in csv
     pg.ev("t=>{hp.importCsv(t.replace('10,00','10,08'))}", csv)          # +5 Minuten
     pg.click('#cfok'); pg.wait_for_timeout(300)
-    assert pg.ev("hp.find('a').min") == 605
+    assert pg.ev("hp.find('a').umfang") == 605
     pg.ev("t=>{hp.importCsv(t.replace('10,00','10,1'))}", csv)           # alte Tabelle mit einer Nachkommastelle: Rundung toleriert
     pg.click('#cfok'); pg.wait_for_timeout(300)
-    assert pg.ev("hp.find('a').min") == 605
+    assert pg.ev("hp.find('a').umfang") == 605
 
 
 def test_wochenserie_ueber_viele_jahre(app):
@@ -49,8 +49,8 @@ def test_wochenserie_ueber_viele_jahre(app):
 
 def test_umplanen_laesst_feste_buecher_stehen(app):
     pg = app()
-    add_books(pg, [{'id': f'b{i}', 'title': f'Buch {i}', 'min': 900, 'year': 2027, 'month': 1} for i in range(4)]
-              + [{'id': 'fest', 'title': 'Festes Buch', 'min': 900, 'year': 2027, 'month': 1, 'pinned': True}])
+    add_books(pg, [{'id': f'b{i}', 'title': f'Buch {i}', 'umfang': 900, 'year': 2027, 'month': 1} for i in range(4)]
+              + [{'id': 'fest', 'title': 'Festes Buch', 'umfang': 900, 'year': 2027, 'month': 1, 'pinned': True}])
     pg.ev("hp.S.pace&&(hp.S.pace.pm='own');hp.previewReplan()"); pg.wait_for_timeout(200)
     pg.ev("document.querySelector('#rpo')&&(document.querySelector('#rpo').value=30,document.querySelector('#rpo').dispatchEvent(new Event('input',{bubbles:true})))")
     pg.wait_for_timeout(100)

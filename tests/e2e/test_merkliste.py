@@ -12,9 +12,9 @@ def ym(pg, d):
 
 def test_merkliste_grundlagen(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'p1', 'title': 'Geplant', 'min': 600, 'owned': True, **ym(pg, 1)},
-                   {'id': 'w1', 'title': 'Irgendwann', 'min': 900, 'src': 'aud', **ym(pg, 2)},
-                   {'id': 'w2', 'title': 'Auch irgendwann', 'min': 300, 'src': 'spo', **ym(pg, 3)}])
+    add_books(pg, [{'id': 'p1', 'title': 'Geplant', 'umfang': 600, 'owned': True, **ym(pg, 1)},
+                   {'id': 'w1', 'title': 'Irgendwann', 'umfang': 900, 'src': 'aud', **ym(pg, 2)},
+                   {'id': 'w2', 'title': 'Auch irgendwann', 'umfang': 300, 'src': 'spo', **ym(pg, 3)}])
     pg.ev("hp.change(()=>{hp.toWish(hp.find('w1'));hp.toWish(hp.find('w2'))},'')")
     assert pg.ev('hp.wishList().map(b=>b.id)') == ['w1', 'w2']
     # zählt nirgends: Audible-Kaufbedarf, Spotify, Statistik, Planliste
@@ -38,7 +38,7 @@ def test_merkliste_grundlagen(app):
     b = pg.ev("hp.find('w1')")
     assert b['year'] * 12 + b['month'] - 1 == k and not b['pinned']
     # begonnenes Merkliste-Buch wandert in den laufenden Monat
-    pg.ev("hp.change(()=>{const b=hp.find('w2');b.heard=30;b.status='run'},'')")
+    pg.ev("hp.change(()=>{const b=hp.find('w2');b.stand=30;b.status='run'},'')")
     b = pg.ev("hp.find('w2')")
     assert b['year'] * 12 + b['month'] - 1 == pg.ev(K)
     assert pg.errors == []
@@ -46,8 +46,8 @@ def test_merkliste_grundlagen(app):
 
 def test_bearbeiten_und_verschieben_ab_monat(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    bs = [{'id': f'b{i}', 'title': f'Buch {i}', 'min': 300, **ym(pg, i)} for i in range(5)]
-    bs[3]['status'] = 'run'; bs[3]['heard'] = 20
+    bs = [{'id': f'b{i}', 'title': f'Buch {i}', 'umfang': 300, **ym(pg, i)} for i in range(5)]
+    bs[3]['status'] = 'run'; bs[3]['stand'] = 20
     add_books(pg, bs)
     pg.ev("hp.showTab('wish');document.querySelector('#vwish details').open=true"); pg.wait_for_timeout(100)
     k = pg.ev(K) + 2
@@ -66,13 +66,13 @@ def test_bearbeiten_und_verschieben_ab_monat(app):
 def test_luecken_fuellen(app):
     pg = app(); pg.ev('hp.S.gam=false')
     pg.ev("hp.S.pm='own';hp.S.perDay=60;hp.S.cred={n:1,per:0,k:hp.curK()}")
-    add_books(pg, [{'id': 'p1', 'title': 'Monat 1', 'min': 600, 'pinned': True, 'owned': True, **ym(pg, 1)},
-                   {'id': 'p2', 'title': 'Monat 3', 'min': 1500, 'pinned': True, 'owned': True, **ym(pg, 3)},
-                   {'id': 'r2', 'title': 'Reihe Band 2', 'series': 'Saga 2', 'min': 300, 'owned': True, **ym(pg, 9)},
-                   {'id': 'r1', 'title': 'Reihe Band 1', 'series': 'Saga 1', 'min': 300, 'owned': True, **ym(pg, 9)},
-                   {'id': 'big', 'title': 'Riesig', 'min': 5000, 'owned': True, **ym(pg, 9)},
-                   {'id': 'a1', 'title': 'Audible A', 'min': 400, 'src': 'aud', **ym(pg, 9)},
-                   {'id': 'a2', 'title': 'Audible B', 'min': 400, 'src': 'aud', **ym(pg, 9)}])
+    add_books(pg, [{'id': 'p1', 'title': 'Monat 1', 'umfang': 600, 'pinned': True, 'owned': True, **ym(pg, 1)},
+                   {'id': 'p2', 'title': 'Monat 3', 'umfang': 1500, 'pinned': True, 'owned': True, **ym(pg, 3)},
+                   {'id': 'r2', 'title': 'Reihe Band 2', 'series': 'Saga 2', 'umfang': 300, 'owned': True, **ym(pg, 9)},
+                   {'id': 'r1', 'title': 'Reihe Band 1', 'series': 'Saga 1', 'umfang': 300, 'owned': True, **ym(pg, 9)},
+                   {'id': 'big', 'title': 'Riesig', 'umfang': 5000, 'owned': True, **ym(pg, 9)},
+                   {'id': 'a1', 'title': 'Audible A', 'umfang': 400, 'src': 'aud', **ym(pg, 9)},
+                   {'id': 'a2', 'title': 'Audible B', 'umfang': 400, 'src': 'aud', **ym(pg, 9)}])
     pg.ev("hp.change(()=>{for(const id of ['r2','r1','big','a1','a2'])hp.toWish(hp.find(id))},'')")
     p = pg.ev('(()=>{const p=hp.computePlan(60,{fill:true,skip:new Set()});return p.fill.map(f=>[f.b.id,f.k-hp.curK()])})()')
     ids = [x[0] for x in p]
@@ -95,9 +95,9 @@ def test_luecken_fuellen(app):
 
 def test_reihe_pausieren_und_beenden(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 's1', 'title': 'Band 1', 'series': 'Weg 1', 'min': 300, 'status': 'done', 'heard': 300, 'done': '2026-01-05', **ym(pg, -2)},
-                   {'id': 's2', 'title': 'Band 2', 'series': 'Weg 2', 'min': 300, **ym(pg, 1)},
-                   {'id': 's4', 'title': 'Band 4', 'series': 'Weg 4', 'min': 300, **ym(pg, 2)}])
+    add_books(pg, [{'id': 's1', 'title': 'Band 1', 'series': 'Weg 1', 'umfang': 300, 'status': 'done', 'stand': 300, 'done': '2026-01-05', **ym(pg, -2)},
+                   {'id': 's2', 'title': 'Band 2', 'series': 'Weg 2', 'umfang': 300, **ym(pg, 1)},
+                   {'id': 's4', 'title': 'Band 4', 'series': 'Weg 4', 'umfang': 300, **ym(pg, 2)}])
     L = pg.ev("hp.seriesList().find(s=>s.k==='Weg')")
     assert L['gaps'] == [3] and L['grp'] == 0
     pg.ev("hp.showTab('series')"); pg.wait_for_timeout(100)
@@ -120,10 +120,10 @@ def test_reihe_pausieren_und_beenden(app):
 def test_reihen_abstand(app):
     pg = app(); pg.ev('hp.S.gam=false')
     pg.ev("hp.S.pm='own';hp.S.perDay=600")
-    add_books(pg, [{'id': 'a1', 'title': 'A1', 'series': 'A 1', 'min': 300, **ym(pg, 1)},
-                   {'id': 'a2', 'title': 'A2', 'series': 'A 2', 'min': 300, **ym(pg, 1)},
-                   {'id': 'a3', 'title': 'A3', 'series': 'A 3', 'min': 300, **ym(pg, 1)},
-                   {'id': 'x1', 'title': 'X', 'min': 300, **ym(pg, 2)}])
+    add_books(pg, [{'id': 'a1', 'title': 'A1', 'series': 'A 1', 'umfang': 300, **ym(pg, 1)},
+                   {'id': 'a2', 'title': 'A2', 'series': 'A 2', 'umfang': 300, **ym(pg, 1)},
+                   {'id': 'a3', 'title': 'A3', 'series': 'A 3', 'umfang': 300, **ym(pg, 1)},
+                   {'id': 'x1', 'title': 'X', 'umfang': 300, **ym(pg, 2)}])
     pg.ev('hp.S.gap=1')
     p = pg.ev('(()=>{const p=hp.computePlan(600);return {o:p.res.map(x=>x.b.id),m:p.gapMiss}})()')
     assert p['o'] == ['a1', 'x1', 'a2', 'a3'] and p['m'] == 1
@@ -131,9 +131,9 @@ def test_reihen_abstand(app):
 
 def test_spotify_art_und_audible_pause(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'p', 'title': 'Plus', 'min': 600, 'src': 'spo', **ym(pg, 1)},
-                   {'id': 'a', 'title': 'Album', 'min': 600, 'src': 'spo', 'spoT': 'album', **ym(pg, 1)},
-                   {'id': 'g', 'title': 'Gekauft', 'min': 600, 'src': 'spo', 'owned': True, **ym(pg, 1)}])
+    add_books(pg, [{'id': 'p', 'title': 'Plus', 'umfang': 600, 'src': 'spo', **ym(pg, 1)},
+                   {'id': 'a', 'title': 'Album', 'umfang': 600, 'src': 'spo', 'spoT': 'album', **ym(pg, 1)},
+                   {'id': 'g', 'title': 'Gekauft', 'umfang': 600, 'src': 'spo', 'owned': True, **ym(pg, 1)}])
     assert pg.ev(f'hp.spoNeed({K}+1)') == 600
     pg.ev("hp.openSheet('p')"); pg.wait_for_timeout(100)
     assert pg.ev("!document.querySelector('#f_spw').classList.contains('hide')")
@@ -146,8 +146,8 @@ def test_spotify_art_und_audible_pause(app):
 
 def test_monatsaufgabe_ignoriert_merkliste(app):
     pg = app()
-    add_books(pg, [{'id': 'm1', 'title': 'Diesen Monat', 'min': 300, **ym(pg, 0)},
-                   {'id': 'm2', 'title': 'Doch irgendwann', 'min': 300, **ym(pg, 0)}])
+    add_books(pg, [{'id': 'm1', 'title': 'Diesen Monat', 'umfang': 300, **ym(pg, 0)},
+                   {'id': 'm2', 'title': 'Doch irgendwann', 'umfang': 300, **ym(pg, 0)}])
     pg.ev('hp.S.qst={};hp.questEnsure();hp.closeSheet2()')
     k = pg.ev(K)
     assert len(pg.ev(f'hp.qPlanBooks(hp.S.qst[{k}],{k}).filter(y=>y.b)')) == 2
@@ -155,7 +155,7 @@ def test_monatsaufgabe_ignoriert_merkliste(app):
     L = pg.ev(f'hp.qPlanBooks(hp.S.qst[{k}],{k})')
     assert [x['id'] for x in L if x.get('b')] == ['m1'] and any(x.get('wish') for x in L)
     # ein Merkliste-Buch, das mitten im Monat eingeplant wird, kommt nicht dazu
-    add_books(pg, [{'id': 'w9', 'title': 'Neu dazu', 'min': 300, **ym(pg, 4)}])
+    add_books(pg, [{'id': 'w9', 'title': 'Neu dazu', 'umfang': 300, **ym(pg, 4)}])
     pg.ev("hp.change(()=>{hp.toWish(hp.find('w9'))},'');hp.change(()=>hp.fromWish(hp.find('w9'),hp.curK()),'')")
     assert 'w9' not in [x['id'] for x in pg.ev(f'hp.qPlanBooks(hp.S.qst[{k}],{k})')]
 
@@ -172,16 +172,16 @@ def test_import_auf_die_merkliste(app):
 
 def test_player_leiste_unlesbar_fragt(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'r', 'title': 'Der Rhythmus des Krieges', 'min': 1935, **ym(pg, 1)},
-                   {'id': 's', 'title': 'Die Splitter der Macht', 'min': 1900, 'heard': 100, 'status': 'run', **ym(pg, 0)}])
+    add_books(pg, [{'id': 'r', 'title': 'Der Rhythmus des Krieges', 'umfang': 1935, **ym(pg, 1)},
+                   {'id': 's', 'title': 'Die Splitter der Macht', 'umfang': 1900, 'stand': 100, 'status': 'run', **ym(pg, 0)}])
     txt = 'Der Rhythmus des Krieges\nHörbuch · 32h 15m\nVON GESPROCHEN VON\nBrandon Sanderson Detlef Bierstedt\nAbspielen\niS | Kapitel 1\n28 St. 39 M. verbleibend'
     pg.ev('t=>hp.buildImport(hp.parseBooksText(t,hp.S.books))', txt); pg.wait_for_timeout(150)
     opts = pg.ev("[...document.querySelectorAll('[data-pr] option')].map(o=>o.value)")
     assert opts == ['', 's']                                   # keinem oder einem laufenden Buch
     pg.select_option('[data-pr]', 's'); pg.click('#impgo'); pg.wait_for_timeout(200)
-    assert pg.ev("hp.find('s').heard") == 1900 - 1719
-    assert pg.ev("hp.find('r').heard") == 0
+    assert pg.ev("hp.find('s').stand") == 1900 - 1719
+    assert pg.ev("hp.find('r').stand") == 0
     # „keinem“ ändert nichts
     pg.ev('t=>hp.buildImport(hp.parseBooksText(t,hp.S.books))', txt.replace('28 St. 39 M.', '20 St. 0 M.')); pg.wait_for_timeout(150)
     pg.click('#impgo'); pg.wait_for_timeout(200)
-    assert pg.ev("hp.find('s').heard") == 1900 - 1719
+    assert pg.ev("hp.find('s').stand") == 1900 - 1719

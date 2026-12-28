@@ -171,9 +171,9 @@ export const today = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
-export const rem = b => P.remaining.call(b);
-export const heardOf = b => P.heardMin.call(b);
-export const planOf = b => P.planMin.call(b);
+export const rem = b => P.rest.call(b);
+export const heardOf = b => P.fortschritt.call(b);
+export const planOf = b => P.planUmfang.call(b);
 export const sum = (a, f) => a.reduce((s, b) => s + f(b), 0);
 export const fmt = x => {
   x = Math.round(x);
@@ -228,7 +228,7 @@ export function issues(b) {
   const cur = curK(),
     k = kOf(b),
     near = k <= cur + 1;
-  r.noLen = !b.min;
+  r.noLen = !b.umfang;
   r.est = !r.noLen && isEst(b.note);
   r.stale = b.status === 'run' && (!b.upd || dayNum(today()) - dayNum(b.upd) > 7);
   r.over = k < cur;

@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.4',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube: lesbare Feldnamen – jedes Buch hat jetzt „umfang“ und „stand“ (vorher „min“ und „heard“), Datenformat 4. Ältere Sicherungen lassen sich weiter laden.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.3',
     d: '2026-12-28',
     intern: true,

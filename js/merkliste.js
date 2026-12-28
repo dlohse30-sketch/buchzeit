@@ -56,7 +56,7 @@ export function fromWish(b, k) {
 /* Bücher, die ab Monat k noch nicht begonnen sind (laufende, pausierte und gehörte bleiben) */
 export const wishMovable = k =>
   S.books
-    .filter(b => !isWish(b) && kOf(b) >= k && b.status === 'open' && !b.heard)
+    .filter(b => !isWish(b) && kOf(b) >= k && b.status === 'open' && !b.stand)
     .sort((a, b) => kOf(a) - kOf(b) || a.order - b.order);
 
 /* Vorschlag für „Einplanen“: erster Monat ab jetzt, in dem das Buch bei deinem Tempo noch Platz hat */
@@ -82,7 +82,7 @@ export function wishSuggest(b) {
 export function wishRow(b, i, nogrip) {
   const sc = SRC.find(x => x[0] === b.src),
     sub = [b.author, b.series].filter(Boolean).join(' · ');
-  return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : '<button class="grip" data-wgrip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button>'}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.min ? hm(b.min) + ' Std.' : 'Länge fehlt'}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ' (Album)' : ''}</small></button><button class="btn sm" data-wplan>Einplanen …</button></div>`;
+  return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : '<button class="grip" data-wgrip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button>'}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.umfang ? hm(b.umfang) + ' Std.' : 'Länge fehlt'}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ' (Album)' : ''}</small></button><button class="btn sm" data-wplan>Einplanen …</button></div>`;
 }
 /* ---------- Suche (ein Feld für Merkliste, Wünsche und Bekommen) ---------- */
 export const WFI = [
@@ -117,7 +117,7 @@ export function renderWish() {
   const el = $('#vwish');
   if (!el) return;
   const L = wishList(),
-    tot = sum(L, b => b.min),
+    tot = sum(L, b => b.umfang),
     d = paceDay().d || 60,
     mo = tot / (d * 30.44);
   const cur = curK(),
@@ -262,7 +262,7 @@ export function init() {
       if (
         !(await ask(
           'Auf die Merkliste verschieben?',
-          `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} ab ${mLabel(k)} (${hrs(sum(L, b => b.min))}) kommen auf die Merkliste. Mit ↶ kannst du das rückgängig machen.`,
+          `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} ab ${mLabel(k)} (${hrs(sum(L, b => b.umfang))}) kommen auf die Merkliste. Mit ↶ kannst du das rückgängig machen.`,
           'Verschieben'
         ))
       )

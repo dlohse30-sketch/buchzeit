@@ -5,10 +5,10 @@ from test_merkliste import ym
 
 def setup(pg):
     pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'w1', 'title': 'Der Name des Windes', 'author': 'Patrick Rothfuss', 'narrator': 'Stefan Kaminski', 'min': 1625, 'src': 'aud', **ym(pg, 2)},
-                   {'id': 'w2', 'title': 'Der Process', 'author': 'Franz Kafka', 'min': 372, 'src': 'spo', **ym(pg, 1)},
-                   {'id': 'w3', 'title': 'Irgendwann', 'author': 'A. Autor', 'min': 300, 'src': 'aud', **ym(pg, 3)},
-                   {'id': 'h', 'title': 'Schon da', 'min': 300, 'owned': True, **ym(pg, 1)}])
+    add_books(pg, [{'id': 'w1', 'title': 'Der Name des Windes', 'author': 'Patrick Rothfuss', 'narrator': 'Stefan Kaminski', 'umfang': 1625, 'src': 'aud', **ym(pg, 2)},
+                   {'id': 'w2', 'title': 'Der Process', 'author': 'Franz Kafka', 'umfang': 372, 'src': 'spo', **ym(pg, 1)},
+                   {'id': 'w3', 'title': 'Irgendwann', 'author': 'A. Autor', 'umfang': 300, 'src': 'aud', **ym(pg, 3)},
+                   {'id': 'h', 'title': 'Schon da', 'umfang': 300, 'owned': True, **ym(pg, 1)}])
     pg.ev("hp.change(()=>{hp.toWish(hp.find('w3'))},'')")
 
 
@@ -43,7 +43,7 @@ def test_markieren_ansicht_teilen(app):
     # Reihenfolge ändern und merken
     pg.click('[data-gid="w1"] [data-gup]'); pg.wait_for_timeout(100)
     assert pg.ev(f"hp.giftList('{lid}').map(b=>b.id)") == ['w3', 'w1', 'w2']
-    add_books(pg, [{'id': 'w4', 'title': 'Neuer Wunsch', 'min': 300, 'gift': True, **ym(pg, 0)}])
+    add_books(pg, [{'id': 'w4', 'title': 'Neuer Wunsch', 'umfang': 300, 'gift': True, **ym(pg, 0)}])
     assert pg.ev(f"hp.giftList('{lid}').map(b=>b.id)") == ['w3', 'w1', 'w2']         # Neues kommt auf keine Liste
     assert pg.ev('hp.glNone().map(b=>b.id)') == ['w4']
     pg.ev('hp.giftShare()'); pg.wait_for_timeout(200)
@@ -59,7 +59,7 @@ def test_markieren_ansicht_teilen(app):
 
 def test_mehrere_bilder(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': f'g{i}', 'title': f'Wunsch {i}', 'min': 300, 'gift': True, **ym(pg, 1)} for i in range(14)])
+    add_books(pg, [{'id': f'g{i}', 'title': f'Wunsch {i}', 'umfang': 300, 'gift': True, **ym(pg, 1)} for i in range(14)])
     pg.ev("hp.S.gl.a={n:'A',o:[],i:hp.S.books.map(b=>b.id),x:[],sh:'',t:1};hp.giftShare('a')"); pg.wait_for_timeout(1200)
     assert pg.ev("document.querySelectorAll('#gimgs img').length") == 2
 
@@ -81,8 +81,8 @@ def test_geschenkt_bekommen(app):
 
 def test_lange_titel_und_fehlende_angaben(app):
     pg = app(); pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'l1', 'title': 'Die Worte des Lichts (Sturmlicht-Chroniken 2)', 'author': 'Brandon Sanderson', 'narrator': 'Detlef Bierstedt', 'min': 1560, 'src': 'aud', 'gift': True, **ym(pg, 1)},
-                   {'id': 'l2', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'min': 1680, 'src': 'aud', 'gift': True, **ym(pg, 1)}])
+    add_books(pg, [{'id': 'l1', 'title': 'Die Worte des Lichts (Sturmlicht-Chroniken 2)', 'author': 'Brandon Sanderson', 'narrator': 'Detlef Bierstedt', 'umfang': 1560, 'src': 'aud', 'gift': True, **ym(pg, 1)},
+                   {'id': 'l2', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'umfang': 1680, 'src': 'aud', 'gift': True, **ym(pg, 1)}])
     t = pg.ev('hp.giftText(hp.giftList(),hp.S.gopt)')
     assert 'keywords=Die+Worte+des+Lichts+Brandon+Sanderson' in t            # Suchlink ohne Klammerzusatz
     pg.ev("hp.S.gl.a={n:'A',o:[],i:['l1','l2'],x:[],sh:'',t:1};hp.giftShare('a')"); pg.wait_for_timeout(800)

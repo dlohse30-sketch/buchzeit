@@ -193,7 +193,7 @@ function prevHTML() {
   for (const x of p.res) {
     const e = g.get(x.k) || {n: 0, m: 0};
     e.n++;
-    e.m += x.b.min - (x.b.heard || 0);
+    e.m += x.b.umfang - (x.b.stand || 0);
     g.set(x.k, e);
   }
   const rows = [...g]
@@ -246,7 +246,7 @@ function obShow() {
       ? `<div class="box obform"><label class="f" for="obtt">Titel</label><input type="text" id="obtt" autocomplete="off"><div class="g2"><div><label class="f" for="obta">Autor·in</label><input type="text" id="obta" autocomplete="off"></div><div><label class="f" for="obth">Länge (Std.)</label><input type="number" id="obth" min="0" max="200" step="0.5" inputmode="decimal"></div></div><div class="acts"><button type="button" class="btn pri" id="obtadd">Hinzufügen</button></div></div>`
       : ''
   }
-  ${nb ? `<p><b>${nb} ${nb === 1 ? 'Buch' : 'Bücher'} im Plan</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 Merkliste' : hrs(b.min)}</small></li>`).join('')}</ul>` : ''}
+  ${nb ? `<p><b>${nb} ${nb === 1 ? 'Buch' : 'Bücher'} im Plan</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 Merkliste' : hrs(b.umfang)}</small></li>`).join('')}</ul>` : ''}
   ${nav(nb ? 'Weiter' : 'Später', !!nb)}`;
   } else if (o.st === 'prev') {
     h = `<h3>So sieht dein Plan aus</h3>${dots}${prevHTML()}

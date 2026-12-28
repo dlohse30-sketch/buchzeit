@@ -5,11 +5,11 @@ from test_merkliste import ym
 
 def setup(pg):
     pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'm1', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'min': 1600, 'owned': True, **ym(pg, 2)},
-                   {'id': 'm2', 'title': 'Momo', 'author': 'Michael Ende', 'min': 500, 'gift': True, **ym(pg, 2)},
-                   {'id': 'm3', 'title': 'Dune', 'author': 'Frank Herbert', 'narrator': 'Detlef Bierstedt', 'min': 1300, **ym(pg, 2)},
-                   {'id': 'p1', 'title': 'Kinder der Zeit', 'author': 'Adrian Tchaikovsky', 'min': 1000, **ym(pg, 1)},
-                   {'id': 'g1', 'title': 'Der Hobbit', 'author': 'J.R.R. Tolkien', 'min': 650, 'owned': True, 'giftFrom': 'Oma', 'giftAt': '2026-12-24', **ym(pg, 1)}])
+    add_books(pg, [{'id': 'm1', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'umfang': 1600, 'owned': True, **ym(pg, 2)},
+                   {'id': 'm2', 'title': 'Momo', 'author': 'Michael Ende', 'umfang': 500, 'gift': True, **ym(pg, 2)},
+                   {'id': 'm3', 'title': 'Dune', 'author': 'Frank Herbert', 'narrator': 'Detlef Bierstedt', 'umfang': 1300, **ym(pg, 2)},
+                   {'id': 'p1', 'title': 'Kinder der Zeit', 'author': 'Adrian Tchaikovsky', 'umfang': 1000, **ym(pg, 1)},
+                   {'id': 'g1', 'title': 'Der Hobbit', 'author': 'J.R.R. Tolkien', 'umfang': 650, 'owned': True, 'giftFrom': 'Oma', 'giftAt': '2026-12-24', **ym(pg, 1)}])
     pg.ev("hp.change(()=>{['m1','m2','m3'].forEach(i=>hp.toWish(hp.find(i)))},'')")
     pg.ev("hp.showTab('wish')"); pg.wait_for_timeout(100)
 

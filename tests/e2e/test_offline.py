@@ -37,7 +37,7 @@ def test_offline_und_update(browser, copy_url):
     cached = pg.evaluate("caches.open('hp-'+self.HP_VERSION).then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname.slice(1)))")
     files = [f.removeprefix('./') for f in files]
     assert sorted(set(files) - set(cached)) == []                       # alle App-Dateien liegen im Speicher
-    pg.evaluate("hp.change(()=>{hp.S.books.push(hp.mk({id:'o1',title:'Offline-Buch',min:300,year:2027,month:1}))},'')")
+    pg.evaluate("hp.change(()=>{hp.S.books.push(hp.mk({id:'o1',title:'Offline-Buch',umfang:300,year:2027,month:1}))},'')")
     # ohne Netz: App startet trotzdem mit Daten
     ctx.set_offline(True)
     pg.reload(); pg.wait_for_function('window.hp && hp.S', timeout=10000)

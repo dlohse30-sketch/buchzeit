@@ -17,11 +17,11 @@ def test_rundgang_alle_tabs_mit_beispieldaten(app):
 
 def test_aendern_und_rueckgaengig(app):
     pg = app()
-    add_books(pg, [{'id': 'a', 'title': 'Buch A', 'min': 600, 'year': 2027, 'month': 1}])
-    pg.ev("hp.change(()=>{hp.find('a').heard=120;hp.find('a').status='run'},'')")
-    assert pg.ev("hp.find('a').heard") == 120
+    add_books(pg, [{'id': 'a', 'title': 'Buch A', 'umfang': 600, 'year': 2027, 'month': 1}])
+    pg.ev("hp.change(()=>{hp.find('a').stand=120;hp.find('a').status='run'},'')")
+    assert pg.ev("hp.find('a').stand") == 120
     pg.ev('hp.undo()')
-    assert pg.ev("hp.find('a').heard") == 0
+    assert pg.ev("hp.find('a').stand") == 0
 
 
 def test_plus_knopf_menue(app):
@@ -35,7 +35,7 @@ def test_plus_knopf_menue(app):
 def test_hoerstand_ueber_plus_mit_screenshot(app):
     from conftest import ocr_text
     pg = app()
-    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'author': 'Brandon Sanderson', 'min': 1800, 'heard': 400, 'status': 'run', 'year': 2026, 'month': 12}])
+    add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'author': 'Brandon Sanderson', 'umfang': 1800, 'stand': 400, 'status': 'run', 'year': 2026, 'month': 12}])
     pg.ev('t=>{window.__ocrStub=[t]}', ocr_text('player-held.txt'))
     pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Erkannt/.test(document.querySelector('#hsmsg').textContent)")
@@ -45,8 +45,8 @@ def test_hoerstand_ueber_plus_mit_screenshot(app):
 def test_hoerstand_neuer_player_ohne_titel(app):
     from conftest import ocr_text
     pg = app()
-    add_books(pg, [{'id': 'rr', 'title': 'Red Rising (Band 1)', 'author': 'Pierce Brown', 'min': 1005, 'heard': 100, 'status': 'run', 'year': 2026, 'month': 12},
-                   {'id': 'rr2', 'title': 'Red Rising 2', 'author': 'Pierce Brown', 'min': 1100, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'rr', 'title': 'Red Rising (Band 1)', 'author': 'Pierce Brown', 'umfang': 1005, 'stand': 100, 'status': 'run', 'year': 2026, 'month': 12},
+                   {'id': 'rr2', 'title': 'Red Rising 2', 'author': 'Pierce Brown', 'umfang': 1100, 'year': 2027, 'month': 1}])
     pg.ev('t=>{window.__ocrStub=[t]}', ocr_text('player-redrising-neu.txt'))
     pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Erkannt/.test(document.querySelector('#hsmsg').textContent)")
@@ -61,7 +61,7 @@ def test_hoerstand_neuer_player_ohne_titel(app):
 
 def test_probemodus_laesst_eigenen_plan_unberuehrt(app):
     pg = app()
-    add_books(pg, [{'id': 'mein', 'title': 'Mein Buch', 'min': 600, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'mein', 'title': 'Mein Buch', 'umfang': 600, 'year': 2027, 'month': 1}])
     pg.ev('hp.demoStart()'); pg.wait_for_function('window.hp && hp.S.books.length>20'); pg.ev('hp.closeSheet2()')
     pg.ev("hp.change(()=>{hp.S.books.pop()},'')")
     pg.click('#demoend'); pg.wait_for_function('window.hp && hp.S.books.length===1')
@@ -71,7 +71,7 @@ def test_probemodus_laesst_eigenen_plan_unberuehrt(app):
 
 def test_zuruecksetzen_drei_stufen(app):
     pg = app()
-    add_books(pg, [{'id': 'a', 'title': 'Buch A', 'min': 600, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'a', 'title': 'Buch A', 'umfang': 600, 'year': 2027, 'month': 1}])
     pg.ev("hp.logDelta(60)")
     for lv, word in [('a', 'löschen'), ('p', 'LÖSCHEN'), ('x', 'LOESCHEN')]:
         pg.ev('hp.closeSheet2()'); pg.ev(f"hp.openReset('{lv}')"); pg.wait_for_timeout(100)

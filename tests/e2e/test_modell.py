@@ -5,33 +5,33 @@ from test_merkliste import ym
 
 def test_buecher_sind_book_objekte(app):
     pg = app()
-    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'min': 600, 'heard': 100, 'status': 'run', **ym(pg, 0)},
-                   {'id': 'b', 'title': 'Momo', 'min': 300, 'status': 'done', 'heard': 300, 'giftFrom': 'Oma', **ym(pg, 0)}])
+    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'umfang': 600, 'stand': 100, 'status': 'run', **ym(pg, 0)},
+                   {'id': 'b', 'title': 'Momo', 'umfang': 300, 'status': 'done', 'stand': 300, 'giftFrom': 'Oma', **ym(pg, 0)}])
     assert pg.ev("hp.S.books.length>0 && hp.S.books.every(b=>b instanceof hp.Book)")
     # einfaches Objekt hinzufügen: nach change() ist es ein Book
-    pg.ev("hp.change(()=>hp.S.books.push({...hp.mk({title:'Neu',min:60}), id:'n'}),'x')")
+    pg.ev("hp.change(()=>hp.S.books.push({...hp.mk({title:'Neu',umfang:60}), id:'n'}),'x')")
     assert pg.ev("hp.find('n') instanceof hp.Book")
     a = pg.ev("hp.find('a')")
     assert pg.ev("JSON.stringify(hp.find('a'))") == pg.ev("JSON.stringify({...hp.find('a')})")   # keine zusätzlichen Felder
     assert pg.ev("Object.keys(hp.mk({}))")[:3] == ['id', 'title', 'author']
-    assert pg.ev("[hp.find('a').heardMin(), hp.find('a').remaining(), hp.find('a').isOpen(), hp.find('a').isWish()]") == [100, 500, True, False]
+    assert pg.ev("[hp.find('a').fortschritt(), hp.find('a').rest(), hp.find('a').isOpen(), hp.find('a').isWish()]") == [100, 500, True, False]
     assert pg.ev("[hp.find('b').isGot(), hp.find('b').canTell(), hp.find('a').canTell()]") == [True, True, False]
     # alte Funktionen geben dasselbe – auch für einfache Kopien
-    assert pg.ev("hp.S.books.every(b=>{const c={...b};return hp.heardOf(c)===b.heardMin()&&hp.rem(c)===b.remaining()&&hp.isOpen(c)===b.isOpen()&&hp.isWish(c)===b.isWish()})")
+    assert pg.ev("hp.S.books.every(b=>{const c={...b};return hp.heardOf(c)===b.fortschritt()&&hp.rem(c)===b.rest()&&hp.isOpen(c)===b.isOpen()&&hp.isWish(c)===b.isWish()})")
     assert a['title'] == 'Elantris'
 
 
 def test_laden_aus_json_ergibt_book(app):
     pg = app()
-    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'min': 600, **ym(pg, 0)}])
+    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'umfang': 600, **ym(pg, 0)}])
     pg.reload(); pg.wait_for_function('window.hp && hp.S.books.length')
     assert pg.ev("hp.S.books.every(b=>b instanceof hp.Book)")
 
 
 def test_wunschliste_klasse(app):
     pg = app()
-    add_books(pg, [{'id': 'w1', 'title': 'Wunsch 1', 'min': 300, 'gift': True, **ym(pg, 1)},
-                   {'id': 'w2', 'title': 'Wunsch 2', 'min': 300, 'gift': True, **ym(pg, 2)}])
+    add_books(pg, [{'id': 'w1', 'title': 'Wunsch 1', 'umfang': 300, 'gift': True, **ym(pg, 1)},
+                   {'id': 'w2', 'title': 'Wunsch 2', 'umfang': 300, 'gift': True, **ym(pg, 2)}])
     # einfaches Objekt wie aus einer alten Sicherung: wird beim Zugriff zur Klasse
     pg.ev("hp.S.gl={a:{n:'Oma',o:[],i:['w1'],x:[],sh:'',t:1}}")
     assert pg.ev("hp.glLists().every(([,l])=>l instanceof hp.Wunschliste)")
@@ -49,8 +49,8 @@ def test_wunschliste_klasse(app):
 
 def test_bibliothek(app):
     pg = app()
-    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'min': 600, **ym(pg, 0)},
-                   {'id': 'w', 'title': 'Merk', 'min': 60, 'year': 2199, 'month': 12, 'pinned': True}])
+    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'umfang': 600, **ym(pg, 0)},
+                   {'id': 'w', 'title': 'Merk', 'umfang': 60, 'year': 2199, 'month': 12, 'pinned': True}])
     assert pg.ev("hp.S instanceof hp.Bibliothek")
     assert pg.ev("hp.S.find('a').title") == 'Elantris' and pg.ev("hp.S.wishList().map(b=>b.id)") == ['w']
     # gespeicherte Felder wie bisher (Sicherung, Drive)
@@ -68,12 +68,12 @@ def test_bibliothek(app):
 
 def test_medium_hoeren_und_lesen(app):
     pg = app()
-    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'min': 600, 'heard': 90, **ym(pg, 0)},
-                   {'id': 'l', 'title': 'Der Name des Windes', 'medium': 'lese', 'min': 860, 'heard': 120, **ym(pg, 0)}])
+    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'umfang': 600, 'stand': 90, **ym(pg, 0)},
+                   {'id': 'l', 'title': 'Der Name des Windes', 'medium': 'lese', 'umfang': 860, 'stand': 120, **ym(pg, 0)}])
     # alte Daten ohne Feld: Hören
     assert pg.ev("hp.mk({title:'x'}).medium") == 'hoer' and pg.ev("hp.mk({medium:'quatsch'}).medium") == 'hoer'
     a, l = "hp.find('a')", "hp.find('l')"
-    assert pg.ev(f"[{a}.med().id, {a}.einheit(), {a}.umfang(), {a}.fortschritt(), {a}.rest(), {a}.menge(600), {a}.menge(45)]") == ['hoer', 'Min.', 600, 90, 510, '10 Std.', '45 Min.']
+    assert pg.ev(f"[{a}.med().id, {a}.einheit(), {a}.umfang, {a}.fortschritt(), {a}.rest(), {a}.menge(600), {a}.menge(45)]") == ['hoer', 'Min.', 600, 90, 510, '10 Std.', '45 Min.']
     assert pg.ev(f"[{l}.med().id, {l}.med().icon, {l}.einheit(), {l}.fortschritt(), {l}.rest(), {l}.menge(1240)]") == ['lese', '📖', 'S.', 120, 740, '1.240 S.']
     # bleibt beim Speichern und Neuladen erhalten
     pg.reload(); pg.wait_for_function('window.hp && hp.S.books.length')
@@ -84,3 +84,18 @@ def test_medium_hoeren_und_lesen(app):
     assert pg.ev("[hp.S.leseTempo.perDay, hp.S.perDay]") == [40, 90]   # Lesen: 5er-Schritte; Hören: unter 15 Min. ungültig
     pg.ev("hp.S.laden({leseTempo:{perDay:60, pm:'own'}})")
     assert pg.ev("[hp.S.leseTempo.perDay, hp.S.leseTempo.pm]") == [60, 'own']
+
+
+def test_altes_format_min_heard_wird_uebernommen(app):
+    pg = app()
+    # Sicherung/Gerätespeicher aus Format 3: min und heard
+    assert pg.ev("[hp.mk({min: 600, heard: 90}).umfang, hp.mk({min: 600, heard: 90}).stand]") == [600, 90]
+    assert pg.ev("'min' in hp.mk({min: 5}) || 'heard' in hp.mk({heard: 5})") is False   # nur noch die neuen Namen
+    pg.ev("""localStorage.setItem(hp.LS, JSON.stringify({books:[{id:'a',title:'Alt',min:300,heard:60,status:'run',year:2027,month:1}],
+        speed:1, pend:[['a','upd',['heard','min']]]}))""")
+    pg.reload(); pg.wait_for_function('window.hp && hp.S.books.length')
+    assert pg.ev("[hp.find('a').umfang, hp.find('a').stand, hp.find('a').fortschritt()]") == [300, 60, 60]
+    f = pg.ev("[...hp.pf.get('a')]")
+    assert 'stand' in f and 'umfang' in f and 'heard' not in f and 'min' not in f
+    pg.ev("hp.change(()=>{},'')")
+    assert '"umfang":300' in pg.ev("localStorage.getItem(hp.LS)") and '"min"' not in pg.ev("localStorage.getItem(hp.LS)")

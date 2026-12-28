@@ -67,17 +67,17 @@ export function colRepl(b, n) {
 }
 export const colKnown = t => COL_KNOWN.find(k => k.m.test(t || '')) || null;
 export const colKids = cid => S.books.filter(b => b.cid === cid).sort((a, b) => a.ci - b.ci);
-export const colTot = cid => colKids(cid).reduce((s, b) => s + b.min, 0);
+export const colTot = cid => colKids(cid).reduce((s, b) => s + b.umfang, 0);
 export const colStart = b =>
   colKids(b.cid)
     .filter(x => x.ci < b.ci)
-    .reduce((s, x) => s + x.min, 0);
+    .reduce((s, x) => s + x.umfang, 0);
 export const colPos = cid => {
   let p = 0;
   for (const b of colKids(cid)) {
-    if (b.status === 'done') p += b.min;
+    if (b.status === 'done') p += b.umfang;
     else {
-      p += b.heard;
+      p += b.stand;
       break;
     }
   }
@@ -101,8 +101,8 @@ export function colPseudo(openOnly) {
           author: b.author,
           narrator: b.narrator,
           series: '',
-          min: colTot(b.cid),
-          heard: 0,
+          umfang: colTot(b.cid),
+          stand: 0,
           status: 'open'
         });
       /* Für den Hörstand: Im Player steht oft nur das Kapitel mit dem Titel des enthaltenen Buchs („The Magicians Nephew - Chapter 2“) */
@@ -113,8 +113,8 @@ export function colPseudo(openOnly) {
           author: b.author,
           narrator: b.narrator,
           series: '',
-          min: b.min,
-          heard: b.heard,
+          umfang: b.umfang,
+          stand: b.stand,
           status: b.status === 'run' ? 'run' : 'open'
         });
     }
@@ -133,17 +133,17 @@ export function colApply(cid, pos, dy) {
     n = 0,
     cur = null;
   for (const b of colKids(cid)) {
-    const e = a + b.min;
+    const e = a + b.umfang;
     if (pos >= e - 1) {
       if (b.status !== 'done') {
         b.status = 'done';
-        b.heard = b.min;
+        b.stand = b.umfang;
         b.done = dy;
         b.upd = dy;
         n++;
       }
     } else if (pos > a) {
-      b.heard = Math.min(b.min, Math.round(pos - a));
+      b.stand = Math.min(b.umfang, Math.round(pos - a));
       b.status = 'run';
       b.upd = dy;
       cur = b;
@@ -158,11 +158,11 @@ export function colWhere(cid, R) {
     pos = Math.max(0, tot - R);
   let a = 0;
   for (const b of colKids(cid)) {
-    if (pos < a + b.min - 1) return {b, pos, h: pos - a};
-    a += b.min;
+    if (pos < a + b.umfang - 1) return {b, pos, h: pos - a};
+    a += b.umfang;
   }
   const k = colKids(cid);
-  return {b: k[k.length - 1], pos, h: k.length ? k[k.length - 1].min : 0};
+  return {b: k[k.length - 1], pos, h: k.length ? k[k.length - 1].umfang : 0};
 }
 
 /* ---------- Aufteilen ---------- */
@@ -198,7 +198,7 @@ export function renderSplit(kn) {
   <div class="acts"><span class="btn filebtn">Inhalt per Screenshot<input type="file" id="colf" accept="image/*" multiple aria-label="Screenshots mit der Liste der Bücher auswählen"></span><button type="button" class="btn" id="colpaste" aria-expanded="${!!colEd.paste}">Inhalt als Text einfügen</button></div>
   ${colEd.paste ? `<label class="f" for="coltx">Liste der Bücher mit Längen einfügen, z. B. aus einer Webseite oder einer KI-Antwort</label><textarea id="coltx" rows="6" placeholder="1  A Study in Scarlet  4 Std. 59 Min.&#10;2  The Sign of Four  4 Std. 46 Min."></textarea><div class="acts"><button type="button" class="btn pri" id="coltxgo">Übernehmen</button></div>` : ''}
   <div class="acts"><button type="button" class="btn" id="coladd">+ Buch</button><button type="button" class="btn" id="coleq">Gleichmäßig aufteilen</button></div>
-  <p class="meta" id="colsum" aria-live="polite">${colSumText(tot, b.min)}</p>
+  <p class="meta" id="colsum" aria-live="polite">${colSumText(tot, b.umfang)}</p>
   ${(() => {
     const R = colRepl(b, colEd.rows.length);
     if (!R.length) return '';
@@ -241,7 +241,7 @@ export function colFill(r, src) {
     renderSplit(null);
     return;
   }
-  const T = b.min,
+  const T = b.umfang,
     known = r.filter(x => x.m > 0),
     ks = known.reduce((s, x) => s + x.m, 0),
     miss = r.length - known.length;
@@ -298,7 +298,7 @@ export function doSplit(b) {
     cid = uid(),
     n = rows.length,
     short = (kn && kn.short) || b.title.split(/[:–]/)[0].trim();
-  const pos = b.status === 'done' ? tot : Math.round(b.min ? (b.heard / b.min) * tot : 0),
+  const pos = b.status === 'done' ? tot : Math.round(b.umfang ? (b.stand / b.umfang) * tot : 0),
     dy = b.upd || today(),
     per = colEd.per;
   const R = colEd.rp ? new Map(colRepl(b, n)) : new Map(),
@@ -317,9 +317,9 @@ export function doSplit(b) {
           ...b,
           id: uid(),
           title: r.t,
-          min: r.m,
+          umfang: r.m,
           ...(r.na ? {narrator: r.na} : {}),
-          heard: 0,
+          stand: 0,
           status: 'open',
           done: '',
           upd: '',
@@ -344,7 +344,7 @@ export function doSplit(b) {
           c.rpl = o.id;
           if (o.status === 'done' && rpd) {
             c.status = 'done';
-            c.heard = c.min;
+            c.stand = c.umfang;
             c.done = o.done;
             c.upd = o.done;
             c.rating = o.rating || c.rating;
@@ -386,7 +386,7 @@ export async function colJoin(b) {
   )
     return;
   const f = k[0],
-    tot = k.reduce((s, x) => s + x.min, 0),
+    tot = k.reduce((s, x) => s + x.umfang, 0),
     pos = colPos(b.cid),
     done = k.every(x => x.status === 'done');
   change(() => {
@@ -395,8 +395,8 @@ export async function colJoin(b) {
       ...f,
       id: f.cof && !find(f.cof) ? f.cof : uid(),
       title: f.ct,
-      min: tot,
-      heard: done ? tot : pos,
+      umfang: tot,
+      stand: done ? tot : pos,
       status: done ? 'done' : pos > 0 ? 'run' : 'open',
       done: done
         ? k
@@ -455,7 +455,7 @@ export function init() {
     if (b)
       $('#colsum').innerHTML = colSumText(
         colEd.rows.reduce((s, r) => s + r.m, 0),
-        b.min
+        b.umfang
       );
   });
   $('#sh2').addEventListener('click', e => {
@@ -473,8 +473,8 @@ export function init() {
     if (e.target.id === 'coleq') {
       colRead();
       const n = colEd.rows.length,
-        base = Math.floor(b.min / n);
-      colEd.rows.forEach((r, i) => (r.m = base + (i < b.min - base * n ? 1 : 0)));
+        base = Math.floor(b.umfang / n);
+      colEd.rows.forEach((r, i) => (r.m = base + (i < b.umfang - base * n ? 1 : 0)));
       renderSplit(null);
       return;
     }

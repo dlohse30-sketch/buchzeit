@@ -5,10 +5,10 @@ from test_merkliste import ym
 
 def setup(pg):
     pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'p1', 'title': 'Planbuch', 'author': 'A', 'min': 600, **ym(pg, 1)},
-                   {'id': 'm1', 'title': 'Merk Eins', 'series': 'Saga 1', 'min': 300, 'gift': True, **ym(pg, 2)},
-                   {'id': 'm2', 'title': 'Merk Zwei', 'series': 'Saga 2', 'min': 300, 'gift': True, **ym(pg, 2)},
-                   {'id': 'm3', 'title': 'Solo', 'min': 200, **ym(pg, 2)}])
+    add_books(pg, [{'id': 'p1', 'title': 'Planbuch', 'author': 'A', 'umfang': 600, **ym(pg, 1)},
+                   {'id': 'm1', 'title': 'Merk Eins', 'series': 'Saga 1', 'umfang': 300, 'gift': True, **ym(pg, 2)},
+                   {'id': 'm2', 'title': 'Merk Zwei', 'series': 'Saga 2', 'umfang': 300, 'gift': True, **ym(pg, 2)},
+                   {'id': 'm3', 'title': 'Solo', 'umfang': 200, **ym(pg, 2)}])
     pg.ev("hp.change(()=>{['m1','m2','m3'].forEach(i=>hp.toWish(hp.find(i)))},'')")
 
 

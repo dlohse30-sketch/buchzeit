@@ -4,28 +4,28 @@ from conftest import add_books
 
 def test_zwei_geraete_gleichen_ab(app, drive):
     A = app()
-    add_books(A, [{'id': 'a1', 'title': 'Buch A1', 'min': 600, 'year': 2027, 'month': 1},
-                  {'id': 'a2', 'title': 'Buch A2', 'min': 600, 'year': 2027, 'month': 2}])
+    add_books(A, [{'id': 'a1', 'title': 'Buch A1', 'umfang': 600, 'year': 2027, 'month': 1},
+                  {'id': 'a2', 'title': 'Buch A2', 'umfang': 600, 'year': 2027, 'month': 2}])
     A.ev('hp.driveOn()'); A.wait_for_timeout(1200)
     assert len(drive.data()['books']) == 2
     B = app()
-    add_books(B, [{'id': 'b1', 'title': 'Buch B1', 'min': 300, 'year': 2027, 'month': 3}])
+    add_books(B, [{'id': 'b1', 'title': 'Buch B1', 'umfang': 300, 'year': 2027, 'month': 3}])
     B.ev('hp.driveOn()'); B.wait_for_timeout(1200)
     assert sorted(B.ev('hp.S.books.map(x=>x.title)')) == ['Buch A1', 'Buch A2', 'Buch B1']
     A.ev('hp.driveSync(false)'); A.wait_for_timeout(800)
     assert len(A.ev('hp.S.books')) == 3
     # A ändert, B löscht – beides kommt überall an
-    A.ev("hp.change(()=>{const x=hp.find('a1');x.heard=200;x.status='run';x.upd=hp.today()},'')"); A.wait_for_timeout(2200)
+    A.ev("hp.change(()=>{const x=hp.find('a1');x.stand=200;x.status='run';x.upd=hp.today()},'')"); A.wait_for_timeout(2200)
     B.ev("hp.change(()=>{hp.S.books=hp.S.books.filter(x=>x.id!=='a2')},'')"); B.wait_for_timeout(2200)
     for p in (A, B, A):
         p.ev('hp.driveSync(false)'); p.wait_for_timeout(700)
     for p in (A, B):
-        assert sorted(p.ev("hp.S.books.map(x=>x.title+':'+x.heard)")) == ['Buch A1:200', 'Buch B1:0']
+        assert sorted(p.ev("hp.S.books.map(x=>x.title+':'+x.stand)")) == ['Buch A1:200', 'Buch B1:0']
 
 
 def test_zuruecksetzen_mit_drive_gilt_fuer_alle_geraete(app, drive):
     A = app()
-    add_books(A, [{'id': f'a{i}', 'title': f'A{i}', 'min': 600, 'year': 2027, 'month': 1} for i in range(3)])
+    add_books(A, [{'id': f'a{i}', 'title': f'A{i}', 'umfang': 600, 'year': 2027, 'month': 1} for i in range(3)])
     A.ev('hp.driveOn()'); A.wait_for_timeout(1200)
     B = app(); B.ev('hp.driveOn()'); B.wait_for_timeout(1200)
     assert B.ev('hp.S.books.length') == 3

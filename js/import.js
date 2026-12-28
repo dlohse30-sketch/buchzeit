@@ -120,22 +120,22 @@ export function buildImport(items) {
     if (b) {
       const p = {},
         d = [];
-      if (L && (isEst(b.note) || !b.min || Math.abs(b.min - L) > 3)) {
-        p.min = L;
-        d.push(`Länge ${hm(b.min)} → ${hm(L)}`);
+      if (L && (isEst(b.note) || !b.umfang || Math.abs(b.umfang - L) > 3)) {
+        p.umfang = L;
+        d.push(`Länge ${hm(b.umfang)} → ${hm(L)}`);
         if (isEst(b.note)) p.note = '';
       }
-      const tot = p.min ?? b.min;
+      const tot = p.umfang ?? b.umfang;
       if (fin && b.status !== 'done') {
         p.status = 'done';
-        p.heard = tot;
+        p.stand = tot;
         p.done = today();
         p.upd = today();
         d.push('als gehört abhaken');
       } else if (R !== null && b.status !== 'done') {
         const h = Math.max(0, tot - R);
-        if (Math.abs(h - b.heard) > 1) {
-          p.heard = h;
+        if (Math.abs(h - b.stand) > 1) {
+          p.stand = h;
           p.upd = today();
           p.status = h >= tot ? 'done' : h > 0 ? 'run' : 'open';
           if (p.status === 'done') p.done = today();
@@ -176,7 +176,7 @@ export function buildImport(items) {
         author: str(it.author),
         narrator: str(it.narrator),
         series: str(it.series),
-        min: L || 0,
+        umfang: L || 0,
         owned: !!own,
         note: L ? '' : 'Länge fehlt',
         src: it.app === 'spotify' ? 'spo' : it.app === 'audible' ? 'aud' : S.defSrc
@@ -184,11 +184,11 @@ export function buildImport(items) {
       if (n.src === 'spo' && it.album) n.spoT = 'album';
       if (fin) {
         n.status = 'done';
-        n.heard = n.min;
+        n.stand = n.umfang;
         n.done = today();
       } else if (R !== null && L) {
-        n.heard = Math.max(0, L - R);
-        n.status = n.heard > 0 ? 'run' : 'open';
+        n.stand = Math.max(0, L - R);
+        n.status = n.stand > 0 ? 'run' : 'open';
         n.upd = today();
       }
       rows.push({
@@ -238,13 +238,13 @@ export function buildImport(items) {
     $('#impwhere').onchange = e =>
       $('#impwn').classList.toggle(
         'hide',
-        e.target.value !== 'wish' || !rows.some(r => r.kind === 'new' && (r.n.status !== 'open' || r.n.heard))
+        e.target.value !== 'wish' || !rows.some(r => r.kind === 'new' && (r.n.status !== 'open' || r.n.stand))
       );
 }
 /* laufende Bücher (zuerst die zuletzt gehörten) als Auswahl für eine Restzeit ohne Titel */
 export const prCands = () =>
   S.books
-    .filter(b => (b.status === 'run' || b.status === 'pause') && !b.cid && b.min)
+    .filter(b => (b.status === 'run' || b.status === 'pause') && !b.cid && b.umfang)
     .sort((a, b) => (b.upd || '').localeCompare(a.upd || '') || a.title.localeCompare(b.title, 'de'));
 export function applyImport() {
   if (!V.imp) return;
@@ -260,7 +260,8 @@ export function applyImport() {
   V.nolog = new Set(
     V.imp.rows
       .filter(
-        (r, i) => on.has(i) && r.kind === 'upd' && (r.p.status === 'done' || (r.p.min != null && r.b.status === 'done'))
+        (r, i) =>
+          on.has(i) && r.kind === 'upd' && (r.p.status === 'done' || (r.p.umfang != null && r.b.status === 'done'))
       )
       .map(r => r.b.id)
   );
@@ -275,8 +276,8 @@ export function applyImport() {
           n--;
           return;
         }
-        b.heard = Math.max(0, b.min - r.rem);
-        b.status = b.heard >= b.min ? 'done' : b.heard > 0 ? 'run' : 'open';
+        b.stand = Math.max(0, b.umfang - r.rem);
+        b.status = b.stand >= b.umfang ? 'done' : b.stand > 0 ? 'run' : 'open';
         if (b.status === 'done') b.done = today();
         b.upd = today();
         return;
@@ -301,7 +302,7 @@ export function applyImport() {
         S.books.push(nb);
         r.bid = nb.id;
         /* Merkliste nur für noch nicht begonnene Bücher */
-        if (where === 'wish' && nb.status === 'open' && !nb.heard) toWish(nb);
+        if (where === 'wish' && nb.status === 'open' && !nb.stand) toWish(nb);
         if (col.has(i)) colIds.push(nb.id);
       }
     });

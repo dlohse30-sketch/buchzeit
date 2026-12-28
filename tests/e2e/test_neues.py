@@ -10,7 +10,7 @@ def popup(pg):
 def test_neu_nach_update(app):
     pg = app()
     assert popup(pg) is None                                   # erster Start ohne Bücher: nichts
-    add_books(pg, [{'id': 'a', 'title': 'Buch', 'min': 300, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2027, 'month': 1}])
     pg.ev("hp.S.gam=false;hp.change(()=>{},'');localStorage.removeItem('hoerplan.seen')")
     pg.reload(); pg.wait_for_function('window.hp && hp.S')
     t = popup(pg)
@@ -44,7 +44,7 @@ def test_versionsnummern_und_interne_versionen(app):
     assert pg.ev("hp.vName('2026.12.28.1')") == '2026.12.28.1' and pg.ev("hp.vName('2026-12-23-11')") == '23.12.2026-11'
     assert pg.ev("document.querySelector('#vno').textContent") == pg.ev('self.HP_VERSION')
     # rein technische Versionen: kein Fenster nach dem Update, nur unter „Technische Änderungen“
-    add_books(pg, [{'id': 'a', 'title': 'Buch', 'min': 300, 'year': 2027, 'month': 1}])
+    add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2027, 'month': 1}])
     pg.ev("hp.S.gam=false;hp.change(()=>{},'');localStorage.setItem('hoerplan.seen','2026-12-28-39')")
     pg.reload(); pg.wait_for_function('window.hp && hp.S')
     t = popup(pg)

@@ -50,10 +50,10 @@ export function seriesHours() {
     if (!k) continue;
     const x = o[k] || (o[k] = {k, total: 0, done: 0, n: 0, nd: 0});
     x.n++;
-    x.total += b.min || 0;
+    x.total += b.umfang || 0;
     if (b.status === 'done') {
       x.nd++;
-      x.done += b.min || 0;
+      x.done += b.umfang || 0;
     }
   }
   return Object.values(o).filter(x => x.n > 1);
@@ -207,7 +207,7 @@ export function achAll() {
     'noch kein englisches Hörbuch'
   );
   /* Besondere */
-  const mx = Math.max(0, ...done.map(b => b.min || 0));
+  const mx = Math.max(0, ...done.map(b => b.umfang || 0));
   add(
     'mar',
     'Besondere',

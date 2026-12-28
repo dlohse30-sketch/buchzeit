@@ -13,8 +13,8 @@ const PLAN = [
     title: 'Held aller Zeiten',
     author: 'Brandon Sanderson',
     series: 'Die Nebelgeborenen 3',
-    min: 1800,
-    heard: 400,
+    umfang: 1800,
+    stand: 400,
     status: 'run'
   },
   {
@@ -22,19 +22,26 @@ const PLAN = [
     title: 'Red Rising (Band 1)',
     author: 'Pierce Brown',
     narrator: 'Marco Sven Reinbold',
-    min: 1005,
-    heard: 100,
+    umfang: 1005,
+    stand: 100,
     status: 'run'
   },
-  {id: 'rr2', title: 'Red Rising 2: Im Haus der Feinde', author: 'Pierce Brown', min: 1100, heard: 0, status: 'open'},
-  {id: 'w1', title: 'Winnetou I', author: 'Karl May', series: 'Winnetou 1', min: 928, heard: 0, status: 'open'},
+  {
+    id: 'rr2',
+    title: 'Red Rising 2: Im Haus der Feinde',
+    author: 'Pierce Brown',
+    umfang: 1100,
+    stand: 0,
+    status: 'open'
+  },
+  {id: 'w1', title: 'Winnetou I', author: 'Karl May', series: 'Winnetou 1', umfang: 928, stand: 0, status: 'open'},
   {
     id: 'col:N',
     title: 'The Chronicles of Narnia Complete Audio Collection',
     author: 'C. S. Lewis',
     series: '',
-    min: 2025,
-    heard: 0,
+    umfang: 2025,
+    stand: 0,
     status: 'open'
   },
   {
@@ -42,8 +49,8 @@ const PLAN = [
     title: "The Magician's Nephew",
     author: 'C. S. Lewis',
     series: '',
-    min: 236,
-    heard: 236,
+    umfang: 236,
+    stand: 236,
     status: 'open'
   },
   {
@@ -51,8 +58,8 @@ const PLAN = [
     title: 'The Lion, the Witch and the Wardrobe',
     author: 'C. S. Lewis',
     series: '',
-    min: 262,
-    heard: 0,
+    umfang: 262,
+    stand: 0,
     status: 'run'
   }
 ];
@@ -137,8 +144,8 @@ const cases = [
 /* Detailseite mit Player-Leiste: die Restzeit gehört zum Buch in der Leiste, nie einfach zum Buch der Detailseite */
 {
   const B = [
-    {id: 'r', title: 'Der Rhythmus des Krieges', status: 'open', min: 1935, heard: 0},
-    {id: 's', title: 'Die Splitter der Macht', status: 'run', min: 1900, heard: 100}
+    {id: 'r', title: 'Der Rhythmus des Krieges', status: 'open', umfang: 1935, stand: 0},
+    {id: 's', title: 'Die Splitter der Macht', status: 'run', umfang: 1900, stand: 100}
   ];
   const D = m =>
     `Der Rhythmus des Krieges\nHörbuch · 32h 15m\nVON GESPROCHEN VON\nBrandon Sanderson Detlef Bierstedt\nAbspielen\n${m}\nStart Bibliothek Stöbern Profil`;

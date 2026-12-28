@@ -5,10 +5,10 @@ from test_merkliste import ym
 
 def setup(pg):
     pg.ev('hp.S.gam=false')
-    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'min': 1638, 'owned': True, 'giftFrom': 'Christina', 'giftAt': '2026-12-23', **ym(pg, 1)},
-                   {'id': 'b', 'title': 'Sturmklänge', 'author': 'Brandon Sanderson', 'min': 1540, 'owned': True, 'giftFrom': 'Christina', 'giftAt': '2025-12-24', 'status': 'done', 'heard': 1540, 'rating': 5, 'done': '2026-02-01', 'year': 2026, 'month': 2},
-                   {'id': 'c', 'title': 'Momo', 'min': 500, 'owned': True, 'giftFrom': 'Oma', 'giftAt': '2026-05-01', **ym(pg, 2)},
-                   {'id': 'w', 'title': 'Ein Wunsch', 'min': 300, 'gift': True, **ym(pg, 3)}])
+    add_books(pg, [{'id': 'a', 'title': 'Elantris', 'author': 'Brandon Sanderson', 'umfang': 1638, 'owned': True, 'giftFrom': 'Christina', 'giftAt': '2026-12-23', **ym(pg, 1)},
+                   {'id': 'b', 'title': 'Sturmklänge', 'author': 'Brandon Sanderson', 'umfang': 1540, 'owned': True, 'giftFrom': 'Christina', 'giftAt': '2025-12-24', 'status': 'done', 'stand': 1540, 'rating': 5, 'done': '2026-02-01', 'year': 2026, 'month': 2},
+                   {'id': 'c', 'title': 'Momo', 'umfang': 500, 'owned': True, 'giftFrom': 'Oma', 'giftAt': '2026-05-01', **ym(pg, 2)},
+                   {'id': 'w', 'title': 'Ein Wunsch', 'umfang': 300, 'gift': True, **ym(pg, 3)}])
 
 
 def test_bekommen_ansicht_und_danke(app):

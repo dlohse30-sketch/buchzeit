@@ -179,7 +179,7 @@ export async function covSync() {
 export function driveState() {
   return {
     app: 'hoerplan',
-    v: 3,
+    v: 4 /* Format 4: Bücher mit umfang und stand (vorher min und heard) */,
     ts: Date.now(),
     rst: DRV.rst || 0,
     books: S.books,
