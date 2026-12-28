@@ -8,6 +8,16 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.13',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 11a: Die App wird jetzt gebaut – der Code liegt in src/, der TypeScript-Compiler übersetzt ihn 1:1, veröffentlicht wird das Ergebnis. Für dich ändert sich nichts.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.12',
     d: '2026-12-28',
     intern: true,

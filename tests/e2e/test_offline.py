@@ -1,7 +1,7 @@
 """Offline-Start und Update-Hinweis über den Service Worker (eigene Kopie der App, damit die Version geändert werden kann)."""
 import re, shutil, socket, subprocess, sys, time
 import pytest
-from conftest import ROOT, _free_port
+from conftest import DIST, _free_port
 
 SKIP = shutil.ignore_patterns('.git', 'tests', 'node_modules', '*.mp4', 'media')
 
@@ -9,8 +9,8 @@ SKIP = shutil.ignore_patterns('.git', 'tests', 'node_modules', '*.mp4', 'media')
 @pytest.fixture
 def copy_url(tmp_path):
     d = tmp_path / 'app'
-    shutil.copytree(ROOT, d, ignore=SKIP)
-    (d / 'media').mkdir(); shutil.copy(ROOT / 'media' / 'teaser.jpg', d / 'media')
+    shutil.copytree(DIST, d, ignore=SKIP)
+    (d / 'media').mkdir(); shutil.copy(DIST / 'media' / 'teaser.jpg', d / 'media')
     port = _free_port()
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=d,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

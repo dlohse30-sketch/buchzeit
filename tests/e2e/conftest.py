@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / 'tests' / 'fixtures'
+DIST = ROOT / 'dist'   # gebaute App (node tests/bau.mjs); die Tests prüfen genau das, was veröffentlicht wird
 
 GIS = ("window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken:()=>setTimeout(()=>"
        "o.callback({access_token:'T',expires_in:3600}),10)}),revoke:()=>{}}}};")
@@ -96,8 +97,9 @@ def _free_port():
 
 @pytest.fixture(scope='session')
 def base_url():
+    subprocess.run(['node', str(ROOT / 'tests' / 'bau.mjs')], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     port = _free_port()
-    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=ROOT,
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=DIST,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
         try:

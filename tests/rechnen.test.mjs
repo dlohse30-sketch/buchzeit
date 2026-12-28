@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const js = f => import(path.join(here, '..', 'js', f));
+const js = f => import(path.join(here, '..', 'dist', 'js', f));
 const {Planer, nachMedium} = await js('planer.js');
 const ST = await js('statistik.js');
 

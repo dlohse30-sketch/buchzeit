@@ -7,7 +7,7 @@ import * as eslintScope from 'eslint-scope';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js');
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'js');
 const BROWSER = new Set([
   'window',
   'document',

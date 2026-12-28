@@ -2,7 +2,6 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
-    "noEmit": true,
     "target": "es2022",
     "module": "es2022",
     "moduleResolution": "bundler",
@@ -19,10 +18,14 @@
     "strictFunctionTypes": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
-    "noUnusedLocals": true
+    "noUnusedLocals": true,
+    "rootDir": "src",
+    "outDir": "dist/js",
+    "newLine": "lf"
   },
   "include": [
-    "js/*.js",
+    "src/*.js",
+    "src/*.ts",
     "types/*.d.ts"
   ]
 }

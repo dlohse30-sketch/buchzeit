@@ -1,6 +1,6 @@
 # BuchZeit – automatische Prüfung und Veröffentlichung
 # Ablauf: schnelle Prüfung (Format, Code, Typen, Parser, Rechnen) und Browser-Tests in 3 Gruppen gleichzeitig
-#         → Seite zusammenstellen → veröffentlichen.
+#         → Seite bauen (tsc: src → dist/js) → veröffentlichen.
 # Veröffentlicht wird nur von main und nur, wenn alle Tests grün sind.
 # Später kann nach „seite“ ein weiterer Schritt (z. B. Android-Paket) das Artefakt „seite“ verwenden.
 name: Prüfen und veröffentlichen
@@ -74,16 +74,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Nur die App-Dateien
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Bauen (src/*.ts → dist/js, statische Dateien → dist)
         run: |
-          mkdir _site
-          rsync -a --exclude '.git*' --exclude '.github' --exclude 'tests' --exclude '.pytest_cache' \
-            --exclude '.prettierrc.json' --exclude 'README.md' --exclude '_site' \
-            --exclude 'types' --exclude 'tsconfig.json' ./ _site/
-          test -f _site/index.html && test -f _site/sw.js && test -f _site/version.js
+          cd tests && npm ci && cd ..
+          node tests/bau.mjs
+          test -f dist/index.html && test -f dist/sw.js && test -f dist/version.js && test -f dist/js/main.js
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
           name: github-pages
 
   veroeffentlichen:

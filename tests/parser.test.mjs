@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const P = await import(path.join(here, '..', 'js', 'text.js'));
+const P = await import(path.join(here, '..', 'dist', 'js', 'text.js'));
 
 // Ein typischer Plan: laufendes Buch, Sammelbände (als „col:“-Einträge wie in der App)
 const PLAN = [
