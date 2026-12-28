@@ -10,7 +10,8 @@ SKIP = shutil.ignore_patterns('.git', 'tests', 'node_modules', '*.mp4', 'media')
 def copy_url(tmp_path):
     d = tmp_path / 'app'
     shutil.copytree(DIST, d, ignore=SKIP)
-    (d / 'media').mkdir(); shutil.copy(DIST / 'media' / 'teaser.jpg', d / 'media')
+    (d / 'media').mkdir()
+    for f in (DIST / 'media').glob('teaser.*.jpg'): shutil.copy(f, d / 'media')
     port = _free_port()
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=d,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

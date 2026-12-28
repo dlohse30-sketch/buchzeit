@@ -162,7 +162,7 @@ def test_filter_hoeren_lesen(app):
     _plan_mit_lesen(pg)
     pg.ev("bz.render()")
     assert pg.ev("!document.getElementById('medf').classList.contains('hide')")
-    pg.click('#medf [data-mf=lese]')
+    pg.click('#fltb'); pg.click('#medf [data-mf=lese]')
     ids = pg.ev("[...document.querySelectorAll('#list [data-id]')].map(e => e.dataset.id)")
     assert set(ids) == {'l1', 'l2'}
     pg.click('#medf [data-mf=hoer]')

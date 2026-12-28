@@ -143,3 +143,31 @@ def test_nichts_breiter_als_der_bildschirm(app):
             pg.ev(f"bz.showTab('{tab}')"); pg.wait_for_timeout(150)
             assert pg.ev("document.documentElement.scrollWidth") <= 360, (lang, tab)
         assert not pg.errors
+
+
+def test_infoseite_dreisprachig(browser, base_url):
+    """Etappe 21: Infoseite und Datenschutz in DE/EN/RU, hreflang, Umleitung nach Browsersprache, Umschalter merkt sich die Wahl."""
+    for loc, ziel in (('ru-RU', 'info.ru.html'), ('de-DE', 'info.html'), ('fr-FR', 'info.en.html')):
+        ctx = browser.new_context(locale=loc); pg = ctx.new_page()
+        pg.goto(base_url + 'info.html'); pg.wait_for_load_state()
+        assert pg.url.endswith(ziel), (loc, pg.url)
+        h = pg.evaluate("[...document.querySelectorAll('link[rel=alternate]')].map(l => l.hreflang).sort().join()")
+        assert h == 'de,en,ru,x-default'
+        ctx.close()
+    ctx = browser.new_context(locale='de-DE'); pg = ctx.new_page()
+    pg.goto(base_url + 'datenschutz.html'); pg.click('nav.lang a[hreflang=en]'); pg.wait_for_load_state()
+    assert pg.url.endswith('datenschutz.en.html') and pg.evaluate("localStorage.getItem('buchzeit.lang')") == 'en'
+    assert 'mailto:' in pg.content()
+    pg.goto(base_url + 'info.html'); pg.wait_for_load_state()
+    assert pg.url.endswith('info.en.html')   # Wahl gilt jetzt auch für die Infoseite (und die App)
+    ctx.close()
+
+
+def test_video_je_sprache(app):
+    """Etappe 21: das Teaser-Video kommt in der gewählten Sprache."""
+    pg = app()
+    assert pg.ev("document.querySelector('video[data-vid]').src").endswith('teaser.de.mp4')
+    pg.ev("bz.setzeSprache('ru')")
+    assert pg.ev("document.querySelector('video[data-vid]').src").endswith('teaser.ru.mp4')
+    assert pg.ev("document.querySelector('video[data-vid]').poster").endswith('teaser.ru.jpg')
+    pg.ev("bz.setzeSprache('de')")

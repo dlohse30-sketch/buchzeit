@@ -408,7 +408,7 @@ export function qEval(q: any, k: number, x: any) {
       d = bs.filter(y => y.status === 'done' || y.status === 'dnf').length;
     ok = n > 0 && d === n;
     v = n ? d / n : 0;
-    txt = `${d} / ${n} Bücher`;
+    txt = `${d} / ${tn('allg.buch', n)}`;
   } else if (x.t === 'hrs') {
     const m = r().sum;
     ok = m >= T;

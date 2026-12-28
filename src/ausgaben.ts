@@ -1,6 +1,6 @@
 /* BuchZeit – ausgaben: Preis je Buch und Abo-Kosten, Kachel „Ausgaben“ in der Statistik (Etappe 18).
    Beträge in Cent (ganze Zahlen), damit sich nichts verrundet. Abos zählen nur bis zum aktuellen Monat. */
-import {locale} from './sprache.js';
+import {locale, t} from './sprache.js';
 import {S, curK, esc, isWish, kOf} from './grundlagen.js';
 import type {Buchartig} from './typen.js';
 import {credPaused} from './quellen.js';
@@ -54,9 +54,9 @@ export function ausgabenHTML(a: number, b: number, sm: 'hoer' | 'lese' | 'beide'
   const z = ausgaben(a, b, sm);
   if (!z.summe) return '';
   const teile = [
-    z.nB ? `Bücher ${euro(z.buecher)} (${z.nB})` : '',
-    z.nAud ? `Audible-Abo ${euro(S.kosten.aud)} × ${z.nAud} = ${euro(z.aud)}` : '',
+    z.nB ? `${t('ag2.buecher')} ${euro(z.buecher)} (${z.nB})` : '',
+    z.nAud ? `${t('ag2.abo')} ${euro(S.kosten.aud)} × ${z.nAud} = ${euro(z.aud)}` : '',
     z.nSpo ? `Spotify ${euro(S.kosten.spo)} × ${z.nSpo} = ${euro(z.spo)}` : ''
   ].filter(Boolean);
-  return `<div class="box ausg"><b>💶 Ausgaben: ${euro(z.summe)}</b><p class="meta">${esc(teile.join(' · '))}${z.proBuch ? ` · im Schnitt ${euro(z.proBuch)} pro fertigem Buch` : ''}</p></div>`;
+  return `<div class="box ausg"><b>💶 ${t('ag2.titel', {x: euro(z.summe)})}</b><p class="meta">${esc(teile.join(' · '))}${z.proBuch ? ` · ${t('ag2.schnitt', {x: euro(z.proBuch)})}` : ''}</p></div>`;
 }

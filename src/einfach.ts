@@ -1,6 +1,6 @@
 /* BuchZeit – einfach: einfacher Modus, geführte Einrichtung, erste Schritte und einmalige Hinweise */
 import type {Schluessel} from './lang/de.js';
-import {t, tn} from './sprache.js';
+import {sprache, t, tn} from './sprache.js';
 import {V} from './zustand.js';
 import {$, DEMO, MN, S, curK, esc, hm, hrs, isWish, mk, persist, serKey, simple, today} from './grundlagen.js';
 import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -213,7 +213,7 @@ function obShow() {
     const A = o.src === 'aud' || o.src === 'both',
       P = o.src === 'spo' || o.src === 'both';
     h = `<h3>${t('ob.willkommen')}</h3>${dots}<p class="tagl">${t('ob.tagline')}</p>
-  <details class="bcd tvd"><summary><span class="bcn">▶ ${t('ob.video')}</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="${t('ob.videoAl')}"></video></details>
+  <details class="bcd tvd"><summary><span class="bcn">▶ ${t('ob.video')}</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.${sprache()}.jpg" src="media/teaser.${sprache()}.mp4" aria-label="${t('ob.videoAl')}"></video></details>
   <p class="meta">${t('ob.privat')}</p>
   <span class="lbl">${t('ob.medFrage')}</span>
   <div class="seg" id="obmed">${(

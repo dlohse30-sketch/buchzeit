@@ -103,13 +103,25 @@ def test_beispieldaten_vollstaendig(app):
     pg.ev("bz.covSet('echt','data:image/jpeg;base64,AAAA')"); pg.wait_for_timeout(100)
     pg.ev('bz.demoStart()'); pg.wait_for_function('window.bz && bz.S.books.length>20'); pg.ev('bz.closeSheet2()')
     pg.wait_for_timeout(500)
-    assert pg.ev('bz.wishList().length') == 5                            # Merkliste bleibt Merkliste (kein Datumsversatz)
+    assert pg.ev('bz.wishList().length') == 6                            # Merkliste bleibt Merkliste (kein Datumsversatz)
     assert pg.ev('bz.giftList().length') >= 5
     assert any(l['n'] == 'Für Oma' for l in pg.ev('Object.values(bz.S.gl)'))
     assert pg.ev("bz.S.books.filter(b=>b.thought).length") >= 3
-    assert pg.ev("bz.S.books.filter(b=>!b.narrator).length") == 0
+    assert pg.ev("bz.S.books.filter(b=>b.medium!=='lese' && !b.narrator).length") == 0
+    assert pg.ev("bz.S.books.filter(b=>b.medium==='lese').length") == 6 and pg.ev("Object.keys(bz.S.leseLog).length") > 5
     assert pg.ev("bz.S.books.every(b=>!!bz.covOf(b.id))")                 # Beispiel-Cover …
     assert not pg.ev("bz.covOf('echt')")                                   # … im eigenen Speicher, getrennt von deinen
     pg.click('#demoend'); pg.wait_for_timeout(1200); pg.wait_for_function('window.bz && bz.S')
     pg.wait_for_timeout(400)
     assert pg.ev("bz.covOf('echt')") and not pg.ev("bz.covOf('h0')")
+
+
+def test_beispieldaten_je_sprache(app):
+    """Etappe 21: „Ausprobieren“ lädt die Beispieldaten in der gewählten Sprache, mit Büchern zum Lesen."""
+    for lang, titel in (('en', 'The Hobbit'), ('ru', 'Хоббит')):
+        pg = app()
+        pg.ev(f"bz.setzeSprache('{lang}')")
+        pg.ev('bz.demoStart()'); pg.wait_for_function('window.bz && bz.S.books.length>20'); pg.ev('bz.closeSheet2()')
+        assert pg.ev(f"bz.S.books.some(b => b.title === '{titel}')")
+        assert pg.ev("bz.S.books.filter(b => b.medium === 'lese').length") == 6
+        assert not pg.errors

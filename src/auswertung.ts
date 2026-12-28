@@ -296,7 +296,7 @@ export async function drawCard(o: Record<string, any>): Promise<Blob> {
     }
     if (o.list.length > show.length) {
       x.fillStyle = 'rgba(255,255,255,.7)';
-      x.fillText(`… und ${o.list.length - show.length} weitere`, 110, y);
+      x.fillText(t('au.weitere', {n: o.list.length - show.length}), 110, y);
     }
   }
   x.fillStyle = 'rgba(255,255,255,.5)';

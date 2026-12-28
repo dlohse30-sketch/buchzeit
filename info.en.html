@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuchZeit – your reading and listening plan · plan books and audiobooks, keep going, tick off</title>
+<meta name="description" content="BuchZeit is a free reading and listening plan: plan books and audiobooks by month, track progress from screenshots, keep a wishlist and gift lists, see stats and rewards. In English, German and Russian. No ads, no sign-up, works offline.">
+<link rel="canonical" href="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
+<link rel="alternate" hreflang="de" href="https://dlohse30-sketch.github.io/buchzeit/info.html">
+<link rel="alternate" hreflang="en" href="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
+<link rel="alternate" hreflang="ru" href="https://dlohse30-sketch.github.io/buchzeit/info.ru.html">
+<link rel="alternate" hreflang="x-default" href="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
+<script>
+/* erste Wahl: Sprache der App (buchzeit.lang), sonst Browsersprache (Deutsch/Russisch, sonst Englisch); Robots nicht */
+(function(){var P={"de": "info.html", "en": "info.en.html", "ru": "info.ru.html"},me='en';
+if(/bot|crawl|spider|slurp|yandex|bingpreview/i.test(navigator.userAgent))return;
+var w=null;try{w=localStorage.getItem('buchzeit.lang')}catch(e){}
+if(!P[w]){w='en';var L=navigator.languages||[navigator.language];for(var i=0;i<L.length;i++){var k=String(L[i]||'').slice(0,2).toLowerCase();if(P[k]){w=k;break}}}
+if(w!==me)location.replace(P[w]+location.hash);})();
+</script>
+<meta name="theme-color" content="#2d2a7a">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:title" content="BuchZeit – your reading and listening plan">
+<meta property="og:description" content="Plan books and audiobooks by month, keep going, tick off. Free, no ads, works offline.">
+<meta property="og:url" content="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
+<meta property="og:image" content="https://dlohse30-sketch.github.io/buchzeit/media/info/en/plan.jpg">
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:light dark;--ink:light-dark(#17172e,#ecebfa);--mute:light-dark(#5d5d78,#a6a5c2);--soft:light-dark(#f2f1fa,#1c1c36);--band:#2b2d7c;--acc:#ff6a4d}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 Manrope,system-ui,sans-serif;background:light-dark(#fff,#121225);color:var(--ink)}
+.hero{background:var(--band);color:#fff;padding:14px 20px 52px;text-align:center}
+.hero .lang{padding:0 0 26px;color:#fff}
+.hero img{width:72px;height:72px;border-radius:18px}
+h1{font-size:34px;line-height:1.15;margin:14px 0 6px;font-weight:800}
+.tag{font-size:19px;font-weight:700;color:#ffc4b6;margin:0 0 14px}
+.lead{max-width:560px;margin:0 auto 24px;opacity:.9}
+.btn{display:inline-block;background:var(--acc);color:#1b0b07;font-weight:800;text-decoration:none;padding:14px 26px;border-radius:99px;font-size:18px}
+main{max-width:980px;margin:0 auto;padding:8px 20px 40px}
+h2{font-size:24px;margin:40px 0 12px}
+.vid{max-width:420px;margin:0 auto}.vid video{width:100%;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:block;background:#000}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 2px 16px;scroll-snap-type:x mandatory}
+figure{margin:0;flex:0 0 220px;scroll-snap-align:start}
+figure img{width:220px;height:auto;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:0;list-style:none}
+.grid li{background:var(--soft);border-radius:16px;padding:16px 18px}
+.grid b{display:block;font-size:17px;margin-bottom:4px}
+.grid span{color:var(--mute);font-size:15px}
+.cta{text-align:center;margin:44px 0 8px}
+footer{text-align:center;font-size:14px;color:var(--mute);padding:20px}
+footer a{color:inherit}
+.lang{font-size:14px;text-align:center;padding:10px 12px 0}.lang a,.lang b{color:inherit}.lang a{opacity:.85}
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "BuchZeit – your reading and listening plan", "alternateName": "BuchZeit", "url": "https://dlohse30-sketch.github.io/buchzeit/", "description": "Free reading and listening plan: plan books and audiobooks by month, track progress, wishlist, gift list, stats and rewards.", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Windows, macOS, Linux (in the browser)", "inLanguage": ["de", "en", "ru"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "screenshot": "https://dlohse30-sketch.github.io/buchzeit/media/info/en/plan.jpg"}
+</script>
+</head>
+<body>
+<header class="hero">
+<nav class="lang" aria-label="Sprache / Language / Язык"><a href="info.html" hreflang="de" lang="de" onclick="try{localStorage.setItem('buchzeit.lang','de')}catch(e){}">Deutsch</a> · <b lang="en">English</b> · <a href="info.ru.html" hreflang="ru" lang="ru" onclick="try{localStorage.setItem('buchzeit.lang','ru')}catch(e){}">Русский</a></nav>
+<img src="icons/icon-192.png" alt="">
+<h1>BuchZeit</h1>
+<p class="tag">Your reading and listening plan · Plan – Keep going – Tick off</p>
+<p class="lead">Plan your books and audiobooks by month, keep an eye on how much you get through, and tick off what you have read and listened to. Free, no ads, no account – and it works offline.</p>
+<a class="btn" href="./">Open the app</a>
+</header>
+<main>
+<h2>BuchZeit in two minutes</h2>
+<div class="vid"><video controls playsinline preload="none" poster="media/teaser.en.jpg" src="media/teaser.en.mp4" aria-label="Video: What can BuchZeit do?"></video></div>
+<h2>What BuchZeit looks like</h2>
+<div class="shots">
+<figure><img src="media/info/en/plan.jpg" width="390" height="780" loading="lazy" alt="Monthly plan: left to listen, pace per day, next book"><figcaption>Monthly plan with pace</figcaption></figure>
+<figure><img src="media/info/en/merkliste.jpg" width="390" height="780" loading="lazy" alt="Wishlist with search, wishes and gifts"><figcaption>Wishlist and gift wishes</figcaption></figure>
+<figure><img src="media/info/en/statistik.jpg" width="390" height="780" loading="lazy" alt="Stats: hours listened, books finished, rating"><figcaption>Stats</figcaption></figure>
+<figure><img src="media/info/en/erfolge.jpg" width="390" height="780" loading="lazy" alt="Rewards with levels and monthly tasks"><figcaption>Rewards and monthly tasks</figcaption></figure>
+</div>
+<p style="color:var(--mute);font-size:14px">Pictures from demo mode with sample data.</p>
+
+<h2>What BuchZeit can do</h2>
+<ul class="grid">
+<li><b>Reading and listening</b><span>Audiobooks, printed books and e-books in one plan – with hours or pages, each with its own pace and a “Listen / Read” filter.</span></li>
+<li><b>Plan by month</b><span>BuchZeit spreads your books over the months, works out how much you need per day and reschedules when needed.</span></li>
+<li><b>Progress from a screenshot</b><span>A screenshot from Audible or Spotify – also in German or Russian. Text recognition runs right on your device.</span></li>
+<li><b>ISBN scanner and book search</b><span>Scan a barcode or search for a title and schedule the book with one tap; comic issues with UPC codes included.</span></li>
+<li><b>Reading timer and reading log</b><span>Time your reading, enter pages – BuchZeit measures your reading pace in pages per hour.</span></li>
+<li><b>Library and due dates</b><span>Due date with a calendar entry; borrowed books move forward when you reschedule.</span></li>
+<li><b>Series and pull list</b><span>Keep track of series, pause or end them – and follow series: new volumes land on your wishlist or gift list on release day.</span></li>
+<li><b>Reminders</b><span>Due dates, Spotify allowance before renewal, new Audible credit and new volumes – no server needed, on Android even when the app is closed.</span></li>
+<li><b>Imports</b><span>Spotify data export (ZIP), tables from Goodreads, StoryGraph and League of Comic Geeks and your own Excel tables – with a preview “already there · new · changed”.</span></li>
+<li><b>Wishlist, gift lists and gifts</b><span>Collect books for some day, share wishes as image and text, remember who gave you a book, say thanks and tell them later.</span></li>
+<li><b>Stats and rewards</b><span>Pace, listening calendar, highlights and a year in review to share; levels, badges and monthly tasks help you keep going.</span></li>
+<li><b>Your data stays with you</b><span>Saved on your device, and if you like in the hidden app folder of your Google Drive.</span></li>
+<li><b>English, German, Russian</b><span>The whole app including guide, tables and dates in your language.</span></li>
+</ul>
+
+<h2>Install</h2>
+<p>BuchZeit runs in the browser and can be added to your home screen like an app: in Chrome via ⋮ → “Install app”, on the iPhone in Safari via “Share” → “Add to Home Screen”.</p>
+
+<p class="cta"><a class="btn" href="./">Open the app</a></p>
+</main>
+<footer><a href="./">Open BuchZeit</a> · <a href="datenschutz.en.html">Privacy</a> · A private, free project</footer>
+</body>
+</html>

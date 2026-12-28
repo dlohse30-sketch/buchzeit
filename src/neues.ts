@@ -9,6 +9,29 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.31',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Plan oben kompakter: Suchfeld, Filter und 📷 in einer Zeile, die Filter klappen auf Tipp auf – so siehst du beim Öffnen gleich das erste Buch.',
+        en: 'A more compact top of the plan: search, filter and 📷 in one row, filters open on tap – so you see the first book right away.',
+        ru: 'Верх плана компактнее: поиск, фильтр и 📷 в одной строке, фильтры открываются по нажатию – первая книга видна сразу.',
+        go: {tab: 'plan'}
+      },
+      {
+        t: '„Ausprobieren“ zeigt jetzt auch Bücher zum Lesen – mit Beispieldaten auf Deutsch, Englisch oder Russisch.',
+        en: '“Try it out” now also shows books to read – with sample data in English, German or Russian.',
+        ru: '«Попробовать» теперь показывает и книги для чтения – с примерными данными на русском, немецком или английском.'
+      },
+      {
+        t: 'Neues Video und neue Infoseite in drei Sprachen – mit allen Funktionen von Lesen bis Spotify-Import.',
+        en: 'New video and new info page in three languages – with every feature from reading to the Spotify import.',
+        ru: 'Новое видео и новая информационная страница на трёх языках – со всеми функциями от чтения до импорта Spotify.',
+        go: {tab: 'set', el: '#setvid'}
+      }
+    ]
+  },
+  {
     v: '2026.12.28.30',
     d: '2026-12-28',
     p: [

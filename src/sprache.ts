@@ -89,6 +89,14 @@ export function setzeSprache(s: Sprache) {
 }
 /** feste Texte im HTML: data-i18n (Text), data-i18n-ph (Platzhalter), data-i18n-al (aria-label), data-i18n-html */
 export function domUebersetzen(root: Document | Element = document) {
+  /* Teaser-Video in der gewählten Sprache (Etappe 21) */
+  for (const el of root.querySelectorAll('video[data-vid]') as NodeListOf<HTMLVideoElement>) {
+    const s = sprache();
+    if (!el.src.endsWith(`teaser.${s}.mp4`)) {
+      el.poster = `media/teaser.${s}.jpg`;
+      el.src = `media/teaser.${s}.mp4`;
+    }
+  }
   for (const el of root.querySelectorAll('[data-i18n]') as NodeListOf<HTMLElement>)
     el.textContent = t(el.dataset.i18n as Schluessel);
   for (const el of root.querySelectorAll('[data-i18n-html]') as NodeListOf<HTMLElement>)
@@ -97,4 +105,6 @@ export function domUebersetzen(root: Document | Element = document) {
     el.placeholder = t(el.dataset.i18nPh as Schluessel);
   for (const el of root.querySelectorAll('[data-i18n-al]') as NodeListOf<HTMLElement>)
     el.setAttribute('aria-label', t(el.dataset.i18nAl as Schluessel));
+  for (const el of root.querySelectorAll('[data-i18n-ti]') as NodeListOf<HTMLElement>)
+    el.title = t(el.dataset.i18nTi as Schluessel);
 }

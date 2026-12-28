@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BuchZeit – Dein Lese- und Hörplan</title>
 <meta name="theme-color" content="#2d2a7a">
-<meta name="description" content="BuchZeit – Dein Lese- und Hörplan: Hörbücher nach Monaten planen, Hörstand per Screenshot erfassen, Merkliste, Wunschliste, Statistik und Erfolge. Kostenlos, ohne Werbung, auch offline.">
+<meta name="description" content="BuchZeit – Dein Lese- und Hörplan: Bücher und Hörbücher nach Monaten planen, Hörstand per Screenshot erfassen, Merkliste, Wunschliste, Statistik und Erfolge. Kostenlos, ohne Werbung, auch offline.">
 <link rel="canonical" href="https://dlohse30-sketch.github.io/buchzeit/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="BuchZeit – Dein Lese- und Hörplan">
-<meta property="og:description" content="Hörbücher nach Monaten planen, dranbleiben, abhaken. Kostenlos, ohne Werbung, auch offline.">
+<meta property="og:description" content="Bücher und Hörbücher nach Monaten planen, dranbleiben, abhaken. Kostenlos, ohne Werbung, auch offline.">
 <meta property="og:url" content="https://dlohse30-sketch.github.io/buchzeit/">
-<meta property="og:image" content="https://dlohse30-sketch.github.io/buchzeit/media/info/plan.jpg">
+<meta property="og:image" content="https://dlohse30-sketch.github.io/buchzeit/media/info/de/plan.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BuchZeit – Dein Lese- und Hörplan","alternateName":"BuchZeit","url":"https://dlohse30-sketch.github.io/buchzeit/","applicationCategory":"LifestyleApplication","operatingSystem":"Browser","inLanguage":"de","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -46,10 +46,11 @@
 <main class="wrap">
   <section id="vplan" role="tabpanel" aria-labelledby="tab-plan">
     <div class="tools">
-      <input type="search" id="q" placeholder="Titel, Autor, Sprecher suchen" aria-label="Suchen" data-i18n-ph="h.q_ph" data-i18n-al="h.q_al">
+      <div class="trow"><input type="search" id="q" placeholder="Titel, Autor, Sprecher suchen" aria-label="Suchen" data-i18n-ph="h.q_ph" data-i18n-al="h.q_al"><button type="button" class="btn tbtn" id="fltb" aria-expanded="false" aria-controls="fltp" title="Filter" data-i18n-ti="h.filter"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 5h18l-7 8v6l-4-2v-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="sr" data-i18n="h.filter">Filter</span><b id="fltn" class="hide"></b></button><span class="btn filebtn imp tbtn" title="Screenshot importieren" data-i18n-ti="h.impb" id="impb"><span aria-hidden="true">📷</span><span class="sr" data-i18n="h.impb">Screenshot importieren</span><input type="file" id="impf" accept="image/*" multiple aria-label="Screenshots auswählen" data-i18n-al="h.impf_al"></span></div>
+      <div id="fltp" class="fltp hide">
       <div class="seg hide" id="medf" role="group" aria-label="Medium" data-i18n-al="h.medf_al"><button type="button" class="chip" data-mf="all" aria-pressed="true" data-i18n="h.alle">Alle</button><button type="button" class="chip" data-mf="hoer" aria-pressed="false" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-mf="lese" aria-pressed="false" data-i18n="h.lesen">📖 Lesen</button></div>
       <div class="chips" id="chips"></div>
-      <span class="btn filebtn imp" id="impb"><span data-i18n="h.impb">Screenshot importieren</span><input type="file" id="impf" accept="image/*" multiple aria-label="Screenshots auswählen" data-i18n-al="h.impf_al"></span>
+      </div>
     </div>
     <div id="list"></div>
   </section>
@@ -158,9 +159,9 @@
     
     <div id="guide"></div>
     </div></details>
-    <details class="setd adv" id="setvid"><summary><span class="st" data-i18n="h.was_kann_buchzeit">Was kann BuchZeit?</span><span class="sv" data-i18n="h.video_145">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?" data-i18n-al="h.video_was_kann_al"></video><p class="meta" data-i18n-html="h.ein_kurzer_rundgang">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide data-i18n="h.anleitung">Anleitung</a>.</p></div></details>
+    <details class="setd adv" id="setvid"><summary><span class="st" data-i18n="h.was_kann_buchzeit">Was kann BuchZeit?</span><span class="sv" data-i18n="h.video_145">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" data-vid poster="media/teaser.de.jpg" src="media/teaser.de.mp4" aria-label="Video: Was kann der Hörplan?" data-i18n-al="h.video_was_kann_al"></video><p class="meta" data-i18n-html="h.ein_kurzer_rundgang">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide data-i18n="h.anleitung">Anleitung</a>.</p></div></details>
     <details class="setd adv"><summary><span class="st" data-i18n="h.ausprobieren">Ausprobieren</span><span class="sv" data-i18n="h.mit_beispieldaten">mit Beispieldaten</span></summary><div class="sdb">
-    <p class="meta" data-i18n="h.die_app_mit">Die App mit Beispieldaten ansehen: 26 Bücher, Reihen, Hörkalender und Erfolge. Dein eigener Plan bleibt dabei unberührt, nichts wird mit Google Drive abgeglichen. „Beenden“ im orangen Band oben bringt deinen Plan zurück.</p>
+    <p class="meta" data-i18n="h.die_app_mit">Die App mit Beispieldaten ansehen: 26 Hörbücher und 6 Bücher zum Lesen, Reihen, Hörkalender, Lesetagebuch und Erfolge. Dein eigener Plan bleibt dabei unberührt, nichts wird mit Google Drive abgeglichen. „Beenden“ im orangen Band oben bringt deinen Plan zurück.</p>
     <div class="acts"><button class="btn pri" data-demo data-i18n="h.mit_beispieldaten_ausprobier">Mit Beispieldaten ausprobieren</button></div>
     </div></details>
     <details class="setd adv"><summary><span class="st" data-i18n="h.als_app_auf">Als App auf den Startbildschirm</span></summary><div class="sdb">
@@ -184,7 +185,7 @@
   </section>
 </main>
 <footer class="wrap foot"><a href="info.html" data-i18n="h.ueber_buchzeit">Über BuchZeit</a> · <a href="datenschutz.html" data-i18n="h.datenschutz">Datenschutz</a></footer>
-<noscript><p style="padding:20px;text-align:center" data-i18n-html="h.buchzeit_dein_lese">BuchZeit – Dein Lese- und Hörplan: Hörbücher nach Monaten planen, dranbleiben, abhaken. Zum Benutzen bitte JavaScript einschalten. <a href="info.html" data-i18n="h.mehr_ueber_buchzeit">Mehr über BuchZeit</a></p></noscript>
+<noscript><p style="padding:20px;text-align:center" data-i18n-html="h.buchzeit_dein_lese">BuchZeit – Dein Lese- und Hörplan: Bücher und Hörbücher nach Monaten planen, dranbleiben, abhaken. Zum Benutzen bitte JavaScript einschalten. <a href="info.html" data-i18n="h.mehr_ueber_buchzeit">Mehr über BuchZeit</a></p></noscript>
 
 <button id="ltim" class="ltim hide" type="button" aria-label="Lese-Timer anhalten" data-i18n-al="h.ltim_al"></button>
 <button id="fab" aria-label="Hinzufügen: Buch oder Hörstand" data-i18n-al="h.fab_al">+</button>

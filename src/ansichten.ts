@@ -305,8 +305,8 @@ export function rowHTML(b: Buchartig) {
     st === 'run'
       ? L
         ? b.pct && b.umfang
-          ? `bei ${Math.round((b.stand / b.umfang) * 100)} %`
-          : `bei Seite ${b.stand}, noch ${rem(b)} S.`
+          ? t('row.beiPct', {p: Math.round((b.stand / b.umfang) * 100)})
+          : t('row.beiSeite', {s: b.stand, n: rem(b)})
         : t('row.noch', {x: hm(rem(b))})
       : '',
     stand,
@@ -352,7 +352,23 @@ export function gruppenHTML(shown: Buchartig[]) {
     Le.map(rowHTML).join('')
   );
 }
+/* Etappe 21: Filter über dem Plan eingeklappt; offen, solange einer aktiv ist; Zahl am Knopf */
+export function fltZeigen(auf?: boolean) {
+  const p = $('#fltp'),
+    b = $('#fltb'),
+    n = $('#fltn');
+  if (!p || !b) return;
+  const aktiv = (V.filter && V.filter !== 'all' ? 1 : 0) + (V.medF && V.medF !== 'all' ? 1 : 0);
+  if (auf !== undefined) V.fltOpen = auf;
+  const offen = !!V.fltOpen || aktiv > 0;
+  p.classList.toggle('hide', !offen);
+  b.setAttribute('aria-expanded', String(offen));
+  b.classList.toggle('on', aktiv > 0);
+  n.textContent = aktiv ? String(aktiv) : '';
+  n.classList.toggle('hide', !aktiv);
+}
 export function renderList() {
+  fltZeigen();
   const el = $('#list');
   if (!S.books.some(b => !isWish(b))) {
     const busy = store.mode === 'loading';
@@ -868,6 +884,9 @@ export function medFilterZeigen() {
   for (const x of el.querySelectorAll('[data-mf]')) x.setAttribute('aria-pressed', String(x.dataset.mf === V.medF));
 }
 export function init() {
+  $('#fltb').addEventListener('click', () =>
+    fltZeigen(!(V.fltOpen || $('#fltb').getAttribute('aria-expanded') === 'true'))
+  );
   $('#medf').addEventListener('click', (e: MouseEvent) => {
     const c = (e.target as HTMLElement).closest('[data-mf]') as HTMLElement | null;
     if (!c) return;

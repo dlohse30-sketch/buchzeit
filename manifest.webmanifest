@@ -81,28 +81,28 @@
   ],
   "screenshots": [
     {
-      "src": "media/info/plan.jpg",
+      "src": "media/info/de/plan.jpg",
       "sizes": "780x1560",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Monatsplan mit Fortschritt"
     },
     {
-      "src": "media/info/merkliste.jpg",
+      "src": "media/info/de/merkliste.jpg",
       "sizes": "780x1560",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Merkliste"
     },
     {
-      "src": "media/info/statistik.jpg",
+      "src": "media/info/de/statistik.jpg",
       "sizes": "780x1560",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Statistik"
     },
     {
-      "src": "media/info/erfolge.jpg",
+      "src": "media/info/de/erfolge.jpg",
       "sizes": "780x1560",
       "type": "image/jpeg",
       "form_factor": "narrow",

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuchZeit – ваш план чтения и прослушивания · планировать книги и аудиокниги, продолжать, отмечать</title>
+<meta name="description" content="BuchZeit – бесплатный план чтения и прослушивания: книги и аудиокниги по месяцам, прогресс по скриншоту, отложенное и списки подарков, статистика и успехи. На русском, немецком и английском. Без рекламы, без регистрации, работает без интернета.">
+<link rel="canonical" href="https://dlohse30-sketch.github.io/buchzeit/info.ru.html">
+<link rel="alternate" hreflang="de" href="https://dlohse30-sketch.github.io/buchzeit/info.html">
+<link rel="alternate" hreflang="en" href="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
+<link rel="alternate" hreflang="ru" href="https://dlohse30-sketch.github.io/buchzeit/info.ru.html">
+<link rel="alternate" hreflang="x-default" href="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
+<script>
+/* erste Wahl: Sprache der App (buchzeit.lang), sonst Browsersprache (Deutsch/Russisch, sonst Englisch); Robots nicht */
+(function(){var P={"de": "info.html", "en": "info.en.html", "ru": "info.ru.html"},me='ru';
+if(/bot|crawl|spider|slurp|yandex|bingpreview/i.test(navigator.userAgent))return;
+var w=null;try{w=localStorage.getItem('buchzeit.lang')}catch(e){}
+if(!P[w]){w='en';var L=navigator.languages||[navigator.language];for(var i=0;i<L.length;i++){var k=String(L[i]||'').slice(0,2).toLowerCase();if(P[k]){w=k;break}}}
+if(w!==me)location.replace(P[w]+location.hash);})();
+</script>
+<meta name="theme-color" content="#2d2a7a">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="BuchZeit – ваш план чтения и прослушивания">
+<meta property="og:description" content="Планировать книги и аудиокниги по месяцам, продолжать, отмечать. Бесплатно, без рекламы, без интернета.">
+<meta property="og:url" content="https://dlohse30-sketch.github.io/buchzeit/info.ru.html">
+<meta property="og:image" content="https://dlohse30-sketch.github.io/buchzeit/media/info/ru/plan.jpg">
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:light dark;--ink:light-dark(#17172e,#ecebfa);--mute:light-dark(#5d5d78,#a6a5c2);--soft:light-dark(#f2f1fa,#1c1c36);--band:#2b2d7c;--acc:#ff6a4d}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 Manrope,system-ui,sans-serif;background:light-dark(#fff,#121225);color:var(--ink)}
+.hero{background:var(--band);color:#fff;padding:14px 20px 52px;text-align:center}
+.hero .lang{padding:0 0 26px;color:#fff}
+.hero img{width:72px;height:72px;border-radius:18px}
+h1{font-size:34px;line-height:1.15;margin:14px 0 6px;font-weight:800}
+.tag{font-size:19px;font-weight:700;color:#ffc4b6;margin:0 0 14px}
+.lead{max-width:560px;margin:0 auto 24px;opacity:.9}
+.btn{display:inline-block;background:var(--acc);color:#1b0b07;font-weight:800;text-decoration:none;padding:14px 26px;border-radius:99px;font-size:18px}
+main{max-width:980px;margin:0 auto;padding:8px 20px 40px}
+h2{font-size:24px;margin:40px 0 12px}
+.vid{max-width:420px;margin:0 auto}.vid video{width:100%;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:block;background:#000}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 2px 16px;scroll-snap-type:x mandatory}
+figure{margin:0;flex:0 0 220px;scroll-snap-align:start}
+figure img{width:220px;height:auto;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:0;list-style:none}
+.grid li{background:var(--soft);border-radius:16px;padding:16px 18px}
+.grid b{display:block;font-size:17px;margin-bottom:4px}
+.grid span{color:var(--mute);font-size:15px}
+.cta{text-align:center;margin:44px 0 8px}
+footer{text-align:center;font-size:14px;color:var(--mute);padding:20px}
+footer a{color:inherit}
+.lang{font-size:14px;text-align:center;padding:10px 12px 0}.lang a,.lang b{color:inherit}.lang a{opacity:.85}
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "BuchZeit – ваш план чтения и прослушивания", "alternateName": "BuchZeit", "url": "https://dlohse30-sketch.github.io/buchzeit/", "description": "Бесплатный план чтения и прослушивания: книги и аудиокниги по месяцам, прогресс, отложенное, списки подарков, статистика и успехи.", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Windows, macOS, Linux (в браузере)", "inLanguage": ["de", "en", "ru"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "screenshot": "https://dlohse30-sketch.github.io/buchzeit/media/info/ru/plan.jpg"}
+</script>
+</head>
+<body>
+<header class="hero">
+<nav class="lang" aria-label="Sprache / Language / Язык"><a href="info.html" hreflang="de" lang="de" onclick="try{localStorage.setItem('buchzeit.lang','de')}catch(e){}">Deutsch</a> · <a href="info.en.html" hreflang="en" lang="en" onclick="try{localStorage.setItem('buchzeit.lang','en')}catch(e){}">English</a> · <b lang="ru">Русский</b></nav>
+<img src="icons/icon-192.png" alt="">
+<h1>BuchZeit</h1>
+<p class="tag">Ваш план чтения и прослушивания · Планировать – продолжать – отмечать</p>
+<p class="lead">Планируйте книги и аудиокниги по месяцам, следите, сколько успеваете, и отмечайте прочитанное и прослушанное. Бесплатно, без рекламы, без аккаунта – и без интернета.</p>
+<a class="btn" href="./">Открыть приложение</a>
+</header>
+<main>
+<h2>BuchZeit за две минуты</h2>
+<div class="vid"><video controls playsinline preload="none" poster="media/teaser.ru.jpg" src="media/teaser.ru.mp4" aria-label="Видео: что умеет BuchZeit?"></video></div>
+<h2>Как выглядит BuchZeit</h2>
+<div class="shots">
+<figure><img src="media/info/ru/plan.jpg" width="390" height="780" loading="lazy" alt="План месяца: осталось прослушать, темп в день, следующая книга"><figcaption>План месяца с темпом</figcaption></figure>
+<figure><img src="media/info/ru/merkliste.jpg" width="390" height="780" loading="lazy" alt="Отложенное с поиском, пожеланиями и подарками"><figcaption>Отложенное и подарки</figcaption></figure>
+<figure><img src="media/info/ru/statistik.jpg" width="390" height="780" loading="lazy" alt="Статистика: часы, завершённые книги, оценка"><figcaption>Статистика</figcaption></figure>
+<figure><img src="media/info/ru/erfolge.jpg" width="390" height="780" loading="lazy" alt="Успехи с уровнями и заданиями месяца"><figcaption>Успехи и задания месяца</figcaption></figure>
+</div>
+<p style="color:var(--mute);font-size:14px">Изображения из режима примера с примерными данными.</p>
+
+<h2>Что умеет BuchZeit</h2>
+<ul class="grid">
+<li><b>Чтение и прослушивание</b><span>Аудиокниги, печатные и электронные книги в одном плане – в часах или страницах, у каждого свой темп и фильтр «Слушать / Читать».</span></li>
+<li><b>План по месяцам</b><span>BuchZeit распределяет книги по месяцам, считает, сколько нужно в день, и при необходимости перепланирует.</span></li>
+<li><b>Прогресс по скриншоту</b><span>Скриншот из Audible или Spotify – в том числе на русском и английском. Распознавание текста идёт прямо на устройстве.</span></li>
+<li><b>Сканер ISBN и поиск книг</b><span>Отсканируйте штрихкод или найдите название и запланируйте книгу одним нажатием; выпуски комиксов с кодом UPC тоже.</span></li>
+<li><b>Таймер и журнал чтения</b><span>Засекайте время чтения, вносите страницы – BuchZeit измеряет ваш темп в страницах в час.</span></li>
+<li><b>Библиотека и срок возврата</b><span>Дата возврата с записью в календарь; взятые книги при перепланировании переходят вперёд.</span></li>
+<li><b>Серии и подписки</b><span>Следите за сериями, ставьте на паузу или завершайте – и подписывайтесь: новые тома в день выхода попадают в отложенное или в список подарков.</span></li>
+<li><b>Напоминания</b><span>Срок возврата, лимит Spotify перед продлением, новый кредит Audible и новые тома – без сервера, на Android даже при закрытом приложении.</span></li>
+<li><b>Импорт</b><span>Экспорт данных Spotify (ZIP), таблицы из Goodreads, StoryGraph и League of Comic Geeks и свои таблицы Excel – с предпросмотром «уже есть · новое · изменено».</span></li>
+<li><b>Отложенное, списки подарков и подарки</b><span>Собирайте книги на когда-нибудь, делитесь пожеланиями картинкой и текстом, запоминайте, кто подарил книгу, благодарите и рассказывайте.</span></li>
+<li><b>Статистика и успехи</b><span>Темп, календарь прослушивания, лучшее и итоги года, чтобы поделиться; уровни, значки и задания месяца помогают не сбавлять темп.</span></li>
+<li><b>Ваши данные остаются у вас</b><span>Хранятся на устройстве, по желанию – в скрытой папке приложения на вашем Google Диске.</span></li>
+<li><b>Русский, немецкий, английский</b><span>Всё приложение, включая руководство, таблицы и даты, на вашем языке.</span></li>
+</ul>
+
+<h2>Установка</h2>
+<p>BuchZeit работает в браузере, и его можно добавить на главный экран как приложение: в Chrome через ⋮ → «Установить приложение», на iPhone в Safari через «Поделиться» → «На экран «Домой»».</p>
+
+<p class="cta"><a class="btn" href="./">Открыть приложение</a></p>
+</main>
+<footer><a href="./">Открыть BuchZeit</a> · <a href="datenschutz.ru.html">Конфиденциальность</a> · Частный бесплатный проект</footer>
+</body>
+</html>

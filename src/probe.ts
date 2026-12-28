@@ -1,6 +1,6 @@
 /* BuchZeit – probe: Probemodus mit Beispieldaten und Zurücksetzen */
 import type {Schluessel} from './lang/de.js';
-import {inAllenSprachen, t} from './sprache.js';
+import {inAllenSprachen, sprache, t} from './sprache.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {$, DEMO, LS, S, markDel, today, undoStack} from './grundlagen.js';
@@ -14,7 +14,10 @@ import {DRV, driveOff, driveSync, dropToken, dset} from './drive.js';
 /* ---------- Probemodus ---------- */
 export async function demoStart() {
   try {
-    const r = await fetch('beispiel-buchzeit.json');
+    /* Beispieldaten in der gewählten Sprache (Titel, Reihen, Gedanken), sonst die deutschen */
+    const L = sprache();
+    let r = await fetch(L === 'de' ? 'beispiel-buchzeit.json' : `beispiel-buchzeit.${L}.json`);
+    if (!r.ok) r = await fetch('beispiel-buchzeit.json');
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!d || !Array.isArray(d.books)) throw 0;
@@ -69,7 +72,7 @@ export function demoShift(d: any) {
     [ty, tm] = today().split('-').map(Number),
     M = ty * 12 + tm - (ry * 12 + rm);
   for (const b of d.books) {
-    for (const k of ['done', 'start', 'upd', 'pausedAt']) if (b[k]) b[k] = sh(b[k]);
+    for (const k of ['done', 'start', 'upd', 'pausedAt', 'rueck']) if (b[k]) b[k] = sh(b[k]);
     if (b.status === 'done' && b.done) {
       b.year = +b.done.slice(0, 4);
       b.month = +b.done.slice(5, 7);
@@ -79,11 +82,13 @@ export function demoShift(d: any) {
       b.month = (k % 12) + 1;
     }
   }
-  const L = d.set && d.set.log;
-  if (L && typeof L === 'object') {
-    const o: Record<string, any> = {};
-    for (const k in L) o[sh(k)] = L[k];
-    d.set.log = o;
+  for (const f of ['log', 'leseLog']) {
+    const L = d.set && d.set[f];
+    if (L && typeof L === 'object') {
+      const o: Record<string, any> = {};
+      for (const k in L) o[sh(k)] = L[k];
+      d.set[f] = o;
+    }
   }
 }
 export function demoEnd() {

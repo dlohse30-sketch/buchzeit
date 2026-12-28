@@ -4,11 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Datenschutz – BuchZeit</title>
+<link rel="canonical" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.html">
+<link rel="alternate" hreflang="de" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.html">
+<link rel="alternate" hreflang="en" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.en.html">
+<link rel="alternate" hreflang="ru" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.ru.html">
+<link rel="alternate" hreflang="x-default" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.en.html">
+<script>
+/* erste Wahl: Sprache der App (buchzeit.lang), sonst Browsersprache (Deutsch/Russisch, sonst Englisch); Robots nicht */
+(function(){var P={"de": "datenschutz.html", "en": "datenschutz.en.html", "ru": "datenschutz.ru.html"},me='de';
+if(/bot|crawl|spider|slurp|yandex|bingpreview/i.test(navigator.userAgent))return;
+var w=null;try{w=localStorage.getItem('buchzeit.lang')}catch(e){}
+if(!P[w]){w='en';var L=navigator.languages||[navigator.language];for(var i=0;i<L.length;i++){var k=String(L[i]||'').slice(0,2).toLowerCase();if(P[k]){w=k;break}}}
+if(w!==me)location.replace(P[w]+location.hash);})();
+</script>
 <meta name="theme-color" content="#2d2a7a">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <style>
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 :root{color-scheme:light dark}
 body{margin:0;font:16px/1.6 Manrope,system-ui,sans-serif;background:light-dark(#f6f5fb,#14132b);color:light-dark(#1c1b33,#ecebf7)}
 main{max-width:720px;margin:0 auto;padding:24px 20px 60px}
@@ -17,9 +32,11 @@ h2{font-size:19px;margin:28px 0 6px}
 a{color:light-dark(#2d2a7a,#c9c6ff)}
 .meta{opacity:.75;font-size:14px}
 .back{display:inline-block;margin-bottom:8px;font-weight:700;text-decoration:none}
+.lang{font-size:14px;text-align:center;padding:10px 12px 0}.lang a,.lang b{color:inherit}.lang a{opacity:.85}.lang{text-align:right;padding:0 0 8px}
 </style>
 </head>
 <body><main>
+<nav class="lang" aria-label="Sprache / Language / Язык"><b lang="de">Deutsch</b> · <a href="datenschutz.en.html" hreflang="en" lang="en" onclick="try{localStorage.setItem('buchzeit.lang','en')}catch(e){}">English</a> · <a href="datenschutz.ru.html" hreflang="ru" lang="ru" onclick="try{localStorage.setItem('buchzeit.lang','ru')}catch(e){}">Русский</a></nav>
 <a class="back" href="./">‹ Zurück zu BuchZeit</a>
 <h1>Datenschutzhinweise</h1>
 <p class="meta">BuchZeit – Dein Lese- und Hörplan · Planen – Dranbleiben – Abhaken · Stand: Dezember 2026</p>
