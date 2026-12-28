@@ -1,6 +1,10 @@
 # Tests
 
-`sh tests/run.sh` prüft alles (dauert etwa zwei Minuten):
+`sh tests/schnell.sh` – schnelle Prüfung ohne Browser (wenige Sekunden): Formatierung, Code, Typen, Parser, Rechen-Bausteine. Vor jedem Hochladen.
+
+`sh tests/run.sh` prüft alles, auch die Browser-Tests (etwa 5 Minuten). Bei GitHub laufen die Browser-Tests in 3 Gruppen gleichzeitig (`python tests/gruppe.py 3 <Gruppe>` nennt die Dateien einer Gruppe); veröffentlicht wird nur, wenn alles grün ist.
+
+- **rechnen.test.mjs** – Unit-Tests der Rechen-Bausteine `js/planer.js` und `js/statistik.js` (ohne Browser).
 
 - **lint.test.mjs** – prüft, dass jedes Modul nur Namen benutzt, die es deklariert oder importiert (findet z. B. vergessene Variablen, die zufällig wie Browser-Funktionen heißen).
 - **Typprüfung** – `tsc` prüft alle Module (`tsconfig.json`, Typen in `types/global.d.ts`, Feldtypen von Book und Wunschliste in `js/modell.js`). Einzeln: `cd tests && npm run typecheck`. Die Regeln werden Schritt für Schritt strenger.

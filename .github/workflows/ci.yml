@@ -1,5 +1,6 @@
-# Hörplan – automatische Prüfung und Veröffentlichung
-# Ablauf: prüfen (Format, Code, Parser, Browser-Tests) → Seite zusammenstellen → veröffentlichen.
+# BuchZeit – automatische Prüfung und Veröffentlichung
+# Ablauf: schnelle Prüfung (Format, Code, Typen, Parser, Rechnen) und Browser-Tests in 3 Gruppen gleichzeitig
+#         → Seite zusammenstellen → veröffentlichen.
 # Veröffentlicht wird nur von main und nur, wenn alle Tests grün sind.
 # Später kann nach „seite“ ein weiterer Schritt (z. B. Android-Paket) das Artefakt „seite“ verwenden.
 name: Prüfen und veröffentlichen
@@ -18,10 +19,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  schnell:
+    name: Schnelle Prüfung
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Abhängigkeiten
+        run: cd tests && npm ci
+      - name: Formatierung, Code, Typen, Parser, Rechnen
+        run: sh tests/schnell.sh
+
   pruefen:
-    name: Tests
+    name: Browser-Tests ${{ matrix.gruppe }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        gruppe: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -43,15 +64,12 @@ jobs:
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Formatierung
-        run: cd tests && npm run format:check
-
-      - name: Alle Tests
-        run: sh tests/run.sh
+      - name: Browser-Tests dieser Gruppe
+        run: python -m pytest -q $(python tests/gruppe.py 3 ${{ matrix.gruppe }})
 
   seite:
     name: Seite zusammenstellen
-    needs: pruefen
+    needs: [schnell, pruefen]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
