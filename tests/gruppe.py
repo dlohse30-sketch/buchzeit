@@ -1,13 +1,16 @@
 """Browser-Tests auf N Gruppen verteilen (für parallele Läufe bei GitHub): python tests/gruppe.py N i
-Gibt die Testdateien der Gruppe i (1..N) aus. Verteilt nach Zahl der Tests je Datei, damit die Gruppen etwa gleich lang laufen."""
+Gibt die Testdateien der Gruppe i (1..N) aus. Verteilt nach gemessener Dauer (tests/dauer.json, Sekunden je Datei),
+damit die Gruppen etwa gleich lang laufen. Neue Dateien ohne Messung zählen 5 Sekunden.
+Neu messen: pytest --durations=0 tests/e2e und die Sekunden je Datei in dauer.json eintragen."""
+import json
 import pathlib
-import re
 import sys
 
 n, i = int(sys.argv[1]), int(sys.argv[2])
 e2e = pathlib.Path(__file__).parent / 'e2e'
 dateien = sorted(e2e.glob('test_*.py'))
-gewicht = {d: len(re.findall(r'^def test_', d.read_text(encoding='utf-8'), re.M)) or 1 for d in dateien}
+dauer = json.loads((pathlib.Path(__file__).parent / 'dauer.json').read_text(encoding='utf-8'))
+gewicht = {d: dauer.get(d.name, 5) for d in dateien}
 gruppen = [[] for _ in range(n)]
 last = [0] * n
 for d in sorted(dateien, key=lambda d: (-gewicht[d], d.name)):
