@@ -92,6 +92,16 @@
     <div class="box"><b id="stt">…</b><p class="meta" id="sttx"></p></div>
     <div id="drvbox"></div>
     </div></details>
+    <details class="setd" id="erinw"><summary><span class="st">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
+      <label class="chk"><input type="checkbox" id="erinan"> Erinnerungen aufs Handy</label>
+      <div class="erinl">
+        <label class="chk"><input type="checkbox" id="erin_rueck" checked> Leihfrist (2 Tage vorher und am Tag)</label>
+        <label class="chk"><input type="checkbox" id="erin_spo" checked> Spotify: 3 Tage vor der Erneuerung, wenn noch Stunden offen sind</label>
+        <label class="chk"><input type="checkbox" id="erin_aud" checked> Audible: neues Guthaben und übriges Guthaben zum Monatsende</label>
+        <label class="chk"><input type="checkbox" id="erin_abo" checked> Neue Bände von Reihen, denen du folgst (am Erscheinungstag)</label>
+      </div>
+      <p class="meta" id="erininfo">Ohne Server: Die App prüft beim Öffnen. Als installierte App in Chrome auf Android kommen die Mitteilungen auch, wenn die App zu ist (etwa einmal am Tag). Auf dem iPhone erinnert die App beim Öffnen – für feste Termine nimm „In den Kalender“ bei der Leihfrist.</p>
+    </div></details>
     <details class="setd adv"><summary><span class="st">Erfolge</span><span class="sv" id="sv_gam"></span></summary><div class="sdb">
     <label class="chk"><input type="checkbox" id="gamon" checked> Erfolge aktiv (Feiern, Monats-Aufgaben und Joker)</label>
     <p class="meta" id="gpzst"></p>
@@ -154,6 +164,7 @@
 <footer class="wrap foot"><a href="info.html">Über BuchZeit</a> · <a href="datenschutz.html">Datenschutz</a></footer>
 <noscript><p style="padding:20px;text-align:center">BuchZeit – Dein Lese- und Hörplan: Hörbücher nach Monaten planen, dranbleiben, abhaken. Zum Benutzen bitte JavaScript einschalten. <a href="info.html">Mehr über BuchZeit</a></p></noscript>
 
+<button id="ltim" class="ltim hide" type="button" aria-label="Lese-Timer anhalten"></button>
 <button id="fab" aria-label="Hinzufügen: Buch oder Hörstand">+</button>
 
 <div class="ov hide" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-label="Buch" id="shc"></div></div>

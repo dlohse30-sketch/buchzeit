@@ -284,10 +284,10 @@ export class Speicher {
     if (o && o.s && typeof o.s === 'object' && !Array.isArray(o)) {
       if (JSON.stringify(o.s) !== JSON.stringify(S.serSt)) {
         const t = Date.now(),
-          n = {} as Record<string, {st: string; t: number}>;
+          n = {} as Record<string, {st: string; t: number; abo?: '' | 'merk' | 'wunsch'}>;
         /* zurückgenommene Reihen-Änderungen mit neuer Zeit, damit der Abgleich sie übernimmt */
         for (const k of new Set([...Object.keys(o.s), ...Object.keys(S.serSt)]))
-          n[k] = {st: (o.s[k] && o.s[k].st) || '', t};
+          n[k] = {st: (o.s[k] && o.s[k].st) || '', t, ...(o.s[k] && o.s[k].abo ? {abo: o.s[k].abo} : {})};
         S.serSt = n;
         V.setDirty = true;
       }

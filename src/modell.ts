@@ -127,6 +127,7 @@ export class Book {
   /** nur Lesen, Bücherei/geliehen: Rückgabe am (JJJJ-MM-TT) */ rueck: string | undefined;
   /** Erscheinungsdatum (z. B. Comic-Heft aus dem Import), nur wenn bekannt */ rel: string | undefined;
   /** ISBN bzw. UPC, nur wenn bekannt */ isbn: string | undefined;
+  /** Preis in Cent (Etappe 18), nur wenn eingetragen */ preis: number | undefined;
   id: string;
   title: string;
   author: string;
@@ -213,6 +214,7 @@ export class Book {
         : {}),
       ...(/^\d{4}-\d\d-\d\d$/.test(o.rel || '') ? {rel: o.rel} : {}),
       ...(/^[0-9X]{8,18}$/.test(String(o.isbn || '')) ? {isbn: String(o.isbn)} : {}),
+      ...(Number.isInteger(+o.preis) && +o.preis > 0 && +o.preis < 10000000 ? {preis: +o.preis} : {}),
       year: int(o.year, 2000, 2200, t.getFullYear()),
       month: int(o.month, 1, 12, t.getMonth() + 1),
       order: Number.isFinite(+o.order) ? +o.order : 0,

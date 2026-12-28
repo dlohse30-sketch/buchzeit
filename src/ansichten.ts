@@ -48,6 +48,8 @@ import {genreBars, heatHTML, keyBars} from './auswertung.js';
 import {credSum, monthBadges, srcSetHTML} from './quellen.js';
 import {ReihenAnsicht, narHTML, renderNext} from './reihen.js';
 import {ErfolgeAnsicht, qMedZeigen, renderAchTeaser} from './spiel.js';
+import {erinZeigen, spiegeln} from './erinnerung.js';
+import {ausgabenHTML} from './ausgaben.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -651,13 +653,15 @@ export function renderStats() {
     np = nh.lastIndexOf('<p class="meta">');
   const narS = np > ni ? lim(nh.slice(0, ni), nh.slice(ni, np)) + nh.slice(np) : nh;
   let body = '';
-  if (statSub === 'ov' && SM === 'beide') body = beideHTML(BA) + `<div class="fc">${esc(fc)}</div>${heatHTML()}`;
+  if (statSub === 'ov' && SM === 'beide')
+    body = beideHTML(BA) + ausgabenHTML(a, b, SM) + `<div class="fc">${esc(fc)}</div>${heatHTML()}`;
   else if (statSub === 'ov')
     body = `<div class="kp">
     <div><b>${Z(H)}</b><span>${L ? 'gelesen' : 'gehört'} von ${Z(P)} (${P ? Math.round((H / P) * 100) : 0} %)</span></div>
     <div><b>${done.length} / ${B.length}</b><span>Bücher fertig${done.filter(x => x.reOf).length ? ` (davon ${done.filter(x => x.reOf).length} erneut)` : ''}${dnf ? `, ${dnf} abgebrochen` : ''}</span></div>
     <div><b>${Z(R / spd)}</b><span>${L ? 'noch zu lesen' : `noch zu hören${S.speed !== 1 ? ' bei ' + spT() : ''}`}</span></div>
     <div><b>${avg ? avg.toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' ★' : '–'}</b><span>Ø Bewertung${rated.length ? ` aus ${rated.length}` : ''}</span></div></div>
+    ${ausgabenHTML(a, b, SM)}
     ${Bp ? cmpHTML(B, Bp, pa, pb) : ''}
     <div class="fc">${esc(fc)}</div>
     ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">Monatsrückblick ansehen</button><button class="btn" data-mcard="${a}">Als Bild</button></div>` : ''}
@@ -780,6 +784,8 @@ export function render() {
     leseKnopf();
     medFilterZeigen();
     qMedZeigen();
+    erinZeigen();
+    spiegeln();
   } catch (e) {}
   $('#undo').disabled = !undoStack.length;
   try {

@@ -1,6 +1,7 @@
 /* BuchZeit – quellen */
 import {$, S, SRC, audBuy, curK, kOf, persist, spoNeed} from './grundlagen.js';
 import {int} from './modell.js';
+import {preisAus, preisFeld} from './ausgaben.js';
 import {mLabel, mShort, render} from './ansichten.js';
 /* ---------- Quellen: Audible & Spotify ---------- */
 /* Audible-Abo pausiert: in diesen Monaten kommen keine neuen Guthaben */
@@ -94,13 +95,18 @@ export function srcSetHTML() {
   <div><label class="f" for="cp">Neue Guthaben pro Monat</label><input type="number" id="cp" class="sel" min="0" max="12" inputmode="numeric" value="${S.cred.per}"></div></div>
   <div class="g2"><div><label class="f" for="cpa">Audible-Abo pausiert ab</label><select id="cpa" class="sel">${pzOpts(S.cpz.a, '– keine Pause –')}</select></div>
   <div><label class="f" for="cpb">bis einschließlich</label><select id="cpb" class="sel"${S.cpz.a < 0 ? ' disabled' : ''}>${pzOpts(S.cpz.b >= 0 ? S.cpz.b : S.cpz.a, '–', S.cpz.a)}</select></div></div>
+  <div class="g2"><div><label class="f" for="kaud">Audible-Abo pro Monat <small>(freiwillig)</small></label><input type="text" id="kaud" class="sel" inputmode="decimal" placeholder="z. B. 9,95" value="${preisFeld(S.kosten.aud)}"></div>
+  <div><label class="f" for="kspo">Spotify pro Monat <small>(freiwillig)</small></label><input type="text" id="kspo" class="sel" inputmode="decimal" placeholder="z. B. 10,99" value="${preisFeld(S.kosten.spo)}"></div></div>
+  <p class="meta">Mit den Abo-Kosten zeigt die Statistik unter „Überblick“ deine Ausgaben – zusammen mit den Preisen, die du bei einzelnen Büchern einträgst.</p>
   ${credSumHTML()}${rows.length ? `<details class="bcd"><summary><span class="bcn">Monate anzeigen</span><span class="meta">${rows.length}</span></summary><ul class="dl">${rows.map(r => `<li><span>${mLabel(r.k)}</span><small>${r.need ? `<span class="${r.bal < 0 ? 'w2' : ''}">${r.need} kaufen · Guthaben ${r.bal}</span>` : ''}${r.need && r.spo ? ' · ' : ''}${r.spo ? `<span class="${r.spo > S.spoQ * 60 ? 'w2' : ''}">Spotify ${Math.round(r.spo / 60)}/${S.spoQ} Std.</span>` : ''}</small></li>`).join('')}</ul></details>` : '<p class="meta">In den nächsten 12 Monaten ist nichts zu kaufen und keine Spotify-Zeit geplant.</p>'}`;
 }
 
 export function init() {
   $('#vset').addEventListener('change', (e: any) => {
     const id = e.target.id;
-    if (!['cq', 'cdef', 'cn', 'cp', 'cday', 'cpa', 'cpb'].includes(id)) return;
+    if (!['cq', 'cdef', 'cn', 'cp', 'cday', 'cpa', 'cpb', 'kaud', 'kspo'].includes(id)) return;
+    if (id === 'kaud') S.kosten = {...S.kosten, aud: preisAus(e.target.value)};
+    if (id === 'kspo') S.kosten = {...S.kosten, spo: preisAus(e.target.value)};
     if (id === 'cq') S.spoQ = +e.target.value;
     if (id === 'cday') S.spoDay = int(e.target.value, 0, 31, 0);
     if (id === 'cpa') {

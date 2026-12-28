@@ -8,6 +8,25 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.25',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Erinnerungen (⚙ → Erinnerungen): Leihfrist, Spotify vor der Erneuerung, Audible-Guthaben und neue Bände – ohne Server; auf Android als installierte App auch bei geschlossener App.',
+        go: {tab: 'set', open: 'Erinnerungen'}
+      },
+      {
+        t: 'Reihen folgen: neue Bände kommen am Erscheinungstag auf Merkliste oder Wunschliste; oben im Tab Reihen „Bald erscheint“ mit Kalender-Eintrag.',
+        go: {tab: 'series'}
+      },
+      {t: 'Lese-Timer: Start und Stopp beim Lesen – die App misst dein Lesetempo in Seiten pro Stunde.'},
+      {
+        t: 'Preis & Ausgaben: Preis im Buch, Abo-Kosten für Audible und Spotify, „💶 Ausgaben“ in der Statistik.',
+        go: {tab: 'stats'}
+      }
+    ]
+  },
+  {
     v: '2026.12.28.24',
     d: '2026-12-28',
     p: [
@@ -25,7 +44,8 @@ export const NEWS = [
     d: '2026-12-28',
     p: [
       {
-        t: 'Umzug aus anderen Apps: Die CSV-Datei aus Goodreads, StoryGraph oder League of Comic Geeks einfach unter ⚙ → Ausgeben → „Tabelle laden“ öffnen.'
+        t: 'Umzug aus anderen Apps: Die CSV-Datei aus Goodreads, StoryGraph oder League of Comic Geeks einfach unter ⚙ → Ausgeben → „Tabelle laden“ öffnen.',
+        go: {tab: 'set', open: 'Ausgeben'}
       },
       {
         t: 'Vorher siehst du „schon vorhanden · neu · geändert“ – ohne Dubletten, und nichts Eigenes wird überschrieben.'

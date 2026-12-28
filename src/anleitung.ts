@@ -193,6 +193,8 @@ export const GUIDE = [
       'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.',
       'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge).',
       'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
+      'Lese-Timer: In „Heute gelesen“ auf „⏱ Lese-Timer starten“ tippen. Unten läuft die Zeit mit; „Stopp“ fragt nach der Seite. Aus deinen Sitzungen misst die App dein Lesetempo in Seiten pro Stunde.',
+      'Erinnerungen: ⚙ → Erinnerungen einschalten – für Leihfrist, Spotify vor der Erneuerung, Audible-Guthaben und neue Bände gefolgter Reihen. Auf Android als installierte App auch bei geschlossener App, sonst beim Öffnen.',
       'Bücherei oder geliehen: Unter „Mehr“ erscheint „Rückgabe am“. „📅 In den Kalender“ speichert eine Kalender-Datei mit Erinnerung 2 Tage vorher. „Umplanen“ nimmt Leihbücher nach vorn, und im Plan steht ab 3 Tagen vorher ein Hinweis.',
       '„Habe ich das schon?“: Ab drei Buchstaben in der Suche zeigt ein Kasten, ob du den Titel schon gehört oder gelesen hast, ob er im Plan steht oder auf einer Liste.',
       'Reihen-Merker: Eine Notiz bei Band 1 („Wer war wer?“) erscheint oben, wenn du Band 2 öffnest.'
@@ -278,7 +280,8 @@ export const GUIDE = [
     ],
     tip: [
       'Zum Monatsanfang gibt es einen Rückblick auf den Vormonat – auch als Bild zum Teilen.',
-      '„Mit vorherigem Zeitraum vergleichen“ zeigt, ob du mehr oder weniger gehört hast.'
+      '„Mit vorherigem Zeitraum vergleichen“ zeigt, ob du mehr oder weniger gehört hast.',
+      'Ausgaben: Trägst du im Buch unter „Mehr“ einen Preis ein oder unter ⚙ → Audible und Spotify die Abo-Kosten, zeigt der Überblick „💶 Ausgaben“ für den Zeitraum – mit Durchschnitt pro fertigem Buch. Abos zählen nur bis zum aktuellen Monat, pausierte Audible-Monate nicht.'
     ]
   },
   {
@@ -292,7 +295,9 @@ export const GUIDE = [
     ],
     tip: [
       'Fehlt ein Band in deinem Plan, steht bei der Reihe „fehlt im Plan“. Bände auf der Merkliste gelten nicht als fehlend.',
-      'Keine Lust mehr auf eine Reihe? In der Reihe „Pausieren“ oder „Beenden“ tippen – dann gibt es keine Hinweise mehr. Noch eingeplante Bände kannst du dabei auf die Merkliste schieben.'
+      'Keine Lust mehr auf eine Reihe? In der Reihe „Pausieren“ oder „Beenden“ tippen – dann gibt es keine Hinweise mehr. Noch eingeplante Bände kannst du dabei auf die Merkliste schieben.',
+      'Reihe folgen: In der Reihe „🔔 Folgen → Merkliste“ oder „→ Wunschliste“ wählen. Ein angekündigter Band (im Buch „Erscheint am“) kommt am Erscheinungstag von selbst dorthin. „＋ Nächster Band angekündigt“ legt ihn mit Reihe und Bandnummer an.',
+      'Oben im Tab Reihen steht „Bald erscheint“ – mit 📅 für deinen Kalender. Comic-Hefte aus League of Comic Geeks bringen ihr Erscheinungsdatum gleich mit.'
     ]
   },
   {

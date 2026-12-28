@@ -44,6 +44,7 @@ const BROWSER = new Set([
   'localStorage',
   'indexedDB',
   'MessageChannel',
+  'Notification',
   'sessionStorage',
   'navigator',
   'location',

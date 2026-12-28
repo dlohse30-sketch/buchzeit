@@ -38,9 +38,16 @@ export class Bibliothek {
   qst: Record<string, any>;
   /** Monatsaufgaben für Hören, Lesen oder beides ('' = noch nicht gewählt) */ qMed: '' | 'hoer' | 'lese' | 'beide';
   /** Medium neuer Bücher aus der Einrichtung ('' = Hören) */ defMed: '' | 'hoer' | 'lese' | 'beide';
+  /** Erinnerungen (Etappe 15): an, Leihfrist, Spotify, Audible */ erin: {
+    an: boolean;
+    rueck: boolean;
+    spo: boolean;
+    aud: boolean;
+    abo: boolean;
+  };
   gpz: {on: boolean; at: number; t: number};
   spoDay: number;
-  serSt: Record<string, {st: string; t: number}>;
+  serSt: Record<string, {st: string; t: number; abo?: '' | 'merk' | 'wunsch'}>;
   gap: number;
   fill: boolean;
   cpz: {a: number; b: number};
@@ -57,6 +64,8 @@ export class Bibliothek {
   pcov: boolean;
   tellAsk: boolean;
   logFix: Record<string, {v: number; t: number}>;
+  /** Lese-Timer-Sitzungen (Etappe 17): Tag, Seiten, Minuten */ leseSitz: {d: string; s: number; m: number}[];
+  /** Abo-Kosten pro Monat in Cent (Etappe 18) */ kosten: {aud: number; spo: number};
   leseTempo: {
     paceWin: number;
     pm: 'meas' | 'own' | 'goal';
@@ -90,11 +99,12 @@ export class Bibliothek {
     this.qst = {} as Record<string, any>;
     this.qMed = '';
     this.defMed = '';
+    this.erin = {an: false, rueck: true, spo: true, aud: true, abo: true};
     this.gpz = {on: false, at: 0, t: 0};
     /* Tag, an dem sich das Spotify-Kontingent erneuert (0 = nicht angegeben) */
     this.spoDay = 0;
     /* Reihe pausiert/beendet: {Reihe: {st: 'pause'|'end'|'', t}} */
-    this.serSt = {} as Record<string, {st: string; t: number}>;
+    this.serSt = {} as Record<string, {st: string; t: number; abo?: '' | 'merk' | 'wunsch'}>;
     /* Umplanen: mindestens so viele andere Bücher zwischen zwei Bänden einer Reihe */
     this.gap = 0;
     /* Umplanen: Lücken aus der Merkliste füllen */
@@ -126,6 +136,8 @@ export class Bibliothek {
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = {} as Record<string, {v: number; t: number}>;
     /* Tempo fürs Lesen (vorbereitet; das Hör-Tempo sind die Felder oben: paceWin, pm, corr, perDay, goal, seas) */
+    this.leseSitz = [];
+    this.kosten = {aud: 0, spo: 0};
     this.leseTempo = {
       paceWin: 6,
       pm: 'meas' as 'meas' | 'own' | 'goal',
@@ -188,6 +200,28 @@ export class Bibliothek {
     if (d.leseLog && typeof d.leseLog === 'object') this.leseLog = tagesWerte(d.leseLog);
     if (['hoer', 'lese', 'beide'].includes(d.qMed)) this.qMed = d.qMed;
     if (['hoer', 'lese', 'beide'].includes(d.defMed)) this.defMed = d.defMed;
+    if (d.kosten && typeof d.kosten === 'object')
+      this.kosten = {aud: int(d.kosten.aud, 0, 100000, 0), spo: int(d.kosten.spo, 0, 100000, 0)};
+    if (Array.isArray(d.leseSitz)) {
+      /* Sitzungen beider Seiten zusammenführen (gleiche Sitzung nur einmal) */
+      const ein = new Map(this.leseSitz.map(x => [x.d + '|' + x.s + '|' + x.m, x]));
+      for (const x of d.leseSitz)
+        if (x && /^\d{4}-\d\d-\d\d$/.test(x.d) && +x.m > 0 && +x.m < 1440 && +x.s >= 0 && +x.s < 5000)
+          ein.set(x.d + '|' + Math.round(+x.s) + '|' + Math.round(+x.m), {
+            d: x.d,
+            s: Math.round(+x.s),
+            m: Math.round(+x.m)
+          });
+      this.leseSitz = [...ein.values()].sort((a, b) => a.d.localeCompare(b.d)).slice(-200);
+    }
+    if (d.erin && typeof d.erin === 'object')
+      this.erin = {
+        an: !!d.erin.an,
+        rueck: d.erin.rueck !== false,
+        spo: d.erin.spo !== false,
+        aud: d.erin.aud !== false,
+        abo: d.erin.abo !== false
+      };
     if (Number.isInteger(+d.recap)) this.recap = +d.recap;
     const q = +d.spoQ;
     if (q >= 0 && q <= 200) this.spoQ = Math.round(q);
@@ -255,8 +289,9 @@ export class Bibliothek {
         const v = d.serSt[k];
         if (!v || typeof v !== 'object' || k.length > 200) continue;
         const st = ['pause', 'end'].includes(v.st) ? v.st : '',
-          t = +v.t || 0;
-        if (!o[k] || t >= (o[k].t || 0)) o[k] = {st, t};
+          t = +v.t || 0,
+          abo = v.abo === 'merk' || v.abo === 'wunsch' ? v.abo : '';
+        if (!o[k] || t >= (o[k].t || 0)) o[k] = abo ? {st, t, abo} : {st, t};
       }
       this.serSt = o;
     }
@@ -332,6 +367,9 @@ export class Bibliothek {
       ...(Object.keys(this.leseLog).length ? {leseLog: this.leseLog} : {}),
       ...(this.qMed ? {qMed: this.qMed} : {}),
       ...(this.defMed ? {defMed: this.defMed} : {}),
+      ...(this.leseSitz.length ? {leseSitz: this.leseSitz} : {}),
+      ...(this.kosten.aud || this.kosten.spo ? {kosten: this.kosten} : {}),
+      ...(this.erin.an ? {erin: this.erin} : {}),
       recap: this.recap,
       spoQ: this.spoQ,
       defSrc: this.defSrc,

@@ -1,0 +1,61 @@
+/* BuchZeit – ausgaben: Preis je Buch und Abo-Kosten, Kachel „Ausgaben“ in der Statistik (Etappe 18).
+   Beträge in Cent (ganze Zahlen), damit sich nichts verrundet. Abos zählen nur bis zum aktuellen Monat. */
+import {S, curK, esc, isWish, kOf} from './grundlagen.js';
+import type {Buchartig} from './typen.js';
+import {credPaused} from './quellen.js';
+
+/** „12,99“, „12.99 €“, „€ 9“ → Cent; 0 bei leer oder ungültig @param v */
+export function preisAus(v: string | number) {
+  const s = String(v ?? '')
+    .replace(/[€\s]|EUR/gi, '')
+    .replace(/\.(?=\d{3}(\D|$))/g, '')
+    .replace(',', '.');
+  const x = parseFloat(s);
+  return Number.isFinite(x) && x > 0 && x < 100000 ? Math.round(x * 100) : 0;
+}
+/** Cent → „12,99 €“ @param c */
+export const euro = (c: number) =>
+  (Math.round(c) / 100).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+/** Cent → Eingabefeld „12,99“ (leer bei 0) @param c */
+export const preisFeld = (c: number) => (c > 0 ? (c / 100).toFixed(2).replace('.', ',') : '');
+
+/** Ausgaben im Zeitraum [a, b] (Monatsschlüssel) für Hören, Lesen oder beides */
+export function ausgaben(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
+  const passt = (x: Buchartig) => (sm === 'beide' ? true : sm === 'lese' ? x.medium === 'lese' : x.medium !== 'lese');
+  const B = S.books.filter(x => !x.reOf && x.preis > 0 && !isWish(x) && passt(x) && kOf(x) >= a && kOf(x) <= b);
+  const buecher = B.reduce((s, x) => s + x.preis, 0);
+  /* Abos (nur Hören): Monate von a bis zum aktuellen Monat (höchstens b) */
+  let aud = 0,
+    nAud = 0,
+    spo = 0,
+    nSpo = 0;
+  if (sm !== 'lese') {
+    const bis = Math.min(b, curK());
+    for (let k = a; k <= bis; k++) {
+      if (S.kosten.aud > 0 && !credPaused(k)) {
+        aud += S.kosten.aud;
+        nAud++;
+      }
+      if (S.kosten.spo > 0) {
+        spo += S.kosten.spo;
+        nSpo++;
+      }
+    }
+  }
+  const fertig = S.books.filter(
+    x => x.status === 'done' && !isWish(x) && passt(x) && kOf(x) >= a && kOf(x) <= b
+  ).length;
+  const summe = buecher + aud + spo;
+  return {buecher, nB: B.length, aud, nAud, spo, nSpo, summe, fertig, proBuch: fertig ? Math.round(summe / fertig) : 0};
+}
+/** Kachel für die Statistik (leer, solange weder Preise noch Abo-Kosten eingetragen sind) */
+export function ausgabenHTML(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
+  const z = ausgaben(a, b, sm);
+  if (!z.summe) return '';
+  const teile = [
+    z.nB ? `Bücher ${euro(z.buecher)} (${z.nB})` : '',
+    z.nAud ? `Audible-Abo ${euro(S.kosten.aud)} × ${z.nAud} = ${euro(z.aud)}` : '',
+    z.nSpo ? `Spotify ${euro(S.kosten.spo)} × ${z.nSpo} = ${euro(z.spo)}` : ''
+  ].filter(Boolean);
+  return `<div class="box ausg"><b>💶 Ausgaben: ${euro(z.summe)}</b><p class="meta">${esc(teile.join(' · '))}${z.proBuch ? ` · im Schnitt ${euro(z.proBuch)} pro fertigem Buch` : ''}</p></div>`;
+}

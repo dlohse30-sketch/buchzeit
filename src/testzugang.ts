@@ -3,6 +3,10 @@
 import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {icsText} from './kalender.js';
 import {codeAus, openSuche} from './scanner.js';
+import {erinnerungen, faellig, pruefen} from './erinnerung.js';
+import {ankunft, ankunftAusfuehren, baldListe, folgen, naechsterBand} from './pullliste.js';
+import {anhalten, laufend, sitzungEintragen, sphAus, starten} from './lesetimer.js';
+import {ausgaben, euro, preisAus} from './ausgaben.js';
 import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
 import {rueckHinweise, schonHTML} from './ansichten.js';
 import {fertigAm, lesePace} from './tempo.js';
@@ -217,6 +221,22 @@ export function init() {
     leseEintragen,
     icsText,
     codeAus,
+    erinnerungen,
+    ankunft,
+    anhalten,
+    ausgaben,
+    euro,
+    preisAus,
+    laufend,
+    sitzungEintragen,
+    sphAus,
+    starten,
+    ankunftAusfuehren,
+    baldListe,
+    folgen,
+    naechsterBand,
+    faellig,
+    pruefen,
     view,
     openSuche,
     datumAus,

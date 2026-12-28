@@ -1,6 +1,7 @@
 import {leseBuecher} from './lesetagebuch.js';
 import {icsSpeichern} from './kalender.js';
 import {fremdImport, quelleErkennen} from './fremdimport.js';
+import {preisAus, preisFeld} from './ausgaben.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
 import {Book, WM, WY, Wunschliste, uid} from './modell.js';
@@ -172,6 +173,8 @@ export function sheetZeichnen(b: Book | null) {
   <label class="f" for="f_t">Titel</label><input type="text" id="f_t" value="${esc(d.title)}" autocomplete="off">
   <div class="g2"><div><label class="f" for="f_a">Autor·in</label><input type="text" id="f_a" value="${esc(d.author)}" autocomplete="off"></div><!--mv--><div><label class="f" for="f_n">${L ? 'Übersetzer·in' : 'Sprecher·in'}</label><input type="text" id="f_n" value="${esc(L ? d.uebers || '' : d.narrator)}" autocomplete="off"></div><!--/mv--></div>
   <!--mv--><label class="f" for="f_s">Reihe</label><input type="text" id="f_s" value="${esc(d.series)}" placeholder="z. B. Sturmlicht-Chroniken 3" autocomplete="off">
+  <label class="f" for="f_rel">Erscheint am <small>(neuer Band, Heft)</small></label><input type="date" id="f_rel" value="${esc(d.rel || '')}">
+  <label class="f" for="f_pr">Preis <small>(freiwillig, für „Ausgaben“ in der Statistik)</small></label><input type="text" id="f_pr" inputmode="decimal" autocomplete="off" placeholder="z. B. 12,99" value="${preisFeld(d.preis || 0)}">
   <label class="f" for="f_g">Genre</label><input type="text" id="f_g" list="f_gl" value="${esc(d.genre)}" autocomplete="off"><datalist id="f_gl">${genreList()
     .map(g => `<option value="${esc(g)}">`)
     .join('')}</datalist><!--/mv-->
@@ -281,6 +284,8 @@ export async function saveSheet() {
   }
   formNachEntwurf();
   d.series = $('#f_s').value.trim();
+  d.rel = $('#f_rel') && /^\d{4}-\d\d-\d\d$/.test($('#f_rel').value) ? $('#f_rel').value : '';
+  if ($('#f_pr')) d.preis = preisAus($('#f_pr').value);
   d.genre = $('#f_g').value.trim().slice(0, 60);
   syncProg();
   d.year = +$('#f_y').value;

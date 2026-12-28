@@ -1,5 +1,6 @@
 import type {Buchartig} from './typen.js';
 /* BuchZeit – reihen */
+import {aboHTML, baldHTML} from './pullliste.js';
 import {serState} from './grundlagen.js';
 import {closeSheet2, openSheet2} from './fenster.js';
 import {change} from './speichern.js';
@@ -204,6 +205,7 @@ export function serRow(s: any) {
   ${nb ? `<span class="nx">${nb.status === 'run' ? 'Läuft' : 'Als Nächstes'}: <b>${n >= 0 && !isNaN(n) ? 'Band ' + String(n).replace('.', ',') + ' – ' : ''}${esc(nb.title)}</b> · ${isWish(nb) ? 'auf der Merkliste' : MN[nb.month - 1] + ' ' + nb.year}</span>` : ''}
   ${s.st ? `<span class="meta">${s.st === 'pause' ? 'Reihe pausiert – keine Hinweise und kein „Als Nächstes“.' : 'Reihe beendet – keine Hinweise mehr.'}</span>` : ''}
   ${warn.length ? `<span class="meta w2">${warn.join(' · ')}</span>` : ''}
+  <div class="acts">${aboHTML(s.k)}</div>
   <div class="acts"><button class="lnk" data-ser="${esc(s.k)}">Reihe im Plan zeigen</button>${
     s.st
       ? `<button class="lnk" data-sst="" data-sk="${esc(s.k)}">${s.st === 'pause' ? 'Fortsetzen' : 'Wieder aufnehmen'}</button>`
@@ -219,7 +221,7 @@ export function renderSeries() {
   const warns = L.filter(s => s.gaps.length || s.seq).length,
     names = ['Laufend', 'Geplant', 'Pausiert', 'Abgeschlossen'];
   $('#vser').innerHTML =
-    `<h2>Reihen</h2><p class="meta">${L.length} Reihen${warns ? ` · <span class="w2">${warns} mit Hinweis (!)</span>` : ''}. Antippen klappt eine Reihe auf.</p>
+    `<h2>Reihen</h2><p class="meta">${L.length} Reihen${warns ? ` · <span class="w2">${warns} mit Hinweis (!)</span>` : ''}. Antippen klappt eine Reihe auf.</p>${baldHTML()}
   ${
     L.length
       ? `<div class="asub" role="tablist">${names.map((t, i) => (i === 2 && !G[2].length && serSub !== 2 ? '' : `<button role="tab" aria-selected="${serSub === i}" class="${serSub === i ? 'on' : ''}" data-rsub="${i}">${t} ${G[i].length}</button>`)).join('')}</div>
@@ -252,7 +254,7 @@ export function serSet(k: any, st: string, what: string) {
   const P = serPlanned(k);
   change(
     () => {
-      S.serSt[k] = {st: st || '', t: Date.now()};
+      S.serSt[k] = {...(S.serSt[k] || {}), st: st || '', t: Date.now()};
       V.setDirty = true;
       if (st && what === 'wish') for (const b of P) toWish(b);
       if (st && what === 'del') {

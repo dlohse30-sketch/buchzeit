@@ -17,7 +17,8 @@ def test_neu_nach_update(app):
     assert t and 'Neu in dieser Version' in t
     assert t.count('Version 2') == min(10, pg.ev("bz.NEWS_N"))          # höchstens 10 Versionen
     assert pg.ev("'Version '+bz.vName(bz.NEWS.find(bz.newsUser).v)") in t     # die neueste (nicht interne) ist dabei
-    pg.ev("document.querySelector('#sh2 [data-ngo]').click()"); pg.wait_for_timeout(300)
+    # „Zeigen ›“ schließt und springt hin (die neuesten Einträge haben nicht immer einen Link: dann „Weiter“)
+    pg.ev("(document.querySelector('#sh2 [data-ngo]') || [...document.querySelectorAll('#sh2 button')].find(b => /Weiter/.test(b.textContent))).click()"); pg.wait_for_timeout(300)
     assert pg.ev("document.querySelector('#ov2').classList.contains('hide')")
     pg.reload(); pg.wait_for_function('window.bz && bz.S')
     assert popup(pg) is None                                   # nur einmal
@@ -30,9 +31,9 @@ def test_neu_nach_update(app):
     # Nachlesen in der Anleitung
     pg.ev("bz.showTab('set');document.querySelector('#setguide').open=true;document.querySelector('#newsb').click()"); pg.wait_for_timeout(200)
     t = pg.ev("document.querySelector('#sh2').innerText")
-    assert 'Was ist neu' in t and 'Merkliste' in t
+    assert 'Was ist neu' in t and pg.ev("bz.NEWS.find(bz.newsUser).p[0].t.slice(0, 30)") in t   # neuester Eintrag, nicht ein fester alter Text
     # „Ansehen“ führt zur passenden Stelle (die Liste zeigt nur die letzten Einträge, daher der erste Knopf)
-    pg.ev("document.querySelector('#sh2 [data-ngo]').click()"); pg.wait_for_timeout(300)
+    pg.ev("(document.querySelector('#sh2 [data-ngo]') || document.querySelector('#sh2 [data-close]') || document.querySelector('#sh2 button')).click()"); pg.wait_for_timeout(300)
     assert pg.ev("document.querySelector('#ov2').classList.contains('hide')")
 
 

@@ -5,6 +5,10 @@ import type {Book} from './modell.js';
 import {$, S, esc, find, isOpen, today} from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
+import {anhalten, anzeigen, sitzungEintragen, starten, timerHTML} from './lesetimer.js';
+
+/* nach „Timer anhalten“: Minuten, bis die Seite eingetragen ist */
+let stopp: {id: string; m: number} | null = null;
 
 /** Bücher zum Lesen, die gerade gelesen werden können (läuft, pausiert oder offen im Plan) – Laufende zuerst */
 export function leseBuecher(): Book[] {
@@ -64,7 +68,9 @@ export function leseSheet(id?: string) {
   <p class="meta" id="lsst">Jetzt bei ${stand}${b.umfang ? ` von ${b.umfang} Seiten` : ''}</p>
   <div class="seg" id="lsart" role="group" aria-label="Art der Eingabe"><button type="button" class="chip" data-lsart="bis" aria-pressed="${!b.pct}">bis Seite</button><button type="button" class="chip" data-lsart="plus" aria-pressed="false">+ Seiten</button>${pct ? `<button type="button" class="chip" data-lsart="pct" aria-pressed="${!!b.pct}">bis %</button>` : ''}</div>
   <input type="number" id="lsw" min="0" inputmode="numeric" aria-label="Wert" placeholder="${b.pct ? 'z. B. 42' : 'Seite'}">
-  <div class="acts"><button class="btn pri" id="lsok">Eintragen</button><button class="btn" data-close>Abbrechen</button></div>`);
+  ${stopp && stopp.id === b.id ? `<p class="box" id="lsstopp">⏱ ${stopp.m} Min. gelesen – bis welche Seite?</p>` : ''}
+  <div class="acts"><button class="btn pri" id="lsok">Eintragen</button><button class="btn" data-close>Abbrechen</button></div>
+  ${timerHTML(b.id)}`);
   setTimeout(() => $('#lsw') && $('#lsw').focus(), 60);
 }
 const artVon = () => {
@@ -100,7 +106,29 @@ export function init() {
         return;
       }
       closeSheet2();
+      const vorher = (find(id) || {stand: 0}).stand;
       if (!leseEintragen(id, artVon(), +w)) toast('Stand unverändert');
+      if (stopp && stopp.id === id) {
+        const s = (find(id) || {stand: vorher}).stand - vorher,
+          m = stopp.m,
+          sph = sitzungEintragen(s, m);
+        stopp = null;
+        if (sph) setTimeout(() => toast(`⏱ ${s} Seiten in ${m} Min. – dein Lesetempo: ${sph} Seiten pro Stunde`), 1600);
+      }
+      return;
+    }
+    if (t.id === 'ltstart') {
+      starten(t.dataset.lt);
+      closeSheet2();
+      return;
+    }
+    if (t.id === 'ltstop' || t.closest('#ltim')) {
+      const r = anhalten();
+      if (r) {
+        stopp = {id: r.id, m: Math.max(1, r.m)};
+        leseSheet(r.id);
+      }
+      return;
     }
   });
   document.addEventListener('change', (e: Event) => {
@@ -110,4 +138,5 @@ export function init() {
   document.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'Enter' && (e.target as HTMLElement).id === 'lsw') $('#lsok').click();
   });
+  anzeigen();
 }
