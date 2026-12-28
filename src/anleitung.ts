@@ -175,6 +175,20 @@ export const GUIDE = [
     ]
   },
   {
+    t: 'Bücher zum Lesen',
+    k: 'Neben Hörbüchern auch gedruckte Bücher und E-Books – mit Seiten statt Stunden.',
+    go: {tab: 'plan', el: '#fab'},
+    s: [
+      'Beim Anlegen oben „📖 Lesen“ wählen. Statt der Länge in Stunden trägst du die Seitenzahl ein, statt Sprecher den Übersetzer.',
+      'Bei E-Books „E-Book“ ankreuzen; wer im Reader nur Prozent sieht, wählt „Stand in Prozent eintragen“ – die App rechnet in Seiten um.',
+      'Weitergelesen? Oben „Gelesen“ (oder ＋ → „Heute gelesen“) tippen und „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“ eintragen. Die Seiten landen im Lesetagebuch.'
+    ],
+    tip: [
+      'Quellen fürs Lesen: Kindle, Bücherei, Gekauft, Geliehen oder Andere.',
+      'Hörbücher und Bücher zum Lesen werden nie zusammengezählt: Minuten bleiben Minuten, Seiten bleiben Seiten.'
+    ]
+  },
+  {
     t: 'Planen und Umplanen',
     k: 'Monate, Tempo, Pensum pro Tag und Vorsprung oder Rückstand.',
     go: {tab: 'plan', el: '#replanb'},

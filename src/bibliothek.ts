@@ -4,6 +4,16 @@
    Dieses Modul hängt nur von modell.js ab, damit es keine Kreis-Abhängigkeiten gibt. */
 import {Book, MEDIEN, Wunschliste, int, isWishB} from './modell.js';
 
+/** Tageswerte prüfen: nur JJJJ-MM-TT, ganze Zahlen über 0 */
+export function tagesWerte(x: Record<string, unknown>): Record<string, number> {
+  const o: Record<string, number> = {};
+  for (const k in x)
+    if (/^\d{4}-\d\d-\d\d$/.test(k)) {
+      const v = Math.round(+(x[k] as number));
+      if (v > 0 && v < 100000) o[k] = v;
+    }
+  return o;
+}
 export class Bibliothek {
   books: Book[];
   speed: number;
@@ -16,6 +26,7 @@ export class Bibliothek {
   goal: number;
   seas: Record<number, number>;
   log: Record<string, number>;
+  /** Lesetagebuch: Datum → gelesene Seiten (alle Bücher zusammen) */ leseLog: Record<string, number>;
   recap: number;
   spoQ: number;
   defSrc: string;
@@ -65,6 +76,7 @@ export class Bibliothek {
     this.goal = -1;
     this.seas = {} as Record<number, number>;
     this.log = {} as Record<string, number>;
+    this.leseLog = {} as Record<string, number>;
     this.recap = -1;
     this.spoQ = 12;
     this.defSrc = 'aud' as 'aud' | 'spo' | 'oth';
@@ -169,6 +181,7 @@ export class Bibliothek {
         }
       this.log = o;
     }
+    if (d.leseLog && typeof d.leseLog === 'object') this.leseLog = tagesWerte(d.leseLog);
     if (Number.isInteger(+d.recap)) this.recap = +d.recap;
     const q = +d.spoQ;
     if (q >= 0 && q <= 200) this.spoQ = Math.round(q);
@@ -310,6 +323,7 @@ export class Bibliothek {
   extras() {
     return {
       log: this.log,
+      ...(Object.keys(this.leseLog).length ? {leseLog: this.leseLog} : {}),
       recap: this.recap,
       spoQ: this.spoQ,
       defSrc: this.defSrc,

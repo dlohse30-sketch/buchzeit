@@ -8,6 +8,20 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.19',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Bücher zum Lesen: Beim Anlegen „📖 Lesen“ wählen – mit Seitenzahl, Übersetzer und eigenen Quellen (Kindle, Bücherei, Gekauft, Geliehen).'
+      },
+      {t: 'E-Books: Stand wahlweise in Seiten oder in Prozent – die App rechnet um.'},
+      {
+        t: 'Neu oben: „Gelesen“ – trag „bis Seite …“, „+ … Seiten“ oder „bis … %“ ein. Die Seiten kommen ins Lesetagebuch.'
+      },
+      {t: 'Der Plan mit eigener Lese-Spur und Lesetempo folgt in der nächsten Version.'}
+    ]
+  },
+  {
     v: '2026.12.28.18',
     d: '2026-12-28',
     intern: true,

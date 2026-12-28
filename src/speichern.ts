@@ -197,7 +197,12 @@ export class Speicher {
           if (b.status === 'done' && b.done && (ob.status !== 'done' || b.done !== ob.done)) k = b.done;
           else if (b.upd) k = b.upd;
           else k = td;
-          if (k && okLogDay(k)) {
+          if (k && b.medium === 'lese') {
+            /* Lesen: Seiten ins Lesetagebuch (nie ins Hörprotokoll) */
+            const v = Math.max(0, (S.leseLog[k] || 0) + dh);
+            if (v) S.leseLog[k] = v;
+            else delete S.leseLog[k];
+          } else if (k && okLogDay(k)) {
             if (k === td) dl += dh;
             else dlx[k] = (dlx[k] || 0) + dh;
           }

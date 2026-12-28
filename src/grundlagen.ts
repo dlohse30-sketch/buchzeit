@@ -152,7 +152,19 @@ export const SRC = [
   ['spo', 'Spotify', 'SPO'],
   ['oth', 'Andere', 'AND']
 ];
-export const srcName = (k: string) => (SRC.find(x => x[0] === k) || [, ''])[1];
+/* Quellen fürs Lesen (Etappe 14a) */
+export const SRC_LESEN = [
+  ['kin', 'Kindle', 'KIN'],
+  ['bib', 'Bücherei', 'BÜC'],
+  ['kauf', 'Gekauft', 'GEK'],
+  ['leih', 'Geliehen', 'LEI'],
+  ['oth', 'Andere', 'AND']
+];
+/** Quellen passend zum Medium des Buchs */
+export const srcListe = (b?: Buchartig) => (b && b.medium === 'lese' ? SRC_LESEN : SRC);
+/** Eintrag der Quelle eines Buchs ([Kürzel, Name, Abkürzung]) */
+export const srcVon = (b: Buchartig) => srcListe(b).find(x => x[0] === b.src);
+export const srcName = (k: string) => ([...SRC, ...SRC_LESEN].find(x => x[0] === k) || [, ''])[1];
 /* Spotify-Kontingent: zählt nur Hörbuch+ (nicht Album, nicht gekauft) */
 export const spoPlus = (b: Buchartig) => b.src === 'spo' && !b.owned && b.spoT !== 'album';
 export const spoNeed = (k: number) =>

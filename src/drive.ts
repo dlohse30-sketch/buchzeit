@@ -1,3 +1,4 @@
+import {tagesWerte} from './bibliothek.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – drive: Abgleich über Google Drive (versteckter App-Ordner).
    Die Daten liegen als eine Datei „buchzeit.json“ im App-Ordner des eigenen Drive.
@@ -204,7 +205,8 @@ export function driveMerge(rem: any) {
   }
   S.books = out.map(b => Book.adopt(b));
   const st = rem.settings && typeof rem.settings === 'object' ? rem.settings : {};
-  const L = S.log;
+  const L = S.log,
+    LL = S.leseLog;
   if (!V.setDirty || !DRV.init) {
     const sp = +st.speed;
     if (sp >= 0.5 && sp <= 4) S.speed = sp;
@@ -221,6 +223,8 @@ export function driveMerge(rem: any) {
   }
   const R = S.log;
   S.log = logMax(R, L)[0];
+  S.leseLog = logMax(LL, S.leseLog)[0];
+  if (st.leseLog && typeof st.leseLog === 'object') S.leseLog = logMax(S.leseLog, tagesWerte(st.leseLog))[0];
   if (st.log && typeof st.log === 'object') S.log = logMax(S.log, st.log)[0];
   /* Korrekturen immer zusammenführen (auch wenn hier gerade Einstellungen ungespeichert sind) */
   logFixMerge(st.logFix);
@@ -231,6 +235,7 @@ export function driveAdopt(rem: any) {
   S.books = Array.isArray(rem.books) ? rem.books.filter((b: Buchartig) => b && typeof b.id === 'string').map(mk) : [];
   const st = rem.settings && typeof rem.settings === 'object' ? rem.settings : {};
   S.log = {};
+  S.leseLog = {};
   S.ach = null;
   S.qst = {};
   S.recap = -1;

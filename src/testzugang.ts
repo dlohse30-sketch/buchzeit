@@ -1,5 +1,6 @@
 /* BuchZeit – testzugang: Zugang für die automatischen Tests (tests/) und zur Fehlersuche in der Konsole.
    Die App selbst benutzt dieses Objekt nicht. */
+import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {NEWS, newsUser, vKey, vName} from './neues.js';
 import {giftOrdered} from './wunsch.js';
 import {COV, covCut, covDetect, covFromFile, covOf, covSet} from './cover.js';
@@ -37,7 +38,7 @@ import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, t
 import {closeSheet2} from './fenster.js';
 import {SP, bkCheck, change, undo} from './speichern.js';
 import {render} from './ansichten.js';
-import {exportText, importText, openSheet, setTab} from './bearbeiten.js';
+import {draft, exportText, importText, openSheet, setTab} from './bearbeiten.js';
 import {buildImport} from './import.js';
 import {logDelta} from './erfolge.js';
 import {credPlan} from './quellen.js';
@@ -197,6 +198,12 @@ export function init() {
     covDetect,
     covFromFile,
     covCut,
-    exportTextCov: () => exportText(true)
+    exportTextCov: () => exportText(true),
+    leseEintragen,
+    leseSheet,
+    neuerStand,
+    get draft() {
+      return draft;
+    }
   };
 }

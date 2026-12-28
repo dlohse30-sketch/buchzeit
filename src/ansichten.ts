@@ -1,3 +1,4 @@
+import {leseKnopf} from './lesetagebuch.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – ansichten */
 import {Book} from './modell.js';
@@ -14,6 +15,7 @@ import {
   MS,
   S,
   SRC,
+  srcVon,
   T,
   curK,
   esc,
@@ -185,11 +187,19 @@ export function rowHTML(b: Buchartig) {
         ? `<span class="${is.stale ? 'w2' : ''}">Stand vom ${fdate(b.upd).slice(0, 6)}</span>`
         : '<span class="w2">Stand unbekannt</span>'
       : '';
+  const L = b.medium === 'lese';
   const meta = [
+    L ? '📖' : '',
     esc(b.author),
-    b.narrator ? 'gelesen von ' + esc(b.narrator) : '',
+    L ? (b.uebers ? 'übersetzt von ' + esc(b.uebers) : '') : b.narrator ? 'gelesen von ' + esc(b.narrator) : '',
     len,
-    st === 'run' ? 'noch ' + hm(rem(b)) : '',
+    st === 'run'
+      ? L
+        ? b.pct && b.umfang
+          ? `bei ${Math.round((b.stand / b.umfang) * 100)} %`
+          : `bei Seite ${b.stand}, noch ${rem(b)} S.`
+        : 'noch ' + hm(rem(b))
+      : '',
     stand,
     is.over ? '<span class="w2">überfällig</span>' : '',
     is.seq !== null ? `<span class="w2">vor Band ${String(is.seq).replace('.', ',')} geplant</span>` : ''
@@ -197,7 +207,7 @@ export function rowHTML(b: Buchartig) {
     .filter(Boolean)
     .join(' · ');
   const ss = serKey(b) && serStats()[serKey(b)];
-  const sc = SRC.find(x => x[0] === b.src);
+  const sc = srcVon(b);
   const tags =
     (sc
       ? `<span class="tag src-${sc[0]}"${b.owned ? ` title="vorhanden" aria-label="${sc[1]}, vorhanden"` : ''}>${sc[2]}${b.owned ? ' ✓' : ''}</span>`
@@ -602,6 +612,9 @@ export function render() {
   } catch (e) {}
   try {
     uiRender();
+  } catch (e) {}
+  try {
+    leseKnopf();
   } catch (e) {}
   $('#undo').disabled = !undoStack.length;
   try {

@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)),
   root = path.join(here, '..');
 const ts = createRequire(path.join(here, 'package.json'))('typescript');
-const GRENZE = 452;
+const GRENZE = 451;
 let fail = 0;
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'tsconfig.json'), 'utf8'));
 if (cfg.compilerOptions.noImplicitAny !== true) {

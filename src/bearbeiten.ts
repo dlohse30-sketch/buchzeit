@@ -1,3 +1,4 @@
+import {leseBuecher} from './lesetagebuch.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
 import {Book, WM, WY, Wunschliste, uid} from './modell.js';
@@ -15,7 +16,7 @@ import {
   $,
   MN,
   S,
-  SRC,
+  srcListe,
   ST,
   dupText,
   endOrder,
@@ -84,10 +85,17 @@ export function paint() {
   document.querySelectorAll('#f_r button').forEach((b, i) => b.classList.toggle('on', i < draft.rating));
 }
 export function syncProg(src?: string) {
-  const d = draft;
-  d.umfang = readHM('#f_dh', '#f_dm');
-  if (src === 'h') d.stand = readHM('#f_hh', '#f_hm');
-  if (src === 'r') d.stand = Math.max(0, d.umfang - readHM('#f_rh', '#f_rm'));
+  const d = draft,
+    L = d.medium === 'lese',
+    num = (s: string) => Math.max(0, Math.floor(+$(s).value) || 0);
+  d.umfang = L ? num('#f_dp') : readHM('#f_dh', '#f_dm');
+  if (src === 'h')
+    d.stand = L
+      ? d.pct
+        ? Math.round((d.umfang * Math.min(100, num('#f_sp'))) / 100)
+        : num('#f_sp')
+      : readHM('#f_hh', '#f_hm');
+  if (src === 'r') d.stand = Math.max(0, d.umfang - (L ? num('#f_rp') : readHM('#f_rh', '#f_rm')));
   if (src === 'p') d.stand = Math.round((d.umfang * $('#f_p').value) / 100);
   d.stand = Math.min(d.stand, d.umfang);
   if (src && src !== 'd') {
@@ -99,17 +107,23 @@ export function syncProg(src?: string) {
     if (d.stand === 0 && d.status === 'run') d.status = 'open';
   }
   if (src !== 'h') {
-    $('#f_hh').value = Math.floor(d.stand / 60);
-    $('#f_hm').value = d.stand % 60;
+    if (L) $('#f_sp').value = d.pct ? (d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0) : d.stand;
+    else {
+      $('#f_hh').value = Math.floor(d.stand / 60);
+      $('#f_hm').value = d.stand % 60;
+    }
   }
   if (src !== 'r') {
     const r = d.umfang - d.stand;
-    $('#f_rh').value = Math.floor(r / 60);
-    $('#f_rm').value = r % 60;
+    if (L) $('#f_rp').value = r;
+    else {
+      $('#f_rh').value = Math.floor(r / 60);
+      $('#f_rm').value = r % 60;
+    }
   }
   if (src !== 'p') $('#f_p').value = d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0;
   $('#f_pt').textContent =
-    `${d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0} % · ${fmt(d.stand)} von ${fmt(d.umfang)} gehört`;
+    `${d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0} % · ${L ? `${d.stand} von ${d.umfang} Seiten gelesen` : `${fmt(d.stand)} von ${fmt(d.umfang)} gehört`}`;
   paint();
 }
 export function openSheet(id: string, preset?: any) {
@@ -118,36 +132,58 @@ export function openSheet(id: string, preset?: any) {
   const b = id ? find(id) : null;
   draft = b ? {...b} : mk({year: view.y, month: view.m, src: S.defSrc, ...(preset || {})});
   ins = preset && preset.ref ? {ref: preset.ref, after: preset.after} : null;
+  if (draft.medium === 'lese' && !b && !(preset && preset.src)) draft.src = '';
+  sheetZeichnen(b);
+  $('#ov').classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+  if (!b) setTimeout(() => $('#f_t').focus(), 60);
+}
+/* Bearbeiten-Fenster zeichnen (auch nach dem Umschalten Hören/Lesen) */
+export function sheetZeichnen(b: Book | null) {
   const d = draft,
+    L = d.medium === 'lese',
     qn = Math.ceil(d.month / 3);
   $('#shc').innerHTML =
     `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="Fenster schließen">✕</button></div><h3>${b ? 'Buch bearbeiten' : ins ? (ins.after ? 'Neues Buch danach' : 'Neues Buch davor') : 'Neues Buch'}</h3>
-  <div class="fcov">${d.id && covOf(d.id) ? `<img src="${covOf(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : '<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">🎧</span>'}<span class="fcb"><span class="btn filebtn sm">Cover aus Screenshot<input type="file" id="f_covf" accept="image/*" aria-label="Screenshot mit Cover wählen"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">Cover entfernen</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">Ausschnitt anpassen</button></span></div><span class="covs hide" data-covsl="f"></span>
+  <div class="fcov">${d.id && covOf(d.id) ? `<img src="${covOf(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">Cover aus Screenshot<input type="file" id="f_covf" accept="image/*" aria-label="Screenshot mit Cover wählen"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">Cover entfernen</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">Ausschnitt anpassen</button></span></div><span class="covs hide" data-covsl="f"></span>
+  <div class="seg" id="f_med" role="group" aria-label="Hören oder Lesen"><button type="button" class="chip" data-med="hoer" aria-pressed="${!L}">🎧 Hören</button><button type="button" class="chip" data-med="lese" aria-pressed="${L}">📖 Lesen</button></div>
   <label class="f" for="f_t">Titel</label><input type="text" id="f_t" value="${esc(d.title)}" autocomplete="off">
-  <div class="g2"><div><label class="f" for="f_a">Autor·in</label><input type="text" id="f_a" value="${esc(d.author)}" autocomplete="off"></div><!--mv--><div><label class="f" for="f_n">Sprecher·in</label><input type="text" id="f_n" value="${esc(d.narrator)}" autocomplete="off"></div><!--/mv--></div>
+  <div class="g2"><div><label class="f" for="f_a">Autor·in</label><input type="text" id="f_a" value="${esc(d.author)}" autocomplete="off"></div><!--mv--><div><label class="f" for="f_n">${L ? 'Übersetzer·in' : 'Sprecher·in'}</label><input type="text" id="f_n" value="${esc(L ? d.uebers || '' : d.narrator)}" autocomplete="off"></div><!--/mv--></div>
   <!--mv--><label class="f" for="f_s">Reihe</label><input type="text" id="f_s" value="${esc(d.series)}" placeholder="z. B. Sturmlicht-Chroniken 3" autocomplete="off">
   <label class="f" for="f_g">Genre</label><input type="text" id="f_g" list="f_gl" value="${esc(d.genre)}" autocomplete="off"><datalist id="f_gl">${genreList()
     .map(g => `<option value="${esc(g)}">`)
     .join('')}</datalist><!--/mv-->
-  <span class="lbl">Länge</span><div class="hm"><input type="number" id="f_dh" min="0" inputmode="numeric" aria-label="Länge Stunden" value="${Math.floor(d.umfang / 60)}"> Std. <input type="number" id="f_dm" min="0" max="59" inputmode="numeric" aria-label="Länge Minuten" value="${d.umfang % 60}"> Min.</div>
+  ${
+    L
+      ? `<span class="lbl">Länge</span><div class="hm"><input type="number" id="f_dp" min="0" inputmode="numeric" aria-label="Seitenzahl" value="${d.umfang || ''}"> Seiten</div>
+  <label class="chk"><input type="checkbox" id="f_eb"${d.fmt === 'ebook' ? ' checked' : ''}> E-Book</label>
+  <label class="chk${d.fmt === 'ebook' ? '' : ' hide'}" id="f_pcw"><input type="checkbox" id="f_pc"${d.pct ? ' checked' : ''}> Stand in Prozent eintragen (wie im E-Book-Reader)</label>`
+      : `<span class="lbl">Länge</span><div class="hm"><input type="number" id="f_dh" min="0" inputmode="numeric" aria-label="Länge Stunden" value="${Math.floor(d.umfang / 60)}"> Std. <input type="number" id="f_dm" min="0" max="59" inputmode="numeric" aria-label="Länge Minuten" value="${d.umfang % 60}"> Min.</div>`
+  }
   <div class="g3"><div><label class="f" for="f_y">Jahr</label><select id="f_y">${yearRange(d.year)
     .map(y => `<option${y === d.year ? ' selected' : ''}>${y}</option>`)
     .join(
       ''
     )}<option value="${WY}"${d.year === WY ? ' selected' : ''}>🔖 Merkliste</option></select></div><div><label class="f" for="f_q">Quartal</label><select id="f_q">${[1, 2, 3, 4].map(q => `<option value="${q}"${q === qn ? ' selected' : ''}>Q${q}</option>`).join('')}</select></div><div><label class="f" for="f_m">Monat</label><select id="f_m"></select></div></div>
-  <span class="lbl">Status</span><div class="seg" id="f_st">${ST.map(([k, l]) => `<button type="button" class="chip" data-st="${k}">${l}</button>`).join('')}</div>
+  <span class="lbl">Status</span><div class="seg" id="f_st">${ST.map(([k, l]) => `<button type="button" class="chip" data-st="${k}">${L && k === 'done' ? 'Gelesen' : l}</button>`).join('')}</div>
   <!--mv--><span class="lbl">Fortschritt</span>
-  <div class="g2"><div><span class="meta">Gehört (Std. : Min.)</span><div class="hm"><input type="number" id="f_hh" min="0" inputmode="numeric" aria-label="Gehört Stunden"> : <input type="number" id="f_hm" min="0" max="59" inputmode="numeric" aria-label="Gehört Minuten"></div></div><div><span class="meta">Restzeit laut Hörbuch-App</span><div class="hm"><input type="number" id="f_rh" min="0" inputmode="numeric" aria-label="Rest Stunden"> : <input type="number" id="f_rm" min="0" max="59" inputmode="numeric" aria-label="Rest Minuten"></div></div></div>
+  ${
+    L
+      ? `<div class="g2"><div><span class="meta">${d.pct ? 'Gelesen (Prozent)' : 'Gelesen bis Seite'}</span><div class="hm"><input type="number" id="f_sp" min="0" inputmode="numeric" aria-label="${d.pct ? 'Gelesen in Prozent' : 'Gelesen bis Seite'}"></div></div><div><span class="meta">Noch zu lesen (Seiten)</span><div class="hm"><input type="number" id="f_rp" min="0" inputmode="numeric" aria-label="Noch zu lesende Seiten"></div></div></div>`
+      : `<div class="g2"><div><span class="meta">Gehört (Std. : Min.)</span><div class="hm"><input type="number" id="f_hh" min="0" inputmode="numeric" aria-label="Gehört Stunden"> : <input type="number" id="f_hm" min="0" max="59" inputmode="numeric" aria-label="Gehört Minuten"></div></div><div><span class="meta">Restzeit laut Hörbuch-App</span><div class="hm"><input type="number" id="f_rh" min="0" inputmode="numeric" aria-label="Rest Stunden"> : <input type="number" id="f_rm" min="0" max="59" inputmode="numeric" aria-label="Rest Minuten"></div></div></div>`
+  }
   <input type="range" id="f_p" min="0" max="100" step="1" aria-label="Fortschritt in Prozent"><span class="meta" id="f_pt" aria-live="polite"></span>
-  <span class="lbl">Quelle</span><div class="seg" id="f_src">${SRC.map(([k, l]) => `<button type="button" class="chip" data-src="${k}" aria-pressed="${k === d.src}">${l}</button>`).join('')}</div>
+  <span class="lbl">Quelle</span><div class="seg" id="f_src">${srcListe(d)
+    .map(([k, l]) => `<button type="button" class="chip" data-src="${k}" aria-pressed="${k === d.src}">${l}</button>`)
+    .join('')}</div>
   <div id="f_spw"${d.src === 'spo' ? '' : ' class="hide"'}><span class="lbl">Bei Spotify als</span><div class="seg" id="f_spt">${SPT.map(([k, l]) => `<button type="button" class="chip" data-spt="${k}" aria-pressed="${k === sptOf(d)}">${l}</button>`).join('')}</div><p class="meta">Nur Hörbuch+ zählt ins monatliche Spotify-Kontingent.</p></div>
-  <label class="chk${d.src === 'spo' ? ' hide' : ''}" id="f_ow"><input type="checkbox" id="f_o"${d.owned ? ' checked' : ''}> Gekauft bzw. in der Bibliothek</label>
+  <label class="chk${d.src === 'spo' || L ? ' hide' : ''}" id="f_ow"><input type="checkbox" id="f_o"${d.owned ? ' checked' : ''}> Gekauft bzw. in der Bibliothek</label>
   <label class="chk${d.owned ? ' hide' : ''}" id="f_gw"><input type="checkbox" id="f_gift"${d.gift ? ' checked' : ''}> 🎁 Auf meiner Wunschliste</label>
   ${d.giftFrom || d.giftAt ? `<p class="meta">🎁 Geschenk${d.giftFrom ? ' von ' + esc(d.giftFrom) : ''}${d.giftAt ? ', ' + fdate(d.giftAt) : ''}${d.id && find(d.id) ? ` · <button type="button" class="lnk" data-a="gifted">ändern</button> · ${d.thankAt ? `💝 bedankt am ${fdate(d.thankAt)} <button type="button" class="lnk" data-a="thank">zurücknehmen</button>` : '<button type="button" class="lnk" data-a="thank">als bedankt markieren</button>'}${d.status === 'done' ? ` · ${d.toldAt ? `💬 erzählt am ${fdate(d.toldAt)} <button type="button" class="lnk" data-a="tell">zurücknehmen</button>` : `<button type="button" class="lnk" data-a="tellw">💬 erzählen</button> · <button type="button" class="lnk" data-a="tell">als erzählt markieren</button>`}` : ''}` : ''}</p>` : ''}
   <label class="chk"><input type="checkbox" id="f_en"${d.lang === 'en' ? ' checked' : ''}> Englische Ausgabe</label>
   <label class="chk"><input type="checkbox" id="f_pin"${d.pinned ? ' checked' : ''}> Fest in diesem Monat (beim Umplanen nicht verschieben)</label><!--/mv-->
   <span class="lbl">Bewertung</span><div class="stars" id="f_r">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-label="${i} von 5 Sternen">★</button>`).join('')}</div>
-  <!--more--><!--mv--><label class="f" for="f_d">Fertig gehört am</label><input type="date" id="f_d" value="${esc(d.done)}">
+  <!--more--><!--mv--><label class="f" for="f_d">Fertig ${L ? 'gelesen' : 'gehört'} am</label><input type="date" id="f_d" value="${esc(d.done)}">
   <label class="f" for="f_th">Gedanken / Lieblingsstelle</label><textarea id="f_th" placeholder="Erscheint bei den Highlights (ab 4 Sternen)">${esc(d.thought)}</textarea>
   <label class="f" for="f_x">Notiz</label><textarea id="f_x">${esc(d.note)}</textarea><!--/mv-->
   <div class="acts"><button class="btn pri" id="f_save">Speichern</button><button class="btn" id="f_cancel">Abbrechen</button></div>
@@ -155,8 +191,8 @@ export function openSheet(id: string, preset?: any) {
     b
       ? isWish(b)
         ? `<div class="acts sep">${b.gift ? '<button class="btn" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}<button class="btn pri" data-a="plan">Einplanen …</button><button class="btn del" data-a="del">Löschen</button></div>`
-        : `<div class="acts sep">${b.gift ? '<button class="btn pri" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}${b.status === 'open' && !b.stand ? '<button class="btn" data-a="wish">🔖 Auf die Merkliste</button>' : ''}<button class="btn" data-a="before">+ Neues davor</button><button class="btn" data-a="after">+ Neues danach</button><button class="btn" data-a="up">↑ Nach oben</button><button class="btn" data-a="down">↓ Nach unten</button><button class="btn del" data-a="del">Löschen</button></div>${b.status === 'done' ? '<div class="acts"><button class="btn pri" data-a="again">↻ Nochmal hören</button></div>' : ''}
-  ${b.cid ? `<div class="box colinfo"><b>Buch ${b.ci} von ${b.cn}</b> aus dem Sammelband „${esc(b.ct)}“<p class="meta">Die Restzeit aus Audible gilt für den ganzen Band – beim Hörstand „Rest im Sammelband“ wählen. Gekauft wird der Band nur einmal.</p><div class="acts"><button class="btn" data-a="join">Wieder zu einem Hörbuch zusammenfügen</button></div></div>` : b.reOf ? '' : `<div class="acts"><button class="btn" data-a="split">${colKnown(b.title) ? 'Sammelband: in die enthaltenen Bücher aufteilen' : 'Enthält mehrere Bücher? Aufteilen'}</button></div>`}`
+        : `<div class="acts sep">${b.gift ? '<button class="btn pri" data-a="gifted">🎁 Geschenkt bekommen</button>' : ''}${b.status === 'open' && !b.stand ? '<button class="btn" data-a="wish">🔖 Auf die Merkliste</button>' : ''}<button class="btn" data-a="before">+ Neues davor</button><button class="btn" data-a="after">+ Neues danach</button><button class="btn" data-a="up">↑ Nach oben</button><button class="btn" data-a="down">↓ Nach unten</button><button class="btn del" data-a="del">Löschen</button></div>${b.status === 'done' ? `<div class="acts"><button class="btn pri" data-a="again">↻ Nochmal ${L ? 'lesen' : 'hören'}</button></div>` : ''}
+  ${L ? '' : b.cid ? `<div class="box colinfo"><b>Buch ${b.ci} von ${b.cn}</b> aus dem Sammelband „${esc(b.ct)}“<p class="meta">Die Restzeit aus Audible gilt für den ganzen Band – beim Hörstand „Rest im Sammelband“ wählen. Gekauft wird der Band nur einmal.</p><div class="acts"><button class="btn" data-a="join">Wieder zu einem Hörbuch zusammenfügen</button></div></div>` : b.reOf ? '' : `<div class="acts"><button class="btn" data-a="split">${colKnown(b.title) ? 'Sammelband: in die enthaltenen Bücher aufteilen' : 'Enthält mehrere Bücher? Aufteilen'}</button></div>`}`
       : ''
   }`;
   if (simple()) {
@@ -173,15 +209,43 @@ export function openSheet(id: string, preset?: any) {
   fillMonths(qn, d.month);
   wishUI();
   syncProg();
-  $('#ov').classList.remove('hide');
-  document.body.style.overflow = 'hidden';
-  if (!b) setTimeout(() => $('#f_t').focus(), 60);
 }
 export function closeSheet() {
   $('#ov').classList.add('hide');
   document.body.style.overflow = '';
   draft = null;
   ins = null;
+}
+/* Eingaben ins Bearbeiten-Fenster übernehmen (ohne zu prüfen) – beim Speichern und beim Umschalten Hören/Lesen */
+export function formNachEntwurf() {
+  const d = draft,
+    L = d.medium === 'lese';
+  d.title = $('#f_t').value.trim();
+  d.author = $('#f_a').value.trim();
+  if (L) d.uebers = $('#f_n').value.trim();
+  else d.narrator = $('#f_n').value.trim();
+  if (L) {
+    d.fmt = $('#f_eb').checked ? 'ebook' : '';
+    d.pct = d.fmt === 'ebook' && $('#f_pc').checked;
+  }
+}
+/* Hören ↔ Lesen: Länge und Stand passen nicht zueinander (Minuten/Seiten) und werden geleert */
+export function mediumWechseln(m: 'hoer' | 'lese') {
+  const d = draft;
+  if (!d || d.medium === m) return;
+  formNachEntwurf();
+  d.series = $('#f_s') ? $('#f_s').value.trim() : d.series;
+  d.genre = $('#f_g') ? $('#f_g').value.trim().slice(0, 60) : d.genre;
+  d.medium = m;
+  d.umfang = 0;
+  d.stand = 0;
+  if (!srcListe(d).some(x => x[0] === d.src)) d.src = '';
+  if (m === 'lese') {
+    d.fmt = d.fmt || '';
+    d.pct = !!d.pct;
+    d.uebers = d.uebers || '';
+  }
+  sheetZeichnen(find(d.id) || null);
 }
 export async function saveSheet() {
   const d = draft;
@@ -191,8 +255,7 @@ export async function saveSheet() {
     $('#f_t').focus();
     return;
   }
-  d.author = $('#f_a').value.trim();
-  d.narrator = $('#f_n').value.trim();
+  formNachEntwurf();
   d.series = $('#f_s').value.trim();
   d.genre = $('#f_g').value.trim().slice(0, 60);
   syncProg();
@@ -961,18 +1024,26 @@ export async function bkDownload() {
 }
 export function init() {
   $('#shc').addEventListener('click', (e: any) => {
+    const md = e.target.closest('[data-med]');
+    if (md) {
+      mediumWechseln(md.dataset.med === 'lese' ? 'lese' : 'hoer');
+      return;
+    }
     const sr = e.target.closest('[data-src]');
     if (sr) {
       draft.src = draft.src === sr.dataset.src ? '' : sr.dataset.src;
       for (const c of document.querySelectorAll('#f_src [data-src]'))
         c.setAttribute('aria-pressed', String(c.dataset.src === draft.src));
       $('#f_spw').classList.toggle('hide', draft.src !== 'spo');
-      $('#f_ow').classList.toggle('hide', draft.src === 'spo');
+      $('#f_ow').classList.toggle('hide', draft.src === 'spo' || draft.medium === 'lese');
+      /* Lesen: „gekauft“ heißt vorhanden */
+      if (draft.medium === 'lese') draft.owned = draft.src === 'kauf';
       return;
     }
     if (e.target.id === 'f_covdel') {
       V.fcovD = '';
-      $('[data-covimg="f"]').outerHTML = '<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">🎧</span>';
+      $('[data-covimg="f"]').outerHTML =
+        `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${draft.medium === 'lese' ? '📖' : '🎧'}</span>`;
       e.target.remove();
       return;
     }
@@ -1040,12 +1111,29 @@ export function init() {
   $('#shc').addEventListener('input', (e: any) => {
     const id = e.target.id;
     if (id === 'f_t') e.target.removeAttribute('aria-invalid');
-    if (id === 'f_dh' || id === 'f_dm') syncProg('d');
+    if (id === 'f_dh' || id === 'f_dm' || id === 'f_dp') syncProg('d');
+    if (id === 'f_sp') syncProg('h');
+    if (id === 'f_rp') syncProg('r');
     if (id === 'f_hh' || id === 'f_hm') syncProg('h');
     if (id === 'f_rh' || id === 'f_rm') syncProg('r');
     if (id === 'f_p') syncProg('p');
   });
   $('#shc').addEventListener('change', (e: any) => {
+    if (e.target.id === 'f_eb') {
+      $('#f_pcw').classList.toggle('hide', !e.target.checked);
+      if (!e.target.checked && $('#f_pc').checked) {
+        $('#f_pc').checked = false;
+        draft.pct = false;
+        syncProg();
+      }
+    }
+    if (e.target.id === 'f_pc') {
+      draft.pct = e.target.checked;
+      const l = $('#f_sp').parentNode.previousElementSibling;
+      if (l) l.textContent = draft.pct ? 'Gelesen (Prozent)' : 'Gelesen bis Seite';
+      $('#f_sp').setAttribute('aria-label', draft.pct ? 'Gelesen in Prozent' : 'Gelesen bis Seite');
+      syncProg();
+    }
     if (e.target.id === 'f_q') fillMonths(+e.target.value, 0);
     if (e.target.id === 'f_y') wishUI();
     if (e.target.id === 'f_covf' && e.target.files[0]) {
@@ -1216,6 +1304,7 @@ export function init() {
     <label class="btn pri filebtn">📷 Bücher per Screenshot<input type="file" id="fabimp" accept="image/*" multiple aria-label="Screenshots mit Büchern auswählen"></label>
     <label class="btn filebtn">⏱ Hörstand per Screenshot<input type="file" id="fabst" accept="image/*" aria-label="Screenshot vom Player auswählen"></label>
     <button type="button" class="btn" id="fabnew">✎ Buch eintippen</button>
+    ${leseBuecher().length ? '<button type="button" class="btn" id="fablese">📖 Heute gelesen</button>' : ''}
   </div><p class="meta">Screenshots aus Audible oder Spotify: Bibliothek, Merkzettel, Detailseite oder Player.</p>`);
   });
   document.addEventListener('change', e => {

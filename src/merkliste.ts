@@ -14,7 +14,7 @@ import {
   $,
   MN,
   S,
-  SRC,
+  srcVon,
   curK,
   dimK,
   esc,
@@ -81,7 +81,7 @@ export function wishSuggest(b: Buchartig) {
 
 /* ---------- Ansicht ---------- */
 export function wishRow(b: Book, i: number, nogrip: boolean) {
-  const sc = SRC.find(x => x[0] === b.src),
+  const sc = srcVon(b),
     sub = [b.author, b.series].filter(Boolean).join(' · ');
   return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : '<button class="grip" data-wgrip aria-label="Verschieben: ziehen oder Pfeiltaste hoch/runter">⋮⋮</button>'}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || 'Ohne Titel')}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.umfang ? Book.prototype.laenge.call(b) : 'Länge fehlt'}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ' (Album)' : ''}</small></button><button class="btn sm" data-wplan>Einplanen …</button></div>`;
 }

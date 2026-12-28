@@ -27,6 +27,7 @@ import * as m_merkliste from './merkliste.js';
 import * as m_verlauf from './verlauf.js';
 import * as m_wunsch from './wunsch.js';
 import * as m_cover from './cover.js';
+import * as m_lesetagebuch from './lesetagebuch.js';
 import * as m_testzugang from './testzugang.js';
 import * as m_start from './start.js';
 for (const m of [
@@ -53,6 +54,7 @@ for (const m of [
   m_verlauf,
   m_wunsch,
   m_cover,
+  m_lesetagebuch,
   m_testzugang,
   m_start
 ])

@@ -112,12 +112,18 @@ export class Lesen extends Medium {
 }
 export const MEDIEN = {hoer: new Hoeren(), lese: new Lesen()};
 
+/* Quellen je Medium: Hören (Audible, Spotify, Andere) und Lesen (Kindle, Bücherei, gekauft, geliehen, Andere) */
+export const QUELLEN_HOEREN = ['aud', 'spo', 'oth'];
+export const QUELLEN_LESEN = ['kin', 'bib', 'kauf', 'leih', 'oth'];
 export class Book {
   /** Stand */ status: 'open' | 'run' | 'pause' | 'done' | 'dnf';
   /** Quelle */ src: '' | 'aud' | 'spo' | 'oth';
   /** Spotify-Art */ spoT: '' | 'album';
   /** Sprache */ lang: '' | 'en';
   /** Hören oder Lesen (alte Daten: Hören) */ medium: 'hoer' | 'lese';
+  /** nur Lesen: E-Book */ fmt: '' | 'ebook' | undefined;
+  /** nur Lesen: Stand in Prozent statt Seite anzeigen */ pct: boolean | undefined;
+  /** nur Lesen: Übersetzer */ uebers: string | undefined;
   id: string;
   title: string;
   author: string;
@@ -171,7 +177,7 @@ export class Book {
       stand: int(o.stand ?? o.heard, 0, 100000, 0) /* bis Format 3: heard */,
       status: ['open', 'run', 'pause', 'done', 'dnf'].includes(o.status) ? o.status : 'open',
       genre: str(o.genre).slice(0, 60),
-      src: ['aud', 'spo', 'oth'].includes(o.src) ? o.src : '',
+      src: (o.medium === 'lese' ? QUELLEN_LESEN : QUELLEN_HOEREN).includes(o.src) ? o.src : '',
       pausedAt: /^\d{4}-\d\d-\d\d$/.test(o.pausedAt || '') ? o.pausedAt : '',
       pauseDays: int(o.pauseDays, 0, 5000, 0),
       owned: !!o.owned,
@@ -193,6 +199,14 @@ export class Book {
       round: int(o.round, 1, 99, 1),
       lang: o.lang === 'en' || (o.lang === undefined && /englische ausgabe/i.test(o.note || '')) ? 'en' : '',
       medium: o.medium === 'lese' ? 'lese' : 'hoer',
+      /* Felder fürs Lesen nur bei Büchern zum Lesen – Hörbücher bleiben im JSON wie bisher */
+      ...(o.medium === 'lese'
+        ? {
+            fmt: o.fmt === 'ebook' ? 'ebook' : '',
+            pct: o.fmt === 'ebook' && !!o.pct,
+            uebers: str(o.uebers).slice(0, 120)
+          }
+        : {}),
       year: int(o.year, 2000, 2200, t.getFullYear()),
       month: int(o.month, 1, 12, t.getMonth() + 1),
       order: Number.isFinite(+o.order) ? +o.order : 0,
