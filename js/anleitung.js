@@ -310,7 +310,9 @@ export const GUIDE = [
     s: [
       'Ohne alles Weitere bleiben deine Daten nur auf diesem Gerät.',
       'Für Handy und Computer: ⚙ → Speichern → „Mit Google Drive verbinden“, auf jedem Gerät einmal.',
-      'Ab und zu ⚙ → Sicherung → „Sicherung speichern“.'
+      'Ab und zu ⚙ → Sicherung → „Sicherung speichern“.',
+      'Google gibt der App die Anmeldung nur für etwa eine Stunde. Danach fragt die App nicht von selbst nach, sondern sammelt deine Änderungen auf dem Gerät. Abgleichen: ⚙ → Speichern → „Bei Google anmelden“ bzw. „Jetzt abgleichen“.',
+      'Nach 48 Stunden oder 20 Änderungen ohne Sicherung erinnert ein Hinweis unten: „Jetzt abgleichen“ (mit Drive) oder „Sicherung speichern“. Ein Drive-Abgleich zählt als Sicherung. „Später“ erinnert erst nach 24 Stunden wieder.'
     ],
     tip: [
       'Die App sieht in deinem Drive nur ihren eigenen, versteckten Ordner. Ist Drive kurz gestört, versucht sie es später selbst noch einmal.',

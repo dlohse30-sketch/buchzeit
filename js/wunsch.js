@@ -7,7 +7,7 @@ import {covOf} from './cover.js';
 import {openSheet} from './bearbeiten.js';
 import {V} from './zustand.js';
 import {$, MN, S, esc, fdate, find, isWish, kOf, persist, qHit, store, today} from './grundlagen.js';
-import {change, doneHooks} from './speichern.js';
+import {SP, change} from './speichern.js';
 import {Book, Wunschliste} from './modell.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {LOCAL_DL} from './geraet.js';
@@ -870,7 +870,7 @@ export function giftedSheet(b) {
 }
 
 export function init() {
-  doneHooks.push(tellRemind);
+  SP.on('fertig', tellRemind);
   $('#sh2').addEventListener('input', e => {
     if (e.target.id === 'etext' && V.tel) {
       V.tel.ed = true;

@@ -36,7 +36,7 @@ import {
   ymi
 } from './grundlagen.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
-import {change, saveLocal, schedule, undo} from './speichern.js';
+import {SP, bkCheck, change, saveLocal, schedule, undo} from './speichern.js';
 import {goMonth, placeNear, render, renderHero, renderList, showMonth} from './ansichten.js';
 import {runImport} from './import.js';
 import {openAgain} from './erfolge.js';
@@ -931,6 +931,20 @@ export async function importCsv(txt) {
 
 /* Android-Zurück: schließt zuerst das oberste offene Fenster */
 
+/* Sicherungsdatei speichern (⚙ → Sicherung, Hinweis „noch nicht gesichert“) */
+export async function bkDownload() {
+  try {
+    await LOCAL_DL.save({filename: `hoerplan-${today()}.json`, data: exportText(withCov())});
+    S.hint.bk = 1;
+    persist();
+    SP.gesichert();
+    bkCheck();
+    toast('Sicherung gespeichert');
+  } catch (e) {
+    showText();
+    toast('Datei ging nicht – Text unten kopieren');
+  }
+}
 export function init() {
   $('#shc').addEventListener('click', e => {
     const sr = e.target.closest('[data-src]');
@@ -1228,17 +1242,7 @@ export function init() {
     persist();
     renderHero();
   });
-  $('#dl').addEventListener('click', async () => {
-    try {
-      await LOCAL_DL.save({filename: `hoerplan-${today()}.json`, data: exportText(withCov())});
-      S.hint.bk = 1;
-      persist();
-      toast('Sicherung gespeichert');
-    } catch (e) {
-      showText();
-      toast('Datei ging nicht – Text unten kopieren');
-    }
-  });
+  $('#dl').addEventListener('click', () => bkDownload());
   $('#cp').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(exportText(withCov()));

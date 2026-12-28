@@ -46,5 +46,8 @@ def test_abgelaufene_anmeldung_oeffnet_kein_fenster(app, drive):
     pg.reload(); pg.wait_for_function('window.hp && hp.DRV'); pg.wait_for_timeout(1200)
     assert pg.ev('hp.DRV.st') == 'auth'
     assert len(pg.context.pages) == 1
-    pg.click('#drvbarb'); pg.wait_for_timeout(1000)
+    assert not pg.ev("!!document.querySelector('#drvbar')")              # keine Anmelde-Leiste mehr
+    assert 'nicht abgeglichen' in pg.ev('hp.driveLine()')
+    pg.ev("hp.showTab('set')"); pg.wait_for_timeout(100)
+    pg.ev("document.querySelector('#drvsync').click()"); pg.wait_for_timeout(1000)
     assert pg.ev('hp.DRV.st') != 'auth'

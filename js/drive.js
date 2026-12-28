@@ -8,7 +8,7 @@ import {V} from './zustand.js';
 import {loadScript} from './ocr.js';
 import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf, undoStack} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
-import {logMax, saveLocal} from './speichern.js';
+import {SP, bkCheck, logMax, saveLocal} from './speichern.js';
 import {render, renderSet} from './ansichten.js';
 import {qMerge} from './aufgaben.js';
 export const GCID = '535487701591-t4bm2dkoacmr5o3a8kpo2ur1td3tcq6c.apps.googleusercontent.com';
@@ -346,6 +346,8 @@ export async function driveSync(interactive) {
     }
     DRV.st = 'ok';
     DRV.msg = '';
+    SP.gesichert(); /* ein erfolgreicher Abgleich zählt als Sicherung */
+    bkCheck();
     DRV.fails = 0;
     DRV.slow = false;
     saveLocal();
@@ -355,7 +357,7 @@ export async function driveSync(interactive) {
     if (c === 'auth') {
       DRV.st = 'auth';
       DRV.msg =
-        'Die Google-Anmeldung ist abgelaufen. Tippe auf „Bei Google anmelden“ – deine Änderungen bleiben bis dahin auf dem Gerät.';
+        'Nicht abgeglichen: Die Google-Anmeldung gilt nur etwa eine Stunde. Deine Änderungen bleiben auf dem Gerät. Zum Abgleichen „Bei Google anmelden“ tippen – nach 48 Stunden oder 20 Änderungen erinnert die App.';
     } else if (c === 'http' && e.status === 403) {
       DRV.st = 'err';
       DRV.msg = 'Google hat den Zugriff abgelehnt.';
@@ -428,7 +430,7 @@ export function driveLine() {
     {
       sync: 'gleicht ab …',
       ok: 'Google Drive · ' + (DRV.last ? hhmm(DRV.last) : 'verbunden'),
-      auth: 'Google Drive · Anmeldung nötig',
+      auth: 'Google Drive · nicht abgeglichen',
       off: 'Google Drive · offline',
       err: 'Google Drive · Fehler',
       idle: 'Google Drive'
@@ -445,16 +447,7 @@ export function renderDrive() {
     else
       box.innerHTML = `<div class="box"><b>Google Drive verbunden</b><p class="meta">${esc(DRV.msg || (DRV.st === 'sync' ? 'Gleiche gerade ab …' : DRV.last ? 'Zuletzt abgeglichen um ' + hhmm(DRV.last) + ' Uhr.' : ''))}</p><div class="acts"><button class="btn${DRV.st === 'auth' ? ' pri' : ''}" id="drvsync">${DRV.st === 'auth' ? 'Bei Google anmelden' : 'Jetzt abgleichen'}</button>${DRV.st === 'bad' ? '<button class="btn" id="drvup">Diesen Stand hochladen</button>' : ''}<button class="btn" id="drvoff">Trennen</button></div></div>`;
   }
-  let bar = $('#drvbar');
-  if (DRV.on && DRV.st === 'auth') {
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'drvbar';
-      bar.className = 'upd';
-      bar.innerHTML = '<span>Google Drive: zum Abgleichen kurz anmelden</span><button id="drvbarb">Anmelden</button>';
-      document.body.appendChild(bar);
-    }
-  } else if (bar) bar.remove();
+  /* keine Anmelde-Leiste mehr: Anmelden nur bei Bedarf (Jetzt abgleichen, Hinweis „noch nicht gesichert“) */
 }
 
 export function init() {
@@ -484,7 +477,7 @@ export function init() {
   document.addEventListener('click', e => {
     const id = e.target && e.target.id;
     if (id === 'drvon') driveOn();
-    else if (id === 'drvsync' || id === 'drvbarb') driveSync(true);
+    else if (id === 'drvsync') driveSync(true);
     else if (id === 'drvup')
       ask(
         'Drive-Datei ersetzen?',

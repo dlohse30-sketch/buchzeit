@@ -15,6 +15,7 @@ declare global {
     __ocrStub?: any;
     lastOcrText?: string;
     hp?: any;
+    __hpNoBk?: boolean;
   }
   const google: any;
   const Tesseract: any;

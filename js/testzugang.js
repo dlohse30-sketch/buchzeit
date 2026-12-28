@@ -30,7 +30,7 @@ import {Book, Wunschliste} from './modell.js';
 import {Bibliothek} from './bibliothek.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
-import {change, undo} from './speichern.js';
+import {SP, bkCheck, change, undo} from './speichern.js';
 import {render} from './ansichten.js';
 import {exportText, importText, openSheet, setTab} from './bearbeiten.js';
 import {buildImport} from './import.js';
@@ -39,7 +39,7 @@ import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
 import {openStand} from './hoerstand.js';
 import {qEval, qKey, qPlanBooks, qSave, qTasks, questEnsure, questEvents} from './aufgaben.js';
-import {DRV, driveOff, driveOn, driveSync} from './drive.js';
+import {DRV, driveLine, driveOff, driveOn, driveSync} from './drive.js';
 import {demoEnd, demoStart, openReset} from './probe.js';
 import {colKids, colPseudo, colTot, openSplit} from './sammelband.js';
 
@@ -110,6 +110,9 @@ export function init() {
     driveOn,
     driveOff,
     driveSync,
+    driveLine,
+    SP,
+    bkCheck,
     parseBooksText,
     parseStandText,
     parseColText,

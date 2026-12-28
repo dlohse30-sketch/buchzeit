@@ -445,3 +445,4 @@ body.simple:not(.advon) .setd.adv{display:none}
 #wfi{margin:8px 0}
 .wcnt{margin:6px 0}
 .qwish{border-style:solid;color:var(--accink);font-weight:700}
+.upd .bkb{display:flex;gap:6px}.upd button.sec{background:rgba(255,255,255,.16);color:#fff}

@@ -8,6 +8,29 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.2',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Google-Anmeldung nur noch bei Bedarf: keine Anmelde-Leiste mehr beim Öffnen. Ist die Anmeldung abgelaufen, sammelt die App deine Änderungen auf dem Gerät, bis du abgleichst.',
+        go: {tab: 'set', open: 'Speichern'}
+      },
+      {
+        t: 'Neuer Hinweis „noch nicht gesichert“ nach 48 Stunden oder 20 Änderungen – mit „Jetzt abgleichen“ bzw. „Sicherung speichern“. Ein Drive-Abgleich zählt als Sicherung.'
+      }
+    ]
+  },
+  {
+    v: '2026.12.28.2',
+    d: '2026-12-28',
+    intern: true,
+    p: [
+      {
+        t: 'Unter der Haube, Schritt 4: Speichern, Rückgängig und Abgleich sind jetzt ein Objekt „Speicher“ mit Ereignissen.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.1',
     d: '2026-12-28',
     p: [
