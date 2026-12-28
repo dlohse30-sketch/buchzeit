@@ -1,4 +1,4 @@
-/* Hörplan – verlauf: Hörtempo über 12 Monate, Wochentage und Highlights (Bücher ab 4 Sternen) */
+/* BuchZeit – verlauf: Hörtempo über 12 Monate, Wochentage und Highlights (Bücher ab 4 Sternen) */
 import {covImg, covOf} from './cover.js';
 import {$, MN, S, dayNum, esc, fdate, hm, hrs, today} from './grundlagen.js';
 import {renderStats} from './ansichten.js';
@@ -155,7 +155,7 @@ export function bestCard(y) {
   for (const b of L) if (b.author) au[b.author] = (au[b.author] || 0) + 1;
   const ta = Object.entries(au).sort((p, q) => q[1] - p[1])[0];
   return {
-    file: `hoerplan-bestenliste-${y}.png`,
+    file: `buchzeit-bestenliste-${y}.png`,
     title: `Meine Highlights ${y}`,
     sub: ta && ta[1] > 1 ? `Lieblingsautor·in: ${ta[0]}` : 'Bücher mit 4 und 5 Sternen',
     kpis: [
@@ -166,7 +166,7 @@ export function bestCard(y) {
     ],
     list: L.map(b => `${'★'.repeat(b.rating)}  ${b.title}${b.author ? ' – ' + b.author : ''}`),
     listTitle: 'Bestenliste',
-    foot: `Erstellt mit Hörplan – Planen. Hören. Abhaken. · ${fdate(today())}`
+    foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
   };
 }
 

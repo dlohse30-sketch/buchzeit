@@ -42,7 +42,7 @@ def test_zuruecksetzen_mit_drive_gilt_fuer_alle_geraete(app, drive):
 
 def test_abgelaufene_anmeldung_oeffnet_kein_fenster(app, drive):
     pg = app(); pg.ev('hp.driveOn()'); pg.wait_for_timeout(1000)
-    pg.ev("localStorage.setItem('hpDriveTok',JSON.stringify({t:'x',e:Date.now()-1000}))")
+    pg.ev("localStorage.setItem('bzDriveTok',JSON.stringify({t:'x',e:Date.now()-1000}))")
     pg.reload(); pg.wait_for_function('window.hp && hp.DRV'); pg.wait_for_timeout(1200)
     assert pg.ev('hp.DRV.st') == 'auth'
     assert len(pg.context.pages) == 1

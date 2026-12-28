@@ -1,4 +1,4 @@
-/* Hörplan – reihen */
+/* BuchZeit – reihen */
 import {serState} from './grundlagen.js';
 import {closeSheet2, openSheet2} from './fenster.js';
 import {change} from './speichern.js';

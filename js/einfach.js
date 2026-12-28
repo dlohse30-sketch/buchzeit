@@ -1,4 +1,4 @@
-/* Hörplan – einfach: einfacher Modus, geführte Einrichtung, erste Schritte und einmalige Hinweise */
+/* BuchZeit – einfach: einfacher Modus, geführte Einrichtung, erste Schritte und einmalige Hinweise */
 import {V} from './zustand.js';
 import {$, DEMO, MN, S, curK, esc, hm, hrs, isWish, mk, persist, serKey, simple, today} from './grundlagen.js';
 import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -114,7 +114,7 @@ async function maybeHint() {
     if (
       await ask(
         'Mehr entdecken?',
-        'Der Hörplan kann noch mehr: Erfolge mit Monats-Aufgaben, ausführliche Statistik und alle Felder im Buch (Sprecher, Reihe, Notizen). Zurück geht es jederzeit in ⚙ → Ansicht.',
+        'BuchZeit kann noch mehr: Erfolge mit Monats-Aufgaben, ausführliche Statistik und alle Felder im Buch (Sprecher, Reihe, Notizen). Zurück geht es jederzeit in ⚙ → Ansicht.',
         'Alle Funktionen zeigen',
         'Später'
       )
@@ -220,8 +220,8 @@ function obShow() {
   if (o.st === 'src') {
     const A = o.src === 'aud' || o.src === 'both',
       P = o.src === 'spo' || o.src === 'both';
-    h = `<h3>Willkommen beim Hörplan</h3>${dots}<p class="tagl">Planen. Hören. Abhaken.</p>
-  <details class="bcd tvd"><summary><span class="bcn">▶ Kurzes Video: Was kann der Hörplan?</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video></details>
+    h = `<h3>Willkommen bei BuchZeit</h3>${dots}<p class="tagl">Planen – Dranbleiben – Abhaken</p>
+  <details class="bcd tvd"><summary><span class="bcn">▶ Kurzes Video: Was kann BuchZeit?</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video></details>
   <p class="meta">Dein eigener, privater Plan: Niemand sonst sieht deine Bücher (<a href="datenschutz.html">Datenschutz</a>). Ein paar kurze Fragen, dann geht es los.</p>
   <span class="lbl">Wo hörst du meistens?</span>
   <div class="seg" id="obsrc">${OBSRC.map(([k, l]) => `<button type="button" class="chip" data-obs="${k}" aria-pressed="${k === o.src}">${l}</button>`).join('')}</div>

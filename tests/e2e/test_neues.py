@@ -11,7 +11,7 @@ def test_neu_nach_update(app):
     pg = app()
     assert popup(pg) is None                                   # erster Start ohne Bücher: nichts
     add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2027, 'month': 1}])
-    pg.ev("hp.S.gam=false;hp.change(()=>{},'');localStorage.removeItem('hoerplan.seen')")
+    pg.ev("hp.S.gam=false;hp.change(()=>{},'');localStorage.removeItem('buchzeit.seen')")
     pg.reload(); pg.wait_for_function('window.hp && hp.S')
     t = popup(pg)
     assert t and 'Neu in dieser Version' in t
@@ -22,7 +22,7 @@ def test_neu_nach_update(app):
     pg.reload(); pg.wait_for_function('window.hp && hp.S')
     assert popup(pg) is None                                   # nur einmal
     # nur, was seit der zuletzt gesehenen Version neu ist
-    pg.ev("localStorage.setItem('hoerplan.seen','2026-12-23-11')")
+    pg.ev("localStorage.setItem('buchzeit.seen','2026-12-23-11')")
     pg.reload(); pg.wait_for_function('window.hp && hp.S')
     t = popup(pg)
     assert t and 'Merkliste: Bücher für irgendwann' not in t and 'Version 23.12.2026-11' not in t
@@ -45,7 +45,7 @@ def test_versionsnummern_und_interne_versionen(app):
     assert pg.ev("document.querySelector('#vno').textContent") == pg.ev('self.HP_VERSION')
     # rein technische Versionen: kein Fenster nach dem Update, nur unter „Technische Änderungen“
     add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2027, 'month': 1}])
-    pg.ev("hp.S.gam=false;hp.change(()=>{},'');localStorage.setItem('hoerplan.seen','2026-12-28-39')")
+    pg.ev("hp.S.gam=false;hp.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026-12-28-39')")
     pg.reload(); pg.wait_for_function('window.hp && hp.S')
     t = popup(pg)
     assert t and 'Neue Versionsnummern' in t and 'Bibliothek' not in t

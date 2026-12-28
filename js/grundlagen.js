@@ -1,4 +1,4 @@
-/* Hörplan – grundlagen */
+/* BuchZeit – grundlagen */
 import {V} from './zustand.js';
 import {Book, WY, WM} from './modell.js';
 import {Bibliothek} from './bibliothek.js';
@@ -45,13 +45,13 @@ export const FI = [
 /* Probemodus: Beispieldaten unter eigenem Schlüssel, nur für diese Sitzung – der eigene Plan bleibt unberührt */
 export const DEMO = (() => {
   try {
-    if (sessionStorage.getItem('hpDemo') === '1' && localStorage.getItem('hoerplan.demo')) return true;
-    localStorage.removeItem('hoerplan.demo');
-    sessionStorage.removeItem('hpDemo');
+    if (sessionStorage.getItem('bzDemo') === '1' && localStorage.getItem('buchzeit.demo')) return true;
+    localStorage.removeItem('buchzeit.demo');
+    sessionStorage.removeItem('bzDemo');
   } catch (e) {}
   return false;
 })();
-export const LS = DEMO ? 'hoerplan.demo' : 'hoerplan.v1';
+export const LS = DEMO ? 'buchzeit.demo' : 'buchzeit.v1';
 
 /* neues Buch mit geprüften Feldern – siehe Book in modell.js */
 export const mk = o => new Book(o);

@@ -1,4 +1,4 @@
-/* Hörplan – import */
+/* BuchZeit – import */
 import {str} from './modell.js';
 import {rem} from './grundlagen.js';
 import {toWish} from './merkliste.js';

@@ -1,4 +1,4 @@
-/* Hörplan – anleitung: alle Erklärtexte an einer Stelle.
+/* BuchZeit – anleitung: alle Erklärtexte an einer Stelle.
    Die Anleitung (⚙ → Anleitung) und die Spielregeln (Erfolge, Aufgabenwahl) lesen beide von hier.
    Zahlen stehen nicht im Text, sondern als {Platzhalter}: Die App setzt die Werte ein, mit denen sie auch rechnet. */
 import {setStatSub} from './ansichten.js';
@@ -122,7 +122,7 @@ export const GUIDE = [
       'Schon auf einem anderen Gerät? In der Einrichtung „Mit Google Drive verbinden“ tippen – dein Plan kommt dann von dort.',
       'Zum Umsehen ohne eigene Daten: ⚙ → Ausprobieren. Dein Plan bleibt dabei unberührt.',
       'Nach jedem Update zeigt die App, was neu ist. Nachlesen: ⚙ → Anleitung → „Was ist neu?“ (rein technische Änderungen stehen dort zusammengeklappt). Updates kommen von selbst; sofort prüfen: ⚙ ganz unten → „Nach Updates suchen“. Die Versionsnummer lautet Jahr.Monat.Tag.Nummer.',
-      'Als App auf dem Startbildschirm startet der Hörplan schneller und läuft auch offline: ⚙ → Als App auf den Startbildschirm.'
+      'Als App auf dem Startbildschirm startet BuchZeit schneller und läuft auch offline: ⚙ → Als App auf den Startbildschirm.'
     ]
   },
   {
@@ -130,7 +130,7 @@ export const GUIDE = [
     k: 'Mit dem Wichtigsten starten, mehr jederzeit zuschalten.',
     go: {tab: 'set', el: '#uibox'},
     s: [
-      'Neu eingerichtet startet der Hörplan „Einfach“: Plan, Merkliste 🔖 und Statistik. Wer schon Bücher hatte, sieht weiter alle Funktionen.',
+      'Neu eingerichtet startet BuchZeit „Einfach“: Plan, Merkliste 🔖 und Statistik. Wer schon Bücher hatte, sieht weiter alle Funktionen.',
       'Umschalten: ⚙ → Ansicht → „Einfach“ oder „Alle Funktionen“.',
       'Einfach heißt: Im Buch stehen Titel, Autor, Länge, Monat, Status und Bewertung; der Rest liegt unter „Mehr“. Die Statistik zeigt Überblick und Highlights, „Mehr Auswertungen“ den Rest. Seltene Einstellungen liegen unter „Weitere Einstellungen“.'
     ],

@@ -1,7 +1,7 @@
-/* Hörplan – die eine Stelle für Versionsnummer und Dateiliste.
+/* BuchZeit – die eine Stelle für Versionsnummer und Dateiliste.
    Bei jedem Update hier die Version erhöhen (Datum-laufende Nummer). Neue Dateien in „files“ eintragen,
    damit sie offline verfügbar sind. Gelesen von sw.js (Offline-Speicher) und von der App (Anzeige in ⚙). */
-self.HP_VERSION = '2026.12.28.4';
+self.HP_VERSION = '2026.12.28.5';
 self.HP_FILES = [
   './',
   'index.html',
@@ -17,6 +17,7 @@ self.HP_FILES = [
   'js/text.js',
   'js/ocr.js',
   'js/geraet.js',
+  'js/umzug.js',
   'js/modell.js',
   'js/bibliothek.js',
   'js/grundlagen.js',
@@ -49,5 +50,5 @@ self.HP_FILES = [
   'icons/icon-512.png',
   'icons/favicon.png',
   'media/teaser.jpg',
-  'beispiel-hoerplan.json'
+  'beispiel-buchzeit.json'
 ];

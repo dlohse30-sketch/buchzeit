@@ -1,4 +1,4 @@
-/* Hörplan – tempo */
+/* BuchZeit – tempo */
 import {WK, audBuy, expFrac, find, isWish, spoPlus, wishList} from './grundlagen.js';
 import {credPaused} from './quellen.js';
 import {V} from './zustand.js';

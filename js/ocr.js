@@ -1,4 +1,4 @@
-/* Hörplan – ocr: Texterkennung auf dem Gerät (Tesseract) für Import und Hörstand */
+/* BuchZeit – ocr: Texterkennung auf dem Gerät (Tesseract) für Import und Hörstand */
 import {parseBooksParts} from './text.js';
 import {covFromFile} from './cover.js';
 import {isOpenW} from './grundlagen.js';

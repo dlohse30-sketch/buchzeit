@@ -1,4 +1,4 @@
-/* Hörplan – geraet: Dateien speichern, Offline-Speicher (Service Worker) und Hinweis auf neue Version */
+/* BuchZeit – geraet: Dateien speichern, Offline-Speicher (Service Worker) und Hinweis auf neue Version */
 export let LOCAL_DL;
 /* Service-Worker-Anmeldung und Anzeige „Neue Version verfügbar“ (für „Nach Updates suchen“) */
 let REG = null,

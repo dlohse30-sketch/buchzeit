@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hörplan</title>
+<title>BuchZeit – Dein Lese- und Hörplan</title>
 <meta name="theme-color" content="#2d2a7a">
 <meta name="description" content="Dein persönlicher Hörbuch-Plan: planen, Hörstand erfassen, abhaken.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +14,7 @@
 <body>
 
 <header id="hero"><div class="wrap">
-  <div class="bar1"><h1>Hörplan<small>Planen. Hören. Abhaken.</small></h1><button class="ib tb" id="standb">Hörstand</button><button class="ib tb" id="replanb">Umplanen</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled>↶</button></div>
+  <div class="bar1"><h1>BuchZeit<small>Planen – Dranbleiben – Abhaken</small></h1><button class="ib tb" id="standb">Hörstand</button><button class="ib tb" id="replanb">Umplanen</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled>↶</button></div>
   <div class="mnav"><button class="ib" id="prev" aria-label="Vorheriger Monat">‹</button><button id="mname">…</button><button class="ib" id="next" aria-label="Nächster Monat">›</button></div>
   <div class="big" id="rem">…</div>
   <p class="sub" id="remsub">wird geladen</p>
@@ -89,7 +89,7 @@
     <p class="meta">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
     </div></details>
     <details class="setd" id="setguide"><summary><span class="st">Anleitung</span><span class="sv">alle Funktionen</span></summary><div class="sdb">
-    <p class="meta">Was der Hörplan kann und wie es geht. Tippe auf einen Bereich für die Schritte, „Zeigen“ führt direkt an die Stelle.</p>
+    <p class="meta">Was BuchZeit kann und wie es geht. Tippe auf einen Bereich für die Schritte, „Zeigen“ führt direkt an die Stelle.</p>
     <div class="acts"><button class="btn" id="newsb">Was ist neu?</button></div>
     <div id="guide"></div>
     </div></details>
@@ -127,14 +127,14 @@
     </div>
     <p class="meta">„Tabelle laden“ übernimmt Änderungen aus einer zuvor ausgegebenen und in Excel bearbeiteten Tabelle (als CSV gespeichert). Bücher werden über den Titel zugeordnet, neue Zeilen werden als neue Bücher angelegt, Bücher ohne Zeile bleiben unverändert. Die Spalte „Bereich“ entscheidet: „Merkliste“ legt ein Buch auf die Merkliste, „Wunsch“ setzt Reihenfolge und Auswahl der Wunschliste aus der Spalte „Liste“ – Wünsche ohne Zeile sind in dieser Liste dann nicht mehr dabei.</p>
     </div></details>
-    <details class="setd" id="setvid"><summary><span class="st">Was kann der Hörplan?</span><span class="sv">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video><p class="meta">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide>Anleitung</a>.</p></div></details>
+    <details class="setd" id="setvid"><summary><span class="st">Was kann BuchZeit?</span><span class="sv">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="Video: Was kann der Hörplan?"></video><p class="meta">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide>Anleitung</a>.</p></div></details>
     <details class="setd"><summary><span class="st">Als App auf den Startbildschirm</span></summary><div class="sdb">
     <ol class="howto">
-      <li>Den Hörplan in <b>Chrome</b> öffnen.</li>
+      <li>BuchZeit in <b>Chrome</b> öffnen.</li>
       <li>Oben rechts auf <b>⋮</b> tippen.</li>
       <li><b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b> wählen und bestätigen.</li>
     </ol>
-    <p class="meta">Danach startet der Hörplan wie eine App, ohne Adresszeile, und funktioniert auch offline. Auf dem iPhone: in Safari auf „Teilen“ und „Zum Home-Bildschirm“.</p>
+    <p class="meta">Danach startet BuchZeit wie eine App, ohne Adresszeile, und funktioniert auch offline. Auf dem iPhone: in Safari auf „Teilen“ und „Zum Home-Bildschirm“.</p>
     </div></details>
     <div class="acts advw"><button type="button" class="btn" id="advb" aria-expanded="false">Weitere Einstellungen</button></div>
     <p class="meta" id="appver" style="margin-top:14px"><a href="datenschutz.html">Datenschutzhinweise</a> · Version <span id="vno"></span> · <button type="button" class="lnk" id="updchk">Nach Updates suchen</button></p>

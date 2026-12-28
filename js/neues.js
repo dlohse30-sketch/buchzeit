@@ -1,4 +1,4 @@
-/* Hörplan – neues: „Neu in dieser Version“ nach einem Update und „Was ist neu“ zum Nachlesen.
+/* BuchZeit – neues: „Neu in dieser Version“ nach einem Update und „Was ist neu“ zum Nachlesen.
    Bei jedem Update oben einen Eintrag ergänzen (v = HP_VERSION). Ohne Punkte (p: []) erscheint kein Fenster.
    intern: true = rein technisch: kein Fenster nach dem Update, nur unter „Was ist neu“ → Technische Änderungen. */
 import {$, DEMO, S, esc} from './grundlagen.js';
@@ -7,6 +7,18 @@ import {updCheck} from './geraet.js';
 import {guideGo} from './anleitung.js';
 
 export const NEWS = [
+  {
+    v: '2026.12.28.5',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Aus „Hörplan“ wird „BuchZeit – Dein Lese- und Hörplan“: Planen – Dranbleiben – Abhaken. Deine Daten, die Drive-Verbindung und die Cover sind übernommen.'
+      },
+      {
+        t: 'Neue Namen auch für Sicherungen und Bilder (buchzeit-…). Ältere Sicherungen „hoerplan-…“ lassen sich weiter laden.'
+      }
+    ]
+  },
   {
     v: '2026.12.28.4',
     d: '2026-12-28',
@@ -173,7 +185,7 @@ export const NEWS = [
       {
         t: 'Die Einrichtung führt jetzt Schritt für Schritt: Quelle samt Guthaben bzw. Spotify-Stunden, Hörzeit, erste Bücher mit Vorschau und Sicherung mit Google Drive.'
       },
-      {t: 'Neues Video (1:45) mit Einrichtung, Geschenken und Danke.', go: {tab: 'set', open: 'Was kann der Hörplan?'}}
+      {t: 'Neues Video (1:45) mit Einrichtung, Geschenken und Danke.', go: {tab: 'set', open: 'Was kann BuchZeit?'}}
     ]
   },
   {
@@ -242,7 +254,7 @@ export const NEWS = [
     p: [
       {
         t: 'Neues Video „Was kann der Hörplan?“ (1:45): jetzt mit Covern, Merkliste, Wunschliste, Highlights und Ausgeben.',
-        go: {tab: 'set', open: 'Was kann der Hörplan?'}
+        go: {tab: 'set', open: 'Was kann BuchZeit?'}
       },
       {
         t: 'Anleitung ergänzt: mehrere Screenshots, Player-Leiste, „Deine Listen“, fehlende Angaben beim Teilen und Cover über Google Drive.'
@@ -460,7 +472,7 @@ export const vKey = v => {
   if (n) return `${n[1]}-${n[2]}-${n[3]}-1-${n[4].padStart(4, '0')}`;
   return o ? `${o[1]}-0-${o[2].padStart(4, '0')}` : '';
 };
-export const SEEN = 'hoerplan.seen',
+export const SEEN = 'buchzeit.seen',
   BASE = '2026-12-23-9'; /* wer vor dem Hinweisfenster schon Daten hatte, sieht alles danach */
 export const seenGet = () => {
   try {

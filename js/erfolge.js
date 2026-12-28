@@ -1,4 +1,4 @@
-/* Hörplan – erfolge */
+/* BuchZeit – erfolge */
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {

@@ -1,4 +1,4 @@
-/* Hörplan – Service Worker: App offline verfügbar, Updates beim nächsten Öffnen */
+/* BuchZeit – Service Worker: App offline verfügbar, Updates beim nächsten Öffnen */
 importScripts('version.js');
 const VERSION = 'hp-' + self.HP_VERSION,
   CORE = self.HP_FILES;

@@ -1,4 +1,4 @@
-/* Hörplan – probe: Probemodus mit Beispieldaten und Zurücksetzen */
+/* BuchZeit – probe: Probemodus mit Beispieldaten und Zurücksetzen */
 import {V} from './zustand.js';
 import {LOCAL_DL} from './geraet.js';
 import {$, DEMO, LS, S, markDel, today, undoStack} from './grundlagen.js';
@@ -12,15 +12,15 @@ import {DRV, driveOff, driveSync, dropToken, dset} from './drive.js';
 /* ---------- Probemodus ---------- */
 export async function demoStart() {
   try {
-    const r = await fetch('beispiel-hoerplan.json');
+    const r = await fetch('beispiel-buchzeit.json');
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!d || !Array.isArray(d.books)) throw 0;
     demoShift(d);
     if (d.covers && typeof d.covers === 'object') await demoCovers(d.covers);
     const p = {...(d.set || {}), books: d.books, speed: +d.speed || 1, onb: true, ui: 'all', uiT: 1};
-    localStorage.setItem('hoerplan.demo', JSON.stringify(p));
-    sessionStorage.setItem('hpDemo', '1');
+    localStorage.setItem('buchzeit.demo', JSON.stringify(p));
+    sessionStorage.setItem('bzDemo', '1');
     location.reload();
   } catch (e) {
     toast('Die Beispieldaten konnten nicht geladen werden');
@@ -30,7 +30,7 @@ export async function demoStart() {
 export function demoCovers(c) {
   return new Promise(ok => {
     try {
-      const r = indexedDB.open('hoerplan-cover-demo', 1);
+      const r = indexedDB.open('buchzeit-cover-demo', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('c');
       r.onerror = () => ok();
       r.onsuccess = () => {
@@ -86,8 +86,8 @@ export function demoShift(d) {
 }
 export function demoEnd() {
   try {
-    localStorage.removeItem('hoerplan.demo');
-    sessionStorage.removeItem('hpDemo');
+    localStorage.removeItem('buchzeit.demo');
+    sessionStorage.removeItem('bzDemo');
   } catch (e) {}
   location.reload();
 }
@@ -136,7 +136,7 @@ export const rsMatch = v => /^l(ö|oe|o)schen$/i.test(String(v || '').trim());
 export async function doReset(lv, withDrive) {
   /* 1. Sicherung */
   try {
-    await LOCAL_DL.save({filename: `hoerplan-vor-zuruecksetzen-${today()}.json`, data: exportText()});
+    await LOCAL_DL.save({filename: `buchzeit-vor-zuruecksetzen-${today()}.json`, data: exportText()});
   } catch (e) {
     if (
       !(await ask(
@@ -176,7 +176,7 @@ export async function doReset(lv, withDrive) {
   if (DRV.on) {
     if (withDrive) {
       DRV.rst = Date.now();
-      dset('hpRst', String(DRV.rst));
+      dset('bzRst', String(DRV.rst));
       DRV.force = true;
       if (DRV.busy) {
         await new Promise(r => {
@@ -199,15 +199,15 @@ export async function doReset(lv, withDrive) {
   if (lv === 'x') {
     if (DRV.on) {
       DRV.on = false;
-      dset('hpDrive', null);
-      dset('hpDriveId', null);
-      dset('hpDriveVer', null);
-      dset('hpDriveInit', null);
+      dset('bzDrive', null);
+      dset('bzDriveId', null);
+      dset('bzDriveVer', null);
+      dset('bzDriveInit', null);
       dropToken();
     }
     try {
       localStorage.removeItem(LS);
-      localStorage.removeItem('hoerplan.det');
+      localStorage.removeItem('buchzeit.det');
     } catch (e) {}
     location.reload();
     return;

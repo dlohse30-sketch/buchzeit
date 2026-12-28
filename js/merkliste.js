@@ -1,4 +1,4 @@
-/* Hörplan – merkliste: Bücher ohne Monat („irgendwann hören“).
+/* BuchZeit – merkliste: Bücher ohne Monat („irgendwann hören“).
    Sie liegen im Platzhalter-Monat WK, sind fest (pinned) und zählen nirgends als geplant. */
 import {WM, WY} from './modell.js';
 import {glLists, gotHTML, isGot, tellHTML, tellOpen, tellShare, thankShare} from './wunsch.js';

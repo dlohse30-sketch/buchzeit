@@ -1,4 +1,4 @@
-/* Hörplan – bearbeiten */
+/* BuchZeit – bearbeiten */
 import {WM, WY, Wunschliste, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
@@ -322,7 +322,7 @@ export function setTab() {
 export const exportText = cov =>
   JSON.stringify(
     {
-      app: 'hoerplan',
+      app: 'buchzeit',
       v: 2,
       exported: today(),
       speed: S.speed,
@@ -533,7 +533,8 @@ function outGiftHTML(o, top = 'h2') {
 }
 export function outList(sel) {
   const o = {w: 'plan', gl: '__all', cov: false, ...(sel || {})};
-  const T = {plan: 'Hörplan', wish: 'Merkliste', gift: 'Wunschliste', all: 'Hörplan – alles'}[o.w] || 'Hörplan';
+  const T =
+    {plan: 'BuchZeit – Plan', wish: 'Merkliste', gift: 'Wunschliste', all: 'BuchZeit – alles'}[o.w] || 'BuchZeit';
   let h = '';
   if (o.w === 'plan') h = outPlanHTML(o);
   else if (o.w === 'wish') h = outWishHTML(o);
@@ -708,7 +709,7 @@ export async function importCsv(txt) {
     li: col('liste')
   };
   if (c.t < 0) {
-    toast('Spalte „Titel“ fehlt – ist das eine Hörplan-Tabelle?');
+    toast('Spalte „Titel“ fehlt – ist das eine BuchZeit-Tabelle?');
     return;
   }
   const RS = {offen: 'open', läuft: 'run', pausiert: 'pause', gehört: 'done', abgebrochen: 'dnf'};
@@ -934,7 +935,7 @@ export async function importCsv(txt) {
 /* Sicherungsdatei speichern (⚙ → Sicherung, Hinweis „noch nicht gesichert“) */
 export async function bkDownload() {
   try {
-    await LOCAL_DL.save({filename: `hoerplan-${today()}.json`, data: exportText(withCov())});
+    await LOCAL_DL.save({filename: `buchzeit-${today()}.json`, data: exportText(withCov())});
     S.hint.bk = 1;
     persist();
     SP.gesichert();
@@ -1176,11 +1177,11 @@ export function init() {
   $('#next').addEventListener('click', () => goMonth(ymi(view.y, view.m) + 1));
   $('#mname').addEventListener('click', showMonth);
   try {
-    if (localStorage.getItem('hoerplan.det') === '1') $('#hdet').open = true;
+    if (localStorage.getItem('buchzeit.det') === '1') $('#hdet').open = true;
   } catch (e) {}
   $('#hdet').addEventListener('toggle', () => {
     try {
-      localStorage.setItem('hoerplan.det', $('#hdet').open ? '1' : '0');
+      localStorage.setItem('buchzeit.det', $('#hdet').open ? '1' : '0');
     } catch (e) {}
   });
   $('#pace').addEventListener('click', e => {
@@ -1277,10 +1278,10 @@ export function init() {
   });
   $('#outd').addEventListener('toggle', outUI);
   $('#outl').addEventListener('click', () =>
-    outSave(`hoerplan-${OWN[outSel().w]}-liste-${today()}.html`, outList(outSel()))
+    outSave(`buchzeit-${OWN[outSel().w]}-liste-${today()}.html`, outList(outSel()))
   );
   $('#outc').addEventListener('click', () =>
-    outSave(`hoerplan-${OWN[outSel().w]}-tabelle-${today()}.csv`, outCsv(outSel()))
+    outSave(`buchzeit-${OWN[outSel().w]}-tabelle-${today()}.csv`, outCsv(outSel()))
   );
   $('#inc').addEventListener('change', async e => {
     const f = e.target.files[0];

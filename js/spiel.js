@@ -1,4 +1,4 @@
-/* Hörplan – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
+/* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {$, S, esc, hm, kOf, persist, serKey, store, today} from './grundlagen.js';

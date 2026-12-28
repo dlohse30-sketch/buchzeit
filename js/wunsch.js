@@ -1,4 +1,4 @@
-/* Hörplan – wunsch: Wunschliste (🎁) aus allen noch nicht vorhandenen Büchern, Teilen als Bild und Text,
+/* BuchZeit – wunsch: Wunschliste (🎁) aus allen noch nicht vorhandenen Büchern, Teilen als Bild und Text,
    „Geschenkt bekommen“. Die Reihenfolge einer Liste gilt nur hier, Plan und Merkliste bleiben unberührt. */
 import {drawCard} from './auswertung.js';
 import {covImg} from './cover.js';
@@ -215,7 +215,7 @@ export function giftPage(B, p, np, o, n, foot) {
   x.globalAlpha = 1;
   x.fillStyle = '#ff6a4d';
   x.font = `800 34px ${F}`;
-  x.fillText('HÖRPLAN', 72, 110);
+  x.fillText('BUCHZEIT', 72, 110);
   x.fillStyle = '#fff';
   x.font = `800 80px ${F}`;
   x.fillText('Meine Hörbuch-Wünsche', 72, 205, W - 144);
@@ -272,7 +272,7 @@ export function giftPage(B, p, np, o, n, foot) {
   }
   x.fillStyle = 'rgba(255,255,255,.5)';
   x.font = `600 26px ${F}`;
-  x.fillText('Erstellt mit Hörplan – Planen. Hören. Abhaken.', 72, H - 60);
+  x.fillText('Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken', 72, H - 60);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 
@@ -475,7 +475,7 @@ export function thankCard(name, y = 0, ids = null) {
     done = L.filter(b => b.status === 'done'),
     best = Math.max(0, ...done.map(b => b.rating || 0));
   return {
-    file: `hoerplan-danke-${String(name).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}${y ? '-' + y : ''}.png`,
+    file: `buchzeit-danke-${String(name).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}${y ? '-' + y : ''}.png`,
     title: `Danke, ${g ? g.n : name}!`,
     sub: `Diese Hörbücher hast du mir geschenkt${y ? ' · ' + y : ''}`,
     kpis: [
@@ -486,7 +486,7 @@ export function thankCard(name, y = 0, ids = null) {
     ],
     list: L.map(b => `${b.title}${b.author ? ' – ' + b.author : ''}${b.status === 'done' ? '  ✓' : ''}`),
     listTitle: 'Deine Geschenke',
-    foot: `Erstellt mit Hörplan – Planen. Hören. Abhaken. · ${fdate(today())}`
+    foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
   };
 }
 /* ---------- Danke sagen: Auswahl, Bild und Text, gemerkt pro Buch ---------- */
@@ -687,7 +687,7 @@ export async function tellCard(name, L, stars = true) {
   };
   x.fillStyle = '#ff6a4d';
   x.font = `800 34px ${F}`;
-  x.fillText('HÖRPLAN', 72, 110);
+  x.fillText('BUCHZEIT', 72, 110);
   x.fillStyle = '#fff';
   x.font = `800 76px ${F}`;
   x.fillText(fit(L.length === 1 ? 'Fertig gehört!' : `${L.length} Geschenke gehört!`, W - 144), 72, 205);
@@ -740,7 +740,7 @@ export async function tellCard(name, L, stars = true) {
   }
   x.fillStyle = 'rgba(255,255,255,.55)';
   x.font = `600 28px ${F}`;
-  x.fillText(fit(`Erstellt mit Hörplan – Planen. Hören. Abhaken. · ${fdate(today())}`, W - 144), 72, H - 64);
+  x.fillText(fit(`Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`, W - 144), 72, H - 64);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 let elTimer = 0;
@@ -793,7 +793,7 @@ export function tellRefresh(txt = true) {
     if (!V.tel || !$('#eimg')) return;
     if (V.tel.url) URL.revokeObjectURL(V.tel.url);
     V.tel.blob = blob;
-    V.tel.file = `hoerplan-erzaehlt-${String(t.n).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}.png`;
+    V.tel.file = `buchzeit-erzaehlt-${String(t.n).replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-')}.png`;
     V.tel.url = blob ? URL.createObjectURL(blob) : '';
     $('#eimg').innerHTML = blob
       ? `<img src="${V.tel.url}" alt="Bild: fertig gehört" class="cardimg">`

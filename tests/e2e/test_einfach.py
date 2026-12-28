@@ -17,7 +17,7 @@ def test_neu_einfach_mit_einrichtung(app):
     assert pg.ev("document.body.classList.contains('simple')")
     assert not pg.ev(f"{VIS}('#tab-ach')") and not pg.ev(f"{VIS}('#tab-series')") and pg.ev(f"{VIS}('#tab-stats')")
     pg.click('#obopen'); pg.wait_for_timeout(200)
-    assert step(pg) == 'Willkommen beim Hörplan' and dots(pg) == 4      # ohne Bücher keine Vorschau
+    assert step(pg) == 'Willkommen bei BuchZeit' and dots(pg) == 4      # ohne Bücher keine Vorschau
     pg.click('[data-obs="both"]'); pg.wait_for_timeout(100)
     pg.fill('#obcp', '2'); pg.fill('#obcn', '3'); pg.fill('#obspq', '20')
     pg.click('#obnext'); pg.wait_for_timeout(100)

@@ -1,5 +1,5 @@
-/* Hörplan – drive: Abgleich über Google Drive (versteckter App-Ordner).
-   Die Daten liegen als eine Datei „hoerplan.json“ im App-Ordner des eigenen Drive.
+/* BuchZeit – drive: Abgleich über Google Drive (versteckter App-Ordner).
+   Die Daten liegen als eine Datei „buchzeit.json“ im App-Ordner des eigenen Drive.
    Jedes Gerät liest die Datei, führt sie mit seinen eigenen Änderungen zusammen und schreibt sie zurück. */
 import {Book} from './modell.js';
 import {logFixMerge} from './grundlagen.js';
@@ -13,8 +13,11 @@ import {render, renderSet} from './ansichten.js';
 import {qMerge} from './aufgaben.js';
 export const GCID = '535487701591-t4bm2dkoacmr5o3a8kpo2ur1td3tcq6c.apps.googleusercontent.com';
 export const DSCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-export const DFILE = 'hoerplan.json',
-  CFILE = 'hoerplan-cover.json'; /* Cover: eigene Datei, damit der Abgleich des Plans klein und schnell bleibt */
+export const DFILE = 'buchzeit.json',
+  CFILE = 'buchzeit-cover.json'; /* Cover: eigene Datei, damit der Abgleich des Plans klein und schnell bleibt */
+/* bis Dezember 2026 (Name „Hörplan“): werden beim ersten Abgleich gelesen und in die neuen Dateien übernommen */
+export const DFILE_ALT = 'hoerplan.json',
+  CFILE_ALT = 'hoerplan-cover.json';
 export const dget = k => {
   try {
     return localStorage.getItem(k);
@@ -59,7 +62,7 @@ export function driveToken(interactive) {
               }
               DRV.tok = r.access_token;
               DRV.exp = Date.now() + (+r.expires_in || 3600) * 1000;
-              dset('hpDriveTok', JSON.stringify({t: DRV.tok, e: DRV.exp}));
+              dset('bzDriveTok', JSON.stringify({t: DRV.tok, e: DRV.exp}));
               ok(DRV.tok);
             },
             error_callback: e => no({code: 'auth', detail: e && e.type})
@@ -74,7 +77,7 @@ export function driveToken(interactive) {
 export function dropToken() {
   DRV.tok = null;
   DRV.exp = 0;
-  dset('hpDriveTok', null);
+  dset('bzDriveTok', null);
 }
 
 /* ---------- Drive-Schnittstelle ---------- */
@@ -139,8 +142,8 @@ export async function dWrite(id, body) {
 
 /* ---------- Cover abgleichen (eigene Datei) ---------- */
 export async function covSync() {
-  let id = dget('hpCovId'),
-    ver = dget('hpCovVer') || '',
+  let id = dget('bzCovId'),
+    ver = dget('bzCovVer') || '',
     meta = null,
     changed = false;
   if (id)
@@ -153,6 +156,18 @@ export async function covSync() {
   if (!meta) {
     meta = await dFind(CFILE);
     if (meta) id = meta.id;
+    else {
+      /* Umzug: Cover aus der alten Datei übernehmen, danach entsteht die neue */
+      const alt = await dFind(CFILE_ALT);
+      if (alt) {
+        const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${alt.id}?alt=media`);
+        let d = null;
+        try {
+          d = JSON.parse(await r.text());
+        } catch (e) {}
+        if (d && d.c && typeof d.c === 'object') changed = await covMerge(d.c);
+      }
+    }
   }
   if (meta && String(meta.version) !== ver) {
     const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${meta.id}?alt=media`);
@@ -164,21 +179,21 @@ export async function covSync() {
     ver = String(meta.version);
   }
   if (covDirty || (!meta && covCount())) {
-    const body = JSON.stringify({app: 'hoerplan-cover', v: 1, c: covOut()}),
+    const body = JSON.stringify({app: 'buchzeit-cover', v: 1, c: covOut()}),
       r = id ? await dWrite(id, body) : await dCreate(body, CFILE);
     id = r.id;
     ver = String(r.version);
     covClean();
   }
-  if (id) dset('hpCovId', id);
-  dset('hpCovVer', ver);
+  if (id) dset('bzCovId', id);
+  dset('bzCovVer', ver);
   if (changed) render();
 }
 
 /* ---------- Zusammenführen ---------- */
 export function driveState() {
   return {
-    app: 'hoerplan',
+    app: 'buchzeit',
     v: 4 /* Format 4: Bücher mit umfang und stand (vorher min und heard) */,
     ts: Date.now(),
     rst: DRV.rst || 0,
@@ -291,13 +306,23 @@ export async function driveSync(interactive) {
       meta = await dFind();
       if (meta) {
         DRV.fid = meta.id;
-        dset('hpDriveId', meta.id);
+        dset('bzDriveId', meta.id);
       }
     }
     const localDirty = pending.size > 0 || V.setDirty;
     let changed = false,
       write = localDirty;
     let adopted = false;
+    if (!meta && !DRV.force) {
+      /* Umzug vom alten Namen: hoerplan.json lesen und zusammenführen, danach entsteht buchzeit.json */
+      const alt = await dFind(DFILE_ALT);
+      if (alt) {
+        const rem = await dRead(alt.id);
+        const before = JSON.stringify([S.books, S.log, extraOut(), paceOut(), S.speed]);
+        driveMerge(rem);
+        changed = JSON.stringify([S.books, S.log, extraOut(), paceOut(), S.speed]) !== before;
+      }
+    }
     if (!meta || DRV.force) {
       write = true;
     } else if (String(meta.version) !== String(DRV.ver) || !DRV.init) {
@@ -310,7 +335,7 @@ export async function driveSync(interactive) {
       } else driveMerge(rem);
       if (rr > (DRV.rst || 0)) {
         DRV.rst = rr;
-        dset('hpRst', String(rr));
+        dset('bzRst', String(rr));
       }
       changed = JSON.stringify([S.books, S.log, extraOut(), paceOut(), S.speed]) !== before;
       DRV.ver = String(meta.version);
@@ -324,10 +349,10 @@ export async function driveSync(interactive) {
       const r = DRV.fid ? await dWrite(DRV.fid, body) : await dCreate(body);
       DRV.fid = r.id;
       DRV.ver = String(r.version);
-      dset('hpDriveId', r.id);
+      dset('bzDriveId', r.id);
       DRV.force = false;
     }
-    dset('hpDriveVer', DRV.ver);
+    dset('bzDriveVer', DRV.ver);
     if ((DRV.gen || 0) === g0) {
       pending.clear();
       pf.clear();
@@ -335,10 +360,10 @@ export async function driveSync(interactive) {
     } else DRV.again = true;
     if (!DRV.init) {
       DRV.init = true;
-      dset('hpDriveInit', '1');
+      dset('bzDriveInit', '1');
     }
     DRV.last = Date.now();
-    dset('hpDriveLast', String(DRV.last));
+    dset('bzDriveLast', String(DRV.last));
     try {
       await covSync();
     } catch (e) {
@@ -395,15 +420,15 @@ export function driveOn() {
     return;
   }
   DRV.on = true;
-  dset('hpDrive', '1');
+  dset('bzDrive', '1');
   driveSync(true);
 }
 export function driveOff() {
   DRV.on = false;
-  dset('hpDrive', null);
-  dset('hpDriveId', null);
-  dset('hpDriveVer', null);
-  dset('hpDriveInit', null);
+  dset('bzDrive', null);
+  dset('bzDriveId', null);
+  dset('bzDriveVer', null);
+  dset('bzDriveInit', null);
   DRV.fid = null;
   DRV.ver = null;
   DRV.init = false;
@@ -452,23 +477,23 @@ export function renderDrive() {
 
 export function init() {
   DRV = {
-    on: !DEMO && dget('hpDrive') === '1',
-    rst: +dget('hpRst') || 0,
+    on: !DEMO && dget('bzDrive') === '1',
+    rst: +dget('bzRst') || 0,
     force: false,
     st: 'idle',
     msg: '',
-    last: +dget('hpDriveLast') || 0,
+    last: +dget('bzDriveLast') || 0,
     tok: null,
     exp: 0,
-    fid: dget('hpDriveId'),
-    ver: dget('hpDriveVer'),
-    init: dget('hpDriveInit') === '1',
+    fid: dget('bzDriveId'),
+    ver: dget('bzDriveVer'),
+    init: dget('bzDriveInit') === '1',
     busy: false,
     again: false,
     timer: 0
   };
   try {
-    const t = JSON.parse(dget('hpDriveTok') || 'null');
+    const t = JSON.parse(dget('bzDriveTok') || 'null');
     if (t && t.t && t.e > Date.now() + 60000) {
       DRV.tok = t.t;
       DRV.exp = t.e;

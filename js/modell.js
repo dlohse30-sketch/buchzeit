@@ -1,4 +1,4 @@
-/* Hörplan – Datenmodell (Etappe 1 der Objektorientierung).
+/* BuchZeit – Datenmodell (Etappe 1 der Objektorientierung).
    Ein Buch ist ein Objekt der Klasse Book. Die Felder sind dieselben wie bisher, das JSON für Speicher,
    Sicherung und Drive bleibt also gleich. Regeln, die vorher als einzelne Funktionen verstreut waren,
    sind Methoden. Die alten Funktionen (isWish, heardOf …) rufen diese Methoden auf und funktionieren

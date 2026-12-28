@@ -99,3 +99,41 @@ def test_altes_format_min_heard_wird_uebernommen(app):
     assert 'stand' in f and 'umfang' in f and 'heard' not in f and 'min' not in f
     pg.ev("hp.change(()=>{},'')")
     assert '"umfang":300' in pg.ev("localStorage.getItem(hp.LS)") and '"min"' not in pg.ev("localStorage.getItem(hp.LS)")
+
+
+def test_umzug_vom_alten_namen_hoerplan(app, drive):
+    """Daten unter den alten Namen (Hörplan) werden übernommen: Gerätespeicher, Drive-Datei, Cover."""
+    pg = app()
+    # alter Stand auf dem Gerät: Daten, gesehene Version, Drive verbunden
+    pg.ev("""(()=>{localStorage.clear();
+      localStorage.setItem('hoerplan.v1', JSON.stringify({books:[{id:'a',title:'Alt',min:300,heard:60,status:'run',year:2027,month:1}], speed:1}));
+      localStorage.setItem('hoerplan.seen','2026.12.28.4'); localStorage.setItem('hpDrive','1'); localStorage.setItem('hpDriveInit','1');
+      localStorage.setItem('hpDriveId','F3'); localStorage.setItem('hpDriveVer','1');})()""")
+    # alte Drive-Datei mit einem Buch, das es nur dort gibt
+    drive.files['F3'] = ('{"app":"hoerplan","v":3,"books":[{"id":"a","title":"Alt","min":300,"heard":60,"status":"run","year":2027,"month":1},'
+                         '{"id":"d","title":"Nur in Drive","min":100,"heard":0,"status":"open","year":2027,"month":2}],"settings":{}}')
+    drive.vers['F3'] = 1
+    pg.reload(); pg.wait_for_function('window.hp && hp.S.books.length')
+    assert pg.ev("hp.LS") == 'buchzeit.v1'
+    assert pg.ev("[hp.find('a').title, hp.find('a').stand]") == ['Alt', 60]
+    assert pg.ev("localStorage.getItem('buchzeit.seen')") == '2026.12.28.4'
+    assert pg.ev("hp.DRV.on") is True
+    pg.ev('hp.driveSync(true)'); pg.wait_for_timeout(1500)
+    assert pg.ev("!!hp.find('d')")                                   # aus hoerplan.json übernommen
+    new = drive.data('F1')
+    assert new and new['app'] == 'buchzeit' and {b['id'] for b in new['books']} == {'a', 'd'}
+    assert drive.files['F3']                                         # alte Datei bleibt als Rückfall liegen
+    pg.ev("hp.find('a').stand"); assert pg.ev("localStorage.getItem('bzDriveId')") == 'F1'
+
+
+def test_umzug_cover_aus_altem_bildspeicher(app):
+    pg = app()
+    base = pg.url
+    pg.goto(base + 'datenschutz.html')          # ohne geöffnete App: Bildspeicher frei
+    # alter Bildspeicher mit einem Cover, neuer existiert noch nicht
+    pg.ev("""new Promise(ok=>{indexedDB.deleteDatabase('buchzeit-cover').onsuccess=()=>{
+      const r=indexedDB.open('hoerplan-cover',1); r.onupgradeneeded=()=>r.result.createObjectStore('c');
+      r.onsuccess=()=>{const tx=r.result.transaction('c','readwrite'); tx.objectStore('c').put({d:'data:image/png;base64,AAAA',t:1},'a');
+        tx.oncomplete=()=>{r.result.close(); ok(1)}}}})""")
+    pg.goto(base); pg.wait_for_function('window.hp && hp.S'); pg.wait_for_timeout(500)
+    assert pg.ev("hp.covOf('a')") == 'data:image/png;base64,AAAA'

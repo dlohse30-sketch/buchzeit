@@ -1,4 +1,4 @@
-/* Hörplan – ansichten */
+/* BuchZeit – ansichten */
 import {covOf} from './cover.js';
 import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
 import {renderWish} from './merkliste.js';
@@ -221,7 +221,7 @@ export function renderList() {
     const busy = store.mode === 'loading';
     el.innerHTML = busy
       ? `<div class="empty"><h2>Wird geladen …</h2><p>Dein gespeicherter Stand wird abgerufen.</p></div>`
-      : `<div class="empty"><h2>Dein eigener Hörplan</h2><p class="tagl">Planen. Hören. Abhaken.</p><p>Hier planst du deine Hörbücher nach Monaten, hakst sie ab und siehst, wie viel du noch hören musst. Dein Plan ist privat – niemand sonst sieht ihn.</p><div class="acts"><button class="btn pri" id="obopen">Jetzt einrichten</button></div></div>`;
+      : `<div class="empty"><h2>Deine BuchZeit</h2><p class="tagl">Planen – Dranbleiben – Abhaken</p><p>Hier planst du deine Hörbücher nach Monaten, hakst sie ab und siehst, wie viel du noch hören musst. Dein Plan ist privat – niemand sonst sieht ihn.</p><div class="acts"><button class="btn pri" id="obopen">Jetzt einrichten</button></div></div>`;
     return;
   }
   const cur = curK();

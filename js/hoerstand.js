@@ -1,4 +1,4 @@
-/* Hörplan – hoerstand */
+/* BuchZeit – hoerstand */
 import {str} from './modell.js';
 import {isOpenW, isWish} from './grundlagen.js';
 import {V} from './zustand.js';

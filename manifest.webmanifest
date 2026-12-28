@@ -1,7 +1,7 @@
 {
-  "name": "Hörplan – Planen. Hören. Abhaken.",
-  "short_name": "Hörplan",
-  "description": "Dein persönlicher Hörbuch-Plan: planen, Hörstand erfassen, abhaken.",
+  "name": "BuchZeit – Dein Lese- und Hörplan",
+  "short_name": "BuchZeit",
+  "description": "Dein Lese- und Hörplan: Bücher planen, dranbleiben, abhaken.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
@@ -9,8 +9,21 @@
   "background_color": "#f6f5fb",
   "theme_color": "#2d2a7a",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

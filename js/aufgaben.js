@@ -1,4 +1,4 @@
-/* Hörplan – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
+/* BuchZeit – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {

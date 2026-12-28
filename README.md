@@ -1,4 +1,4 @@
-# Hörplan – Planen. Hören. Abhaken.
+# BuchZeit – Dein Lese- und Hörplan · Planen – Dranbleiben – Abhaken
 
 Ein persönlicher Hörbuch-Plan als Web-App: Bücher nach Monaten planen, Hörstand erfassen, abhaken – mit Statistik, Reihen und Monats-Aufgaben.
 

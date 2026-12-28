@@ -1,4 +1,4 @@
-/* Hörplan – text: Screenshot-Text auswerten (Bibliothek, Detailseite, Player, Sammelband-Listen).
+/* BuchZeit – text: Screenshot-Text auswerten (Bibliothek, Detailseite, Player, Sammelband-Listen).
    Reine Regeln ohne Browser – deshalb auch direkt testbar (tests/parser.test.mjs). */
 export const HP_STOP =
   /^(start|bibliothek|stöbern|stobern|profil|titel|empfehlungen|info|merkzettel|reinhören|reinhoren|weiterhören|weiterhoren|abspielen|in bibliothek anzeigen|titel holen|fertig|inhaltsangabe|mehr optionen|mehr|beschreibung|details|kapitel|hörbuch|horbuch|gesprochen von|von gesprochen von|von|erster teil der serie|listen|hörbücher|podcasts|sortieren|filter|alle titel|verfügbare guthaben.*|regulärer preis.*|um .* reduziert.*|\d+\. titel|\d+ titel)$/i;

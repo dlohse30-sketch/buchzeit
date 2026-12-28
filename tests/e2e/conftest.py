@@ -15,7 +15,7 @@ GIS = ("window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken
 
 class DriveMock:
     """Dateien im versteckten App-Ordner, wie Google Drive sie liefern würde (Plan und Cover getrennt)."""
-    NAMES = {'F1': 'hoerplan.json', 'F2': 'hoerplan-cover.json'}
+    NAMES = {'F1': 'buchzeit.json', 'F2': 'buchzeit-cover.json', 'F3': 'hoerplan.json', 'F4': 'hoerplan-cover.json'}
 
     def __init__(self):
         self.files = {}     # id → Inhalt

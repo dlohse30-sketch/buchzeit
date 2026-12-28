@@ -1,4 +1,4 @@
-/* Hörplan – fenster: Zusatzfenster öffnen/schließen, Meldungen (toast) und Rückfragen (ask) */
+/* BuchZeit – fenster: Zusatzfenster öffnen/schließen, Meldungen (toast) und Rückfragen (ask) */
 import {V} from './zustand.js';
 import {$} from './grundlagen.js';
 import {renderHero} from './ansichten.js';

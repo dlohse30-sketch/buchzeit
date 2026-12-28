@@ -1,4 +1,4 @@
-/* Hörplan – auswertung */
+/* BuchZeit – auswertung */
 import {logFixApply} from './grundlagen.js';
 import {okLogDay} from './erfolge.js';
 import {persist} from './grundlagen.js';
@@ -248,7 +248,7 @@ export async function drawCard(o) {
   };
   x.fillStyle = '#ff6a4d';
   x.font = `800 34px ${F}`;
-  x.fillText('HÖRPLAN', 72, 110);
+  x.fillText('BUCHZEIT', 72, 110);
   x.fillStyle = '#fff';
   /* Überschrift: erst kleiner setzen, erst dann kürzen */
   let ts = 92;
@@ -347,7 +347,7 @@ export function monthCard(k) {
     .sort((a, b) => a.done.localeCompare(b.done))
     .map(b => b.title + (b.rating ? ' ' + '★'.repeat(b.rating) : ''));
   return {
-    file: `hoerplan-${ymStr(k)}.png`,
+    file: `buchzeit-${ymStr(k)}.png`,
     title: `${MN[k % 12]} ${Math.floor(k / 12)}`,
     sub: 'Mein Hör-Monat',
     kpis: [
@@ -358,7 +358,7 @@ export function monthCard(k) {
     ],
     badge: rec.month && rec.month.k === k && v.min > 0 ? 'Bester Monat bisher' : '',
     list,
-    foot: `Erstellt mit Hörplan – Planen. Hören. Abhaken. · ${fdate(today())}`
+    foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
   };
 }
 export function yearCard(y) {
@@ -385,7 +385,7 @@ export function yearCard(y) {
   for (const b of yb) au[b.author] = (au[b.author] || 0) + b.umfang;
   const ta = Object.entries(au).sort((p, q) => q[1] - p[1])[0];
   return {
-    file: `hoerplan-${y}.png`,
+    file: `buchzeit-${y}.png`,
     title: `Mein Hörjahr ${y}`,
     sub: ta ? `Am meisten gehört: ${ta[0]}` : 'Jahresrückblick',
     kpis: [
@@ -403,7 +403,7 @@ export function yearCard(y) {
           .sort((p, q) => (q.rating || 0) - (p.rating || 0))
           .map(b => b.title),
     listTitle: ser.length ? 'Abgeschlossene Reihen' : 'Gehört',
-    foot: `Erstellt mit Hörplan – Planen. Hören. Abhaken. · ${fdate(today())}`
+    foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
   };
 }
 

@@ -1,4 +1,4 @@
-/* Hörplan – quellen */
+/* BuchZeit – quellen */
 import {$, S, SRC, audBuy, curK, kOf, persist, spoNeed} from './grundlagen.js';
 import {int} from './modell.js';
 import {mLabel, mShort, render} from './ansichten.js';

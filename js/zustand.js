@@ -1,4 +1,4 @@
-/* Hörplan – zustand: Werte, die mehrere Teile der App gemeinsam lesen und ändern
+/* BuchZeit – zustand: Werte, die mehrere Teile der App gemeinsam lesen und ändern
    (aktueller Tab, Filter, offene Zusatzfenster, ungespeicherte Einstellungen …) */
 export const V = {
   rpD: null,

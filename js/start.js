@@ -1,4 +1,4 @@
-/* Hörplan – start */
+/* BuchZeit – start */
 import {start} from './speichern.js';
 
 export function init() {

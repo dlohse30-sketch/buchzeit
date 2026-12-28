@@ -1,4 +1,4 @@
-/* Hörplan – speichern */
+/* BuchZeit – speichern */
 import {speedLog} from './verlauf.js';
 import {DEMO, curK, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -77,7 +77,7 @@ export function wishFix() {
 /* ---------- Speicher (Etappe 4 der Objektorientierung) ----------
    Eine Stelle für: Änderungen mit Rückgängig, lokal speichern, Abgleich anstoßen, Ereignisse
    und den Sicherungsstand (wann zuletzt gesichert, wie viele Änderungen seitdem). */
-const BK = 'hpBk'; /* Sicherungsstand dieses Geräts (wird nicht abgeglichen) */
+const BK = 'bzBk'; /* Sicherungsstand dieses Geräts (wird nicht abgeglichen) */
 export const BK_H = 48,
   BK_N = 20; /* Warnung: 48 Stunden oder 20 Änderungen ohne Sicherung */
 export class Speicher {
@@ -162,7 +162,7 @@ export class Speicher {
         V.full = true;
         ask(
           'Speicher auf dem Gerät ist voll',
-          'Deine letzten Änderungen konnten nicht auf diesem Gerät gespeichert werden. Exportiere jetzt eine Sicherung (Einstellungen → Sicherung) und gib im Browser Speicher frei. Lösche dabei keine Websitedaten des Hörplans.',
+          'Deine letzten Änderungen konnten nicht auf diesem Gerät gespeichert werden. Exportiere jetzt eine Sicherung (Einstellungen → Sicherung) und gib im Browser Speicher frei. Lösche dabei keine Websitedaten von BuchZeit.',
           'Verstanden'
         );
       }

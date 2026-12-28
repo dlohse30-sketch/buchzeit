@@ -1,4 +1,4 @@
-/* Hörplan – bibliothek: alles, was die App über dich speichert (Bücher, Tempo, Einstellungen, Listen …).
+/* BuchZeit – bibliothek: alles, was die App über dich speichert (Bücher, Tempo, Einstellungen, Listen …).
    Etappe 3 der Objektorientierung: Der frühere Zustand S ist jetzt ein Objekt der Klasse Bibliothek.
    Die Felder heißen wie bisher (S.books, S.speed …), Laden und Zusammenführen sind Methoden.
    Dieses Modul hängt nur von modell.js ab, damit es keine Kreis-Abhängigkeiten gibt. */
