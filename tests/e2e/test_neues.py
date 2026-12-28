@@ -48,7 +48,7 @@ def test_versionsnummern_und_interne_versionen(app):
     pg.ev("bz.S.gam=false;bz.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026-12-28-39')")
     pg.reload(); pg.wait_for_function('window.bz && bz.S')
     t = popup(pg)
-    assert t and 'Neue Versionsnummern' in t and 'Bibliothek' not in t
+    assert t and ('Version ' + pg.ev('self.BZ_VERSION')) in t and 'Bibliothek' not in t   # neueste oben, Technisches nicht (die Liste zeigt höchstens 10)
     pg.ev('bz.closeSheet2()')
     pg.ev("bz.showTab('set');document.querySelector('#setguide').open=true;document.querySelector('#newsb').click()"); pg.wait_for_timeout(200)
     assert 'Technische Änderungen' in pg.ev("document.querySelector('#sh2').innerText")

@@ -1393,6 +1393,7 @@ export function init() {
   <div class="fabm">
     <label class="btn pri filebtn">📷 Bücher per Screenshot<input type="file" id="fabimp" accept="image/*" multiple aria-label="Screenshots mit Büchern auswählen"></label>
     <label class="btn filebtn">⏱ Hörstand per Screenshot<input type="file" id="fabst" accept="image/*" aria-label="Screenshot vom Player auswählen"></label>
+    <button type="button" class="btn" id="fabsuch">🔍 ISBN scannen oder Buch suchen</button>
     <button type="button" class="btn" id="fabnew">✎ Buch eintippen</button>
     ${leseBuecher().length ? '<button type="button" class="btn" id="fablese">📖 Heute gelesen</button>' : ''}
   </div><p class="meta">Screenshots aus Audible oder Spotify: Bibliothek, Merkzettel, Detailseite oder Player.</p>`);

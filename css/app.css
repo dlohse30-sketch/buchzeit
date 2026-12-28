@@ -447,3 +447,11 @@ body.simple:not(.advon) .setd.adv{display:none}
 .qwish{border-style:solid;color:var(--accink);font-weight:700}
 .upd .bkb{display:flex;gap:6px}.upd button.sec{background:rgba(255,255,255,.16);color:#fff}
 .foot{text-align:center;font-size:13px;padding:8px 0 calc(40px + env(safe-area-inset-bottom))}.foot a{color:inherit;opacity:.75}
+/* Etappe 14d: Buch suchen und Strichcode scannen */
+.scanw{position:relative;margin:10px 0;border-radius:12px;overflow:hidden;background:#000}
+.scanw video{display:block;width:100%;max-height:46vh;object-fit:cover}
+.scanl{position:absolute;left:12%;right:12%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 8px #ff3b30}
+.scanw #scanx{position:absolute;right:8px;bottom:8px;margin:0}
+.row2{display:flex;gap:8px;align-items:center}.row2 input{flex:1;min-width:0}.row2 .btn{margin:0}
+.sres li{display:flex;gap:10px;align-items:flex-start}.sres .acts{flex-wrap:wrap;margin-top:6px}
+.scov{width:48px;height:72px;object-fit:cover;border-radius:4px;flex:none;background:#eee}

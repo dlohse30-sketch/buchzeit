@@ -2,6 +2,7 @@
    Die App selbst benutzt dieses Objekt nicht. */
 import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {icsText} from './kalender.js';
+import {codeAus, openSuche} from './scanner.js';
 import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
 import {rueckHinweise, schonHTML} from './ansichten.js';
 import {fertigAm, lesePace} from './tempo.js';
@@ -23,7 +24,7 @@ import {
 } from './wunsch.js';
 import {computePlan} from './tempo.js';
 import {fromWish, toWish} from './merkliste.js';
-import {WK, isWish, spoNeed, wishList} from './grundlagen.js';
+import {WK, isWish, spoNeed, view, wishList} from './grundlagen.js';
 import {serSet, seriesList} from './reihen.js';
 import {pauseText, qState, setPause} from './aufgaben.js';
 import {importCsv, outCsv, outList} from './bearbeiten.js';
@@ -215,6 +216,9 @@ export function init() {
     exportTextCov: () => exportText(true),
     leseEintragen,
     icsText,
+    codeAus,
+    view,
+    openSuche,
     datumAus,
     quelleErkennen,
     titelReihe,

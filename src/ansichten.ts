@@ -110,9 +110,12 @@ export function mixText(L: Buchartig[], f: (b: Buchartig) => number) {
     : hrs(h);
 }
 /** „Habe ich das schon?“: kurze Übersicht über alle Treffer (auch fertige, abgebrochene, Merkliste) */
-export function schonHTML(q: string) {
+export function schonHTML(q: string, isbn = '') {
+  q = String(q || '')
+    .trim()
+    .toLowerCase();
   if (!q || q.length < 3) return '';
-  const T = S.books.filter(b => !b.reOf && qHit(b, q));
+  const T = S.books.filter(b => !b.reOf && (qHit(b, q) || (isbn && b.isbn === isbn)));
   if (!T.length) return '';
   const zeile = (b: Buchartig) => {
     const w = b.medium === 'lese' ? 'gelesen' : 'gehört',

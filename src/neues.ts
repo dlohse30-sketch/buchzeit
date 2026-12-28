@@ -8,6 +8,19 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.24',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'ISBN scannen: ＋ → „ISBN scannen oder Buch suchen“ – Strichcode scannen oder fotografieren, Buch mit einem Tippen einplanen, merken oder auf eine Wunschliste legen.'
+      },
+      {t: 'Auch Suche nach Titel oder Autor, mit „Habe ich das schon?“.'},
+      {
+        t: 'Comic-Hefte mit UPC-Code: automatische Titelsuche und Knöpfe „Bei Metron ansehen“ / „Bei Comic Geeks ansehen“.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.23',
     d: '2026-12-28',
     p: [

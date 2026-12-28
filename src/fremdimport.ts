@@ -158,7 +158,7 @@ export function eintraegeAus(rows: string[][], q: Quelle): Eintrag[] {
       const ow = kl(g(sp('owned', 'in collection', 'collection')));
       e.owned = ow ? /^(yes|true|1|x)$/.test(ow) : undefined;
       e.isbn = ziffern(g(sp('upc', 'isbn')));
-      if (!/^\d{8,14}$/.test(e.isbn)) e.isbn = '';
+      if (!/^\d{8,18}$/.test(e.isbn)) e.isbn = '';
     }
     if (e.title) out.push(e);
   }
