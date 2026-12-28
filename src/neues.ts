@@ -9,6 +9,17 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.30',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Auf manchen Handys war die Seite etwas breiter als der Bildschirm – Fenster wie „Neu in dieser Version“ und der ＋-Knopf wurden rechts abgeschnitten. Behoben.',
+        en: 'On some phones the page was slightly wider than the screen – windows like “New in this version” and the ＋ button were cut off on the right. Fixed.',
+        ru: 'На некоторых телефонах страница была чуть шире экрана – окна вроде «Новое в этой версии» и кнопка ＋ обрезались справа. Исправлено.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.29',
     d: '2026-12-28',
     p: [

@@ -131,3 +131,15 @@ def test_audible_guthaben_aus_wunschliste(app, tmp_path):
     assert pg.ev("bz.S.books.some(b=>b.title==='Das siebte Kreuz' && b.author==='Anna Seghers')")
     pg.ev("bz.setzeSprache('de')")
     assert not pg.errors
+
+
+def test_nichts_breiter_als_der_bildschirm(app):
+    """Version .30: nichts (auch kein unsichtbarer Screenreader-Text) macht die Seite breiter als das Handy."""
+    for lang in ('de', 'en', 'ru'):
+        pg = app(width=360)
+        pg.ev(f"bz.setzeSprache('{lang}')")
+        pg.ev('bz.demoStart()'); pg.wait_for_function('window.bz && bz.S.books.length>20'); pg.ev('bz.closeSheet2()')
+        for tab in ('plan', 'stats', 'series', 'ach', 'wish', 'set'):
+            pg.ev(f"bz.showTab('{tab}')"); pg.wait_for_timeout(150)
+            assert pg.ev("document.documentElement.scrollWidth") <= 360, (lang, tab)
+        assert not pg.errors
