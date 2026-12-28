@@ -12,7 +12,7 @@ Ein persönlicher Hörbuch-Plan als Web-App: Bücher nach Monaten planen, Hörst
 
 Bei jedem Push auf `main` läuft `.github/workflows/ci.yml` auf GitHub:
 
-1. **Tests** – Formatierung (Prettier), Code-Prüfung, Screenshot-Parser und alle Browser-Tests (`sh tests/run.sh`).
+1. **Tests** – Formatierung (Prettier), Code-Prüfung, Typprüfung (tsc), Screenshot-Parser und alle Browser-Tests (`sh tests/run.sh`).
 2. **Seite zusammenstellen** – nur die App-Dateien (ohne Tests und Entwicklungsdateien) als Artefakt.
 3. **Veröffentlichen** – auf GitHub Pages, nur wenn alle Tests grün sind.
 

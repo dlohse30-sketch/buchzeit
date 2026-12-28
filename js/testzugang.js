@@ -125,7 +125,6 @@ export function init() {
     fromWish,
     wishList,
     isWish,
-    credPlan,
     spoNeed,
     seriesList,
     serSet,

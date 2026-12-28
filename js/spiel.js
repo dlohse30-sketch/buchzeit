@@ -8,6 +8,7 @@ import {setTab} from './bearbeiten.js';
 import {totalDone, weekInfo} from './erfolge.js';
 import {splitNar} from './reihen.js';
 import {qHist, questEvents, questHTML, questPopup, questTeaser, setPause} from './aufgaben.js';
+/** @type {[number, string][]} Stufen: ab Stunden, Name */
 export const LEVELS = [
   [0, 'Neugieriger Zuhörer'],
   [25, 'Gelegenheitshörer'],

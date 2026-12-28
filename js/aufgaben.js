@@ -310,7 +310,7 @@ export function qState() {
       T = qTasks(q),
       done = k < cur && q.fz ? q.fz.n : T.filter(x => qEval(q, k, x).ok).length,
       N = Math.max(3, T.length);
-    for (const s of q.sw || []) inv.b = Math.max(0, inv.b - 1);
+    for (const _ of q.sw || []) inv.b = Math.max(0, inv.b - 1);
     const pts = qPts(T) + (N - T.length),
       val = qVal(pts),
       m = {k, n: done, N, pts, val, q};
@@ -574,8 +574,7 @@ export function qMerge(o) {
 /* Wahl der dritten Aufgabe */
 export function chooseHTML(k) {
   const q = S.qst[k];
-  const st = qState(),
-    base = qPts(q.a);
+  const base = qPts(q.a);
   return `<div class="qchs"><h3>Deine dritte Aufgabe für ${MN[k % 12]}</h3><p class="meta">Zwei Aufgaben stehen fest: ${q.a.map(x => `${esc(qLab(q, x))} (${LVN[x.l - 1]})`).join(' · ')}. Je schwerer deine Wahl, desto besser die Joker-Chancen. Wählbar bis ${dShort(qDeadline(q))}</p>${rulesFold()}
   ${q.off
     .map((x, i) => {
@@ -706,7 +705,7 @@ export function questHTML() {
   const k = curK(),
     T = qTasks(q),
     st = qState(),
-    m = st.L.find(x => x.k === k) || {};
+    m = /** @type {any} */ (st.L.find(x => x.k === k) || {});
   if (q.pz)
     return `<div class="qcard"><div class="lvlh"><span class="lvln">${MN[k % 12]}</span><b>Erfolge pausiert</b></div><p class="meta">Dieser Monat zählt nicht: keine Aufgaben, keine Ziehung. Serie (${st.run} ${st.run === 1 ? 'Monat' : 'Monate'}), Gold-Garantie und Joker bleiben erhalten.</p><p class="meta">${esc(pauseText())}</p>${jokerHTML(st.inv)}<button class="btn" data-qresume>Erfolge fortsetzen</button></div>`;
   const rows = T.map((x, p) => {
@@ -805,7 +804,7 @@ export function rulesPersonal() {
     const k = curK(),
       T = qTasks(q),
       st = qState(),
-      m = st.L.find(x => x.k === k) || {};
+      m = /** @type {any} */ (st.L.find(x => x.k === k) || {});
     const L = [];
     if (q.v && T.length < 3 && q.off.length) {
       const b = qPts(q.a),

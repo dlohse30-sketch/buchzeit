@@ -1,11 +1,7 @@
 /* Hörplan – quellen */
-import {V} from './zustand.js';
-import {$, S, SRC, audBuy, curK, hm, kOf, persist, spoNeed} from './grundlagen.js';
+import {$, S, SRC, audBuy, curK, kOf, persist, spoNeed} from './grundlagen.js';
 import {int} from './modell.js';
-import {closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {mLabel, mShort, render} from './ansichten.js';
-import {openSheet} from './bearbeiten.js';
-import {runImport} from './import.js';
 /* ---------- Quellen: Audible & Spotify ---------- */
 /* Audible-Abo pausiert: in diesen Monaten kommen keine neuen Guthaben */
 export const credPaused = k => S.cpz.a >= 0 && k >= S.cpz.a && k <= (S.cpz.b >= 0 ? S.cpz.b : S.cpz.a);

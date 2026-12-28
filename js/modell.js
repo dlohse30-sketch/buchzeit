@@ -3,6 +3,7 @@
    Sicherung und Drive bleibt also gleich. Regeln, die vorher als einzelne Funktionen verstreut waren,
    sind Methoden. Die alten Funktionen (isWish, heardOf …) rufen diese Methoden auf und funktionieren
    auch für einfache Objekte (z. B. eine Kopie {...b} im Bearbeiten-Fenster). */
+/** @returns {string} */
 export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const str = v => (typeof v === 'string' ? v.slice(0, 500) : '');
 export const int = (v, lo, hi, d) => {
@@ -15,7 +16,49 @@ export const WY = 2199,
 
 export class Book {
   /* prüft und vervollständigt alle Felder (vorher mk) */
+  /** @param {Partial<Book> & Record<string, any>} [o] */
   constructor(o) {
+    /* Felder (für die Typprüfung; die Werte setzt Object.assign unten) */
+    /** @type {'open'|'run'|'pause'|'done'|'dnf'} Stand */ this.status;
+    /** @type {''|'aud'|'spo'|'oth'} Quelle */ this.src;
+    /** @type {''|'album'} Spotify-Art */ this.spoT;
+    /** @type {''|'en'} Sprache */ this.lang;
+    /** @type {string} */ this.id;
+    /** @type {string} */ this.title;
+    /** @type {string} */ this.author;
+    /** @type {string} */ this.narrator;
+    /** @type {string} */ this.series;
+    /** @type {string} */ this.genre;
+    /** @type {string} */ this.pausedAt;
+    /** @type {string} */ this.thought;
+    /** @type {string} */ this.giftFrom;
+    /** @type {string} */ this.giftAt;
+    /** @type {string} */ this.thankAt;
+    /** @type {string} */ this.toldAt;
+    /** @type {string} */ this.note;
+    /** @type {string} */ this.done;
+    /** @type {string} */ this.upd;
+    /** @type {string} */ this.start;
+    /** @type {string} */ this.reOf;
+    /** @type {number} */ this.min;
+    /** @type {number} */ this.heard;
+    /** @type {number} */ this.pauseDays;
+    /** @type {number} */ this.giftOrd;
+    /** @type {number} */ this.rating;
+    /** @type {number} */ this.round;
+    /** @type {number} */ this.year;
+    /** @type {number} */ this.month;
+    /** @type {number} */ this.order;
+    /** @type {boolean} */ this.owned;
+    /** @type {boolean} */ this.pinned;
+    /** @type {boolean} */ this.gift;
+    /* nur bei Sammelbänden: cid ct ci cn, optional cof rpl */
+    /** @type {string|undefined} */ this.cid;
+    /** @type {string|undefined} */ this.ct;
+    /** @type {string|undefined} */ this.cof;
+    /** @type {string|undefined} */ this.rpl;
+    /** @type {number|undefined} */ this.ci;
+    /** @type {number|undefined} */ this.cn;
     o = o || {};
     const t = new Date();
     Object.assign(this, {
@@ -111,7 +154,15 @@ export class Book {
    Fehlt i, ist es eine Liste im alten Format – glMig in wunsch.js ergänzt sie. */
 const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length <= 60).slice(0, 2000) : []);
 export class Wunschliste {
+  /** @param {Partial<Wunschliste> & Record<string, any>} [v] */
   constructor(v) {
+    /** @type {string} Name */ this.n;
+    /** @type {string[]} eigene Reihenfolge */ this.o;
+    /** @type {string[]} alt, leer */ this.x;
+    /** @type {string[]} eingehakte Bücher (fehlt im alten Format) */ this.i;
+    /** @type {string} zuletzt verschickt */ this.sh;
+    /** @type {number} letzte Änderung */ this.t;
+    /** @type {boolean|undefined} gelöscht */ this.del;
     v = v || {};
     Object.assign(this, {
       n: str(v.n).slice(0, 40) || 'Liste',

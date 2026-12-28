@@ -5,10 +5,12 @@
   "acorn": "^8",
   "axe-core": "^4.14.1",
   "eslint-scope": "^9",
-  "prettier": "^3"
+  "prettier": "^3",
+  "typescript": "^5.9.3"
  },
  "scripts": {
   "format": "prettier --config ../.prettierrc.json --write ../js/*.js ../sw.js ../version.js ./*.mjs",
-  "format:check": "prettier --config ../.prettierrc.json --check ../js/*.js ../sw.js ../version.js ./*.mjs"
+  "format:check": "prettier --config ../.prettierrc.json --check ../js/*.js ../sw.js ../version.js ./*.mjs",
+  "typecheck": "tsc -p ../tsconfig.json"
  }
 }

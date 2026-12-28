@@ -400,12 +400,12 @@ export function renderStats() {
   let fc;
   if (!R) fc = 'In diesem Zeitraum ist alles gehört.';
   else if (td < start) {
-    const days = Math.round((end - start) / day) + 1;
+    const days = Math.round((+end - +start) / day) + 1;
     fc = `Der Zeitraum beginnt am ${start.toLocaleDateString('de-DE')}. Dafür brauchst du im Schnitt ${fmt(P / S.speed / days)} pro Tag.`;
   } else if (td > end) fc = `Der Zeitraum ist vorbei. Offen geblieben sind ${fmt(R / S.speed)}.`;
   else {
-    const gone = Math.round((td - start) / day) + 1,
-      left = Math.round((end - td) / day) + 1,
+    const gone = Math.round((+td - +start) / day) + 1,
+      left = Math.round((+end - +td) / day) + 1,
       pace = H / gone,
       need = R / S.speed / left;
     let x = `Bis zum ${end.toLocaleDateString('de-DE')} brauchst du noch ${fmt(need)} pro Tag.`;

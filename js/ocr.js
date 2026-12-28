@@ -3,7 +3,7 @@ import {parseBooksParts} from './text.js';
 import {covFromFile} from './cover.js';
 import {isOpenW} from './grundlagen.js';
 import {parseBooksText, parseStandText} from './text.js';
-import {S, isOpen} from './grundlagen.js';
+import {S} from './grundlagen.js';
 import {colPseudo} from './sammelband.js';
 export const OCR_LIB = 'vendor/ocr/tesseract.min.js';
 export let ocrWorkerP = null;
@@ -69,6 +69,7 @@ export const ocrPlan = stand =>
     .concat(typeof colPseudo === 'function' ? colPseudo(!!stand) : []);
 export async function ocrBooks(files, signal) {
   await ocrFiles(files, signal);
+  /** @type {any[]} */
   const items = parseBooksParts(
     ocrParts.map(p => p.t),
     ocrPlan(false)

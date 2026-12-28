@@ -3,7 +3,6 @@
    Jedes Gerät liest die Datei, führt sie mit seinen eigenen Änderungen zusammen und schreibt sie zurück. */
 import {Book} from './modell.js';
 import {logFixMerge} from './grundlagen.js';
-import {logFixApply} from './grundlagen.js';
 import {covClean, covCount, covDirty, covMerge, covOut} from './cover.js';
 import {V} from './zustand.js';
 import {loadScript} from './ocr.js';

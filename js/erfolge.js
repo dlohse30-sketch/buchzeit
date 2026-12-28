@@ -44,6 +44,8 @@ export function serStats() {
   }
   return (serStats.c = o);
 }
+/** @type {any} Zwischenspeicher, wird bei Änderungen geleert */
+serStats.c = null;
 export function spreadBook(b, add) {
   const end = dayNum(b.done);
   let st = b.start ? dayNum(b.start) + (b.pauseDays || 0) : end - Math.max(0, Math.ceil(b.min / 90) - 1);
@@ -258,13 +260,7 @@ export function achHTML() {
   const r = records(S.books),
     w = weekInfo(),
     tot = totalDone(S.books) / 60,
-    next = MILES.find(m => m > tot),
-    last = [...MILES].reverse().find(m => m <= tot) || 0;
-  const ser = Object.entries(serStats())
-    .filter(([, v]) => v.total > 1)
-    .sort((a, b) => b[1].done / b[1].total - a[1].done / a[1].total || a[0].localeCompare(b[0], 'de'));
-  const doneS = ser.filter(([, v]) => v.done === v.total),
-    runS = ser.filter(([, v]) => v.done > 0 && v.done < v.total);
+    next = MILES.find(m => m > tot);
   const y = new Date().getFullYear(),
     yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + ''));
   return `<h2>Serie und Jahr</h2>
@@ -312,7 +308,7 @@ export function init() {
     const w = e.target.closest('[data-aw]');
     if (w) {
       V.again.w = w.dataset.aw;
-      for (const x of document.querySelectorAll('#agw [data-aw]')) x.setAttribute('aria-pressed', x === w);
+      for (const x of document.querySelectorAll('#agw [data-aw]')) x.setAttribute('aria-pressed', String(x === w));
       $('#agm').classList.toggle('hide', V.again.w !== 'pick');
       return;
     }

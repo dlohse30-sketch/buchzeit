@@ -3,7 +3,7 @@ import {WM, WY, Wunschliste, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
 import {fdate} from './grundlagen.js';
-import {giftDetails, giftList, giftOrdered, glGet, glLists, glNone, giftedSheet, tellShare} from './wunsch.js';
+import {giftDetails, giftList, glGet, glLists, glNone, giftedSheet, tellShare} from './wunsch.js';
 import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
 import {isWish, simple, wishList} from './grundlagen.js';
@@ -77,7 +77,7 @@ export function fillMonths(q, sel) {
 export const readHM = (a, b) => Math.max(0, (Math.floor(+$(a).value) || 0) * 60 + (Math.floor(+$(b).value) || 0));
 export function paint() {
   for (const c of document.querySelectorAll('#f_st [data-st]'))
-    c.setAttribute('aria-pressed', c.dataset.st === draft.status);
+    c.setAttribute('aria-pressed', String(c.dataset.st === draft.status));
   document.querySelectorAll('#f_r button').forEach((b, i) => b.classList.toggle('on', i < draft.rating));
 }
 export function syncProg(src) {
@@ -305,7 +305,8 @@ export function endDrag(e) {
 
 /* ---------- Bedienelemente ---------- */
 export function setTab() {
-  for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === V.tab);
+  for (const b of document.querySelectorAll('[data-tab]'))
+    b.setAttribute('aria-selected', String(b.dataset.tab === V.tab));
   $('#vplan').classList.toggle('hide', V.tab !== 'plan');
   $('#vstats').classList.toggle('hide', V.tab !== 'stats');
   $('#vwish').classList.toggle('hide', V.tab !== 'wish');
@@ -936,7 +937,7 @@ export function init() {
     if (sr) {
       draft.src = draft.src === sr.dataset.src ? '' : sr.dataset.src;
       for (const c of document.querySelectorAll('#f_src [data-src]'))
-        c.setAttribute('aria-pressed', c.dataset.src === draft.src);
+        c.setAttribute('aria-pressed', String(c.dataset.src === draft.src));
       $('#f_spw').classList.toggle('hide', draft.src !== 'spo');
       $('#f_ow').classList.toggle('hide', draft.src === 'spo');
       return;
@@ -954,7 +955,7 @@ export function init() {
       $('#f_o').checked = draft.owned;
       $('#f_gw').classList.toggle('hide', draft.owned);
       for (const c of document.querySelectorAll('#f_spt [data-spt]'))
-        c.setAttribute('aria-pressed', c.dataset.spt === sptOf(draft));
+        c.setAttribute('aria-pressed', String(c.dataset.spt === sptOf(draft)));
       return;
     }
     const st = e.target.closest('[data-st]');
@@ -1150,7 +1151,7 @@ export function init() {
     if (!c) return;
     V.filter = c.dataset.f;
     for (const x of document.querySelectorAll('#chips [data-f]'))
-      x.setAttribute('aria-pressed', x.dataset.f === V.filter);
+      x.setAttribute('aria-pressed', String(x.dataset.f === V.filter));
     renderList();
   });
   $('#q').addEventListener('input', e => {
@@ -1267,7 +1268,7 @@ export function init() {
   $('#outw').addEventListener('click', e => {
     const x = e.target.closest('[data-ow]');
     if (!x) return;
-    for (const c of document.querySelectorAll('#outw [data-ow]')) c.setAttribute('aria-pressed', c === x);
+    for (const c of document.querySelectorAll('#outw [data-ow]')) c.setAttribute('aria-pressed', String(c === x));
     outUI();
   });
   $('#outd').addEventListener('toggle', outUI);

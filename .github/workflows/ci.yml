@@ -60,7 +60,8 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude '.git*' --exclude '.github' --exclude 'tests' --exclude '.pytest_cache' \
-            --exclude '.prettierrc.json' --exclude 'README.md' --exclude '_site' ./ _site/
+            --exclude '.prettierrc.json' --exclude 'README.md' --exclude '_site' \
+            --exclude 'types' --exclude 'tsconfig.json' ./ _site/
           test -f _site/index.html && test -f _site/sw.js && test -f _site/version.js
       - uses: actions/upload-pages-artifact@v3
         with:

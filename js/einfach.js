@@ -43,7 +43,7 @@ export function uiRender() {
   if (!si) document.body.classList.remove('advon');
   if (si) $('#achb').classList.add('hide');
   for (const b of document.querySelectorAll('#uiseg [data-ui]'))
-    b.setAttribute('aria-pressed', b.dataset.ui === (si ? 'simple' : 'all'));
+    b.setAttribute('aria-pressed', String(b.dataset.ui === (si ? 'simple' : 'all')));
   const ux = $('#uix');
   if (ux)
     ux.textContent =

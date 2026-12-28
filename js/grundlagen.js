@@ -1,6 +1,6 @@
 /* Hörplan – grundlagen */
 import {V} from './zustand.js';
-import {Book, WY, WM, Wunschliste, int, str, uid} from './modell.js';
+import {Book, WY, WM, Wunschliste, int} from './modell.js';
 import {saveLocal, schedule} from './speichern.js';
 import {qMerge} from './aufgaben.js';
 import {colBuyer} from './sammelband.js';

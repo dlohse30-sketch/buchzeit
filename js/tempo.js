@@ -145,7 +145,7 @@ export function computePlan(dIn, opt) {
   queue.sort((a, b) => {
     const ra = a.status === 'run' && kOf(a) <= cur,
       rb = b.status === 'run' && kOf(b) <= cur;
-    return rb - ra || kOf(a) - kOf(b) || a.order - b.order;
+    return Number(rb) - Number(ra) || kOf(a) - kOf(b) || a.order - b.order;
   });
   {
     const sn = serNum,
@@ -360,7 +360,7 @@ export function previewReplan() {
 export function rpUpdate() {
   if (!V.rp) return;
   for (const x of document.querySelectorAll('#rpmode [data-pm]'))
-    x.setAttribute('aria-pressed', x.dataset.pm === C().pm);
+    x.setAttribute('aria-pressed', String(x.dataset.pm === C().pm));
   for (const x of document.querySelectorAll('[data-pane]')) x.classList.toggle('hide', x.dataset.pane !== C().pm);
   const mp = measurePace();
   $('#rpcv').textContent = (C().corr > 0 ? '+' : C().corr < 0 ? '−' : '±') + Math.abs(C().corr) + ' %';

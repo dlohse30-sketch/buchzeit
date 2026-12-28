@@ -47,7 +47,6 @@ export function standCands() {
 }
 export function openStand(id) {
   const c = standCands(),
-    t = new Date(),
     cur = curK();
   const first = id || (c.run.find(b => kOf(b) <= cur) || c.run[0] || c.now[0] || c.rest[0] || {}).id;
   sheetOnly('stand');
@@ -109,7 +108,8 @@ export function standInputs(fill) {
     m === 'pct'
       ? `<div class="hm"><input type="number" id="hsp1" min="0" max="100" inputmode="numeric" value="${v}" aria-label="Prozent gehört"> %</div>`
       : `<div class="hm"><input type="number" id="hsh" min="0" inputmode="numeric" value="${Math.floor(v / 60)}" aria-label="Stunden"> Std. <input type="number" id="hsm" min="0" max="59" inputmode="numeric" value="${v % 60}" aria-label="Minuten"> Min.</div>`;
-  for (const x of document.querySelectorAll('#hsmode [data-hm]')) x.setAttribute('aria-pressed', x.dataset.hm === m);
+  for (const x of document.querySelectorAll('#hsmode [data-hm]'))
+    x.setAttribute('aria-pressed', String(x.dataset.hm === m));
   standPrev();
 }
 export function standHeard() {
@@ -142,7 +142,6 @@ export function standPrev() {
   }
   const h = standHeard(),
     r = b.min - h,
-    t = new Date(),
     cur = curK();
   let x = `→ ${Math.round((h / b.min) * 100)} % gehört, noch ${hm(r)} Std.`;
   if (!V.stand.neu && kOf(b) === cur) {
@@ -164,6 +163,7 @@ export function standSave(done) {
       V.stand.mode === 'crem' && !done
         ? Math.max(0, colTot(b.cid) - ((Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0)))
         : colStart(b) + h;
+    /** @type {any} */
     let r;
     change(() => {
       r = colApply(b.cid, pos, dy);
@@ -314,7 +314,7 @@ export function hsSetDay(k) {
   const t = $('#hsdt');
   if (t) t.textContent = hsDayLabel(k);
   for (const x of document.querySelectorAll('#hsday [data-hd]'))
-    x.setAttribute('aria-pressed', dayKeyAgo(+x.dataset.hd) === k);
+    x.setAttribute('aria-pressed', String(dayKeyAgo(+x.dataset.hd) === k));
 }
 
 export function init() {

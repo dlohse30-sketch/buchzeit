@@ -176,6 +176,7 @@ export function hpTitle(t) {
 export function parseBooksText(text, books) {
   const L = hpClean(text),
     items = [];
+  /** @type {any} */
   let cur = null;
   /* Detailseite: Titel steht über der Zeile „Hörbuch · 30h 6m“ */
   const hI = L.findIndex(l => /h[oö]rbuch\s*[-·•+]?\s*\d/i.test(l) && hpDur(l) !== null);

@@ -1,9 +1,9 @@
 /* Hörplan – main: lädt alle Teile und startet sie in fester Reihenfolge (init) */
-import * as m_text from './text.js';
-import * as m_ocr from './ocr.js';
+import './text.js'; /* wird nur geladen (kein init) */
+import './ocr.js'; /* wird nur geladen (kein init) */
 import * as m_geraet from './geraet.js';
-import * as m_grundlagen from './grundlagen.js';
-import * as m_fenster from './fenster.js';
+import './grundlagen.js'; /* wird nur geladen (kein init) */
+import './fenster.js'; /* wird nur geladen (kein init) */
 import * as m_speichern from './speichern.js';
 import * as m_ansichten from './ansichten.js';
 import * as m_bearbeiten from './bearbeiten.js';

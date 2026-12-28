@@ -6,6 +6,15 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026-12-28-39',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Unter der Haube: Der Code wird jetzt bei jeder Änderung automatisch auf Typfehler geprüft, und ungenutzter Code ist entfernt. Für dich ändert sich nichts.'
+      }
+    ]
+  },
+  {
     v: '2026-12-27-38',
     d: '2026-12-27',
     p: [

@@ -18,7 +18,7 @@ import {renderWish, wishPlanSheet} from './merkliste.js';
 export const giftOpen = b => b.gift && !b.owned && b.status !== 'done' && b.status !== 'dnf';
 /* Grundordnung: Merkliste in ihrer Reihenfolge, dann eingeplante nach Monat */
 export const giftAuto = (a, b) =>
-  isWish(b) - isWish(a) || (isWish(a) ? a.order - b.order : kOf(a) - kOf(b) || a.order - b.order);
+  Number(isWish(b)) - Number(isWish(a)) || (isWish(a) ? a.order - b.order : kOf(a) - kOf(b) || a.order - b.order);
 /* ---------- Benannte Listen ----------
    Jede Liste enthält nur, was eingehakt ist (i), in eigener Reihenfolge (o). Neue Wünsche stehen auf keiner Liste.
    sh: Tag, an dem die Liste zuletzt verschickt wurde – nur dann warnt die App vor Doppelten. */
@@ -440,7 +440,8 @@ export function gotGroups(y = 0) {
   for (const v of g.values())
     v.L.sort((p, q) => (q.giftAt || '').localeCompare(p.giftAt || '') || p.title.localeCompare(q.title, 'de'));
   return [...g.values()].sort(
-    (p, q) => (p.n === GOT_NONE) - (q.n === GOT_NONE) || q.L.length - p.L.length || p.n.localeCompare(q.n, 'de')
+    (p, q) =>
+      Number(p.n === GOT_NONE) - Number(q.n === GOT_NONE) || q.L.length - p.L.length || p.n.localeCompare(q.n, 'de')
   );
 }
 const gotState = b =>
