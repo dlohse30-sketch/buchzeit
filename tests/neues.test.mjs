@@ -24,7 +24,7 @@ const app = [
     .filter(f => f.endsWith('.ts'))
     .map(f => readFileSync(join(root, 'src/lang', f), 'utf8')),
   /* neues.ts ohne die Eintragstexte (dort stehen auch Überschriften wie „Technische Änderungen“) */
-  src.replace(/\b(t|en):\s*(['`])((?:\\.|(?!\2).)*)\2/g, '')
+  src.replace(/\b(t|en|ru):\s*(['`])((?:\\.|(?!\2).)*)\2/g, '')
 ].join('\n');
 const nurNeues = s => !app.includes(s);
 const dir = join(root, 'tests/e2e');

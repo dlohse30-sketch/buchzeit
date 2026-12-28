@@ -1,4 +1,4 @@
-import {locale, t, zahl} from './sprache.js';
+import {locale, t, tn, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – tempo */
@@ -107,7 +107,7 @@ export function paceDay0(): any {
   return {
     d,
     label: mp.measured
-      ? `${t(C().paceWin > 1 ? 'tp.gemessenN' : 'tp.gemessen1', {n: C().paceWin})}${C().corr ? ` ${C().corr > 0 ? '+' : '−'}${Math.abs(C().corr)} %` : ''}`
+      ? `${tn('tp.gemessen', C().paceWin, {n: C().paceWin})}${C().corr ? ` ${C().corr > 0 ? '+' : '−'}${Math.abs(C().corr)} %` : ''}`
       : t('tp.wenig'),
     measured: mp.measured
   };
@@ -311,7 +311,7 @@ export function previewReplan() {
   <div class="seg" id="rpmode"><button type="button" class="chip" data-pm="meas">${t('tp.mMeas')}</button><button type="button" class="chip" data-pm="own">${t('tp.mOwn')}</button><button type="button" class="chip" data-pm="goal">${t('tp.mGoal')}</button></div>
   <div data-pane="meas">
     <label class="f" for="rpw">${t('tp.messen')}</label>
-    <select id="rpw" class="sel">${Array.from({length: 12}, (_, i) => `<option value="${i + 1}">${t(i ? 'tp.letzteN' : 'tp.letzte1', {n: i + 1})}</option>`).join('')}</select>
+    <select id="rpw" class="sel">${Array.from({length: 12}, (_, i) => `<option value="${i + 1}">${tn('tp.letzte', i + 1, {n: i + 1})}</option>`).join('')}</select>
     <label class="f" for="rpc">${t('tp.korrektur')} <span id="rpcv"></span></label>
     <input type="range" id="rpc" min="-20" max="20" step="5" class="rng" aria-label="${t('tp.korrAl')}">
   </div>
@@ -357,9 +357,7 @@ export function rpUpdate() {
   const ch = rpChanged(),
     go = $('#rpgo');
   const ro = p.res.some((x: any, i: number) => x.b.order !== (i + 1) * 10);
-  const gapNote = p.gapMiss
-    ? `<p class="meta w1">${t(p.gapMiss === 1 ? 'tp.gapMiss1' : 'tp.gapMissN', {n: p.gapMiss})}</p>`
-    : '';
+  const gapNote = p.gapMiss ? `<p class="meta w1">${tn('tp.gapMiss', p.gapMiss, {n: p.gapMiss})}</p>` : '';
   const fillHTML =
     C().fill && wishList().length
       ? p.fill.length || V.rpX.size
@@ -396,7 +394,7 @@ export function rpUpdate() {
   $('#rpout').innerHTML =
     head +
     (mv.length
-      ? `<div class="big2">${t(mv.length === 1 ? 'tp.verschiebt1' : 'tp.verschiebtN', {n: mv.length})}</div>
+      ? `<div class="big2">${tn('tp.verschiebt', mv.length, {n: mv.length})}</div>
   <p>${t('tp.ende')} <b>${mLabel(p.endOld)}</b> → <b>${mLabel(p.endNew)}</b></p>
   <ul class="chg">${list}</ul>${mv.length > 12 ? `<p class="meta">${t('tp.undWeitere', {n: mv.length - 12})}</p>` : ''}`
       : `<div class="big2">${t('tp.passt')}</div><p>${t('tp.ende')} <b>${mLabel(p.endOld)}</b></p>`) +
@@ -413,9 +411,7 @@ export function renderSetPace() {
   $('#pacev').textContent = t('tp.pacev', {a: hm(pd.d / S.speed), b: hrs(pd.d * 30.44)});
   const ns = Object.values(S.seas).filter(v => +v !== 1).length;
   $('#pacex').textContent =
-    pd.label.charAt(0).toUpperCase() +
-    pd.label.slice(1) +
-    (ns ? ` · ${t(ns > 1 ? 'tp.faktorN' : 'tp.faktor1', {n: ns})}` : '');
+    pd.label.charAt(0).toUpperCase() + pd.label.slice(1) + (ns ? ` · ${tn('tp.faktor', ns, {n: ns})}` : '');
 }
 
 export function init() {

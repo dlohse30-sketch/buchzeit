@@ -1,6 +1,7 @@
 /* BuchZeit – cover: Cover aus Screenshots der Detailseite ausschneiden und als kleines Bild speichern.
    Die Bilder liegen im eigenen Bildspeicher des Browsers (IndexedDB), getrennt vom Plan, und werden
    über eine eigene Datei im versteckten Drive-Ordner abgeglichen. */
+import {t} from './sprache.js';
 import {DEMO, S} from './grundlagen.js';
 import {V} from './zustand.js';
 
@@ -219,7 +220,7 @@ export async function covFromFile(file: ImageBitmapSource | MediaSource) {
 
 /* ---------- Auswahl im Import und im Buch ---------- */
 export function covPick(i: any, c: any) {
-  return `<span class="covp"><img src="${covCut(c.img, c.r)}" alt="Cover" class="cv cvl" data-covimg="${i}"><span><label class="chk"><input type="checkbox" data-cov="${i}"${c.auto ? ' checked' : ''}> Cover übernehmen</label>${c.auto ? '' : '<small class="meta">Cover nicht sicher erkannt – Ausschnitt prüfen.</small>'}<button type="button" class="lnk" data-covadj="${i}">Ausschnitt anpassen</button></span></span><span class="covs hide" data-covsl="${i}">${covSliders(c, i)}</span>`;
+  return `<span class="covp"><img src="${covCut(c.img, c.r)}" alt="Cover" class="cv cvl" data-covimg="${i}"><span><label class="chk"><input type="checkbox" data-cov="${i}"${c.auto ? ' checked' : ''}> ${t('cv.ueb')}</label>${c.auto ? '' : `<small class="meta">${t('cv.unsicher')}</small>`}<button type="button" class="lnk" data-covadj="${i}">${t('f.covAdj')}</button></span></span><span class="covs hide" data-covsl="${i}">${covSliders(c, i)}</span>`;
 }
 export const covSliders = (c: any, i: string) => {
   const w = c.img.width,

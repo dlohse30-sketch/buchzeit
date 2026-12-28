@@ -1,12 +1,12 @@
 import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
-import {datum, locale, t} from './sprache.js';
+import {datum, locale, t, tn} from './sprache.js';
 import type {Book} from './modell.js';
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
 import {isWish, simple} from './grundlagen.js';
 import {V} from './zustand.js';
 import {Ansicht} from './ansicht.js';
-import {$, DEMO, S, esc, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
+import {$, DEMO, S, esc, genreKey, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
 import {saveLocal, schedule} from './speichern.js';
 import {ask, toast} from './fenster.js';
 import {render} from './ansichten.js';
@@ -169,15 +169,7 @@ export function achAll() {
       t('az.nochStd', {n: fmtN(Math.ceil(m - h))})
     );
   for (const m of [10, 25, 50, 100, 200])
-    add(
-      'b' + m,
-      'Bücher',
-      t('allg.buchN', {n: m}),
-      t('az.buecherX', {n: m}),
-      nb >= m,
-      nb / m,
-      t('az.noch', {n: m - nb})
-    );
+    add('b' + m, 'Bücher', tn('allg.buch', m), t('az.buecherX', {n: m}), nb >= m, nb / m, t('az.noch', {n: m - nb}));
   const SH = seriesHours(),
     fin = SH.filter(s => s.nd === s.n);
   for (const m of [3, 10, 25])
@@ -229,7 +221,7 @@ export function achAll() {
     add(
       'pm' + m,
       'Plan-Treue',
-      t(m === 1 ? 'az.pm1' : 'az.pmN', {n: m}),
+      tn('az.pm', m, {n: m}),
       t(m === 1 ? 'az.pm1X' : 'az.pmNX', {n: m}),
       fullK.length >= m,
       fullK.length / m,
@@ -249,7 +241,7 @@ export function achAll() {
     add(
       'pq' + m,
       'Plan-Treue',
-      t(m === 1 ? 'az.pq1' : 'az.pqN', {n: m}),
+      tn('az.pq', m, {n: m}),
       t(m === 1 ? 'az.pq1X' : 'az.pqNX', {n: m}),
       fullQ >= m,
       fullQ / m,
@@ -266,8 +258,8 @@ export function achAll() {
   for (const b of done) {
     if (!b.done) continue;
     const q = qOfDone(b);
-    if (b.genre) (gq[q] = gq[q] || new Set()).add(b.genre);
-    if (b.genre === 'Klassiker') kq[q] = 1;
+    if (b.genre) (gq[q] = gq[q] || new Set()).add(genreKey(b.genre) || b.genre);
+    if (genreKey(b.genre) === 'gn.klassiker') kq[q] = 1;
   }
   const gmax = Math.max(0, ...Object.values(gq).map(s => s.size)),
     kn = Object.keys(kq).length;
@@ -320,7 +312,7 @@ export function achAll() {
       add(
         'lb' + m,
         'Lesen',
-        t(m === 1 ? 'az.lb1' : 'az.lbN', {n: m}),
+        tn('az.lb', m, {n: m}),
         t(m === 1 ? 'az.lb1X' : 'az.lbNX', {n: m}),
         nl >= m,
         nl / m,
@@ -344,7 +336,7 @@ export function achAll() {
       add(
         'qm' + m,
         'Monats-Aufgaben',
-        t(m === 1 ? 'az.qm1' : 'az.qmN', {n: m}),
+        tn('az.qm', m, {n: m}),
         t(m === 1 ? 'az.qm1X' : 'az.qmNX', {n: m}),
         H.gem >= m,
         H.gem / m,
@@ -409,8 +401,7 @@ export function achEvents() {
     bd = neu.filter(a => a.cat !== 'Stufe'),
     ev = [];
   if (lv) ev.push({t: lv.t, x: lv.x});
-  if (bd.length)
-    ev.push({t: t(bd.length === 1 ? 'sp.abz1' : 'sp.abzN', {n: bd.length}), x: bd.map(a => a.t).join(' · ')});
+  if (bd.length) ev.push({t: tn('sp.abz', bd.length, {n: bd.length}), x: bd.map(a => a.t).join(' · ')});
   return qe.concat(ev);
 }
 /* Erfolge-Tab */

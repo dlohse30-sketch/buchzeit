@@ -1,4 +1,4 @@
-import {t, zahl} from './sprache.js';
+import {t, tn, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – reihen */
 import {aboHTML, baldHTML} from './pullliste.js';
@@ -65,7 +65,7 @@ export function narHTML(B: Buchartig[]) {
   const ttl = `<h2>${t(H ? 'rh.sprH' : 'rh.sprP')}</h2>`;
   if (!top.length) return `${ttl}<p class="meta">${t('rh.keinSpr')}</p>`;
   return `${ttl}${top.map(([n, v]) => `<button class="br wide" data-nar="${esc(n)}" aria-label="${esc(n)}: ${t('rh.alleZeigen')}"><span>${esc(n)} <small class="meta">(${v.c})</small></span><span class="t"><i style="width:${(v.m / mx) * 100}%"></i></span><em>${Math.round(v.m / 60)} ${t('e.std')}</em></button>`).join('')}
-  <p class="meta">${t('rh.sprInfo')}${none ? ` ${t('rh.ohneSpr', {x: t(none === 1 ? 'allg.buch1' : 'allg.buchN', {n: none})})}` : ''}</p>`;
+  <p class="meta">${t('rh.sprInfo')}${none ? ` ${t('rh.ohneSpr', {x: tn('allg.buch', none, {n: none})})}` : ''}</p>`;
 }
 export function showInPlan(q: any) {
   V.tab = 'plan';
@@ -243,7 +243,7 @@ export function serAsk(k: string, st: string) {
   }
   serPend = {k, st};
   openSheet2(`<h3>${t(st === 'pause' ? 'rh.pausierenT' : 'rh.beendenT', {k: esc(k)})}</h3>
-  <p class="meta">${t(P.length === 1 ? 'rh.eingeplant1' : 'rh.eingeplantN', {n: P.length})} (${esc(
+  <p class="meta">${tn('rh.eingeplant', P.length, {n: P.length})} (${esc(
     P.map(b => b.title)
       .slice(0, 3)
       .join(', ')

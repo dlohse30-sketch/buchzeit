@@ -1,5 +1,5 @@
 /* BuchZeit – quellen */
-import {locale, t} from './sprache.js';
+import {locale, t, tn} from './sprache.js';
 import {$, S, SRC, audBuy, curK, kOf, persist, spoNeed} from './grundlagen.js';
 import {int} from './modell.js';
 import {preisAus, preisFeld} from './ausgaben.js';
@@ -61,7 +61,7 @@ export function credSumHTML() {
       })
     );
   } else L.push(t('qu.sum12'));
-  if (c.spo) L.push(t(c.spo === 1 ? 'qu.spo1' : 'qu.spoN', {n: c.spo, h: S.spoQ}));
+  if (c.spo) L.push(tn('qu.spo', c.spo, {n: c.spo, h: S.spoQ}));
   return `<div class="box csum">${L.map(x => `<p>${x}</p>`).join('')}</div>`;
 }
 export const pzOpts = (sel: number, none: string, from?: number) => {
@@ -92,7 +92,7 @@ export function srcSetHTML() {
   <p class="meta">${t('qu.info')}${S.spoDay ? ' ' + t('qu.info2', {d: S.spoDay}) : ''}</p>
   <div class="g2"><div><label class="f" for="cdef">${t('qu.cdef')}</label><select id="cdef" class="sel">${SRC.map(([k, l]) => `<option value="${k}"${k === S.defSrc ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>
   <div class="g2"><div><label class="f" for="cn">${t('qu.cn')}</label><input type="number" id="cn" class="sel" min="0" max="99" inputmode="numeric" value="${S.cred.n}"></div>
-  <div><label class="f" for="cp">${t('qu.cp')}</label><input type="number" id="cp" class="sel" min="0" max="12" inputmode="numeric" value="${S.cred.per}"></div></div>
+  <div><label class="f" for="cp">${t('qu.cp')}</label><input type="number" id="cp" class="sel" min="0" max="12" inputmode="numeric" value="${S.cred.per}"></div></div>${S.cred.tag ? `<p class="meta">${t('qu.audTag', {d: S.cred.tag})}</p>` : ''}
   <div class="g2"><div><label class="f" for="cpa">${t('qu.cpa')}</label><select id="cpa" class="sel">${pzOpts(S.cpz.a, '– ' + t('qu.keinePause') + ' –')}</select></div>
   <div><label class="f" for="cpb">${t('qu.cpb')}</label><select id="cpb" class="sel"${S.cpz.a < 0 ? ' disabled' : ''}>${pzOpts(S.cpz.b >= 0 ? S.cpz.b : S.cpz.a, '–', S.cpz.a)}</select></div></div>
   <div class="g2"><div><label class="f" for="kaud">${t('qu.kaud')} <small>(${t('qu.frei')})</small></label><input type="text" id="kaud" class="sel" inputmode="decimal" placeholder="${t('qu.kaudPh')}" value="${preisFeld(S.kosten.aud)}"></div>

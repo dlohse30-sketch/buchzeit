@@ -1,3 +1,5 @@
+import type {Schluessel} from './lang/de.js';
+import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – auswertung */
@@ -9,7 +11,26 @@ import {render} from './ansichten.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {Karte} from './karte.js';
-import {$, MN, MS, S, dayNum, dimK, esc, facK, fdate, hm, hrs, kOf, planOf, serKey, today, ymi} from './grundlagen.js';
+import {
+  $,
+  GENRE_KEYS,
+  MN,
+  MS,
+  S,
+  dayNum,
+  genreName,
+  dimK,
+  esc,
+  facK,
+  fdate,
+  hm,
+  hrs,
+  kOf,
+  planOf,
+  serKey,
+  today,
+  ymi
+} from './grundlagen.js';
 import {openSheet2, sheetOnly, toast} from './fenster.js';
 import {ymStr} from './ansichten.js';
 import {paceDay} from './tempo.js';
@@ -17,25 +38,24 @@ import {serStats} from './erfolge.js';
 import {doneByMonth, records, spreadBook} from './statistik.js';
 /* ---------- Hörkalender ---------- */
 export const dnDate = (d: number) => new Date(d * 864e5);
-export const dnLabel = (d: number) => {
-  const x = dnDate(d);
-  return `${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][x.getUTCDay()]} ${x.getUTCDate()}.${x.getUTCMonth() + 1}.${x.getUTCFullYear()}`;
-};
+/** Datum eines Tags (Zahl) in der gewählten Sprache, z. B. „1.12.2026“ @param d */
+export const dnDatum = (d: number) => datum(dnDate(d).toISOString().slice(0, 10));
+export const dnLabel = (d: number) => `${t(('wk.' + dnDate(d).getUTCDay()) as Schluessel)} ${dnDatum(d)}`;
 /* Ein Tag im Hörkalender: Wert und – für die letzten 60 Tage – „Korrigieren“ */
 export const dnKey = (d: number) => dnDate(d).toISOString().slice(0, 10);
 export function dayLine(d: number, v: number) {
   const k = dnKey(d);
-  return `${esc(dnLabel(d))}: ${v ? hm(v) + ' Std.' : 'nichts gehört'}${okLogDay(k) ? ` <button type="button" class="lnk" data-dayfix="${d}">Korrigieren</button>` : ''}`;
+  return `${esc(dnLabel(d))}: ${v ? hm(v) + ' ' + t('e.std') : t('au.nichts')}${okLogDay(k) ? ` <button type="button" class="lnk" data-dayfix="${d}">${t('au.korrigieren')}</button>` : ''}`;
 }
 export function dayFixSheet(d: number) {
   const k = dnKey(d),
     v = S.log[k] || 0;
   sheetOnly('');
   V.dayFix = d;
-  openSheet2(`<h3>${esc(dnLabel(d))} korrigieren</h3>
-  <p class="meta">Wie viel hast du an diesem Tag wirklich gehört (Buchzeit)? Das ändert nur den Hörkalender, die Wochen-Serie und die Statistik – nicht den Fortschritt der Bücher.</p>
-  <div class="hm"><input type="number" id="dfh" min="0" max="24" inputmode="numeric" value="${Math.floor(v / 60)}" aria-label="Stunden"> Std. <input type="number" id="dfm" min="0" max="59" inputmode="numeric" value="${v % 60}" aria-label="Minuten"> Min.</div>
-  <div class="acts"><button class="btn pri" id="dfok">Speichern</button><button class="btn" data-close>Abbrechen</button></div>`);
+  openSheet2(`<h3>${t('au.korrT', {d: esc(dnLabel(d))})}</h3>
+  <p class="meta">${t('au.korrInfo')}</p>
+  <div class="hm"><input type="number" id="dfh" min="0" max="24" inputmode="numeric" value="${Math.floor(v / 60)}" aria-label="${t('hs.stunden')}"> ${t('e.std')} <input type="number" id="dfm" min="0" max="59" inputmode="numeric" value="${v % 60}" aria-label="${t('hs.minuten')}"> ${t('e.minP')}</div>
+  <div class="acts"><button class="btn pri" id="dfok">${t('allg.speichern')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
 }
 export function dayMap() {
   const lk = Object.keys(S.log).sort(),
@@ -50,20 +70,6 @@ export function dayMap() {
   for (const k of lk) o[dayNum(k)] = (o[dayNum(k)] || 0) + S.log[k];
   return {o, first};
 }
-export const MLONG = [
-  'Januar',
-  'Februar',
-  'März',
-  'April',
-  'Mai',
-  'Juni',
-  'Juli',
-  'August',
-  'September',
-  'Oktober',
-  'November',
-  'Dezember'
-];
 export const heatLv = () => {
   const d = paceDay().d || 60;
   return (v: number) => (!v ? 0 : v < d * 0.5 ? 1 : v < d ? 2 : v < d * 1.5 ? 3 : 4);
@@ -72,11 +78,11 @@ export const dnDay = (d: number) => dnDate(d).getUTCDate();
 export function calCell(dd: number, v: number, lv: any, td: number, at: string) {
   if (dd > td) return '<i class="hx"></i>';
   const n = dnDay(dd);
-  return `<i class="h${lv(v)}${dd === td ? ' tdy' : ''}" ${at}="${dd}" data-hv="${v}" role="button" tabindex="0" aria-label="${dnLabel(dd)}: ${v ? hm(v) + ' Std.' : 'nichts gehört'}">${n}</i>`;
+  return `<i class="h${lv(v)}${dd === td ? ' tdy' : ''}" ${at}="${dd}" data-hv="${v}" role="button" tabindex="0" aria-label="${dnLabel(dd)}: ${v ? hm(v) + ' ' + t('e.std') : t('au.nichts')}">${n}</i>`;
 }
-export const calHead =
+export const calHeadHTML = () =>
   '<div class="cal calh">' +
-  ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('') +
+  [1, 2, 3, 4, 5, 6, 0].map(i => `<span>${t(('wk.' + i) as Schluessel)}</span>`).join('') +
   '</div>';
 export function heatHTML() {
   const {o, first} = dayMap(),
@@ -105,13 +111,13 @@ export function heatHTML() {
   const tot = td - start + 1,
     m0 = dnDate(start).getUTCMonth(),
     m1 = dnDate(td).getUTCMonth();
-  return `<h2>Hörkalender</h2>
-  <p class="meta" style="margin:-4px 0 8px">Letzte 6 Wochen · ${MS[m0]}${m0 !== m1 ? ' – ' + MS[m1] : ''}</p>
-  <div class="calw">${calHead}<div class="cal">${cells}</div></div>
-  <div class="hml"><span>weniger</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>mehr</span></div>
-  <p class="meta" id="hmsel" aria-live="polite">Tippe auf einen Tag. Hörtage: ${days} von ${tot} · ${hrs(sum)} · längste Serie: ${best} ${best === 1 ? 'Tag' : 'Tage'}</p>
-  <div class="acts"><button class="btn" id="calall">Ganzer Kalender</button></div>
-  ${first > start ? `<p class="meta">Tage ${first === Infinity ? '' : 'vor dem ' + dnLabel(first).slice(3) + ' '}sind aus den Fertig-Daten geschätzt; genau wird es durch Hörstand und Abhaken.</p>` : ''}`;
+  return `<h2>${t('au.kal')}</h2>
+  <p class="meta" style="margin:-4px 0 8px">${t('au.6w')} · ${MS[m0]}${m0 !== m1 ? ' – ' + MS[m1] : ''}</p>
+  <div class="calw">${calHeadHTML()}<div class="cal">${cells}</div></div>
+  <div class="hml"><span>${t('au.weniger')}</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>${t('au.mehr')}</span></div>
+  <p class="meta" id="hmsel" aria-live="polite">${t('au.tippe')} ${t('au.hoertage', {a: days, b: tot, x: hrs(sum)})} · ${tn('au.serie', best, {n: best})}</p>
+  <div class="acts"><button class="btn" id="calall">${t('au.ganz')}</button></div>
+  ${first > start ? `<p class="meta">${first === Infinity ? t('au.geschaetzt') : t('au.geschaetztVor', {d: dnDatum(first)})}</p>` : ''}`;
 }
 
 export function openCal() {
@@ -121,9 +127,9 @@ export function openCal() {
     ks = Object.keys(o)
       .map(Number)
       .filter(k => o[k] > 0);
-  const t = dnDate(td),
-    cy = t.getUTCFullYear(),
-    cm = t.getUTCMonth();
+  const tdd = dnDate(td),
+    cy = tdd.getUTCFullYear(),
+    cm = tdd.getUTCMonth();
   let k0 = ks.length ? Math.min(...ks) : td;
   const minK = Date.UTC(cy, cm - 23, 1) / 864e5;
   if (k0 < minK) k0 = minK;
@@ -147,7 +153,7 @@ export function openCal() {
       }
       cells += calCell(dd, v, lv, td, 'data-cd');
     }
-    html += `<section class="calm"><h4>${MLONG[m]} ${y}</h4><p class="meta">${sum ? `${hrs(sum)} · ${days} ${days === 1 ? 'Tag' : 'Tage'} gehört` : 'nichts erfasst'}</p>${calHead}<div class="cal">${cells}</div></section>`;
+    html += `<section class="calm"><h4>${MN[m]} ${y}</h4><p class="meta">${sum ? `${hrs(sum)} · ${tn('au.tag', days, {n: days})}` : t('au.nichtsErf')}</p>${calHeadHTML()}<div class="cal">${cells}</div></section>`;
     if (++m > 11) {
       m = 0;
       y++;
@@ -155,9 +161,9 @@ export function openCal() {
   }
   sheetOnly('cal');
   V.calOpen = true;
-  openSheet2(`<h3>Hörkalender</h3><p class="meta" id="calsel" aria-live="polite" style="position:sticky;top:-20px;background:var(--bg);padding:22px 52px 6px 0;margin-top:-22px;z-index:1">Tippe auf einen Tag.</p>${html}
-  <div class="hml"><span>weniger</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>mehr</span></div>
-  ${first !== Infinity && first > k0 ? `<p class="meta">Tage vor dem ${dnLabel(first).slice(3)} sind aus den Fertig-Daten geschätzt.</p>` : ''}`);
+  openSheet2(`<h3>${t('au.kal')}</h3><p class="meta" id="calsel" aria-live="polite" style="position:sticky;top:-20px;background:var(--bg);padding:22px 52px 6px 0;margin-top:-22px;z-index:1">${t('au.tippe')}</p>${html}
+  <div class="hml"><span>${t('au.weniger')}</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>${t('au.mehr')}</span></div>
+  ${first !== Infinity && first > k0 ? `<p class="meta">${t('au.geschaetztKurz', {d: dnDatum(first)})}</p>` : ''}`);
   setTimeout(() => {
     const last = [...document.querySelectorAll('#sh2 .calm')].pop();
     if (!last) return;
@@ -174,28 +180,23 @@ export function openCal() {
 }
 
 /* ---------- Genres ---------- */
-export const GENRES = [
-  'Fantasy',
-  'Science-Fiction',
-  'Krimi & Thriller',
-  'Historischer Roman',
-  'Abenteuer',
-  'Klassiker',
-  'Kinder- & Jugendbuch',
-  'Gegenwartsliteratur',
-  'Liebesroman',
-  'Horror',
-  'Humor',
-  'Biografie',
-  'Sachbuch'
+/** vorgeschlagene Genres in der gewählten Sprache */
+export const genres = () => GENRE_KEYS.map(k => t(k));
+export const genreList = () => [
+  ...new Set([
+    ...GENRE_KEYS.map(k => t(k)),
+    ...S.books
+      .map(b => b.genre)
+      .filter(Boolean)
+      .map(genreName)
+  ])
 ];
-export const genreList = () => [...new Set([...GENRES, ...S.books.map(b => b.genre).filter(Boolean)])];
 export const genreBars = (B: Book[], Bp: Book[]) =>
   keyBars(
     B,
     Bp,
-    (x: any) => x.genre || 'Ohne Genre',
-    (n: string) => (n === 'Ohne Genre' ? '' : `data-q="${esc(n)}"`)
+    (x: any) => (x.genre ? genreName(x.genre) : t('au.ohneGenre')),
+    (n: string) => (n === t('au.ohneGenre') ? '' : `data-q="${esc(n)}"`)
   );
 export function keyBars(B: Book[], Bp: Book[], kf: any, lf: any) {
   const g: Record<string, any> = {},
@@ -217,7 +218,7 @@ export function keyBars(B: Book[], Bp: Book[], kf: any, lf: any) {
     .map(([n, v]) => {
       const a = lf ? lf(n) : '',
         tg = a ? 'button' : 'div';
-      return `<${tg} class="br wide" ${a}><span>${esc(n)}</span><span class="t"><i style="width:${(v / mx) * 100}%"></i></span><em>${Math.round(v / 60)} Std.${Bp ? ` <small>(${Math.round((gp[n] || 0) / 60)})</small>` : ''}</em></${tg}>`;
+      return `<${tg} class="br wide" ${a}><span>${esc(n)}</span><span class="t"><i style="width:${(v / mx) * 100}%"></i></span><em>${Math.round(v / 60)} ${t('e.std')}${Bp ? ` <small>(${Math.round((gp[n] || 0) / 60)})</small>` : ''}</em></${tg}>`;
     })
     .join('');
 }
@@ -281,7 +282,7 @@ export async function drawCard(o: Record<string, any>): Promise<Blob> {
   if (o.list && o.list.length) {
     x.fillStyle = 'rgba(255,255,255,.75)';
     x.font = `700 30px ${F}`;
-    x.fillText(o.listTitle || 'Gehört', 72, y);
+    x.fillText(o.listTitle || t('au.gehoert'), 72, y);
     y += 52;
     const room = Math.max(1, Math.floor((H - 120 - y) / 50)),
       show = o.list.slice(0, o.list.length > room ? room - 1 : room);
@@ -318,16 +319,16 @@ export function monthCard(k: number) {
   return {
     file: `buchzeit-${ymStr(k)}.png`,
     title: `${MN[k % 12]} ${Math.floor(k / 12)}`,
-    sub: 'Mein Hör-Monat',
+    sub: t('au.monat'),
     kpis: [
-      [String(v.n), v.n === 1 ? 'Buch fertig' : 'Bücher fertig'],
-      [hrs(v.min), 'gehört'],
-      [`${exp ? Math.round((v.min / exp) * 100) : 0} %`, 'vom Tempo'],
-      [`${pd} / ${plan.length}`, 'Plan geschafft']
+      [String(v.n), tn('au.fertig', v.n)],
+      [hrs(v.min), t('stn.done')],
+      [`${exp ? Math.round((v.min / exp) * 100) : 0} %`, t('au.vomTempo')],
+      [`${pd} / ${plan.length}`, t('au.planGeschafft')]
     ],
-    badge: rec.month && rec.month.k === k && v.min > 0 ? 'Bester Monat bisher' : '',
+    badge: rec.month && rec.month.k === k && v.min > 0 ? t('au.bester') : '',
     list,
-    foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
+    foot: `${t('dk.fuss')} · ${fdate(today())}`
   };
 }
 export function yearCard(y: any) {
@@ -355,29 +356,29 @@ export function yearCard(y: any) {
   const ta = Object.entries(au).sort((p, q) => q[1] - p[1])[0];
   return {
     file: `buchzeit-${y}.png`,
-    title: `Mein Hörjahr ${y}`,
-    sub: ta ? `Am meisten gehört: ${ta[0]}` : 'Jahresrückblick',
+    title: t('au.jahr', {y}),
+    sub: ta ? t('au.meist', {x: ta[0]}) : t('au.rueckblick'),
     kpis: [
-      [String(yb.length), 'Bücher fertig'],
-      [hrs(min), 'gehört'],
-      [bars[best][1] ? MN[best] : '–', 'bester Monat'],
-      [String(ser.length), ser.length === 1 ? 'Reihe beendet' : 'Reihen beendet']
+      [String(yb.length), tn('au.fertig', yb.length)],
+      [hrs(min), t('stn.done')],
+      [bars[best][1] ? MN[best] : '–', t('au.besterM')],
+      [String(ser.length), tn('au.reihe', ser.length)]
     ],
     bars,
-    barsTitle: 'Stunden pro Monat',
+    barsTitle: t('au.stdMonat'),
     list: ser.length
       ? ser
       : yb
           .slice()
           .sort((p, q) => (q.rating || 0) - (p.rating || 0))
           .map(b => b.title),
-    listTitle: ser.length ? 'Abgeschlossene Reihen' : 'Gehört',
-    foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
+    listTitle: ser.length ? t('au.reihenAb') : t('au.gehoert'),
+    foot: `${t('dk.fuss')} · ${fdate(today())}`
   };
 }
 
 export async function showCard(o: Record<string, any>) {
-  openSheet2(`<h3>Bild wird erstellt …</h3><p><span class="spin"></span></p>`);
+  openSheet2(`<h3>${t('au.bild')}</h3><p><span class="spin"></span></p>`);
   let blob;
   try {
     blob = await drawCard(o);
@@ -386,7 +387,7 @@ export async function showCard(o: Record<string, any>) {
   }
   if (!blob) {
     openSheet2(
-      `<h3>Bild nicht möglich</h3><p>Dieser Browser kann das Bild nicht erstellen.</p><div class="acts"><button class="btn" data-close>Schließen</button></div>`
+      `<h3>${t('au.bildNicht')}</h3><p>${t('au.bildNichtT')}</p><div class="acts"><button class="btn" data-close>${t('sh.schliessen')}</button></div>`
     );
     return;
   }
@@ -394,9 +395,9 @@ export async function showCard(o: Record<string, any>) {
   f.setzeBilder([{blob, file: o.file}]);
   const url = f.url;
   const canShare = PF.kannDateienTeilen([PF.bildDatei(blob, o.file)]);
-  f.oeffnen(`<h3>${esc(o.title)}</h3><img src="${url}" alt="Rückblick als Bild" class="cardimg">
-  <p class="meta">Tipp: Lange auf das Bild drücken, um es zu speichern oder zu teilen.</p>
-  <div class="acts">${canShare ? '<button class="btn pri" id="cdshare">Teilen</button>' : ''}<button class="btn${canShare ? '' : ' pri'}" id="cdsave">Speichern</button><button class="btn" data-close>Schließen</button></div>`);
+  f.oeffnen(`<h3>${esc(o.title)}</h3><img src="${url}" alt="${t('au.bildAl')}" class="cardimg">
+  <p class="meta">${t('au.tipp')}</p>
+  <div class="acts">${canShare ? `<button class="btn pri" id="cdshare">${t('sh.teilen')}</button>` : ''}<button class="btn${canShare ? '' : ' pri'}" id="cdsave">${t('allg.speichern')}</button><button class="btn" data-close>${t('sh.schliessen')}</button></div>`);
 }
 
 export function init() {
@@ -434,7 +435,7 @@ export function init() {
     persist();
     closeSheet2();
     render();
-    toast(`${dnLabel(d)}: ${v ? hm(v) + ' Std.' : 'nichts gehört'} gespeichert`);
+    toast(t('au.gesp', {d: dnLabel(d), x: v ? hm(v) + ' ' + t('e.std') : t('au.nichts')}));
   });
   for (const id of ['#vstats', '#sh2'])
     $(id).addEventListener('keydown', (e: any) => {
@@ -449,13 +450,9 @@ export function init() {
     if (e.target.id === 'cdsave') {
       try {
         await PF.speichern(V.card.file, V.card.blob);
-        toast('Bild gespeichert');
+        toast(t('au.bildGesp'));
       } catch (err) {
-        toast(
-          err && err.code === 'declined'
-            ? 'Nicht gespeichert'
-            : 'Speichern geht hier nicht – lange auf das Bild drücken'
-        );
+        toast(err && err.code === 'declined' ? t('au.nichtGesp') : t('au.lange'));
       }
     }
   });

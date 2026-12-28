@@ -1,5 +1,6 @@
 /* BuchZeit – fremdimport: Tabellen aus StoryGraph, Goodreads und League of Comic Geeks übernehmen (Etappe 14c).
    Erkennt das Format an den Spaltennamen, prüft auf Dubletten und zeigt vorher „x vorhanden · y neu · z geändert“. */
+import {t} from './sprache.js';
 import {S, mk, today} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import type {Book} from './modell.js';
@@ -276,28 +277,29 @@ export function buchAus(e: Eintrag) {
 export async function fremdImport(rows: string[][], q: Quelle): Promise<boolean> {
   const liste = eintraegeAus(rows, q);
   if (!liste.length) {
-    toast(`Keine Bücher in der ${QUELLE_NAME[q]}-Tabelle gefunden`);
+    toast(t('fi.keine', {q: QUELLE_NAME[q]}));
     return true;
   }
   const P = importPlan(liste);
   const nL = P.neu.filter(e => e.medium === 'lese').length,
     nH = P.neu.length - nL,
     nW = P.neu.filter(e => !e.done && (e.wish || (e.status === 'open' && !e.rel))).length;
-  const bsp = (a: string[]) => (a.length ? ` (z. B. ${a.slice(0, 3).join(', ')}${a.length > 3 ? ' …' : ''})` : '');
+  const bsp = (a: string[]) =>
+    a.length ? ` (${t('fi.zB', {x: `${a.slice(0, 3).join(', ')}${a.length > 3 ? ' …' : ''}`})})` : '';
   const msg =
-    `${P.gleich.length} schon vorhanden · ${P.neu.length} neu · ${P.geaendert.length} geändert.\n\n` +
+    `${t('fi.stand', {a: P.gleich.length, b: P.neu.length, c: P.geaendert.length})}\n\n` +
     (P.neu.length
-      ? `Neu${bsp(P.neu.map(e => '„' + e.title + '“'))}: ${nL ? nL + ' zum Lesen' : ''}${nL && nH ? ', ' : ''}${nH ? nH + ' Hörbücher' : ''}${nW ? `, davon ${nW} auf die Merkliste` : ''}. Gelesene Bücher kommen in den Monat, in dem du sie beendet hast. `
+      ? `${t('fi.neu')}${bsp(P.neu.map(e => '„' + e.title + '“'))}: ${nL ? t('fi.nLesen', {n: nL}) : ''}${nL && nH ? ', ' : ''}${nH ? t('fi.nHoer', {n: nH}) : ''}${nW ? `, ${t('fi.davonMerk', {n: nW})}` : ''}. ${t('fi.gelesen')} `
       : '') +
     (P.geaendert.length
-      ? `Geändert${bsp(P.geaendert.map(x => '„' + x.b.title + '“'))}: nur Status, Datum, Bewertung und leere Felder – nichts wird überschrieben, was du schon eingetragen hast. `
+      ? `${t('fi.geaendert')}${bsp(P.geaendert.map(x => '„' + x.b.title + '“'))}: ${t('fi.nurLeer')} `
       : '') +
-    'Mit ↶ kannst du das rückgängig machen.';
+    t('m.undo');
   if (!P.neu.length && !P.geaendert.length) {
-    toast(`Alles schon da: ${P.gleich.length} Bücher aus ${QUELLE_NAME[q]} sind bereits in BuchZeit`);
+    toast(t('fi.alles', {n: P.gleich.length, q: QUELLE_NAME[q]}));
     return true;
   }
-  if (!(await ask(`Aus ${QUELLE_NAME[q]} übernehmen?`, msg, 'Übernehmen'))) return true;
+  if (!(await ask(t('fi.frage', {q: QUELLE_NAME[q]}), msg, t('allg.uebernehmen')))) return true;
   change(() => {
     for (const e of P.neu) S.books.push(buchAus(e));
     for (const {b, d} of P.geaendert) {
@@ -310,6 +312,6 @@ export async function fremdImport(rows: string[][], q: Quelle): Promise<boolean>
       }
     }
   });
-  toast(`${QUELLE_NAME[q]}: ${P.neu.length} neu, ${P.geaendert.length} aktualisiert`);
+  toast(t('fi.ok', {q: QUELLE_NAME[q], a: P.neu.length, b: P.geaendert.length}));
   return true;
 }

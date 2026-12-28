@@ -9,6 +9,34 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.29',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'BuchZeit gibt es jetzt auch auf Russisch: ⚙ → unter „Mein Profil“ → Русский – mit Anleitung, Tabellen und russischen Datumsangaben. Englisch ist jetzt vollständig, auch die Anleitung.',
+        en: 'BuchZeit is now available in Russian too: ⚙ → below “My profile” → Русский – with guide, tables and Russian dates. English is now complete, including the guide.',
+        ru: 'BuchZeit теперь есть и на русском: ⚙ → под «Мой профиль» → Русский – с руководством, таблицами и русскими датами. Английская версия теперь тоже полная, включая руководство.',
+        go: {tab: 'set', el: '#langbox'}
+      },
+      {
+        t: 'Neu: Spotify-Datenexport laden (⚙ → Importieren). Gespeicherte Hörbücher kommen auf die Merkliste, gehörte in den Plan, die Hörtage in den Hörkalender.',
+        en: 'New: load your Spotify data export (⚙ → Import). Saved audiobooks go on the wishlist, ones you listened to into the plan, listening days into the listening calendar.',
+        ru: 'Новое: загрузка экспорта данных Spotify (⚙ → Импорт). Сохранённые аудиокниги попадают в отложенное, прослушанные – в план, дни прослушивания – в календарь.',
+        go: {tab: 'set', el: '#impd'}
+      },
+      {
+        t: 'Screenshots aus Audible und Spotify auf Englisch und aus Spotify auf Russisch werden gelesen; aus der Audible-Wunschliste übernimmt die App auf Wunsch dein Guthaben und den Tag des nächsten Guthabens.',
+        en: 'Screenshots from Audible and Spotify in English and from Spotify in Russian are read; from the Audible wish list the app can take over your credits and the day of your next credit.',
+        ru: 'Распознаются скриншоты Audible и Spotify на английском и Spotify на русском; из списка желаний Audible приложение по желанию берёт ваши кредиты и день следующего кредита.'
+      },
+      {
+        t: 'Genres erscheinen in der gewählten Sprache; Mehrzahl und Datumsangaben passen sich der Sprache an; die Tab-Leiste und „Aufgaben 0 / 3“ passen jetzt auch auf schmale Bildschirme.',
+        en: 'Genres appear in the chosen language; plurals and dates follow the language; the tab bar and “Tasks 0 / 3” now also fit narrow screens.',
+        ru: 'Жанры показываются на выбранном языке; множественное число и даты следуют языку; панель вкладок и «Задания 0 / 3» теперь помещаются и на узких экранах.'
+      }
+    ]
+  },
+  {
     v: '2026.12.28.28',
     d: '2026-12-28',
     p: [
@@ -794,7 +822,7 @@ export function newsHTML(L: any) {
 }
 export const NEWS_GO: any = [];
 /** Text eines Punkts in der gewählten Sprache (Feld je Sprache, z. B. en; sonst der deutsche Text t) @param x */
-export const newsText = (x: any): string => x[sprache()] ?? x.t;
+export const newsText = (x: any): string => x[sprache()] ?? (sprache() === 'de' ? null : x.en) ?? x.t;
 /* Anzeige: neue Nummern so, wie sie sind (2026.12.28.1), alte wie früher (23.12.2026-11) */
 export const vName = (v: string) => {
   const m = String(v).match(/^(\d{4})-(\d\d)-(\d\d)-(\d+)$/);

@@ -1,4 +1,6 @@
 /* BuchZeit – probe: Probemodus mit Beispieldaten und Zurücksetzen */
+import type {Schluessel} from './lang/de.js';
+import {inAllenSprachen, t} from './sprache.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {$, DEMO, LS, S, markDel, today, undoStack} from './grundlagen.js';
@@ -23,7 +25,7 @@ export async function demoStart() {
     sessionStorage.setItem('bzDemo', '1');
     location.reload();
   } catch (e) {
-    toast('Die Beispieldaten konnten nicht geladen werden');
+    toast(t('pr2.nicht'));
   }
 }
 /* Beispiel-Cover in den eigenen Bildspeicher des Probemodus legen (vorher leeren) */
@@ -95,25 +97,22 @@ export function demoEnd() {
 /* Knopf im Willkommensfenster und auf der leeren Startseite */
 
 /* ---------- Zurücksetzen ---------- */
+/* Stufen des Zurücksetzens; Texte aus der Sprachdatei (rs.<Stufe>.t / weg / bleibt) */
+const rsText = (lv: string) => ({
+  t: t(('rs.' + lv + '.t') as Schluessel),
+  ok: t(('rs.' + lv + '.t') as Schluessel),
+  weg: t(('rs.' + lv + '.weg') as Schluessel),
+  bleibt: t(('rs.' + lv + '.bleibt') as Schluessel)
+});
 export const RST: Record<string, {t: string; ok: string; weg: string; bleibt: string}> = {
-  a: {
-    t: 'Erfolge zurücksetzen',
-    ok: 'Erfolge zurücksetzen',
-    weg: 'Monats-Aufgaben, Joker, Serie und Ziehungen',
-    bleibt:
-      'Bücher, Hörkalender und Einstellungen. Abzeichen und Stufe richten sich nach deinen gehörten Büchern und bleiben deshalb.'
+  get a() {
+    return rsText('a');
   },
-  p: {
-    t: 'Plan leeren',
-    ok: 'Plan leeren',
-    weg: 'alle Bücher, der Hörkalender und alle Erfolge',
-    bleibt: 'Einstellungen wie Hörgeschwindigkeit, Tempo, Genres und Guthaben.'
+  get p() {
+    return rsText('p');
   },
-  x: {
-    t: 'Alles zurücksetzen',
-    ok: 'Alles zurücksetzen',
-    weg: 'alle Bücher, der Hörkalender, alle Erfolge und Einstellungen',
-    bleibt: 'nichts – die App startet wie neu installiert, mit dem Willkommensfenster.'
+  get x() {
+    return rsText('x');
   }
 };
 export let rsLv: any = null;
@@ -123,29 +122,26 @@ export function openReset(lv: string | number) {
   sheetOnly('rs');
   rsLv = lv;
   openSheet2(`<h3>${c.t}?</h3>
-  <p><b>Weg:</b> ${c.weg}.</p>
-  <p><b>Bleibt:</b> ${c.bleibt}</p>
-  <p class="meta">Vorher speichert die App automatisch eine Sicherungsdatei. Mit ihr kannst du den jetzigen Stand über „Sicherung laden“ zurückholen.</p>
-  ${DRV.on ? `<label class="chk"><input type="checkbox" id="rsdrv" checked> Auch in Google Drive zurücksetzen (gilt dann für alle verbundenen Geräte)</label><p class="meta" id="rsdrvh">Ohne Haken wird Google Drive getrennt, damit die alten Daten nicht beim nächsten Abgleich zurückkommen.</p>` : ''}
-  <label class="f" for="rsin">Zum Bestätigen LÖSCHEN eintippen</label>
-  <input type="text" id="rsin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="LÖSCHEN eintippen">
-  <div class="acts"><button class="btn del" id="rsok" disabled>${c.ok}</button><button class="btn" data-close>Abbrechen</button></div>`);
+  <p><b>${t('rs.weg')}</b> ${c.weg}.</p>
+  <p><b>${t('rs.bleibt')}</b> ${c.bleibt}</p>
+  <p class="meta">${t('rs.sicherung')}</p>
+  ${DRV.on ? `<label class="chk"><input type="checkbox" id="rsdrv" checked> ${t('rs.drive')}</label><p class="meta" id="rsdrvh">${t('rs.driveInfo')}</p>` : ''}
+  <label class="f" for="rsin">${t('rs.eintippen', {w: t('rs.wort')})}</label>
+  <input type="text" id="rsin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t('rs.eintippenAl', {w: t('rs.wort')})}">
+  <div class="acts"><button class="btn del" id="rsok" disabled>${c.ok}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
 }
-export const rsMatch = (v: any) => /^l(ö|oe|o)schen$/i.test(String(v || '').trim());
+/* Bestätigungswort: LÖSCHEN (auch LOESCHEN/LOSCHEN) oder das Wort der gewählten Sprache (z. B. DELETE) */
+export const rsMatch = (v: any) => {
+  const s = String(v || '').trim();
+  return /^l(ö|oe|o)schen$/i.test(s) || inAllenSprachen('rs.wort').some(w => w.toLowerCase() === s.toLowerCase());
+};
 
 export async function doReset(lv: string, withDrive: boolean) {
   /* 1. Sicherung */
   try {
     await PF.speichern(`buchzeit-vor-zuruecksetzen-${today()}.json`, exportText());
   } catch (e) {
-    if (
-      !(await ask(
-        'Sicherung ging nicht',
-        'Die Sicherungsdatei konnte nicht gespeichert werden. Trotzdem zurücksetzen?',
-        'Trotzdem'
-      ))
-    )
-      return;
+    if (!(await ask(t('rs.sichNicht'), t('rs.sichNichtT'), t('rs.trotzdem')))) return;
   }
   closeSheet2();
   rsLv = null;
@@ -191,7 +187,7 @@ export async function doReset(lv: string, withDrive: boolean) {
       await driveSync(false);
       if (DRV.force) {
         DRV.force = false;
-        toast('Google Drive war nicht erreichbar – Drive wurde getrennt');
+        toast(t('rs.driveWeg'));
         driveOff();
       }
     } else driveOff();
@@ -213,7 +209,7 @@ export async function doReset(lv: string, withDrive: boolean) {
     return;
   }
   render();
-  toast(lv === 'a' ? 'Erfolge zurückgesetzt' : 'Plan geleert');
+  toast(t(lv === 'a' ? 'rs.okA' : 'rs.okP'));
 }
 
 export function init() {
@@ -221,15 +217,14 @@ export function init() {
     const b = document.createElement('div');
     b.className = 'demob';
     b.setAttribute('role', 'status');
-    b.innerHTML =
-      '<span><b>Probemodus</b> · Beispiel zeigt alle Funktionen – dein eigener Plan bleibt unberührt</span><button type="button" id="demoend">Beenden</button>';
+    b.innerHTML = `<span>${t('pr2.leiste')}</span><button type="button" id="demoend">${t('rh.beenden')}</button>`;
     document.body.prepend(b);
     document.body.classList.add('demo');
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('#demoend,[data-demo]');
-    if (!t) return;
-    if (t.id === 'demoend') demoEnd();
+    const tg = e.target.closest('#demoend,[data-demo]');
+    if (!tg) return;
+    if (tg.id === 'demoend') demoEnd();
     else demoStart();
   });
   new MutationObserver(() => {
@@ -238,7 +233,7 @@ export function init() {
     if (ob && !$('#sh2 [data-demo]')) {
       const a = document.createElement('div');
       a.className = 'acts';
-      a.innerHTML = '<button class="btn" data-demo>Mit Beispieldaten ausprobieren</button>';
+      a.innerHTML = `<button class="btn" data-demo>${t('ob.demo')}</button>`;
       ob.parentElement.after(a);
     }
     const em = $('#list .empty #obopen');
@@ -246,7 +241,7 @@ export function init() {
       const x = document.createElement('button');
       x.className = 'btn';
       x.dataset.demo = '';
-      x.textContent = 'Mit Beispieldaten ausprobieren';
+      x.textContent = t('ob.demo');
       em.after(x);
     }
   }).observe(document.body, {subtree: true, childList: true});

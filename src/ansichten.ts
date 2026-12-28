@@ -1,5 +1,5 @@
 import {leseKnopf} from './lesetagebuch.js';
-import {datum, locale, t, zahl} from './sprache.js';
+import {datum, locale, t, tn, zahl} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – ansichten */
@@ -95,7 +95,7 @@ export function rueckHinweise(): string[] {
         ? t('rueck.ueber', {t: b.title})
         : n === 0
           ? t('rueck.heute', {t: b.title})
-          : t(n === 1 ? 'rueck.in1' : 'rueck.inN', {n, t: b.title})
+          : tn('rueck.in', n, {n, t: b.title})
     );
 }
 /** Menge einer Bücherliste: Stunden (Hören) und Seiten (Lesen) getrennt, z. B. „12 Std. + 340 S.“ */
@@ -375,8 +375,7 @@ export function renderList() {
   {
     const q = V.query.trim().toLowerCase(),
       nw = q ? wishList().filter(b => qHit(b, q)).length : 0;
-    if (nw)
-      h += `<button class="add qwish" id="qwish">${t(nw === 1 ? 'liste.treffer1' : 'liste.trefferN', {n: nw})}</button>`;
+    if (nw) h += `<button class="add qwish" id="qwish">${tn('liste.treffer', nw, {n: nw})}</button>`;
     h += schonHTML(q);
   }
   const from = filt || V.showPast || first >= cur ? first : cur;
@@ -703,7 +702,7 @@ export function renderStats() {
     body = `<h2>${rt}</h2>${rows}
     ${tempoHTML()}
     ${achHTML()}
-    <details class="bcd"><summary><span class="bcn">${t(L ? 'stat.fertigL' : 'stat.fertigH')}</span><span class="meta">${t(done.length === 1 ? 'allg.buch1' : 'allg.buchN', {n: done.length})}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + '★'.repeat(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : `<p class="meta">${t('stat.nichts')}</p>`}</details>`;
+    <details class="bcd"><summary><span class="bcn">${t(L ? 'stat.fertigL' : 'stat.fertigH')}</span><span class="meta">${tn('allg.buch', done.length, {n: done.length})}</span></summary>${fin.length ? `<ul class="dl">${fin.map(x => `<li><span>${esc(x.title)}${x.rating ? ' <span class="tag">' + '★'.repeat(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : `<p class="meta">${t('stat.nichts')}</p>`}</details>`;
   else
     body = `${wdHTML(a, b)}${lim(`<h2>${t('h.st_genres')}${Bp ? ` <small class="meta">${t('stat.vorher')}</small>` : ''}</h2>`, genreBars(B, Bp))}
     ${lim(

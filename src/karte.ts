@@ -1,7 +1,8 @@
+import {t} from './sprache.js';
 /* BuchZeit – karte: Grundlage für alle Teilen-Bilder (Etappe 7).
    Hintergrund, Kopfzeile „BUCHZEIT“, Überschrift, Fußzeile, Cover und gekürzte Texte an einer Stelle –
    jedes Bild (Monat, Jahr, Danke, Erzählen, Wunschliste …) beschreibt nur noch seinen Inhalt. */
-export const SLOGAN = 'Planen – Dranbleiben – Abhaken';
+export const SLOGAN = 'Planen – Dranbleiben – Abhaken'; /* Deutsch; im Bild steht der Spruch der gewählten Sprache */
 export class Karte {
   W: number;
   H: number;
@@ -77,7 +78,7 @@ export class Karte {
     const {x, W, H} = this;
     x.fillStyle = 'rgba(255,255,255,.5)';
     this.schrift(26);
-    x.fillText(this.fit(`Erstellt mit BuchZeit – ${SLOGAN}${zusatz ? ' · ' + zusatz : ''}`, W - 144), 72, H - 60);
+    x.fillText(this.fit(`${t('dk.fuss')}${zusatz ? ' · ' + zusatz : ''}`, W - 144), 72, H - 60);
     return this;
   }
   /** Cover zeichnen, ohne Bild ein Platzhalter @param img

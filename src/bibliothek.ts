@@ -30,7 +30,7 @@ export class Bibliothek {
   recap: number;
   spoQ: number;
   defSrc: string;
-  cred: {n: number; per: number; k: number};
+  cred: {n: number; per: number; k: number; tag?: number};
   srcMig: boolean;
   onb: boolean;
   ach: Record<string, string>;
@@ -227,7 +227,12 @@ export class Bibliothek {
     if (q >= 0 && q <= 200) this.spoQ = Math.round(q);
     if (['aud', 'spo', 'oth'].includes(d.defSrc)) this.defSrc = d.defSrc;
     if (d.cred && typeof d.cred === 'object')
-      this.cred = {n: int(d.cred.n, 0, 99, 0), per: int(d.cred.per, 0, 12, 1), k: int(d.cred.k, -1, 1e6, -1)};
+      this.cred = {
+        n: int(d.cred.n, 0, 99, 0),
+        per: int(d.cred.per, 0, 12, 1),
+        k: int(d.cred.k, -1, 1e6, -1),
+        ...(int(d.cred.tag, 0, 31, 0) ? {tag: int(d.cred.tag, 0, 31, 0)} : {})
+      };
     if (d.srcMig === true) this.srcMig = true;
     if (d.onb === true) this.onb = true;
     if (d.ach && typeof d.ach === 'object' && !Array.isArray(d.ach)) {

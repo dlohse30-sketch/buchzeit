@@ -95,7 +95,7 @@ def test_eigene_tabelle_mit_lese_spalten(app):
     for s in ['Medium', 'Format', 'Übersetzer', 'Rückgabe', 'Seiten', 'Bei Seite']:
         assert s in kopf
     zeile = [z for z in csv.split('\r\n') if z.split(';')[4] == 'Leih'][0].split(';')
-    assert zeile[-6:] == ['Lesen', 'E-Book', 'Ü. Setzer', '01.02.2027', '320', '40'] and zeile[8] == ''
+    assert zeile[-7:-1] == ['Lesen', 'E-Book', 'Ü. Setzer', '01.02.2027', '320', '40'] and zeile[8] == '' and zeile[-1] == ''   # letzte Spalte: Genre (.29)
     # geänderte Tabelle zurück: Seitenstand und Übersetzer übernehmen
     pg.ev("t=>{bz.importCsv(t)}", csv.replace(';320;40', ';330;120').replace('Ü. Setzer', 'Neu Ü')); pg.wait_for_timeout(200)
     pg.click('#cfok'); pg.wait_for_timeout(300)

@@ -1,7 +1,7 @@
 /* BuchZeit – grundlagen */
 import type {Buchartig} from './typen.js';
 import {V} from './zustand.js';
-import {inAllenSprachen, locale, t, zahl} from './sprache.js';
+import {inAllenSprachen, locale, t, tn, zahl} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import {Book, WY, WM} from './modell.js';
 import {Bibliothek} from './bibliothek.js';
@@ -80,7 +80,11 @@ export function expFrac(k: number, day: number, dim: number) {
 }
 /* Suche: Titel, Autor, Sprecher, Reihe, Genre, Notiz, Geschenk von */
 export const qHit = (b: Buchartig, q: string) =>
-  !q || [b.title, b.author, b.narrator, b.series, b.genre, b.note, b.giftFrom].join(' ').toLowerCase().includes(q);
+  !q ||
+  [b.title, b.author, b.narrator, b.series, b.genre, genreName(b.genre), b.note, b.giftFrom]
+    .join(' ')
+    .toLowerCase()
+    .includes(q);
 /* Einfacher Modus: gewählt oder (ohne Wahl) eine ganz neue, leere App */
 export const simple = () => S.simple();
 export const serState = (k: string) => S.serState(k);
@@ -308,6 +312,35 @@ export const dayKeyAgo = (n: number) => {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
 
+/* Vorgeschlagene Genres: Schlüssel in der Sprachdatei. Gespeichert wird der Name, den man wählt;
+   bekannte Genres werden in jeder Sprache erkannt und in der gewählten Sprache angezeigt. */
+export const GENRE_KEYS = [
+  'gn.fantasy',
+  'gn.scifi',
+  'gn.krimi',
+  'gn.hist',
+  'gn.abenteuer',
+  'gn.klassiker',
+  'gn.kinder',
+  'gn.gegenwart',
+  'gn.liebe',
+  'gn.horror',
+  'gn.humor',
+  'gn.bio',
+  'gn.sach'
+] as const;
+/** Schlüssel eines bekannten Genres (in jeder Sprache), sonst '' @param g */
+export const genreKey = (g: string) => {
+  const s = String(g || '')
+    .trim()
+    .toLowerCase();
+  return s ? GENRE_KEYS.find(k => inAllenSprachen(k).some(x => x.toLowerCase() === s)) || '' : '';
+};
+/** Genre zum Anzeigen: bekannte in der gewählten Sprache, eigene unverändert @param g */
+export const genreName = (g: string) => {
+  const k = genreKey(g);
+  return k ? t(k) : g;
+};
 /* ---------- Wortwahl je Medium (Etappe 14b) ---------- */
 /** Art einer Bücherliste: nur Hörbücher, nur Bücher zum Lesen oder gemischt */
 export const medienArt = (L: Buchartig[]): 'hoer' | 'lese' | 'beide' =>
@@ -315,8 +348,7 @@ export const medienArt = (L: Buchartig[]): 'hoer' | 'lese' | 'beide' =>
 /** „gehört“ / „gelesen“ / „geschafft“ */
 export const getan = (L: Buchartig[]) => t(('gt.' + medienArt(L)) as Schluessel);
 /** „Hörbuch“/„Hörbücher“ bzw. „Buch“/„Bücher“ */
-export const buchWort = (L: Buchartig[], n = L.length) =>
-  t(medienArt(L) === 'hoer' ? (n === 1 ? 'bw.hb1' : 'bw.hbN') : n === 1 ? 'bw.b1' : 'bw.bN');
+export const buchWort = (L: Buchartig[], n = L.length) => tn(medienArt(L) === 'hoer' ? 'bw.hb' : 'bw.b', n);
 /** Länge einer Liste: Stunden für Hörbücher, Seiten für Bücher zum Lesen – getrennt */
 export const laengeText = (L: Buchartig[]) => {
   const h = L.filter(b => b.medium !== 'lese').reduce((s, b) => s + (b.umfang || 0), 0),

@@ -1,5 +1,5 @@
 import type {Schluessel} from './lang/de.js';
-import {locale, t} from './sprache.js';
+import {locale, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – merkliste: Bücher ohne Monat („irgendwann hören“).
    Sie liegen im Platzhalter-Monat WK, sind fest (pinned) und zählen nirgends als geplant. */
@@ -101,7 +101,7 @@ const wfOk = (b: Book) => {
 const wqBox = () =>
   `<div class="tools wtools"><input type="search" id="wq" placeholder="${t('w.suchePh')}" aria-label="${t('w.suchen')}" autocomplete="off" value="${esc(V.wq || '')}"></div>`;
 const wCount = (n: number, all: number) =>
-  `<p class="meta wcnt">${t(all === 1 ? 'w.vonBuch1' : 'w.vonBuchN', {n, m: all})}${V.wq && V.wq.trim() ? ` · <button type="button" class="lnk" data-wqclr>${t('w.leeren')}</button>` : ''}</p>`;
+  `<p class="meta wcnt">${tn('w.vonBuch', all, {n, m: all})}${V.wq && V.wq.trim() ? ` · <button type="button" class="lnk" data-wqclr>${t('w.leeren')}</button>` : ''}</p>`;
 export function wishRes() {
   const q = (V.wq || '').trim().toLowerCase();
   if (V.wmode === 'got') return gotHTML(q);
@@ -146,7 +146,7 @@ export function renderWish() {
   }
   if (V.wmode === 'gift') {
     el.innerHTML = `<h2>${t('m.wl1')}</h2>${seg}
-    <p class="meta">${G.length ? t(G.length === 1 ? 'w.wuensche1' : 'w.wuenscheN', {n: G.length}) : t('w.keineWuensche')}</p>
+    <p class="meta">${G.length ? tn('w.wuensche', G.length, {n: G.length}) : t('w.keineWuensche')}</p>
     ${
       G.length
         ? `<div class="acts"><button class="btn pri" id="gopen">${t(glLists().length ? 'w.teilen' : 'w.anlegenTeilen')}</button></div>
@@ -159,7 +159,7 @@ export function renderWish() {
       })
       .join(
         ''
-      )}</ul>${glLists().length && glNone().length ? `<p class="meta">${t(glNone().length === 1 ? 'w.keinerListe1' : 'w.keinerListeN', {n: glNone().length})}</p>` : ''}
+      )}</ul>${glLists().length && glNone().length ? `<p class="meta">${tn('w.keinerListe', glNone().length, {n: glNone().length})}</p>` : ''}
     <div class="acts"><button type="button" class="btn sm" data-glopen="__new">＋ ${t('w.neueListe')}</button></div></details>
     ${wqBox()}<div id="wres">${wishRes()}</div>`
         : ''
@@ -167,7 +167,7 @@ export function renderWish() {
     return;
   }
   el.innerHTML = `<h2>${t('f.merkliste')}</h2>${seg}
-  <p class="meta">${L.length ? `${t(L.length === 1 ? 'allg.buch1' : 'allg.buchN', {n: L.length})} · ${laengeText(L)} · ${t('w.beiTempo', {x: mo < 1 ? t('w.einMonat') : t('w.monate', {n: mo.toLocaleString(locale(), {maximumFractionDigits: 1})})})}` : t('w.leer')}</p>
+  <p class="meta">${L.length ? `${tn('allg.buch', L.length, {n: L.length})} · ${laengeText(L)} · ${t('w.beiTempo', {x: mo < 1 ? t('w.einMonat') : t('w.monate', {n: mo.toLocaleString(locale(), {maximumFractionDigits: 1})})})}` : t('w.leer')}</p>
   <div class="acts"><button class="btn pri" id="wadd">＋ ${t('w.add')}</button></div>
   ${L.length ? `${wqBox()}<div class="chips" id="wfi">${WFI.map(([k, l]) => `<button class="chip" data-wf="${k}" aria-pressed="${k === (V.wf || 'all')}">${t(l as Schluessel)}</button>`).join('')}</div><div id="wres">${wishRes()}</div><p class="meta">${t('w.obenInfo')}</p>` : ''}
   <details class="bcd"><summary><span class="bcn">${t('w.ausPlan')}</span></summary>
@@ -279,15 +279,12 @@ export class MerklisteAnsicht extends Ansicht {
       if (
         !(await ask(
           t('w.frage'),
-          `${t('w.frageText', {x: t(L.length === 1 ? 'allg.buch1' : 'allg.buchN', {n: L.length}), m: mLabel(k), h: hrs(sum(L, b => b.umfang))})} ${t('m.undo')}`,
+          `${t('w.frageText', {x: tn('allg.buch', L.length, {n: L.length}), m: mLabel(k), h: hrs(sum(L, b => b.umfang))})} ${t('m.undo')}`,
           t('w.verschieben')
         ))
       )
         return;
-      change(
-        () => L.forEach(toWish),
-        t('w.nAufMerk', {x: t(L.length === 1 ? 'allg.buch1' : 'allg.buchN', {n: L.length})})
-      );
+      change(() => L.forEach(toWish), t('w.nAufMerk', {x: tn('allg.buch', L.length, {n: L.length})}));
       return;
     }
     const row = e.target.closest('[data-wid]');

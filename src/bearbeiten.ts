@@ -1,15 +1,16 @@
 import type {Schluessel} from './lang/de.js';
-import {inAllenSprachen, t, zahl} from './sprache.js';
+import {datum, inAllenSprachen, sprache, t, tn, zahl} from './sprache.js';
 import {leseBuecher, leseSheet} from './lesetagebuch.js';
 import {icsSpeichern} from './kalender.js';
 import {fremdImport, quelleErkennen} from './fremdimport.js';
+import {spotifyImport} from './spotifyexport.js';
 import {preisAus, preisFeld} from './ausgaben.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
 import {Book, WM, WY, Wunschliste, uid} from './modell.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders} from './cover.js';
-import {fdate} from './grundlagen.js';
+import {fdate, genreName} from './grundlagen.js';
 import {giftDetails, giftList, glGet, glLists, glNone, giftedSheet, tellShare} from './wunsch.js';
 import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
@@ -177,7 +178,7 @@ export function sheetZeichnen(b: Book | null) {
   <!--mv--><label class="f" for="f_s">${t('f.reihe')}</label><input type="text" id="f_s" value="${esc(d.series)}" placeholder="${t('f.reihePh')}" autocomplete="off">
   <div class="g2"><div><label class="f" for="f_rel">${t('f.rel')}</label><input type="date" id="f_rel" value="${esc(d.rel || '')}"></div>
   <div><label class="f" for="f_pr">${t('f.preis')}</label><input type="text" id="f_pr" inputmode="decimal" autocomplete="off" placeholder="${t('f.preisPh')}" value="${preisFeld(d.preis || 0)}"></div></div>
-  <label class="f" for="f_g">${t('f.genre')}</label><input type="text" id="f_g" list="f_gl" value="${esc(d.genre)}" autocomplete="off"><datalist id="f_gl">${genreList()
+  <label class="f" for="f_g">${t('f.genre')}</label><input type="text" id="f_g" list="f_gl" value="${esc(genreName(d.genre))}" autocomplete="off"><datalist id="f_gl">${genreList()
     .map(g => `<option value="${esc(g)}">`)
     .join('')}</datalist><!--/mv-->
   ${
@@ -468,7 +469,7 @@ export async function importText(txt: string) {
     if (
       !(await ask(
         t('m.covFrage'),
-        `${t(n === 1 ? 'm.cov1' : 'm.covN', {n})}${skip ? `, ${t('m.covSkip', {n: skip})}` : ''}. ${t('m.covRest')}`,
+        `${tn('m.cov', n, {n})}${skip ? `, ${t('m.covSkip', {n: skip})}` : ''}. ${t('m.covRest')}`,
         t('allg.uebernehmen')
       ))
     )
@@ -559,7 +560,7 @@ export function outUI() {
   if (sel) {
     const cur = sel.value || '__all';
     sel.innerHTML =
-      '<option value="__all">Alle Wünsche</option>' +
+      `<option value="__all">${t('ou.alleW')}</option>` +
       L.map(([id, l]) => `<option value="${id}">${esc(l.n)}</option>`).join('');
     sel.value = L.some(([id]) => id === cur) ? cur : '__all';
     $('#outglw').classList.toggle('hide', o.w !== 'gift' || !L.length);
@@ -575,7 +576,7 @@ const liRow = (b: Book, o: Record<string, any>, pre = '') => {
   return `<li class="${b.status}">${pre || `<span class="i">${STI[b.status]}</span>`}${covTag(b, o)}<span class="t"><b>${esc(b.title)}</b>${sub ? `<br><small>${esc(sub)}</small>` : ''}</span><span class="l">${hm(b.umfang)}${b.rating ? `<br><small>${'★'.repeat(b.rating)}</small>` : ''}</span></li>`;
 };
 const sumH = (L: any) =>
-  `${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} · ${Math.round(L.reduce((s: any, x: any) => s + x.umfang, 0) / 60)} Std.`;
+  `${tn('allg.buch', L.length, {n: L.length})} · ${Math.round(L.reduce((s: any, x: any) => s + x.umfang, 0) / 60)} ${t('e.std')}`;
 function outPlanHTML(o: Record<string, any>) {
   const bs = outBooks();
   let h = '',
@@ -596,12 +597,12 @@ function outPlanHTML(o: Record<string, any>) {
     h += liRow(b, o);
   }
   if (y) h += '</ul>';
-  return h || '<p class="meta">Keine Bücher im Plan.</p>';
+  return h || `<p class="meta">${t('stat.keine')}</p>`;
 }
 /* Merkliste: in ihrer Reihenfolge, nach Reihen gruppiert (Einzelbücher zuletzt) */
 function outWishHTML(o: Record<string, any>, top = 'h2') {
   const L = wishList();
-  if (!L.length) return `<${top}>Merkliste</${top}><p class="meta">Die Merkliste ist leer.</p>`;
+  if (!L.length) return `<${top}>${t('f.merkliste')}</${top}><p class="meta">${t('ou.merkLeer')}</p>`;
   const g = new Map();
   for (const b of L) {
     const k = String(b.series || '')
@@ -612,9 +613,9 @@ function outWishHTML(o: Record<string, any>, top = 'h2') {
   }
   const keys = [...g.keys()].filter(Boolean);
   if (g.has('')) keys.push('');
-  let h = `<${top}>Merkliste <small>${sumH(L)}</small></${top}>`;
+  let h = `<${top}>${t('f.merkliste')} <small>${sumH(L)}</small></${top}>`;
   for (const k of keys)
-    h += `<h3>${k ? esc(k) : 'Einzelbücher'}</h3><ul>${g
+    h += `<h3>${k ? esc(k) : t('ou.einzel')}</h3><ul>${g
       .get(k)
       .map((b: Book) => liRow(b, o))
       .join('')}</ul>`;
@@ -622,9 +623,9 @@ function outWishHTML(o: Record<string, any>, top = 'h2') {
 }
 function outGiftHTML(o: Record<string, any>, top = 'h2') {
   const L = o.none ? glNone() : giftList(o.gl),
-    n = o.none ? 'noch auf keiner Liste' : (glGet(o.gl) || {}).n;
-  let h = `<${top}>🎁 Wunschliste${n ? (o.none ? ' – ' + n : ' „' + esc(n) + '“') : ''} <small>${sumH(L)}</small></${top}>`;
-  if (!L.length) return h + '<p class="meta">Keine Wünsche.</p>';
+    n = o.none ? t('ou.keineListe') : (glGet(o.gl) || {}).n;
+  let h = `<${top}>🎁 ${t('m.wl1')}${n ? (o.none ? ' – ' + n : ' „' + esc(n) + '“') : ''} <small>${sumH(L)}</small></${top}>`;
+  if (!L.length) return h + `<p class="meta">${t('ou.keineW')}</p>`;
   h += '<ul>';
   L.forEach((b, i) => {
     const d = giftDetails(b, {len: false}),
@@ -636,14 +637,20 @@ function outGiftHTML(o: Record<string, any>, top = 'h2') {
 export function outList(sel: any) {
   const o = {w: 'plan', gl: '__all', cov: false, ...(sel || {})};
   const T =
-    ({plan: 'BuchZeit – Plan', wish: 'Merkliste', gift: 'Wunschliste', all: 'BuchZeit – alles'} as any)[o.w] ||
-    'BuchZeit';
+    (
+      {
+        plan: 'BuchZeit – ' + t('ou.plan'),
+        wish: t('f.merkliste'),
+        gift: t('m.wl1'),
+        all: 'BuchZeit – ' + t('ou.alles')
+      } as any
+    )[o.w] || 'BuchZeit';
   let h = '';
   if (o.w === 'plan') h = outPlanHTML(o);
   else if (o.w === 'wish') h = outWishHTML(o);
   else if (o.w === 'gift') h = outGiftHTML(o);
   else
-    h = `<h1 class="sec">Plan</h1>${outPlanHTML(o)}<h1 class="sec">Merkliste</h1>${outWishHTML(o, 'h2')}<h1 class="sec">Wünsche</h1>${(glLists()
+    h = `<h1 class="sec">${t('ou.plan')}</h1>${outPlanHTML(o)}<h1 class="sec">${t('f.merkliste')}</h1>${outWishHTML(o, 'h2')}<h1 class="sec">${t('m.wuensche')}</h1>${(glLists()
       .length
       ? [...glLists().map(([id]) => ({...o, gl: id})), ...(glNone().length ? [{...o, none: true}] : [])]
       : [{...o, gl: '__all'}]
@@ -653,11 +660,11 @@ export function outList(sel: any) {
   const open = S.books.filter(b => !isWish(b) && (b.status === 'open' || b.status === 'run' || b.status === 'pause'));
   const meta =
     o.w === 'plan' || o.w === 'all'
-      ? `${open.length} Bücher im Plan offen, noch ${Math.round(open.reduce((s, b) => s + Math.max(0, b.umfang - b.stand), 0) / 60)} Std. · ☐ offen ▶ läuft ✓ gehört ✗ abgebrochen`
+      ? `${t('ou.offen', {n: open.length, x: Math.round(open.reduce((s, b) => s + Math.max(0, b.umfang - b.stand), 0) / 60)})} · ${t('ou.legende')}`
       : o.w === 'gift'
-        ? 'Bitte genau diese Ausgabe (gleiche Sprecherin bzw. gleicher Sprecher).'
-        : '☐ offen ▶ läuft ✓ gehört ✗ abgebrochen';
-  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${T} ${today()}</title><style>
+        ? t('ou.ed')
+        : t('ou.legende');
+  return `<!DOCTYPE html><html lang="${sprache()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${T} ${today()}</title><style>
 body{font:15px/1.4 system-ui,sans-serif;color:#1d1a2e;max-width:760px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:0 0 4px}h1.sec{margin-top:34px;font-size:24px;break-before:page}h1.sec:first-of-type{break-before:auto}
 h2{font-size:19px;margin:26px 0 4px;border-bottom:2px solid #4b3fd6;padding-bottom:3px;break-after:avoid}h2 small{font-weight:400;color:#666;font-size:13px}
@@ -668,7 +675,7 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:cente
 li.done .t,li.dnf .t{color:#777}li.dnf b{text-decoration:line-through}.meta{color:#666;font-size:13px}
 button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:#4b3fd6;color:#fff;margin:10px 0}
 @media print{button{display:none}body{padding:0;font-size:12px}.cv{width:34px;height:34px}}
-</style></head><body><h1>${T}</h1><p class="meta">Stand ${today().split('-').reverse().join('.')} · ${meta}</p><button onclick="print()">Drucken / als PDF</button>${h}</body></html>`;
+</style></head><body><h1>${T}</h1><p class="meta">${t('gl.stand', {d: datum(today(), {day: '2-digit', month: '2-digit', year: 'numeric'})})} · ${meta}</p><button onclick="print()">${t('ou.drucken')}</button>${h}</body></html>`;
 }
 /* Spalten der BuchZeit-Tabelle (Schlüssel csv.h.*); Überschriften, Trenner, Dezimalzeichen und Datum kommen aus der Sprachdatei */
 const CSVSP = [
@@ -696,7 +703,8 @@ const CSVSP = [
   'uebers',
   'rueck',
   'seiten',
-  'beiSeite'
+  'beiSeite',
+  'genre'
 ];
 export function outCsv(sel: any) {
   const o = {w: 'plan', gl: '__all', ...(sel || {})};
@@ -741,7 +749,8 @@ export function outCsv(sel: any) {
       b.medium === 'lese' ? b.uebers || '' : '',
       b.medium === 'lese' ? d8(b.rueck || '') : '',
       b.medium === 'lese' ? String(b.umfang || '') : '',
-      b.medium === 'lese' ? String(b.stand || '') : ''
+      b.medium === 'lese' ? String(b.stand || '') : '',
+      genreName(b.genre || '')
     ]);
   const AP = t('csv.plan'),
     AM = t('csv.merk'),
@@ -854,7 +863,8 @@ export async function importCsv(txt: string | string[]) {
     ue: col('uebers'),
     rk: col('rueck'),
     sz: col('seiten'),
-    bs: col('beiSeite')
+    bs: col('beiSeite'),
+    ge: col('genre')
   };
   if (c.t < 0) {
     toast(t('m.tabTitel'));
@@ -904,6 +914,7 @@ export async function importCsv(txt: string | string[]) {
     if (c.n >= 0) it.narrator = g(c.n);
     if (c.s >= 0) it.series = g(c.s);
     if (c.no >= 0) it.note = g(c.no);
+    if (c.ge >= 0 && g(c.ge)) it.genre = g(c.ge).slice(0, 60);
     /* Tabellen bis Dez. 2026 hatten eine Nachkommastelle (6 Min.) – dort Rundung tolerieren */ const rough = (
       v: any
     ) => !/[.,]\d{2}/.test(v);
@@ -978,7 +989,7 @@ export async function importCsv(txt: string | string[]) {
   if (
     !(await ask(
       t('m.tabFrage'),
-      `${plan.length ? `${t('m.tabUpd', {n: nUpd})}${nNew ? `, ${t('m.tabNeu', {n: nNew})}` : ''}. ` : ''}${gifts.length ? `${gNames.length ? `${gNames.length === 1 ? t('m.wl1') : t('m.wlN', {n: gNames.length})} (${gNames.join(', ')})` : t('m.wuensche')}: ${t('m.wuenscheN', {n: gifts.length})}${gifts.some(g => !g.b) ? `, ${t('m.tabMerk', {n: gifts.filter(g => !g.b).length})}` : ''}. ` : ''}${t('m.tabRest')} ${t('m.undo')}`,
+      `${plan.length ? `${t('m.tabUpd', {n: nUpd})}${nNew ? `, ${t('m.tabNeu', {n: nNew})}` : ''}. ` : ''}${gifts.length ? `${gNames.length ? `${tn('m.wlz', gNames.length, {n: gNames.length})} (${gNames.join(', ')})` : t('m.wuensche')}: ${t('m.wuenscheN', {n: gifts.length})}${gifts.some(g => !g.b) ? `, ${t('m.tabMerk', {n: gifts.filter(g => !g.b).length})}` : ''}. ` : ''}${t('m.tabRest')} ${t('m.undo')}`,
       t('allg.uebernehmen')
     ))
   )
@@ -1026,7 +1037,8 @@ export async function importCsv(txt: string | string[]) {
         'medium',
         'fmt',
         'uebers',
-        'rueck'
+        'rueck',
+        'genre'
       ])
         if (it[k] !== undefined) b[k] = it[k];
       if (it.umfang !== undefined && Math.abs(it.umfang - b.umfang) > (it.umfangRough ? 6 : 1)) b.umfang = it.umfang;
@@ -1482,6 +1494,12 @@ export function init() {
   $('#outc').addEventListener('click', () =>
     outSave(`buchzeit-${OWN[outSel().w]}-tabelle-${today()}.csv`, outCsv(outSel()))
   );
+  $('#spoexp').addEventListener('change', (e: Event) => {
+    const el = e.target as HTMLInputElement,
+      F = [...(el.files || [])];
+    el.value = '';
+    if (F.length) spotifyImport(F);
+  });
   $('#inc').addEventListener('change', async (e: any) => {
     const f = e.target.files[0];
     e.target.value = '';

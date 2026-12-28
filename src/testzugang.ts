@@ -4,6 +4,10 @@ import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {icsText} from './kalender.js';
 import {codeAus, openSuche} from './scanner.js';
 import {erkennen, setzeSprache, sprache, t as tr} from './sprache.js';
+import {genreKey, genreName} from './grundlagen.js';
+import {GUIDE, RULES, guideHTML} from './anleitung.js';
+import {GUIDE_EN, RULES_EN} from './lang/anleitung.en.js';
+import {GUIDE_RU, RULES_RU} from './lang/anleitung.ru.js';
 import {erinnerungen, faellig, pruefen} from './erinnerung.js';
 import {ankunft, ankunftAusfuehren, baldListe, folgen, naechsterBand} from './pullliste.js';
 import {anhalten, laufend, sitzungEintragen, sphAus, starten} from './lesetimer.js';
@@ -223,6 +227,20 @@ export function init() {
     icsText,
     codeAus,
     erkennen,
+    genreName,
+    guideHTML,
+    anleitungZahl: () => [
+      GUIDE.length,
+      GUIDE_EN.length,
+      RULES.length,
+      RULES_EN.length,
+      GUIDE.map(g => g.s.length + (g.tip || []).length).join(),
+      GUIDE_EN.map(g => g.s.length + (g.tip || []).length).join(),
+      GUIDE_RU.length,
+      RULES_RU.length,
+      GUIDE_RU.map(g => g.s.length + (g.tip || []).length).join()
+    ],
+    genreKey,
     setzeSprache,
     sprache,
     tr,

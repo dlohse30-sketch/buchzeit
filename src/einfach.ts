@@ -1,6 +1,6 @@
 /* BuchZeit – einfach: einfacher Modus, geführte Einrichtung, erste Schritte und einmalige Hinweise */
 import type {Schluessel} from './lang/de.js';
-import {t} from './sprache.js';
+import {t, tn} from './sprache.js';
 import {V} from './zustand.js';
 import {$, DEMO, MN, S, curK, esc, hm, hrs, isWish, mk, persist, serKey, simple, today} from './grundlagen.js';
 import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -193,7 +193,7 @@ function prevHTML() {
     .slice(0, 8)
     .map(
       ([k, e]) =>
-        `<li><span><b>${MN[k % 12]} ${Math.floor(k / 12)}</b><span class="meta">${t(e.n === 1 ? 'allg.buch1' : 'allg.buchN', {n: e.n})} · ${hrs(e.m)}</span></span></li>`
+        `<li><span><b>${MN[k % 12]} ${Math.floor(k / 12)}</b><span class="meta">${tn('allg.buch', e.n, {n: e.n})} · ${hrs(e.m)}</span></span></li>`
     )
     .join('');
   const end = Math.max(...p.res.map((x: any) => x.k), curK());
@@ -265,7 +265,7 @@ function obShow() {
       ? `<div class="box obform"><label class="f" for="obtt">${t('f.titel')}</label><input type="text" id="obtt" autocomplete="off"><div class="g2"><div><label class="f" for="obta">${t('f.autor')}</label><input type="text" id="obta" autocomplete="off"></div><div><label class="f" for="obth">${t('csv.h.laenge')}</label><input type="number" id="obth" min="0" max="200" step="0.5" inputmode="decimal"></div></div><div class="acts"><button type="button" class="btn pri" id="obtadd">${t('fab.titel')}</button></div></div>`
       : ''
   }
-  ${nb ? `<p><b>${t(nb === 1 ? 'ob.imPlan1' : 'ob.imPlanN', {n: nb})}</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 ' + t('f.merkliste') : hrs(b.umfang)}</small></li>`).join('')}</ul>` : ''}
+  ${nb ? `<p><b>${tn('ob.imPlan', nb, {n: nb})}</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 ' + t('f.merkliste') : hrs(b.umfang)}</small></li>`).join('')}</ul>` : ''}
   ${nav(t(nb ? 'allg.weiter' : 'allg.spaeter'), !!nb)}`;
   } else if (o.st === 'prev') {
     h = `<h3>${t('ob.soPlan')}</h3>${dots}${prevHTML()}

@@ -1,6 +1,7 @@
 /* BuchZeit – scanner: Strichcode scannen, ISBN und Titel suchen (Etappe 14d).
    Erkennen: eingebauter BarcodeDetector (Android/Chrome), sonst zxing aus vendor/scan/ (iPhone).
    Buchdaten: Open Library, ersatzweise Google Books. UPC-Codes (US-Comics) → Titelsuche + Links zu Metron/Comic Geeks. */
+import {t} from './sprache.js';
 import {$, S, esc, endOrder, mk, view} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -202,7 +203,7 @@ async function kameraAn() {
     runde();
   } catch (e) {
     kameraAus();
-    toast('Kamera nicht verfügbar – mach ein Foto vom Strichcode oder tippe die ISBN ein');
+    toast(t('sc.keineKamera'));
   }
 }
 async function fotoScan(f: File) {
@@ -212,9 +213,9 @@ async function fotoScan(f: File) {
     const r = await d.detect(bm);
     const c = r.map(x => codeAus(x.rawValue)).find(Boolean);
     if (c) codeGefunden(c);
-    else toast('Kein Strichcode erkannt – näher ran und gerade halten, oder ISBN eintippen');
+    else toast(t('sc.keinCode'));
   } catch (e) {
-    toast('Strichcode-Erkennung ging hier nicht – bitte ISBN eintippen');
+    toast(t('sc.nichtHier'));
   }
 }
 
@@ -226,33 +227,33 @@ export function openSuche() {
   sheetOnly('suche');
   treffer = [];
   upc = '';
-  openSheet2(`<h3>Buch suchen</h3>
-  <div class="acts"><button type="button" class="btn pri" id="scanb">📷 Strichcode scannen</button><label class="btn filebtn">🖼 Foto vom Strichcode<input type="file" id="scanf" accept="image/*" capture="environment" aria-label="Foto vom Strichcode"></label></div>
-  <div id="scanw" class="scanw hide"><video id="scanv" playsinline muted aria-label="Kamerabild"></video><div class="scanl" aria-hidden="true"></div><button type="button" class="btn" id="scanx">Abbrechen</button></div>
-  <label class="f" for="sq">ISBN, Titel oder Autor</label>
-  <div class="row2"><input id="sq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="z. B. 978… oder „Projekt Hail Mary“"><button type="button" class="btn" id="sqb">Suchen</button></div>
+  openSheet2(`<h3>${t('sc.titel')}</h3>
+  <div class="acts"><button type="button" class="btn pri" id="scanb">📷 ${t('sc.scannen')}</button><label class="btn filebtn">🖼 ${t('sc.foto')}<input type="file" id="scanf" accept="image/*" capture="environment" aria-label="${t('sc.foto')}"></label></div>
+  <div id="scanw" class="scanw hide"><video id="scanv" playsinline muted aria-label="${t('sc.kamerabild')}"></video><div class="scanl" aria-hidden="true"></div><button type="button" class="btn" id="scanx">${t('allg.abbrechen')}</button></div>
+  <label class="f" for="sq">${t('sc.feld')}</label>
+  <div class="row2"><input id="sq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${t('sc.feldPh')}"><button type="button" class="btn" id="sqb">${t('sc.suchen')}</button></div>
   <div id="sres" aria-live="polite"></div>
-  <p class="meta">Die Suche fragt Open Library bzw. Google Books nach dem Buch – nur ISBN oder Suchwort, sonst nichts (<a href="datenschutz.html#suche">Datenschutz</a>).</p>`);
+  <p class="meta">${t('sc.info')}</p>`);
 }
 function upcHTML(code: string) {
-  return `<div class="box"><b>Comic-Heft-Code (UPC)</b><p class="meta">Das ist keine ISBN – Buch-Datenbanken kennen einzelne Hefte meist nicht. Schau beim Heft nach oder gib unten Titel und Heftnummer ein (z. B. „Batman 125“).</p>
-  <div class="acts"><a class="btn" id="upcm" href="https://metron.cloud/issue/?upc=${esc(code)}" target="_blank" rel="noopener">Bei Metron ansehen</a><a class="btn" id="upcg" href="https://leagueofcomicgeeks.com/search?keyword=${esc(code)}" target="_blank" rel="noopener">Bei Comic Geeks ansehen</a></div></div>`;
+  return `<div class="box"><b>${t('sc.upc')}</b><p class="meta">${t('sc.upcInfo')}</p>
+  <div class="acts"><a class="btn" id="upcm" href="https://metron.cloud/issue/?upc=${esc(code)}" target="_blank" rel="noopener">${t('sc.metron')}</a><a class="btn" id="upcg" href="https://leagueofcomicgeeks.com/search?keyword=${esc(code)}" target="_blank" rel="noopener">${t('sc.geeks')}</a></div></div>`;
 }
 function ergebnisZeigen(kopf = '') {
   const el = document.getElementById('sres');
   if (!el) return;
   const ziel = (i: number) => {
     const L = glLists();
-    return `<div class="acts"><button type="button" class="btn pri" data-sadd="monat" data-i="${i}">In ${view.m === new Date().getMonth() + 1 && view.y === new Date().getFullYear() ? 'diesen Monat' : 'den Monat'}</button><button type="button" class="btn" data-sadd="merk" data-i="${i}">Auf die Merkliste</button>${
+    return `<div class="acts"><button type="button" class="btn pri" data-sadd="monat" data-i="${i}">${t(view.m === new Date().getMonth() + 1 && view.y === new Date().getFullYear() ? 'sc.dieser' : 'sc.den')}</button><button type="button" class="btn" data-sadd="merk" data-i="${i}">${t('f.aufMerk')}</button>${
       L.length
         ? L.map(
             ([id, l]) =>
               `<button type="button" class="btn" data-sadd="wunsch" data-gl="${esc(id)}" data-i="${i}">🎁 ${esc(l.n)}</button>`
           ).join('')
-        : `<button type="button" class="btn" data-sadd="wunsch" data-i="${i}">🎁 Wunschliste</button>`
+        : `<button type="button" class="btn" data-sadd="wunsch" data-i="${i}">🎁 ${t('m.wl1')}</button>`
     }</div>`;
   };
-  const med = `<div class="seg" id="smedw" role="group" aria-label="Medium"><button type="button" class="chip" data-smed="lese" aria-pressed="${medium === 'lese'}">📖 Lesen</button><button type="button" class="chip" data-smed="hoer" aria-pressed="${medium === 'hoer'}">🎧 Hörbuch</button></div>`;
+  const med = `<div class="seg" id="smedw" role="group" aria-label="${t('csv.h.medium')}"><button type="button" class="chip" data-smed="lese" aria-pressed="${medium === 'lese'}">${t('h.lesen')}</button><button type="button" class="chip" data-smed="hoer" aria-pressed="${medium === 'hoer'}">🎧 ${t('csv.hoerbuch')}</button></div>`;
   el.innerHTML =
     kopf +
     (treffer.length
@@ -260,8 +261,8 @@ function ergebnisZeigen(kopf = '') {
         (treffer[0] ? schonHTML(treffer[0].title, treffer[0].isbn) : '') +
         `<ul class="dl sres">${treffer
           .map(
-            (t, i) =>
-              `<li>${t.cover ? `<img class="scov" src="${esc(t.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div><b>${esc(t.title)}</b>${t.author ? ` – ${esc(t.author)}` : ''}<div class="meta">${[t.umfang ? t.umfang + ' Seiten' : '', t.jahr, t.isbn ? 'ISBN ' + t.isbn : ''].filter(Boolean).join(' · ')}</div>${ziel(i)}</div></li>`
+            (tr, i) =>
+              `<li>${tr.cover ? `<img class="scov" src="${esc(tr.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div><b>${esc(tr.title)}</b>${tr.author ? ` – ${esc(tr.author)}` : ''}<div class="meta">${[tr.umfang ? tr.umfang + ' ' + t('e.seiten') : '', tr.jahr, tr.isbn ? 'ISBN ' + tr.isbn : ''].filter(Boolean).join(' · ')}</div>${ziel(i)}</div></li>`
           )
           .join('')}</ul>`
       : '');
@@ -271,14 +272,14 @@ export async function codeGefunden(c: Code) {
   const q = document.getElementById('sq') as HTMLInputElement;
   if (q) q.value = c.code;
   const el = document.getElementById('sres');
-  if (el) el.innerHTML = '<p class="meta">Suche …</p>';
+  if (el) el.innerHTML = `<p class="meta">${t('sc.suche')}</p>`;
   if (c.art === 'isbn') {
     upc = '';
-    const t = await isbnSuche(c.code);
-    treffer = t ? [t] : [];
-    if (!t) {
+    const tf = await isbnSuche(c.code);
+    treffer = tf ? [tf] : [];
+    if (!tf) {
       ergebnisZeigen(
-        `<div class="box"><b>Zur ISBN ${esc(c.code)} nichts gefunden.</b><p class="meta">Gib Titel oder Autor ein – oder <a href="#" id="sneu">lege das Buch selbst an</a>.</p></div>`
+        `<div class="box"><b>${t('sc.isbnNichts', {c: esc(c.code)})}</b><p class="meta">${t('sc.isbnTipp')}</p></div>`
       );
       return;
     }
@@ -291,7 +292,7 @@ export async function codeGefunden(c: Code) {
   ergebnisZeigen(upcHTML(c.code));
   if (!treffer.length && q) {
     q.value = '';
-    q.placeholder = 'Titel und Heftnummer, z. B. Batman 125';
+    q.placeholder = t('sc.heftPh');
     q.focus();
   }
 }
@@ -301,12 +302,9 @@ async function sucheStarten() {
   const c = codeAus(q);
   if (c && /^[\d\s-X]+$/i.test(q)) return codeGefunden(c);
   const el = document.getElementById('sres');
-  if (el) el.innerHTML = '<p class="meta">Suche …</p>';
+  if (el) el.innerHTML = `<p class="meta">${t('sc.suche')}</p>`;
   treffer = await titelSuche(q);
-  ergebnisZeigen(
-    (upc ? upcHTML(upc) : '') +
-      (treffer.length ? '' : `<p class="meta">Nichts gefunden. <a href="#" id="sneu">Selbst anlegen</a></p>`)
-  );
+  ergebnisZeigen((upc ? upcHTML(upc) : '') + (treffer.length ? '' : `<p class="meta">${t('sc.nichts')}</p>`));
 }
 /** Treffer als Buch anlegen @param t @param ziel monat | merk | wunsch @param gl Wunschliste */
 export function trefferAnlegen(t: Treffer, ziel: string, gl?: string) {
@@ -338,17 +336,17 @@ export function trefferAnlegen(t: Treffer, ziel: string, gl?: string) {
 }
 export function init() {
   document.addEventListener('click', (e: MouseEvent) => {
-    const t = e.target as HTMLElement;
-    if (t.id === 'fabsuch') {
+    const tg = e.target as HTMLElement;
+    if (tg.id === 'fabsuch') {
       closeSheet2();
       openSuche();
       return;
     }
     if (!document.getElementById('sres')) return;
-    if (t.id === 'scanb') kameraAn();
-    else if (t.id === 'scanx') kameraAus();
-    else if (t.id === 'sqb') sucheStarten();
-    else if (t.id === 'sneu') {
+    if (tg.id === 'scanb') kameraAn();
+    else if (tg.id === 'scanx') kameraAus();
+    else if (tg.id === 'sqb') sucheStarten();
+    else if (tg.id === 'sneu') {
       e.preventDefault();
       const q = (document.getElementById('sq') as HTMLInputElement).value.trim();
       treffer = [{title: codeAus(q) ? '' : q, author: '', umfang: 0, isbn: '', cover: '', jahr: ''}];
@@ -356,14 +354,14 @@ export function init() {
       closeSheet2();
       openSheet(null, {title: treffer[0].title, medium, year: view.y, month: view.m});
     } else {
-      const m = t.closest('[data-smed]') as HTMLElement;
+      const m = tg.closest('[data-smed]') as HTMLElement;
       if (m) {
         medium = m.dataset.smed === 'hoer' ? 'hoer' : 'lese';
         for (const x of document.querySelectorAll('#smedw [data-smed]'))
           x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.smed === medium));
         return;
       }
-      const a = t.closest('[data-sadd]') as HTMLElement;
+      const a = tg.closest('[data-sadd]') as HTMLElement;
       if (a) {
         const tr = treffer[+a.dataset.i];
         if (!tr) return;
@@ -371,9 +369,7 @@ export function init() {
         trefferAnlegen(tr, ziel, a.dataset.gl);
         kameraAus();
         closeSheet2();
-        toast(
-          `„${tr.title}“ ${ziel === 'monat' ? 'eingeplant' : ziel === 'merk' ? 'auf der Merkliste' : 'auf der Wunschliste'}`
-        );
+        toast(t(ziel === 'monat' ? 'sc.okMonat' : ziel === 'merk' ? 'sc.okMerk' : 'sc.okWunsch', {t: tr.title}));
       }
     }
   });

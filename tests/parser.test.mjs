@@ -141,6 +141,68 @@ const cases = [
     ['Der Process:Album:Franz Kafka:spotify', 'Die Verwandlung des Gregor:Hörbuch:Franz Kafka:spotify']
   ]
 ];
+/* Englische und russische Oberflächen (Audible, Spotify) – nachgestellte Texte, keine echten Screenshots */
+{
+  const kurz = r =>
+    r.map(x => [x.title, x.author, x.narrator, x.lengthMin, x.remainingMin, x.finished, x.album].join('|'));
+  cases.push(
+    [
+      'EN Audible Bibliothek: By, h/m, Mini-Player unten',
+      kurz(
+        P.parseBooksText(
+          '19:03 Wird vorgelesen\nListen Audiobooks Lists\n62 titles Grid Recent Select\nIm Haus der Feinde\nBy Pierce Brown\n20h 5min\nSturmklange\nBy Brandon Sanderson, Michael Siefener\n25h 40min\nRed Rising | Chapter 44\n2h 44m left\nHome Library Discover Profile',
+          []
+        )
+      ),
+      [
+        'Im Haus der Feinde|Pierce Brown||1205||false|',
+        'Sturmklange|Brandon Sanderson||1540||false|',
+        'Red Rising||||164|false|'
+      ]
+    ],
+    [
+      'EN Audible Detailseite: BY / NARRATED BY, Audiobook · 26h 10m',
+      kurz(
+        P.parseBooksText(
+          '19:03 Wird vorgelesen\nDer Name der Rose\nAudiobook · 26h 10m\nBY NARRATED BY\nUmberto Eco Gert Heidenreich\nView in Library',
+          []
+        )
+      ),
+      ['Der Name der Rose|Umberto Eco|Gert Heidenreich|1570||false|']
+    ],
+    [
+      'EN Audible Wunschliste: Finished und Guthaben',
+      [
+        kurz(P.parseBooksText('Wish List\nDas Erbe der Elfen\nBy Andrzej Sapkowski\nFinished', [])),
+        P.parseCredits('Wish List\nYou have 0 credits\nNext credit arrives on Jan 11, 2027.')
+      ],
+      [['Das Erbe der Elfen|Andrzej Sapkowski||||true|'], {n: 0, next: '2027-01-11'}]
+    ],
+    [
+      'RU Spotify Albumseite: Альбом • 18 авг. 2008 г.',
+      kurz(
+        P.parseBooksText(
+          'Oliver Twist (Originalfassung der\nlegendären Übersetzung\nCharles Dickens\nАльбом • 18 авг. 2008 г.\nKapitel 1.1 - Oliver Twist\nCharles Dickens',
+          []
+        )
+      ),
+      ['Oliver Twist|Charles Dickens||||false|true']
+    ],
+    [
+      'RU Spotify Медиатека: Альбом « Автор, Плейлист und Исполнитель zählen nicht',
+      kurz(
+        P.parseBooksText(
+          'Моя медиатека\nПлейлисты Альбомы Исполнители\nLieblingssongs\nПлейлист - Daniel\nOliver Twist\nАльбом « Charles Dickens\nBeyoncé\nИсполнитель\nГлавная Поиск Моя медиатека Создать',
+          []
+        )
+      ),
+      ['Oliver Twist|Charles Dickens||||false|true']
+    ],
+    ['RU Dauer 3 ч 9 мин', P.bzDur(P.bzUnify('Аудиокнига · 3 ч 9 мин')), 189],
+    ['RU Restzeit „Осталось 4 ч 23 мин“', P.parseStandText('Осталось 4 ч 23 мин', []).remainingMin, 263],
+    ['RU Titel kyrillisch erkannt', P.bzIsTitle('Мастер и Маргарита'), true]
+  );
+}
 /* Detailseite mit Player-Leiste: die Restzeit gehört zum Buch in der Leiste, nie einfach zum Buch der Detailseite */
 {
   const B = [

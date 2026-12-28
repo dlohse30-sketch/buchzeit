@@ -1,16 +1,17 @@
 /* BuchZeit – sprache: Sprachen, Übersetzen, Zahlen und Datum (Etappe 20).
    Neue Sprache: Datei src/lang/xx.ts (Typ Sprachdatei – die Typprüfung verlangt alle Schlüssel) und Eintrag in SPRACHEN. */
 import {de} from './lang/de.js';
-import type {Schluessel, Sprachdatei} from './lang/de.js';
+import type {Mehrzahl, Schluessel, Sprachdatei} from './lang/de.js';
 import {en} from './lang/en.js';
+import {ru} from './lang/ru.js';
 
-export const SPRACHEN = ['de', 'en'] as const;
+export const SPRACHEN = ['de', 'en', 'ru'] as const;
 export type Sprache = (typeof SPRACHEN)[number];
-const DATEIEN: Record<Sprache, Sprachdatei> = {de, en};
+const DATEIEN: Record<Sprache, Sprachdatei> = {de, en, ru};
 /** Name jeder Sprache in ihr selbst (für den Umschalter) */
-export const SPRACHNAME: Record<Sprache, string> = {de: 'Deutsch', en: 'English'};
+export const SPRACHNAME: Record<Sprache, string> = {de: 'Deutsch', en: 'English', ru: 'Русский'};
 /** Gebietsschema für Intl (Zahlen, Datum) */
-const LOCALE: Record<Sprache, string> = {de: 'de-DE', en: 'en-GB'};
+const LOCALE: Record<Sprache, string> = {de: 'de-DE', en: 'en-GB', ru: 'ru-RU'};
 const KEY = 'buchzeit.lang';
 
 /** Browsersprache: erste passende aus SPRACHEN, sonst Englisch @param L navigator.languages */
@@ -42,6 +43,15 @@ export function t(k: Schluessel, p?: Record<string, string | number>): string {
   const d = DATEIEN[sprache()];
   let s: string = d[k] ?? de[k] ?? k;
   if (p) for (const n in p) s = s.split('{' + n + '}').join(String(p[n]));
+  return s;
+}
+/** Text mit der richtigen Mehrzahl für n (Intl.PluralRules: Deutsch/Englisch one/other, Russisch one/few/many)
+ * @param b Grundform (Schlüssel ohne #one/#other) @param n Anzahl @param p Platzhalter (Standard {n}) */
+export function tn(b: Mehrzahl, n: number, p: Record<string, string | number> = {n}): string {
+  const d = DATEIEN[sprache()] as Record<string, string | undefined>;
+  const form = new Intl.PluralRules(locale()).select(n);
+  let s: string = d[b + '#' + form] ?? d[b + '#other'] ?? (de as Record<string, string>)[b + '#other'] ?? b;
+  for (const k in p) s = s.split('{' + k + '}').join(String(p[k]));
   return s;
 }
 /** Ein Schlüssel in allen Sprachen (z. B. zum Erkennen von Tabellenspalten beim Import) @param k */

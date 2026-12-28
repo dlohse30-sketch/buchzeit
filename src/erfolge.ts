@@ -1,3 +1,4 @@
+import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – erfolge */
 import {Book} from './modell.js';
@@ -111,17 +112,17 @@ export function afterDone(beforeArr: any, newIds: string[]) {
   for (const id of newIds) {
     const b = find(id);
     if (b && b.reOf) {
-      ev.push({t: 'Wiederholungstäter', x: `„${b.title}“ zum ${b.round}. Mal gehört.`});
+      ev.push({t: t('ef.wieder'), x: t('ef.wiederX', {t: b.title, n: b.round})});
       continue;
     }
     const s = serKey(b);
     if (s && ser[s] && ser[s].total > 1 && ser[s].done === ser[s].total && !ev.some(e => e.s === s))
-      ev.push({s, t: `Reihe abgeschlossen: ${s}`, x: `Alle ${ser[s].total} Bücher gehört.`});
+      ev.push({s, t: t('ef.reihe', {s}), x: t('ef.reiheX', {n: ser[s].total})});
   }
   const tb = totalDone(beforeArr) / 60,
     ta = totalDone(S.books) / 60,
     ml = MILES.filter(m => tb < m && ta >= m).pop();
-  if (ml) ev.push({t: `${ml} Stunden gehört`, x: `Insgesamt hast du jetzt ${Math.round(ta)} Std. abgeschlossen.`});
+  if (ml) ev.push({t: t('ef.std', {n: ml}), x: t('ef.stdX', {n: Math.round(ta)})});
   const bmB = doneByMonth(beforeArr),
     bmA = doneByMonth(S.books),
     prevBest = Math.max(
@@ -133,7 +134,7 @@ export function afterDone(beforeArr: any, newIds: string[]) {
   const cb = (bmB[cur] || {min: 0}).min,
     ca = (bmA[cur] || {min: 0}).min;
   if (prevBest > 0 && cb <= prevBest && ca > prevBest)
-    ev.push({t: 'Neuer Rekord: bester Monat', x: `${hrs(ca)} in ${MN[cur % 12]} – bisher ${hrs(prevBest)}.`});
+    ev.push({t: t('ef.rekord'), x: t('ef.rekordX', {a: hrs(ca), m: MN[cur % 12], b: hrs(prevBest)})});
   const fin = (arr: any, a: number, b: number) => {
     const xs = arr.filter((x: Buchartig) => {
       const k = kOf(x);
@@ -143,9 +144,9 @@ export function afterDone(beforeArr: any, newIds: string[]) {
   };
   const qa = cur - (cur % 3);
   if (!fin(beforeArr, qa, qa + 2) && fin(S.books, qa, qa + 2))
-    ev.push({t: `Quartal geschafft: ${qLabel(qa)}`, x: 'Alle Bücher des Quartals sind gehört.'});
+    ev.push({t: t('ef.quartal', {q: qLabel(qa)}), x: t('ef.quartalX')});
   else if (!fin(beforeArr, cur, cur) && fin(S.books, cur, cur))
-    ev.push({t: `Monatsziel geschafft: ${MN[cur % 12]}`, x: 'Alle Bücher dieses Monats sind gehört.'});
+    ev.push({t: t('ef.monat', {m: MN[cur % 12]}), x: t('ef.monatX')});
   for (const id of newIds) {
     const r = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
     if (r) {
@@ -163,11 +164,11 @@ export function afterDone(beforeArr: any, newIds: string[]) {
       clearTimeout(V.tt);
       $('#toast').classList.add('hide');
       openSheet2(
-        `<div class="cel"><div class="celx" aria-hidden="true">★</div>${ev.map(e => `<h3>${esc(e.t)}</h3><p class="meta">${esc(e.x)}</p>${e.h || ''}`).join('')}<div class="acts"><button class="btn pri" data-close>Weiter</button></div></div>`
+        `<div class="cel"><div class="celx" aria-hidden="true">★</div>${ev.map(e => `<h3>${esc(e.t)}</h3><p class="meta">${esc(e.x)}</p>${e.h || ''}`).join('')}<div class="acts"><button class="btn pri" data-close>${t('allg.weiter')}</button></div></div>`
       );
     }, 400);
   const open = S.books.filter(x => kOf(x) === cur && isOpen(x)).length;
-  return open ? `noch ${open} bis zum Monatsziel` : '';
+  return open ? t('ef.noch', {n: open}) : '';
 }
 /* Monatsrückblick */
 export function recapHTML(k: number) {
@@ -187,13 +188,13 @@ export function recapHTML(k: number) {
   const list = S.books
     .filter(b => b.status === 'done' && b.done && ymi(+b.done.slice(0, 4), +b.done.slice(5, 7)) === k)
     .sort((a, b) => a.done.localeCompare(b.done));
-  return `<h3>${MN[k % 12]} ${Math.floor(k / 12)} – dein Rückblick</h3>
-  <div class="kp"><div><b>${x.n}</b><span>Bücher fertig${x.re ? ` (davon ${x.re} erneut)` : ''}</span></div><div><b>${hrs(x.min)}</b><span>abgeschlossen</span></div>
-  <div><b>${exp ? Math.round((x.min / exp) * 100) : 0} %</b><span>von deinem Tempo</span></div><div><b>${pd} / ${plan.length}</b><span>geplante Bücher gehört</span></div></div>
-  ${isRec ? '<p class="fc">Bester Monat bisher!</p>' : ''}
-  <p class="meta">Vormonat: ${hrs(prev.min)}${prev.min ? ` (${cmp(x.min, prev.min)})` : ''} · Ø der 6 Monate davor: ${hrs(avg)}${avg ? ` (${cmp(x.min, avg)})` : ''}</p>
+  return `<h3>${t('ef.rbT', {m: `${MN[k % 12]} ${Math.floor(k / 12)}`})}</h3>
+  <div class="kp"><div><b>${x.n}</b><span>${tn('au.fertig', x.n)}${x.re ? ` ${t('hero.davonErneut', {n: x.re})}` : ''}</span></div><div><b>${hrs(x.min)}</b><span>${t('ef.abgeschl')}</span></div>
+  <div><b>${exp ? Math.round((x.min / exp) * 100) : 0} %</b><span>${t('ef.vonTempo')}</span></div><div><b>${pd} / ${plan.length}</b><span>${t('ef.geplante')}</span></div></div>
+  ${isRec ? `<p class="fc">${t('au.bester')}!</p>` : ''}
+  <p class="meta">${t('ef.vormonat')} ${hrs(prev.min)}${prev.min ? ` (${cmp(x.min, prev.min)})` : ''} · ${t('ef.avg6')} ${hrs(avg)}${avg ? ` (${cmp(x.min, avg)})` : ''}</p>
   ${list.length ? `<ul class="dl">${list.map(b => `<li><span>${esc(b.title)}</span><small>${Book.prototype.laenge.call(b)}</small></li>`).join('')}</ul>` : ''}
-  <div class="acts"><button class="btn pri" data-close>Schließen</button><button class="btn" data-mcard="${k}">Als Bild</button></div>`;
+  <div class="acts"><button class="btn pri" data-close>${t('sh.schliessen')}</button><button class="btn" data-mcard="${k}">${t('allg.alsBild')}</button></div>`;
 }
 export let recapChecked = false;
 export function maybeRecap() {
@@ -217,18 +218,19 @@ export function achHTML() {
     next = MILES.find(m => m > tot);
   const y = new Date().getFullYear(),
     yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + ''));
-  return `<h2>Serie und Jahr</h2>
-  <div class="kp"><div><b>${w.has ? w.streak + ' ' + (w.streak === 1 ? 'Woche' : 'Wochen') : '–'}</b><span>auf Kurs${w.best > w.streak ? ` · Bestwert ${w.best}` : ''}</span></div>
-  <div><b>${hm(w.cur)} / ${hm(w.target)}</b><span>Std. diese Woche (Ziel 80 %)</span></div>
-  <div><b>${yb.length}</b><span>Bücher ${y}${yb.filter(b => b.reOf).length ? ` (davon ${yb.filter(b => b.reOf).length} erneut)` : ''} · ${hrs(sum(yb, b => b.umfang))}</span></div>
-  <div><b>${Math.round(tot)} Std.</b><span>${next ? `nächster Meilenstein ${next} Std.` : 'alle Meilensteine erreicht'}</span></div></div>
-  ${w.has ? '' : '<p class="meta">Die Wochen-Serie zählt ab dem ersten Hörstand oder Abhaken. Eine Woche gilt als auf Kurs, wenn du mindestens 80 % deines Tempos erreichst; eine schwache Woche zieht eine Woche ab.</p>'}
-  <h2>Rekorde</h2><ul class="dl">
-  ${r.month ? `<li><span>Bester Monat</span><small>${hrs(r.month.min)} · ${mShort(r.month.k)}</small></li>` : ''}
-  ${r.monthN ? `<li><span>Meiste Bücher in einem Monat</span><small>${r.monthN.n} · ${mShort(r.monthN.k)}</small></li>` : ''}
-  ${r.quarter ? `<li><span>Meiste Bücher in einem Quartal</span><small>${r.quarter.n} · ${qLabel(r.quarter.k)}</small></li>` : ''}
-  ${r.longest ? `<li><span>Längstes Buch: ${esc(r.longest.title)}</span><small>${hm(r.longest.umfang)} Std.</small></li>` : ''}
-  ${S.books.some(b => b.reOf && b.status === 'done') ? `<li><span>Erneut gehört</span><small>${S.books.filter(b => b.reOf && b.status === 'done').length} ${S.books.filter(b => b.reOf && b.status === 'done').length === 1 ? 'Buch' : 'Bücher'}</small></li>` : ''}</ul>`;
+  const nRe = S.books.filter(b => b.reOf && b.status === 'done').length;
+  return `<h2>${t('ef.serieJahr')}</h2>
+  <div class="kp"><div><b>${w.has ? tn('ef.woche', w.streak, {n: w.streak}) : '–'}</b><span>${t('ef.aufKurs')}${w.best > w.streak ? ` · ${t('ef.bestwert', {n: w.best})}` : ''}</span></div>
+  <div><b>${hm(w.cur)} / ${hm(w.target)}</b><span>${t('ef.dieseWoche')}</span></div>
+  <div><b>${yb.length}</b><span>${t('ef.buecherJahr', {y})}${yb.filter(b => b.reOf).length ? ` ${t('hero.davonErneut', {n: yb.filter(b => b.reOf).length})}` : ''} · ${hrs(sum(yb, b => b.umfang))}</span></div>
+  <div><b>${Math.round(tot)} ${t('e.std')}</b><span>${next ? t('ef.meilenstein', {n: next}) : t('ef.alleMeilen')}</span></div></div>
+  ${w.has ? '' : `<p class="meta">${t('ef.serieInfo')}</p>`}
+  <h2>${t('ef.rekorde')}</h2><ul class="dl">
+  ${r.month ? `<li><span>${t('ef.besterM')}</span><small>${hrs(r.month.min)} · ${mShort(r.month.k)}</small></li>` : ''}
+  ${r.monthN ? `<li><span>${t('ef.meistM')}</span><small>${r.monthN.n} · ${mShort(r.monthN.k)}</small></li>` : ''}
+  ${r.quarter ? `<li><span>${t('ef.meistQ')}</span><small>${r.quarter.n} · ${qLabel(r.quarter.k)}</small></li>` : ''}
+  ${r.longest ? `<li><span>${t('ef.laengstes', {t: esc(r.longest.title)})}</span><small>${hm(r.longest.umfang)} ${t('e.std')}</small></li>` : ''}
+  ${nRe ? `<li><span>${t('ef.erneut')}</span><small>${tn('allg.buch', nRe, {n: nRe})}</small></li>` : ''}</ul>`;
 }
 
 /* ---------- Nochmal hören ---------- */
@@ -242,12 +244,12 @@ export function openAgain(b: Book | Buchartig) {
   sheetOnly('again');
   V.again = {id: b.id, n};
   const ym = (k: number) => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
-  openSheet2(`<h3>„${esc(b.title)}“ nochmal hören</h3>
-  <p class="meta">Es entsteht ein neuer Eintrag „${n}. Mal“. Der bisherige Durchgang bleibt als gehört in Statistik und Rückblick.</p>
-  <span class="lbl">Einplanen</span>
-  <div class="seg" id="agw"><button type="button" class="chip" data-aw="cur" aria-pressed="true">Aktueller Monat</button><button type="button" class="chip" data-aw="end" aria-pressed="false">Ende des Plans (${mShort(end)})</button><button type="button" class="chip" data-aw="pick" aria-pressed="false">Monat wählen</button></div>
+  openSheet2(`<h3>${t(b.medium === 'lese' ? 'ef.nochmalL' : 'ef.nochmalH', {t: esc(b.title)})}</h3>
+  <p class="meta">${t('ef.nochmalInfo', {n})}</p>
+  <span class="lbl">${t('w.einplanen')}</span>
+  <div class="seg" id="agw"><button type="button" class="chip" data-aw="cur" aria-pressed="true">${t('hs.aktMonat')}</button><button type="button" class="chip" data-aw="end" aria-pressed="false">${t('ef.ende', {m: mShort(end)})}</button><button type="button" class="chip" data-aw="pick" aria-pressed="false">${t('ef.waehlen')}</button></div>
   <input type="month" id="agm" class="sel hide" style="margin-top:10px" value="${ym(cur)}" min="${ym(cur)}">
-  <div class="acts"><button class="btn pri" id="aggo">Einplanen</button><button class="btn" data-close>Abbrechen</button></div>`);
+  <div class="acts"><button class="btn pri" id="aggo">${t('w.einplanen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
   V.again.w = 'cur';
   V.again.end = end;
 }
@@ -303,7 +305,7 @@ export function init() {
             })
           );
         },
-        `„${b.title}“ zum ${n}. Mal eingeplant (${MN[m - 1]} ${y})`
+        t('ef.eingeplant', {t: b.title, n, m: MN[m - 1], y})
       );
       V.again = null;
       closeSheet2();

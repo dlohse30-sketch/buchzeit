@@ -101,7 +101,11 @@ export function erinnerungen(heute = today()): Erinnerung[] {
   }
   /* Audible: neues Guthaben am Monatsersten; übriges Guthaben 3 Tage vor Monatsende */
   if (E.aud && S.cred && S.cred.per > 0) {
-    const erster = iso(new Date(jt.getFullYear(), jt.getMonth() + 1, 1));
+    /* Tag des neuen Guthabens: aus dem Audible-Screenshot übernommen, sonst der Monatserste */
+    const tg = S.cred.tag || 1;
+    const erster = iso(
+      new Date(jt.getFullYear(), jt.getMonth() + (tg > 1 && jt.getDate() < tg ? 0 : 1), Math.min(tg, 28))
+    );
     if (!credPaused(curK() + 1))
       out.push({
         key: `aud:neu:${erster}`,

@@ -80,3 +80,54 @@ def test_ansichten_auf_englisch(app):
         assert nicht not in txt, (tab, txt[:300])
     pg.ev("bz.setzeSprache('de')")
     assert not pg.errors
+
+
+def test_genres_je_sprache(app):
+    """Standard-Genres erscheinen in der gewählten Sprache, werden in jeder Sprache erkannt; eigene bleiben unverändert."""
+    pg = app()
+    add_books(pg, [{'id': 'g1', 'title': 'Krimi', 'genre': 'Krimi & Thriller', 'umfang': 60, **ym(pg, 0)},
+                   {'id': 'g2', 'title': 'Eigen', 'genre': 'Weltraumoper', 'umfang': 60, **ym(pg, 0)}])
+    assert pg.ev("bz.genreName('Classics')") == 'Klassiker'
+    pg.ev("bz.setzeSprache('en')")
+    assert pg.ev("bz.genreName('Krimi & Thriller')") == 'Crime & thriller'
+    assert pg.ev("bz.genreName('Weltraumoper')") == 'Weltraumoper'
+    assert pg.ev("bz.genreKey('Classics')") == pg.ev("bz.genreKey('klassiker')") == 'gn.klassiker'
+    csv = pg.ev("bz.outCsv({w: 'plan'})")
+    assert csv.split('\r\n')[0].rstrip().endswith(',Genre') and 'Crime & thriller' in csv
+    pg.ev("bz.setzeSprache('de')")
+    pg.ev("t => { bz.find('g1').genre = ''; bz.importCsv(t) }", csv); pg.wait_for_timeout(200)
+    pg.click('#cfok'); pg.wait_for_timeout(200)
+    assert pg.ev("bz.genreName(bz.find('g1').genre)") == 'Krimi & Thriller'
+    assert not pg.errors
+
+
+def test_anleitung_englisch(app):
+    """Die englische Anleitung hat dieselben Kapitel und gleich viele Schritte und Tipps; sie erscheint nach dem Umschalten."""
+    pg = app()
+    g, ge, r, re_, n, ne, gr, rr, nr = pg.ev("bz.anleitungZahl()")
+    assert (g, r) == (ge, re_) == (gr, rr) and n == ne == nr
+    pg.ev("bz.setzeSprache('en')")
+    h = pg.ev("bz.guideHTML()")
+    assert 'How it works' in h and 'First steps' in h and 'So geht' not in h
+    pg.ev("bz.setzeSprache('de')")
+    assert "So geht's" in pg.ev("bz.guideHTML()")
+    assert not pg.errors
+
+
+def test_audible_guthaben_aus_wunschliste(app, tmp_path):
+    """Englische Audible-Wunschliste: Bücher und Guthaben samt Tag des nächsten Guthabens werden übernommen."""
+    pg = app(); pg.ev('bz.S.gam=false')
+    pg.ev("bz.setzeSprache('en')")
+    txt = ('Wish List\nYou have 0 credits\nNext credit arrives on Jan 11, 2027.\n49 Titles Title: A-Z\n'
+           'Das siebte Kreuz\nBy Anna Seghers\n14h 2m\nLibrary Discover Profile')
+    pg.ev(f"window.__ocrStub=[{txt!r}]; bz.S.cred.n=3")
+    from PIL import Image
+    f = tmp_path / 'w.png'; Image.new('RGB', (40, 80), 'white').save(f)
+    pg.set_input_files('#impf', str(f)); pg.wait_for_selector('#impgo', timeout=10000)
+    h = pg.ev("document.querySelector('#sh2 .chg').textContent")
+    assert 'Audible credits' in h and 'Das siebte Kreuz' in h
+    pg.click('#impgo'); pg.wait_for_timeout(300)
+    assert pg.ev("[bz.S.cred.n, bz.S.cred.tag]") == [0, 11]
+    assert pg.ev("bz.S.books.some(b=>b.title==='Das siebte Kreuz' && b.author==='Anna Seghers')")
+    pg.ev("bz.setzeSprache('de')")
+    assert not pg.errors

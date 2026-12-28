@@ -1,4 +1,4 @@
-import {datum, t} from './sprache.js';
+import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – hoerstand */
 import {umschalterHTML} from './stand.js';
@@ -140,7 +140,7 @@ export function standPrev() {
       w = colWhere(b.cid, v),
       k = colKids(b.cid),
       n = k.filter(x => x.ci < w.b.ci && x.status !== 'done').length;
-    p.textContent = `→ ${t('hs.sammelPos', {i: w.b.ci, n: k.length, t: w.b.title, p: w.b.umfang ? Math.round((w.h / w.b.umfang) * 100) : 0})}${n ? ` · ${t(n === 1 ? 'hs.abhak1' : 'hs.abhakN', {n})}` : ''}`;
+    p.textContent = `→ ${t('hs.sammelPos', {i: w.b.ci, n: k.length, t: w.b.title, p: w.b.umfang ? Math.round((w.h / w.b.umfang) * 100) : 0})}${n ? ` · ${tn('hs.abhak', n, {n})}` : ''}`;
     return;
   }
   const h = standHeard(),
@@ -174,7 +174,7 @@ export function standSave(done: boolean) {
     toast(
       r.cur
         ? `${t('hs.gesp', {t: r.cur.title})}${r.n ? ` · ${t('hs.nAbgehakt', {n: r.n})}` : ''}`
-        : t(r.n === 1 ? 'hs.abgehakt1' : 'hs.abgehaktN', {n: r.n}),
+        : tn('hs.abgehakt', r.n, {n: r.n}),
       true
     );
     closeSheet2();

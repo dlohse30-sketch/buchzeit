@@ -1,7 +1,7 @@
 /* BuchZeit – lesetagebuch: Schnelltaste „Heute gelesen“ (Etappe 14a).
    Für laufende (oder begonnene) Bücher zum Lesen: „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“.
    Die gelesenen Seiten landen über change() im Lesetagebuch (S.leseLog, speichern.ts). */
-import {t} from './sprache.js';
+import {t, tn} from './sprache.js';
 import type {Book} from './modell.js';
 import {$, S, esc, find, isOpen, today} from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -45,7 +45,7 @@ export function leseEintragen(id: string, art: 'bis' | 'plus' | 'pct', wert: num
       b.status === 'done'
         ? `📖 ${t('ls.ende', {t: b.title})}`
         : d > 0
-          ? `📖 ${t(d === 1 ? 'ls.gelesen1' : 'ls.gelesenN', {n: d, x: b.pct ? Math.round((b.stand / b.umfang) * 100) + ' %' : t('ls.seite', {n: b.stand})})}`
+          ? `📖 ${tn('ls.gelesen', d, {n: d, x: b.pct ? Math.round((b.stand / b.umfang) * 100) + ' %' : t('ls.seite', {n: b.stand})})}`
           : `📖 ${t('ls.korrigiert', {t: b.title, x: b.pct ? Math.round((b.stand / b.umfang) * 100) + ' %' : t('ls.seite', {n: b.stand})})}`
   );
   return true;

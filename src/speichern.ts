@@ -1,5 +1,5 @@
 /* BuchZeit – speichern */
-import {t} from './sprache.js';
+import {t, tn} from './sprache.js';
 import {speedLog} from './verlauf.js';
 import {DEMO, curK, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -338,7 +338,7 @@ export function bkCheck() {
   }
   const drv = !!(DRV && DRV.on),
     n = SP.bk.n,
-    tx = t(n === 1 ? (drv ? 'sp2.bkD1' : 'sp2.bk1') : drv ? 'sp2.bkDN' : 'sp2.bkN', {n});
+    tx = tn(drv ? 'sp2.bkD' : 'sp2.bk', n, {n});
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'bkbar';

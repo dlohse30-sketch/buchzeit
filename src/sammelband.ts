@@ -1,3 +1,4 @@
+import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – sammelband: ein Hörbuch, das mehrere Bücher enthält.
    Jedes enthaltene Buch ist ein eigenes Buch im Plan (zählt in Statistik und Erfolgen),
@@ -191,37 +192,35 @@ export function renderSplit(kn: any) {
   const b = find(colEd.id);
   if (!b) return;
   const tot = colEd.rows.reduce((s: number, r: any) => s + (+r.m || 0), 0);
-  openSheet2(`<h3>Sammelband aufteilen</h3>
-  <p class="meta">„${esc(b.title)}“ enthält mehrere Bücher. Trage sie in der Reihenfolge ein, in der sie im Hörbuch kommen. Jedes wird ein eigenes Buch im Plan; die Restzeit aus Audible wird automatisch auf die Bücher verteilt.</p>
-  ${kn ? `<p class="meta"><b>Bekannte Aufteilung übernommen</b> (${kn.items.length} Bücher). Die Längen sind gut geschätzt (± ca. 15 Min.) – du kannst sie hier oder später beim Buch ändern.</p>` : ''}
-  <ol class="colr">${colEd.rows.map((r: any, i: number) => `<li><input type="text" class="sel" data-ct="${i}" value="${esc(r.t)}" placeholder="Titel" aria-label="Titel Buch ${i + 1}">${r.na ? `<span class="meta">gelesen von ${esc(r.na)}</span>` : ''}<div><span class="hm"><input type="number" min="0" inputmode="numeric" data-ch="${i}" value="${Math.floor((+r.m || 0) / 60)}" aria-label="Stunden"> Std. <input type="number" min="0" max="59" inputmode="numeric" data-cm="${i}" value="${(+r.m || 0) % 60}" aria-label="Minuten"> Min.</span>${colEd.rows.length > 2 ? `<button type="button" class="lnk" data-cx="${i}" aria-label="Buch ${i + 1} entfernen">✕</button>` : ''}</div></li>`).join('')}</ol>
+  openSheet2(`<h3>${t('cb.titel')}</h3>
+  <p class="meta">${t('cb.info', {t: esc(b.title)})}</p>
+  ${kn ? `<p class="meta">${t('cb.bekannt', {n: kn.items.length})}</p>` : ''}
+  <ol class="colr">${colEd.rows.map((r: any, i: number) => `<li><input type="text" class="sel" data-ct="${i}" value="${esc(r.t)}" placeholder="${t('f.titel')}" aria-label="${t('cb.titelAl', {i: i + 1})}">${r.na ? `<span class="meta">${t('gl.gelesenVon', {x: esc(r.na)})}</span>` : ''}<div><span class="hm"><input type="number" min="0" inputmode="numeric" data-ch="${i}" value="${Math.floor((+r.m || 0) / 60)}" aria-label="${t('hs.stunden')}"> ${t('e.std')} <input type="number" min="0" max="59" inputmode="numeric" data-cm="${i}" value="${(+r.m || 0) % 60}" aria-label="${t('hs.minuten')}"> ${t('e.minP')}</span>${colEd.rows.length > 2 ? `<button type="button" class="lnk" data-cx="${i}" aria-label="${t('cb.entfernen', {i: i + 1})}">✕</button>` : ''}</div></li>`).join('')}</ol>
   ${colEd.note ? `<p class="meta" role="status">${colEd.note}</p>` : ''}
-  <div class="acts"><span class="btn filebtn">Inhalt per Screenshot<input type="file" id="colf" accept="image/*" multiple aria-label="Screenshots mit der Liste der Bücher auswählen"></span><button type="button" class="btn" id="colpaste" aria-expanded="${!!colEd.paste}">Inhalt als Text einfügen</button></div>
-  ${colEd.paste ? `<label class="f" for="coltx">Liste der Bücher mit Längen einfügen, z. B. aus einer Webseite oder einer KI-Antwort</label><textarea id="coltx" rows="6" placeholder="1  A Study in Scarlet  4 Std. 59 Min.&#10;2  The Sign of Four  4 Std. 46 Min."></textarea><div class="acts"><button type="button" class="btn pri" id="coltxgo">Übernehmen</button></div>` : ''}
-  <div class="acts"><button type="button" class="btn" id="coladd">+ Buch</button><button type="button" class="btn" id="coleq">Gleichmäßig aufteilen</button></div>
+  <div class="acts"><span class="btn filebtn">${t('cb.shot')}<input type="file" id="colf" accept="image/*" multiple aria-label="${t('cb.shotAl')}"></span><button type="button" class="btn" id="colpaste" aria-expanded="${!!colEd.paste}">${t('cb.text')}</button></div>
+  ${colEd.paste ? `<label class="f" for="coltx">${t('cb.textLbl')}</label><textarea id="coltx" rows="6" placeholder="${t('cb.textPh')}"></textarea><div class="acts"><button type="button" class="btn pri" id="coltxgo">${t('allg.uebernehmen')}</button></div>` : ''}
+  <div class="acts"><button type="button" class="btn" id="coladd">+ ${t('allg.buch')}</button><button type="button" class="btn" id="coleq">${t('cb.gleich')}</button></div>
   <p class="meta" id="colsum" aria-live="polite">${colSumText(tot, b.umfang)}</p>
   ${(() => {
     const R = colRepl(b, colEd.rows.length);
     if (!R.length) return '';
     const dn = R.filter(([i, x]) => x.status === 'done').length;
-    return `<div class="box colrp"><label class="chk"><input type="checkbox" id="colrp" ${colEd.rp ? 'checked' : ''}> <b>Ersetzt ${R.length} vorhandene Bücher</b></label>
-    <p class="meta">Die neuen Bücher übernehmen deren Monate; die bisherigen Einträge werden entfernt. Zuordnung nach Bandnummer – bitte prüfen:</p>
-    <ul class="rpl">${R.map(([i, x]) => `<li>${i}. ${esc((colEd.rows[i - 1] || {}).t || '?')} ← ${esc(x.title)} <span class="meta">(${x.status === 'done' ? 'gehört' : MS[x.month - 1] + ' ' + x.year})</span></li>`).join('')}</ul>
-    ${dn ? `<label class="chk"><input type="checkbox" id="colrpd" ${colEd.rpd ? 'checked' : ''}> ${dn === 1 ? 'Das schon gehörte Buch' : `Die ${dn} schon gehörten Bücher`} als gehört übernehmen</label>` : ''}</div>`;
+    return `<div class="box colrp"><label class="chk"><input type="checkbox" id="colrp" ${colEd.rp ? 'checked' : ''}> <b>${t('cb.ersetzt', {n: R.length})}</b></label>
+    <p class="meta">${t('cb.ersetztInfo')}</p>
+    <ul class="rpl">${R.map(([i, x]) => `<li>${i}. ${esc((colEd.rows[i - 1] || {}).t || '?')} ← ${esc(x.title)} <span class="meta">(${x.status === 'done' ? t('stn.done') : MS[x.month - 1] + ' ' + x.year})</span></li>`).join('')}</ul>
+    ${dn ? `<label class="chk"><input type="checkbox" id="colrpd" ${colEd.rpd ? 'checked' : ''}> ${tn('cb.gehoert', dn, {n: dn})}</label>` : ''}</div>`;
   })()}
-  <span class="lbl"${colEd.rp && colRepl(b, colEd.rows.length).length ? ' style="display:none"' : ''}>Einplanen</span>
+  <span class="lbl"${colEd.rp && colRepl(b, colEd.rows.length).length ? ' style="display:none"' : ''}>${t('w.einplanen')}</span>
   <div class="seg" id="colper"${colEd.rp && colRepl(b, colEd.rows.length).length ? ' style="display:none"' : ''}><button type="button" class="chip" data-cp="1" aria-pressed="${colEd.per}">${(() => {
     const q = S.qst && S.qst[curK()],
       c = q && q.rp ? (q.ids || []).filter((x: string) => q.rp[x] === b.id && !find(x)).length : 0;
-    return c > 1
-      ? `Die ersten ${c} im ${MN[b.month - 1]}, dann eins pro Monat`
-      : `Ein Buch pro Monat ab ${MN[b.month - 1]}`;
-  })()}</button><button type="button" class="chip" data-cp="0" aria-pressed="${!colEd.per}">Alle im ${MN[b.month - 1]}</button></div>
-  <div class="acts"><button class="btn pri" id="colgo">Aufteilen</button><button class="btn" data-close>Abbrechen</button></div>`);
+    return c > 1 ? t('cb.ersteC', {n: c, m: MN[b.month - 1]}) : t('cb.proMonat', {m: MN[b.month - 1]});
+  })()}</button><button type="button" class="chip" data-cp="0" aria-pressed="${!colEd.per}">${t('cb.alleIm', {m: MN[b.month - 1]})}</button></div>
+  <div class="acts"><button class="btn pri" id="colgo">${t('cb.aufteilen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
 }
 export function colSumText(tot: number, min: number) {
   const d = tot - min;
-  return `Summe ${hm(tot)} Std.${min ? ` · Hörbuch ${hm(min)} Std.${Math.abs(d) > 1 ? ` · <b>${d > 0 ? '+' : '−'}${hm(Math.abs(d))}</b> – „Gleichmäßig aufteilen“ oder Längen anpassen` : ' ✓'}` : ''}`;
+  return `${t('cb.summe', {x: hm(tot)})}${min ? ` · ${t('cb.hoerbuch', {x: hm(min)})}${Math.abs(d) > 1 ? ` · <b>${d > 0 ? '+' : '−'}${hm(Math.abs(d))}</b> – ${t('cb.anpassen')}` : ' ✓'}` : ''}`;
 }
 export function colRead() {
   for (const x of document.querySelectorAll('#sh2 [data-ct]')) {
@@ -238,7 +237,7 @@ export function colFill(r: any, src: string) {
   if (!b) return;
   colEd.paste = false;
   if (!r.length) {
-    colEd.note = `Im ${src} wurde keine Liste mit Büchern erkannt. Am besten klappt eine nummerierte Liste mit Titel und Länge.${src === 'Screenshot' && window.lastOcrText ? `<details class="bcd"><summary><span class="bcn">Erkannter Text anzeigen</span></summary><pre class="ocrt">${esc(window.lastOcrText.trim().slice(0, 2000))}</pre></details>` : ''}`;
+    colEd.note = `${t(src === 'Text' ? 'cb.keineText' : 'cb.keineShot')}${src === 'Screenshot' && window.lastOcrText ? `<details class="bcd"><summary><span class="bcn">${t('im.text')}</span></summary><pre class="ocrt">${esc(window.lastOcrText.trim().slice(0, 2000))}</pre></details>` : ''}`;
     renderSplit(null);
     return;
   }
@@ -252,14 +251,14 @@ export function colFill(r: any, src: string) {
     r.forEach((x: any) => {
       if (!x.m) x.m = per;
     });
-    info = ` · ${miss} fehlende ${miss === 1 ? 'Länge' : 'Längen'} gleichmäßig ergänzt`;
+    info = ' · ' + tn('cb.fehlt', miss, {n: miss});
   } else if (T && !miss && Math.abs(ks - T) > 1) {
     r.forEach((x: any) => (x.m = Math.round((x.m * T) / ks)));
-    info = ` · an die Gesamtlänge angepasst (${hm(ks)} → ${hm(T)} Std.)`;
+    info = ' · ' + t('cb.angepasst', {a: hm(ks), b: hm(T)});
   } else if (miss && T) {
     const per = Math.floor(T / r.length);
     r.forEach((x: any) => (x.m = per));
-    info = ' · Längen gleichmäßig verteilt';
+    info = ' · ' + t('cb.verteilt');
   }
   if (T) {
     const d = T - r.reduce((s: any, x: any) => s + x.m, 0);
@@ -273,7 +272,7 @@ export function colFill(r: any, src: string) {
     m: x.m,
     na: kn && (kn.items as any)[i] && norm((kn.items as any)[i][0]) === norm(x.t) ? (kn.items as any)[i][2] : ''
   }));
-  colEd.note = `Aus ${src === 'Text' ? 'dem Text' : 'dem Screenshot'}: ${r.length} Bücher${info}. Bitte kurz prüfen.`;
+  colEd.note = `${t(src === 'Text' ? 'cb.ausText' : 'cb.ausShot', {n: r.length})}${info}. ${t('cb.pruefen')}`;
   renderSplit(null);
 }
 /* Nach dem Import: angehakte Bücher nacheinander aufteilen */
@@ -287,11 +286,11 @@ export function colNext() {
 export function doSplit(b: any) {
   const rows = colEd.rows.filter((r: any) => r.t);
   if (rows.length < 2) {
-    toast('Bitte mindestens zwei Bücher mit Titel eintragen');
+    toast(t('cb.zwei'));
     return;
   }
   if (rows.some((r: any) => !r.m)) {
-    toast('Bitte bei jedem Buch eine Länge eintragen');
+    toast(t('cb.laenge'));
     return;
   }
   const tot = rows.reduce((s: any, r: any) => s + r.m, 0),
@@ -368,7 +367,7 @@ export function doSplit(b: any) {
             c.done = b.done;
           }
     },
-    R.size ? `In ${n} Bücher aufgeteilt · ${R.size} ersetzt` : `In ${n} Bücher aufgeteilt`
+    R.size ? `${t('cb.geteilt', {n})} · ${t('cb.ersetztN', {n: R.size})}` : t('cb.geteilt', {n})
   );
   colEd = null;
   closeSheet2();
@@ -378,48 +377,44 @@ export function doSplit(b: any) {
 export async function colJoin(b: Book) {
   const k = colKids(b.cid);
   if (!k.length) return;
-  if (
-    !(await ask(
-      'Zusammenfügen?',
-      `Die ${k.length} Bücher aus „${b.ct}“ werden wieder ein einziges Hörbuch. Der Hörstand bleibt erhalten.`,
-      'Zusammenfügen'
-    ))
-  )
-    return;
+  if (!(await ask(t('cb.joinF'), t('cb.joinT', {n: k.length, t: b.ct}), t('cb.join')))) return;
   const f = k[0],
     tot = k.reduce((s, x) => s + x.umfang, 0),
     pos = colPos(b.cid),
     done = k.every(x => x.status === 'done');
-  change(() => {
-    S.entfernen(x => x.cid === b.cid);
-    const o = {
-      ...f,
-      id: f.cof && !find(f.cof) ? f.cof : uid(),
-      title: f.ct,
-      umfang: tot,
-      stand: done ? tot : pos,
-      status: done ? 'done' : pos > 0 ? 'run' : 'open',
-      done: done
-        ? k
-            .map(x => x.done)
+  change(
+    () => {
+      S.entfernen(x => x.cid === b.cid);
+      const o = {
+        ...f,
+        id: f.cof && !find(f.cof) ? f.cof : uid(),
+        title: f.ct,
+        umfang: tot,
+        stand: done ? tot : pos,
+        status: done ? 'done' : pos > 0 ? 'run' : 'open',
+        done: done
+          ? k
+              .map(x => x.done)
+              .sort()
+              .pop()
+          : '',
+        upd:
+          k
+            .map(x => x.upd)
             .sort()
-            .pop()
-        : '',
-      upd:
-        k
-          .map(x => x.upd)
-          .sort()
-          .pop() || '',
-      series: '',
-      owned: k.some(x => x.owned)
-    };
-    delete o.cid;
-    delete o.ct;
-    delete o.ci;
-    delete o.cn;
-    delete o.cof;
-    S.books.push(mk(o));
-  }, `„${f.ct}“ wieder zusammengefügt`);
+            .pop() || '',
+        series: '',
+        owned: k.some(x => x.owned)
+      };
+      delete o.cid;
+      delete o.ct;
+      delete o.ci;
+      delete o.cn;
+      delete o.cof;
+      S.books.push(mk(o));
+    },
+    t('cb.joined', {t: f.ct})
+  );
 }
 /* Kauf gilt für alle Teile */
 export function colOwned(b: Book) {
@@ -522,13 +517,13 @@ export function init() {
     e.target.value = '';
     if (!fs.length) return;
     colRead();
-    colEd.note = '<span class="spin"></span>Screenshot wird gelesen … (beim ersten Mal etwas länger)';
+    colEd.note = `<span class="spin"></span>${t('hs.liest')}`;
     renderSplit(null);
     let tx = '';
     try {
       for (const f of fs) tx += '\n' + (await ocrImage(f));
     } catch (err) {
-      colEd.note = 'Der Screenshot konnte nicht gelesen werden.';
+      colEd.note = t('cb.nichtGelesen');
       renderSplit(null);
       return;
     }

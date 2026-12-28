@@ -1,4 +1,6 @@
 /* BuchZeit – verlauf: Hörtempo über 12 Monate, Wochentage und Highlights (Bücher ab 4 Sternen) */
+import type {Schluessel} from './lang/de.js';
+import {t, tn} from './sprache.js';
 import {covImg, covOf} from './cover.js';
 import {$, MN, S, dayNum, esc, fdate, hm, hrs, today} from './grundlagen.js';
 import {renderStats} from './ansichten.js';
@@ -53,12 +55,11 @@ export function tempoSeries() {
 }
 export let tempoSel: number = null;
 export function tempoInfo(p: any) {
-  return `<b>4 Wochen bis ${dnLabel(p.end)}:</b> ${hm(p.v)} Std. Buchzeit pro Tag${p.real != null ? ` · ${hm(p.real)} Std. echte Hörzeit` : ''}`;
+  return `<b>${t('vl.bis', {d: dnLabel(p.end)})}</b> ${t('vl.buchzeit', {x: hm(p.v)})}${p.real != null ? ` · ${t('vl.echt', {x: hm(p.real)})}` : ''}`;
 }
 export function tempoHTML() {
   const P = tempoSeries();
-  if (P.length < 2)
-    return '<h2>Hörtempo</h2><p class="meta">Der Verlauf erscheint, sobald mindestens fünf Wochen Hördaten da sind.</p>';
+  if (P.length < 2) return `<h2>${t('vl.titel')}</h2><p class="meta">${t('vl.wenig')}</p>`;
   const W = 340,
     H = 120,
     mx = Math.max(30, ...P.map(p => Math.max(p.v, p.real || 0))) * 1.1,
@@ -79,21 +80,23 @@ export function tempoHTML() {
   ).join('');
   const t0 = dnDate(P[0].end),
     lab = (d: any) => `${MN[d.getUTCMonth()].slice(0, 3)} ${String(d.getUTCFullYear()).slice(2)}`;
-  return `<h2>Hörtempo</h2>
-  <p class="meta">Buchstunden pro Tag, gleitend über 4 Wochen. Jetzt <b>${hm(now.v)} Std.</b> · höchster Wert ${hm(P[hi].v)} (bis ${dnLabel(P[hi].end)}) · niedrigster ${hm(P[lo].v)}</p>
-  <svg class="tline" viewBox="-4 -6 ${W + 8} ${H + 12}" role="img" aria-label="Hörtempo der letzten ${P.length} Wochen, zuletzt ${hm(now.v)} Stunden pro Tag">
+  return `<h2>${t('vl.titel')}</h2>
+  <p class="meta">${t('vl.info', {x: hm(now.v), h: hm(P[hi].v), d: dnLabel(P[hi].end), l: hm(P[lo].v)})}</p>
+  <svg class="tline" viewBox="-4 -6 ${W + 8} ${H + 12}" role="img" aria-label="${t('vl.al', {n: P.length, x: hm(now.v)})}">
     <polyline points="${line}" class="tl"/>${R.length > 1 ? `<polyline points="${rline}" class="tr"/>` : ''}
     ${sel != null ? `<line x1="${x(sel)}" x2="${x(sel)}" y1="0" y2="${H}" class="tx"/><circle cx="${x(sel)}" cy="${y(P[sel].v)}" r="4" class="tc"/>` : ''}
     ${hits}
   </svg>
-  <div class="tax"><span>${lab(t0)}</span><span>heute</span></div>
-  <p class="colsel" aria-live="polite">${sel != null ? tempoInfo(P[sel]) : 'Linie antippen zeigt den Wert dieser Woche.'}</p>
-  <p class="meta">${R.length > 1 ? 'Gestrichelt: echte Hörzeit bei deiner damaligen Geschwindigkeit.' : 'Ab jetzt merkt sich die App deine Hörgeschwindigkeit. Dann erscheint hier zusätzlich die echte Hörzeit.'}</p>`;
+  <div class="tax"><span>${lab(t0)}</span><span>${t('hs.heute')}</span></div>
+  <p class="colsel" aria-live="polite">${sel != null ? tempoInfo(P[sel]) : t('vl.tippe')}</p>
+  <p class="meta">${t(R.length > 1 ? 'vl.gestrichelt' : 'vl.abJetzt')}</p>`;
 }
 
 /* ---------- Wochentage ---------- */
-export const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
-  WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+/* Wochentage ab Montag (0 = Mo): kurz, lang und „montags“ – aus der Sprachdatei */
+const wdK = (i: number) => t(('wk.' + ((i + 1) % 7)) as Schluessel),
+  wdL = (i: number) => t(('wl.' + ((i + 1) % 7)) as Schluessel),
+  wdA = (i: number) => t(('wa.' + ((i + 1) % 7)) as Schluessel);
 export let wdSel: number = null;
 /* Schnitt je Wochentag im Zeitraum der Monate a…b (nur Tage bis heute, ab dem ersten Hörtag) */
 export function wdStats(a: number, b: number) {
@@ -120,9 +123,9 @@ export function wdHTML(a: number, b: number) {
   const mx = Math.max(1, ...W.map(x => x.avg)),
     top = W.reduce((m, x) => (x.avg > m.avg ? x : m), W[0]),
     sel = wdSel != null ? W[wdSel] : null;
-  return `<h2>Wochentage</h2>
-  <div class="cols wd" style="--n:7">${W.map(x => `<button class="col${x.i === wdSel ? ' on' : ''}" data-wd="${x.i}" aria-pressed="${x.i === wdSel}" aria-label="${WDL[x.i]}: im Schnitt ${hm(x.avg)} Std."><em>${hm(x.avg)}</em><span class="cb"><i class="ch" style="height:${(x.avg / mx) * 100}%"></i></span><small>${WD[x.i]}</small></button>`).join('')}</div>
-  <p class="colsel" aria-live="polite">${sel ? `<b>${WDL[sel.i]}:</b> im Schnitt ${hm(sel.avg)} Std. Buchzeit (aus ${sel.n} ${sel.n === 1 ? 'Tag' : 'Tagen'})` : `Am meisten hörst du ${top.i === 6 ? 'sonntags' : WDL[top.i].toLowerCase() + 's'}. Säule antippen zeigt den genauen Wert.`}</p>`;
+  return `<h2>${t('vl.wochentage')}</h2>
+  <div class="cols wd" style="--n:7">${W.map(x => `<button class="col${x.i === wdSel ? ' on' : ''}" data-wd="${x.i}" aria-pressed="${x.i === wdSel}" aria-label="${wdL(x.i)}: ${t('vl.schnitt', {x: hm(x.avg)})}"><em>${hm(x.avg)}</em><span class="cb"><i class="ch" style="height:${(x.avg / mx) * 100}%"></i></span><small>${wdK(x.i)}</small></button>`).join('')}</div>
+  <p class="colsel" aria-live="polite">${sel ? `<b>${wdL(sel.i)}:</b> ${tn('vl.schnittAus', sel.n, {x: hm(sel.avg), n: sel.n})}` : t('vl.meist', {x: wdA(top.i)})}</p>`;
 }
 
 /* ---------- Highlights ---------- */
@@ -136,17 +139,16 @@ export function hlHTML() {
     ys = [...new Set(all.map(b => +(b.done || '').slice(0, 4)).filter(Boolean))].sort((a, b) => b - a);
   if (hlYear && !ys.includes(hlYear)) hlYear = 0;
   const L = hlBooks(hlYear);
-  if (!all.length)
-    return '<h2>Highlights</h2><p class="meta">Hier erscheinen deine Bücher mit 4 und 5 Sternen – mit deinen Gedanken dazu. Bewerte ein gehörtes Buch, indem du es antippst.</p>';
-  return `<h2>Highlights</h2>
-  <div class="chips">${[0, ...ys].map(y => `<button class="chip" data-hly="${y}" aria-pressed="${y === hlYear}">${y || 'Alle'}</button>`).join('')}</div>
-  <p class="meta">${L.length} ${L.length === 1 ? 'Buch' : 'Bücher'} mit 4 oder 5 Sternen${hlYear ? ' in ' + hlYear : ''}.</p>
+  if (!all.length) return `<h2>${t('stat.hl')}</h2><p class="meta">${t('vl.hlLeer')}</p>`;
+  return `<h2>${t('stat.hl')}</h2>
+  <div class="chips">${[0, ...ys].map(y => `<button class="chip" data-hly="${y}" aria-pressed="${y === hlYear}">${y || t('h.alle')}</button>`).join('')}</div>
+  <p class="meta">${tn('vl.hl', L.length, {n: L.length})}${hlYear ? ' ' + t('vl.in', {y: hlYear}) : ''}.</p>
   <div class="hl">${L.map(
     b =>
-      `<button class="hli${covOf(b.id) ? ' hlc' : ''}" data-bid2="${esc(b.id)}">${covImg(b.id, 'cvh')}<span class="hls" aria-label="${b.rating} von 5 Sternen">${'★'.repeat(b.rating)}</span><b>${esc(b.title)}</b><small>${esc([b.author, b.done ? fdate(b.done) : ''].filter(Boolean).join(' · '))}</small>${b.thought ? `<q>${esc(b.thought)}</q>` : ''}</button>`
+      `<button class="hli${covOf(b.id) ? ' hlc' : ''}" data-bid2="${esc(b.id)}">${covImg(b.id, 'cvh')}<span class="hls" aria-label="${t('f.sterne', {i: b.rating})}">${'★'.repeat(b.rating)}</span><b>${esc(b.title)}</b><small>${esc([b.author, b.done ? fdate(b.done) : ''].filter(Boolean).join(' · '))}</small>${b.thought ? `<q>${esc(b.thought)}</q>` : ''}</button>`
   ).join('')}</div>
-  ${hlYear ? `<div class="acts"><button class="btn" data-hlcard="${hlYear}">Bestenliste ${hlYear} als Bild</button></div>` : ys.length ? `<p class="meta">Für die Bestenliste als Bild ein Jahr wählen.</p>` : ''}
-  <p class="meta">Gedanken oder eine Lieblingsstelle trägst du im Buch unter „Gedanken / Lieblingsstelle“ ein.</p>`;
+  ${hlYear ? `<div class="acts"><button class="btn" data-hlcard="${hlYear}">${t('vl.bestBild', {y: hlYear})}</button></div>` : ys.length ? `<p class="meta">${t('vl.jahrWaehlen')}</p>` : ''}
+  <p class="meta">${t('vl.gedanken')}</p>`;
 }
 export function bestCard(y: number) {
   const L = hlBooks(y),
@@ -156,25 +158,25 @@ export function bestCard(y: number) {
   const ta = Object.entries(au).sort((p, q) => q[1] - p[1])[0];
   return {
     file: `buchzeit-bestenliste-${y}.png`,
-    title: `Meine Highlights ${y}`,
-    sub: ta && ta[1] > 1 ? `Lieblingsautor·in: ${ta[0]}` : 'Bücher mit 4 und 5 Sternen',
+    title: t('vl.meineHl', {y}),
+    sub: ta && ta[1] > 1 ? t('vl.lieblingsautor', {x: ta[0]}) : t('vl.mit45'),
     kpis: [
-      [String(L.length), 'Highlights'],
-      [String(five.length), five.length === 1 ? 'mit 5 Sternen' : 'mit 5 Sternen'],
-      [hrs(L.reduce((s, b) => s + b.umfang, 0)), 'Hörzeit'],
-      [L[0] ? '★'.repeat(L[0].rating) : '–', 'beste Bewertung']
+      [String(L.length), t('stat.hl')],
+      [String(five.length), t('vl.mit5')],
+      [hrs(L.reduce((s, b) => s + b.umfang, 0)), t('vl.hoerzeit')],
+      [L[0] ? '★'.repeat(L[0].rating) : '–', t('dk.beste')]
     ],
     list: L.map(b => `${'★'.repeat(b.rating)}  ${b.title}${b.author ? ' – ' + b.author : ''}`),
-    listTitle: 'Bestenliste',
-    foot: `Erstellt mit BuchZeit – Planen – Dranbleiben – Abhaken · ${fdate(today())}`
+    listTitle: t('vl.bestenliste'),
+    foot: `${t('dk.fuss')} · ${fdate(today())}`
   };
 }
 
 export function init() {
   $('#vstats').addEventListener('click', (e: any) => {
-    const t = e.target.closest('[data-tw]');
-    if (t) {
-      tempoSel = +t.dataset.tw;
+    const tw = e.target.closest('[data-tw]');
+    if (tw) {
+      tempoSel = +tw.dataset.tw;
       renderStats();
       return;
     }

@@ -3,9 +3,53 @@ import type {Book} from './modell.js';
 /* BuchZeit – text: Screenshot-Text auswerten (Bibliothek, Detailseite, Player, Sammelband-Listen).
    Reine Regeln ohne Browser – deshalb auch direkt testbar (tests/parser.test.mjs). */
 export const BZ_STOP =
-  /^(start|bibliothek|stöbern|stobern|profil|titel|empfehlungen|info|merkzettel|reinhören|reinhoren|weiterhören|weiterhoren|abspielen|in bibliothek anzeigen|titel holen|fertig|inhaltsangabe|mehr optionen|mehr|beschreibung|details|kapitel|hörbuch|horbuch|gesprochen von|von gesprochen von|von|erster teil der serie|listen|hörbücher|podcasts|sortieren|filter|alle titel|verfügbare guthaben.*|regulärer preis.*|um .* reduziert.*|\d+\. titel|\d+ titel)$/i;
+  /^(start|bibliothek|stöbern|stobern|profil|titel|empfehlungen|info|merkzettel|reinhören|reinhoren|weiterhören|weiterhoren|abspielen|in bibliothek anzeigen|titel holen|fertig|inhaltsangabe|mehr optionen|mehr|beschreibung|details|kapitel|hörbuch|horbuch|gesprochen von|von gesprochen von|von|erster teil der serie|listen|hörbücher|podcasts|sortieren|filter|alle titel|verfügbare guthaben.*|regulärer preis.*|um .* reduziert.*|\d+\. titel|\d+ titel|home|library|discover|search|your library|create|audiobooks|lists|wish ?list|select|grid|recent|title details|show all|credits|album|playing from album|главная|поиск|моя медиатека|создать|сведения|далее|показать все|показать очередь|из альбома|подписаться|плейлисты|альбомы|исполнители|исполнитель|недавние|альбом)$/i;
+/* Englische und russische Bildschirmtexte (Audible, Spotify) auf die deutschen Begriffe bringen, mit denen die
+   Regeln unten arbeiten. Deutsche Texte bleiben dabei unverändert. */
+const MON_EN = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+const MON_RU = 'янв|фев|мар|апр|ма[йя]|июн|июл|авг|сен|окт|ноя|дек';
+export function bzUnify(text: string) {
+  return String(text || '')
+    .split(/\r?\n/)
+    .map((l, i) => {
+      let x = l;
+      /* Statuszeile des Handys oben (Uhrzeit, Benachrichtigungen) */
+      if (
+        i < 3 &&
+        /^\W{0,3}\d{1,2}:\d{2}\s/.test(x) &&
+        !/verbleib|übrig|left|remain|осталос|\d\s*(h|std|st\.|min|m\.)/i.test(x.slice(5))
+      )
+        return '';
+      /* Detailseite: Spaltenköpfe „BY  NARRATED BY“ */
+      if (/^\W*by\s+narrated\s+by\W*$/i.test(x.trim())) return 'VON GESPROCHEN VON';
+      x = x
+        .replace(/^(\W{0,3}\s*)narrated by\s+/i, '$1Gesprochen von ')
+        .replace(/^(\W{0,3}\s*)(?:[Ww]ritten\s+)?[Bb]y\s+(?=[A-ZÄÖÜА-ЯЁ])/, '$1Von ')
+        .replace(/\b(audiobook|аудиокнига)\s*[-·•+«*]\s*/i, 'Hörbuch · ')
+        .replace(/^(\W{0,3}\s*)(альбом|album)\s*[·•+«»*]\s*/i, '$1Album • ');
+      /* Spotify-Albumseite: „Album • Aug 18, 2008“ / „Album • 18 авг. 2008 г.“ ist ein Datum, kein Autor */
+      if (
+        new RegExp(
+          `^\\W*album\\s*•\\s*(?:(?:${MON_EN})[a-z]*\\.?\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+(?:${MON_RU})[а-я]*\\.?\\s+\\d{4}(?:\\s*г\\.?)?|\\d{4})\\s*$`,
+          'i'
+        ).test(x.trim())
+      )
+        return 'Album';
+      if (/^\W*(finished|прослушано|прослушана)\W*$/i.test(x.trim())) return 'Fertig';
+      return x
+        .replace(/\bview in library\b/i, 'In Bibliothek anzeigen')
+        .replace(/\bcontinue listening\b/i, 'Weiterhören')
+        .replace(/\b(hrs?|hours?)\b/gi, 'h')
+        .replace(/\bmins?\b/gi, 'min')
+        .replace(/(\d)\s*ч\.?(?=\s|$|\d)/g, '$1h')
+        .replace(/(\d)\s*мин\.?/g, '$1min')
+        .replace(/осталось|осталась/gi, 'left');
+    })
+    .join('\n');
+}
 export function bzFixDigits(s: string) {
   return s
+    .replace(/(\d\s*h)\s*S(?=\s*min)/g, '$1 5')
     .replace(/(\d)[Tt](?=\s*min)/g, '$17')
     .replace(/(\d)[oO](?=\s*(h|min|std))/gi, '$10')
     .replace(/(\d)[lI|](?=\s*(h|min|std))/gi, '$11')
@@ -21,7 +65,7 @@ export function bzDur(s: string) {
   if (m) return +m[1] * 60 + +m[2];
   return null;
 }
-export const bzLetters = (s: string) => (s.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
+export const bzLetters = (s: string) => (s.match(/[A-Za-zÄÖÜäöüßА-яЁёА-яЁё]/g) || []).length;
 export const BZ_SHORT = new Set([
   'die',
   'der',
@@ -57,16 +101,16 @@ export function bzStrip(l: string) {
   let k = -1;
   for (let i = 0; i < Math.min(4, t.length - 1); i++) {
     const w = t[i];
-    if (/[;%\\{}<>=~^*_]/.test(w) && /^[A-ZÄÖÜa-zäöü]/.test(t[i + 1] || '')) k = i;
+    if (/[;%\\{}<>=~^*_]/.test(w) && /^[A-ZÄÖÜa-zäöüА-яЁё]/.test(t[i + 1] || '')) k = i;
   }
   if (k >= 0) t = t.slice(k + 1);
   /* Reste von Covern am Zeilenanfang entfernen */
   while (t.length > 1) {
     const w = t[0],
-      c = w.replace(/[^A-Za-zÄÖÜäöüß0-9]/g, '');
+      c = w.replace(/[^A-Za-zÄÖÜäöüßА-яЁё0-9]/g, '');
     const ok =
-      /^[A-ZÄÖÜ0-9„"'‚]/.test(w) &&
-      !/[^A-Za-zÄÖÜäöüß0-9.'’,:!?-]/.test(w.replace(/^[„"‚']/, '')) &&
+      /^[A-ZÄÖÜА-ЯЁ0-9„"'‚]/.test(w) &&
+      !/[^A-Za-zÄÖÜäöüßА-яЁё0-9.'’,:!?-]/.test(w.replace(/^[„"‚']/, '')) &&
       (c.length >= 3 || BZ_SHORT.has(c.toLowerCase()));
     if (ok) break;
     t.shift();
@@ -85,8 +129,8 @@ export function bzClean(text: string) {
         .trim()
     )
     .map(l => {
-      const v = l.match(/(?:^|\s)(Von\s+[A-ZÄÖÜ].*)$/);
-      if (v) return v[1].replace(/[^A-Za-zÄÖÜäöüß.)]+$/, '');
+      const v = l.match(/(?:^|\s)(Von\s+[A-ZÄÖÜА-ЯЁ].*)$/);
+      if (v) return v[1].replace(/[^A-Za-zÄÖÜäöüßА-яЁё.)]+$/, '');
       const f = l.match(/\bFert(?:ig|ie|e|i)\b/);
       if (f && bzLetters(l.replace(f[0], '')) < 6) return 'Fertig';
       if (bzDur(l) !== null && !/bewertung/i.test(l))
@@ -95,12 +139,29 @@ export function bzClean(text: string) {
     })
     .filter(l => l.length >= 2);
 }
+const BZ_UI = new Set(
+  'listen audiobooks lists library discover profile home search your create grid recent select titles title sort filter az ty wish list in progress progres finished podcasts главная поиск моя медиатека создать плейлисты альбомы исполнители недавние'.split(
+    ' '
+  )
+);
 export function bzIsTitle(l: string) {
   if (l.length < 3 || l.length > 90) return false;
   const let_ = bzLetters(l);
   if (let_ < 3 || let_ / l.replace(/\s/g, '').length < 0.7) return false;
   if (BZ_STOP.test(l.toLowerCase().replace(/[.:]+$/, ''))) return false;
-  if (/bewertung|guthaben|€|preis|abo\b|verbleibend|übrig|ubrig|gesprochen|hörbuch\s*[-·•+]|start bibliothek/i.test(l))
+  /* Zeile nur aus Menü- und Reiterwörtern (z. B. „Listen Audiobooks Lists“, „Library Discover Profile“) */
+  {
+    const W = l
+      .split(/\s+/)
+      .map(w => w.toLowerCase().replace(/[^a-zа-яё]/g, ''))
+      .filter(w => w.length > 2);
+    if (W.length && W.every(w => BZ_UI.has(w))) return false;
+  }
+  if (
+    /bewertung|guthaben|€|preis|abo\b|verbleibend|übrig|ubrig|gesprochen|hörbuch\s*[-·•+]|start bibliothek|\bratings?\b|\bcredits?\b|\d+\s+titles\b|next credit|you have|\bin progres|\bgrid\b|playing from|listen log|car mode|плейлист|исполнител|медиатек|скачивание|показать/i.test(
+      l
+    )
+  )
     return false;
   if (/^von\s/i.test(l) && bzIsName(l.slice(4))) return false;
   if (
@@ -109,7 +170,7 @@ export function bzIsTitle(l: string) {
     )
   )
     return false;
-  if (!/^[A-ZÄÖÜ0-9„"‚']/.test(l)) return false;
+  if (!/^[A-ZÄÖÜА-ЯЁ0-9„"‚']/.test(l)) return false;
   if (/\d{1,2}:\d{2}/.test(l)) return false;
   return true;
 }
@@ -122,7 +183,7 @@ export function bzNorm(x: string) {
     .toLowerCase()
     .replace(/\(.*$/, '')
     .replace(/\.{2,}|…/g, '')
-    .replace(/[^a-z0-9äöüß]+/g, ' ')
+    .replace(/[^a-z0-9äöüßа-яё]+/g, ' ')
     .trim();
 }
 export function bzMatch(title: string, books: any) {
@@ -155,7 +216,7 @@ export function bzIsName(x: string) {
     .split(/,|\bund\b/)[0]
     .trim()
     .split(' ');
-  return w.length <= 5 && !w.some(t => /^[a-zäöü]{3,}/.test(t) && !/^(von|van|de|der|den|le|la|du)$/.test(t));
+  return w.length <= 5 && !w.some(t => /^[a-zäöüа-яё]{3,}/.test(t) && !/^(von|van|de|der|den|le|la|du)$/.test(t));
 }
 export function bzName(x: string) {
   let w = x
@@ -176,6 +237,7 @@ export function bzTitle(t: string) {
 }
 /* Bücher aus Bibliothek, Merkzettel, Detailseite oder Player */
 export function parseBooksText(text: string, books: boolean | Book[]) {
+  text = bzUnify(text);
   const L = bzClean(text),
     items = [];
 
@@ -190,7 +252,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
         bzIsTitle(c) &&
         !bzJunk(c) &&
         bzLetters(c) >= 5 &&
-        !((c.match(/[A-ZÄÖÜ]/g) || []).length / bzLetters(c) > 0.7)
+        !((c.match(/[A-ZÄÖÜА-ЯЁ]/g) || []).length / bzLetters(c) > 0.7)
       ) {
         ti = j;
         break;
@@ -207,7 +269,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
           c.split(' ').length > 2 ||
           bzLetters(c) < 3 ||
           bzJunk(c) ||
-          !/^[A-ZÄÖÜa-zäöü]/.test(c)
+          !/^[A-ZÄÖÜa-zäöüА-яЁё]/.test(c)
         )
           break;
         it.title += ' ' + c;
@@ -279,11 +341,39 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
     if (cur && cur.title) items.push(cur);
     cur = null;
   };
+  /* Spotify-Albumseite: Titel (1–2 Zeilen), darunter Autor, darunter „Album • Datum“ (→ „Album“) */
+  {
+    const aI = L.indexOf('Album');
+    if (aI >= 2 && bzIsName(L[aI - 1]) && bzIsTitle(L[aI - 1]) && bzIsTitle(L[aI - 2])) {
+      let ti = aI - 2;
+      if (
+        ti > 0 &&
+        bzIsTitle(L[ti - 1]) &&
+        !bzJunk(L[ti - 1]) &&
+        /\([^)]*$|(\s(der|die|das|the|of|and|und))$/i.test(L[ti - 1])
+      )
+        ti--;
+      const title = L.slice(ti, aI - 1).join(' ');
+      return bzFinish([{title, author: bzName(L[aI - 1]), album: true, app: 'spotify'}], text, books, L, true);
+    }
+  }
   for (let i = 0; i < L.length; i++) {
     const l = L[i],
       low = l.toLowerCase();
     const d = bzDur(l);
+    /* Spotify: Playlists und Künstler sind keine Bücher */
+    if (/^(playlist|плейлист|исполнитель|artist|künstler)(?![a-zа-яё])/i.test(l)) {
+      cur = null;
+      continue;
+    }
     if (d !== null && /verbleibend|übrig|ubrig|left|remaining|noch\s/i.test(low)) {
+      /* Mini-Player unten: „Titel | Kapitel 44“ über der Restzeit gehört zu diesem Buch, nicht zum letzten der Liste */
+      const pb = (L[i - 1] || '').match(/^(.{4,}?)\s+[|I｜]\s+(kapitel|chapter|teil|part|track|глава)(?![a-zа-яё])/i);
+      if (pb) {
+        push();
+        items.push({title: pb[1].trim(), remainingMin: d, player: true});
+        continue;
+      }
       if (cur && cur.title && cur.remainingMin == null) {
         cur.remainingMin = d;
       } else {
@@ -395,7 +485,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
           continue;
         }
         if (
-          /^[a-zäöü]/.test(l) ||
+          /^[a-zäöüа-яё]/.test(l) ||
           /(\s(and|of|the|der|die|das|und|von|des)|,)$/i.test(cur.title) ||
           /^(book|band|teil)\b|,\s*(book|band)\s*\d/i.test(l)
         ) {
@@ -404,7 +494,7 @@ export function parseBooksText(text: string, books: boolean | Book[]) {
           continue;
         }
         const caps = (s: string) => {
-          const a = (s.match(/[A-ZÄÖÜ]/g) || []).length,
+          const a = (s.match(/[A-ZÄÖÜА-ЯЁ]/g) || []).length,
             b = bzLetters(s);
           return b && a / b > 0.7;
         };
@@ -462,7 +552,7 @@ export function bzFinish(items: any, text: string, books: boolean | Book[], L: a
       lengthMin: it.lengthMin || null,
       remainingMin: it.remainingMin != null ? it.remainingMin : null,
       finished: !!it.finished,
-      app: /spotify/i.test(text) ? 'spotify' : /audible|guthaben/i.test(text) ? 'audible' : null,
+      app: it.app || (/spotify/i.test(text) ? 'spotify' : /audible|guthaben/i.test(text) ? 'audible' : null),
       owned: typeof it.owned === 'boolean' ? it.owned : null,
       ...(typeof it.album === 'boolean' ? {album: it.album} : {}),
       ...(it.playerRem != null ? {playerRem: it.playerRem} : {}),
@@ -485,7 +575,7 @@ export function bzScan(text: string, books: any) {
     String(text)
       .replace(/(\w)['’`´](\w)/g, '$1$2')
       .toLowerCase()
-      .replace(/[^a-z0-9äöüß]+/g, ' ')
+      .replace(/[^a-z0-9äöüßа-яё]+/g, ' ')
       .trim() +
     ' ';
   let best = null,
@@ -542,6 +632,7 @@ export function bzByPeople(text: string, books: any, R: number) {
   return C.length === 1 ? C[0] : null;
 }
 export function parseStandText(text: string, books: any) {
+  text = bzUnify(text);
   const L = bzClean(text);
   for (let i = L.length - 1; i >= 0; i--) {
     const l = L[i];
@@ -555,7 +646,7 @@ export function parseStandText(text: string, books: any) {
     }
     if (!t)
       for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
-        if (/narrated by|and more|gelesen von|und mehr|^[A-ZÄÖÜ ,.!&]+$/.test(L[j])) continue;
+        if (/narrated by|and more|gelesen von|und mehr|^[A-ZÄÖÜА-ЯЁ ,.!&]+$/.test(L[j])) continue;
         if (!bzIsTitle(L[j].replace(/\.{2,}|…/g, ''))) continue;
         const c = L[j]
           .replace(/\.{2,}|…/g, '')
@@ -601,8 +692,9 @@ export function parseStandText(text: string, books: any) {
    Erwartet eine Liste mit Titel und Länge, nummeriert („1 A Study in Scarlet … 4 Std. 59 Min.“)
    oder eine Zeile pro Buch („A Study in Scarlet – 4:59“). Liefert [{t,m}], m=0 wenn keine Länge. */
 export function parseColText(text: string) {
-  const H = /(\d{1,3})\s*(?:std\.?|stunden|stunde|hrs?\.?|hours?|h)(?![a-zäöü])/i,
-    M = /(\d{1,3})\s*(?:min\.?|minuten|mins?|m)(?![a-zäöü])/i,
+  text = bzUnify(text);
+  const H = /(\d{1,3})\s*(?:std\.?|stunden|stunde|hrs?\.?|hours?|ч\.?|h)(?![a-zäöüа-яё])/i,
+    M = /(\d{1,3})\s*(?:min\.?|minuten|mins?|мин\.?|m)(?![a-zäöüа-яё])/i,
     C = /\b(\d{1,3}):(\d{2})(?::\d{2})?\b/;
   const dur = (s: string) => {
     const c = s.match(C);
@@ -682,4 +774,21 @@ export function parseBooksParts(texts: any, books: any[]) {
       if (it.finished) p.finished = true;
     }
   return out;
+}
+
+/* Audible-Guthaben aus der Wunschliste/Bibliothek: „You have 0 credits · Next credit arrives on Jan 11, 2027.“
+   (deutsch sinngemäß „Du hast 1 Guthaben“ / „Nächstes Guthaben am 11.01.2027“). Liefert {n, next: JJJJ-MM-TT} oder null. */
+export function parseCredits(text: string): {n: number | null; next: string | null} | null {
+  const T = String(text || '').replace(/\s+/g, ' ');
+  const m = T.match(/\b(?:you have|du hast|sie haben)\s+(\d{1,2})\s+(?:credits?|guthaben)\b/i);
+  let next: string | null = null;
+  const e = T.match(new RegExp(`next credit\\D{0,25}?\\b(${MON_EN})[a-z]*\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})`, 'i'));
+  if (e) {
+    const mo = MON_EN.split('|').indexOf(e[1].toLowerCase().slice(0, 3)) + 1;
+    next = `${e[3]}-${String(mo).padStart(2, '0')}-${e[2].padStart(2, '0')}`;
+  }
+  const d = T.match(/n[äa]chste[sn]? guthaben\D{0,25}?(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})/i);
+  if (d) next = `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`;
+  if (!m && !next) return null;
+  return {n: m ? +m[1] : null, next};
 }

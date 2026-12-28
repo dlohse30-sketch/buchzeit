@@ -1,19 +1,30 @@
 /* BuchZeit – ocr: Texterkennung auf dem Gerät (Tesseract) für Import und Hörstand */
-import {parseBooksParts} from './text.js';
+import {parseBooksParts, parseCredits} from './text.js';
 import {covFromFile} from './cover.js';
 import {isOpenW} from './grundlagen.js';
 import {parseBooksText, parseStandText} from './text.js';
 import {S} from './grundlagen.js';
 import {colPseudo} from './sammelband.js';
 import {PF} from './plattform.js';
+import {sprache} from './sprache.js';
 export const OCR_LIB = 'vendor/ocr/tesseract.min.js';
 export let ocrWorkerP: Promise<any> = null;
+let ocrSpr = '';
+/** Sprachdaten der Texterkennung: Russisch nur bei russischer Oberfläche (spart sonst 2,7 MB), Englisch immer */
+export const ocrSprachen = () => (sprache() === 'ru' ? ['rus', 'eng'] : ['deu', 'eng']);
 export function ocrWorker() {
+  const L = ocrSprachen();
+  if (ocrWorkerP && ocrSpr !== L.join()) {
+    const alt = ocrWorkerP;
+    ocrWorkerP = null;
+    alt.then(w => w.terminate()).catch(() => {});
+  }
+  ocrSpr = L.join();
   if (!ocrWorkerP)
     ocrWorkerP = (async () => {
       if (!window.Tesseract) await PF.skript(OCR_LIB);
       const base = new URL('vendor/ocr/', location.href).href;
-      return Tesseract.createWorker(['deu', 'eng'], 1, {
+      return Tesseract.createWorker(L, 1, {
         workerPath: base + 'worker.min.js',
         corePath: base,
         langPath: base + 'lang',
@@ -62,10 +73,12 @@ export const ocrPlan = (stand: boolean) =>
 export async function ocrBooks(files: File[], signal: AbortSignal) {
   await ocrFiles(files, signal);
 
-  const items: any[] = parseBooksParts(
+  const items: any[] & {credits?: ReturnType<typeof parseCredits>} = parseBooksParts(
     ocrParts.map(p => p.t),
     ocrPlan(false)
   );
+  /* Audible-Guthaben (Wunschliste/Bibliothek) zum Übernehmen anbieten */
+  items.credits = parseCredits(ocrParts.map(p => p.t).join('\n'));
   /* Detailseite = ein Bild mit genau einem Buch samt Länge: Cover dazu ausschneiden */
   for (const {f, t} of ocrParts) {
     const one = parseBooksText(t, ocrPlan(false));

@@ -7,7 +7,29 @@ import {$} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
-import {JCAP, JODDS, QC} from './aufgaben.js';
+import {JCAP, JODDS, QC, qValName} from './aufgaben.js';
+import {sprache, t} from './sprache.js';
+import type {Sprache} from './sprache.js';
+import {de} from './lang/de.js';
+import {GUIDE_EN, RULES_EN} from './lang/anleitung.en.js';
+import {GUIDE_RU, RULES_RU} from './lang/anleitung.ru.js';
+
+/* Anleitung und Spielregeln je Sprache: eigene Datei (lang/anleitung.xx.ts); fehlt eine Sprache, gilt Deutsch */
+type GuideText = {t: string; k: string; s: string[]; tip?: string[]};
+type RuleText = {t: string; p: string[]};
+const TEXTE: Partial<Record<Sprache, {guide: GuideText[]; rules: RuleText[]}>> = {
+  en: {guide: GUIDE_EN, rules: RULES_EN},
+  ru: {guide: GUIDE_RU, rules: RULES_RU}
+};
+/** Anleitung in der gewählten Sprache (Links und Spielregel-Hinweis bleiben aus der deutschen Fassung) */
+export const guideLoc = () => {
+  const L = TEXTE[sprache()];
+  return GUIDE.map((g, i) => ({...g, ...((L && L.guide[i]) || {})}));
+};
+export const rulesLoc = () => {
+  const L = TEXTE[sprache()];
+  return RULES.map((r, i) => ({...r, ...((L && L.rules[i]) || {})}));
+};
 
 /* Werte für die Platzhalter – kommen aus den Regeln in 14-aufgaben */
 export function guideVars() {
@@ -30,11 +52,11 @@ export function guideVars() {
 }
 export function guideOdds() {
   const pc = (x: number) => Math.round(x * 100) + ' %',
-    t = (v: string | number) => {
+    zeile = (v: string) => {
       const o = (JODDS as any)[v];
-      return `<tr><td>${v}</td><td>${pc(o.b)}</td><td>${pc(o.s)}</td><td>${pc(o.g)}</td><td>${pc(1 - Math.pow(1 - o.g, QC.rr + 1))}</td></tr>`;
+      return `<tr><td>${qValName(v)}</td><td>${pc(o.b)}</td><td>${pc(o.s)}</td><td>${pc(o.g)}</td><td>${pc(1 - Math.pow(1 - o.g, QC.rr + 1))}</td></tr>`;
     };
-  return `<table class="qtab"><tr><th></th><th>Bronze</th><th>Silber</th><th>Gold</th><th>Gold mit ${QC.rr}× neu</th></tr>${['leicht', 'mittel', 'schwer'].map(t).join('')}</table>`;
+  return `<table class="qtab"><tr><th></th><th>${t('jn.b')}</th><th>${t('jn.s')}</th><th>${t('jn.g')}</th><th>${t('ag.goldNeu', {n: QC.rr})}</th></tr>${['leicht', 'mittel', 'schwer'].map(zeile).join('')}</table>`;
 }
 export function gfill(s: string, V: any) {
   return String(s).replace(/\{(\w+)\}/g, (m, k) => (k in V ? V[k] : m));
@@ -96,15 +118,17 @@ export const RULES = [
 ];
 export function rulesBody() {
   const V = guideVars();
-  return RULES.map(
-    r =>
-      `<details><summary>${r.t}</summary>${r.p
-        .map(x => {
-          const h = gfill(x, V);
-          return h.startsWith('<table') ? h : `<p>${h}</p>`;
-        })
-        .join('')}</details>`
-  ).join('');
+  return rulesLoc()
+    .map(
+      r =>
+        `<details><summary>${r.t}</summary>${r.p
+          .map(x => {
+            const h = gfill(x, V);
+            return h.startsWith('<table') ? h : `<p>${h}</p>`;
+          })
+          .join('')}</details>`
+    )
+    .join('');
 }
 
 /* ---------- Anleitung ---------- */
@@ -328,11 +352,11 @@ export const GUIDE = [
     ],
     tip: [
       'Aus anderen Apps: Gelesene Bücher kommen in den Monat, in dem du sie beendet hast, „will ich lesen“ auf die Merkliste, Comic-Hefte mit späterem Erscheinungsdatum in den Erscheinungsmonat. Bei Büchern, die schon da sind, füllt die App nur leere Felder, setzt den Status nach vorn und übernimmt die Bewertung.',
-      'Für Bücher zum Lesen hat die Tabelle eigene Spalten: Medium, Format, Übersetzer, Rückgabe, Seiten und „Bei Seite“.',
+      'Für Bücher zum Lesen hat die Tabelle eigene Spalten: Medium, Format, Übersetzer, Rückgabe, Seiten und „Bei Seite“. Die Spalte „Genre“ kommt in der gewählten Sprache und wird in jeder Sprache erkannt.',
       'Beim Laden zählt die Spalte „Bereich“: „Merkliste“ legt ein Buch auf die Merkliste, „Plan“ mit Jahr und Monat plant es ein.',
       'Bei „Wunsch“-Zeilen übernimmt die App Reihenfolge und Auswahl der genannten Wunschliste. Wünsche ohne Zeile sind in dieser Liste danach nicht mehr dabei; ein neuer Listenname legt eine neue Liste an, ein neuer Titel einen neuen Wunsch auf der Merkliste.',
       'Bei „Alles“ steht ein Buch, das auch ein Wunsch ist, zweimal in der Tabelle: einmal bei Plan bzw. Merkliste, einmal bei Wunsch.',
-      'Ältere Tabellen ohne Spalte „Bereich“ lassen sich weiter laden.'
+      'Ältere Tabellen ohne Spalte „Bereich“ lassen sich weiter laden. Tabellen auf Deutsch, Englisch und Russisch lassen sich alle laden.'
     ]
   },
   {
@@ -352,25 +376,27 @@ export const GUIDE = [
       'Neu anfangen: ⚙ → ganz unten „Zurücksetzen“ (Erfolge, Plan oder alles).',
       'Einstellungen finden: ⚙ ist in Gruppen geordnet (Mein Profil, Abos, Erinnerungen, Meine Daten, Darstellung, Hilfe). Oben das Suchfeld, z. B. „Spotify“, öffnet direkt die passende Stelle.',
       'Plan, Merkliste oder Wünsche zum Ausdrucken oder für Excel: ⚙ → Ausgeben.',
-      'Sprache: ⚙ → unter „Mein Profil“ → Deutsch oder English. Beim ersten Start nimmt die App die Sprache deines Browsers. Tabellen aus „Ausgeben“ lassen sich in beiden Sprachen wieder laden.'
+      'Sprache: ⚙ → unter „Mein Profil“ → Deutsch, English oder Русский. Beim ersten Start nimmt die App die Sprache deines Browsers. Tabellen aus „Ausgeben“ lassen sich in jeder dieser Sprachen wieder laden.'
     ]
   }
 ];
 export function guideHTML() {
   const V = guideVars();
-  return GUIDE.map(
-    (g, i) => `<details class="gd"><summary><b>${g.t}</b><span class="meta">${g.k}</span></summary>
-    <span class="lbl">So geht's</span><ol class="howto">${g.s.map(x => `<li>${gfill(x, V)}</li>`).join('')}</ol>
-    ${g.tip && g.tip.length ? `<span class="lbl">Tipps</span><ul class="gtip">${g.tip.map(x => `<li>${gfill(x, V)}</li>`).join('')}</ul>` : ''}
-    ${g.rules ? `<details class="qrules"><summary>Spielregeln im Detail</summary>${rulesBody()}</details>` : ''}
-    <div class="acts"><button class="btn" data-ggo="${i}">Zeigen</button></div></details>`
-  ).join('');
+  return guideLoc()
+    .map(
+      (g, i: number) => `<details class="gd"><summary><b>${g.t}</b><span class="meta">${g.k}</span></summary>
+    <span class="lbl">${t('ag.so')}</span><ol class="howto">${g.s.map((x: string) => `<li>${gfill(x, V)}</li>`).join('')}</ol>
+    ${g.tip && g.tip.length ? `<span class="lbl">${t('ag.tipps')}</span><ul class="gtip">${g.tip.map((x: string) => `<li>${gfill(x, V)}</li>`).join('')}</ul>` : ''}
+    ${g.rules ? `<details class="qrules"><summary>${t('ag.regeln')}</summary>${rulesBody()}</details>` : ''}
+    <div class="acts"><button class="btn" data-ggo="${i}">${t('ag.zeigen')}</button></div></details>`
+    )
+    .join('');
 }
 export function renderGuide() {
   const b = $('#guide');
-  if (b && !b.dataset.ok) {
+  if (b && b.dataset.ok !== sprache()) {
     b.innerHTML = guideHTML();
-    b.dataset.ok = '1';
+    b.dataset.ok = sprache();
   }
 }
 /* „Zeigen“: an die passende Stelle springen und sie kurz hervorheben */
@@ -383,9 +409,13 @@ export function guideGo(go: any) {
   setTimeout(() => {
     let el = null;
     if (go.open) {
-      el = [...document.querySelectorAll('#vset details.setd')].find(
-        d => d.querySelector('.st') && d.querySelector('.st').textContent.trim() === go.open
-      );
+      /* go.open nennt die deutsche Überschrift; in anderen Sprachen über ihren Schlüssel (data-i18n) finden */
+      el = [...document.querySelectorAll('#vset details.setd')].find(d => {
+        const st = d.querySelector('.st') as HTMLElement | null;
+        if (!st) return false;
+        const k = st.dataset.i18n as keyof typeof de | undefined;
+        return st.textContent.trim() === go.open || (!!k && de[k] === go.open);
+      });
       if (el) el.open = true;
     } else if (go.el) el = $(go.el);
     if (!el || el.classList.contains('hide')) {
@@ -405,9 +435,9 @@ export function guideGo(go: any) {
 
 export function init() {
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ggo]');
-    if (t) {
-      const g = GUIDE[+t.dataset.ggo];
+    const tg = e.target.closest('[data-ggo]');
+    if (tg) {
+      const g = GUIDE[+tg.dataset.ggo];
       if (g) {
         closeSheet2();
         guideGo(g.go);

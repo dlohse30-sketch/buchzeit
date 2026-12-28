@@ -1,7 +1,7 @@
 /* BuchZeit – lesetimer: Lese-Timer Start/Stopp → Seiten pro Stunde (Etappe 17).
    Der laufende Timer liegt nur auf dem Gerät (localStorage), die Sitzungen (Tag, Seiten, Minuten) in der Bibliothek
    und gehen mit Sicherung und Drive mit. Aus den letzten Sitzungen misst die App das Lesetempo (S.leseTempo.sph). */
-import {t} from './sprache.js';
+import {t, tn} from './sprache.js';
 import {S, esc, find, persist, today} from './grundlagen.js';
 import {toast} from './fenster.js';
 
@@ -91,5 +91,5 @@ export function timerHTML(id: string) {
       : o
         ? `<p class="meta">⏱ ${t('lt.anderes', {t: esc((find(o.id) || {title: ''}).title)})}</p>`
         : `<button type="button" class="btn" id="ltstart" data-lt="${esc(id)}">⏱ ${t('lt.starten')}</button>`
-  }<p class="meta">${t('lt.tempo', {n: sph})}${n ? ` ${t(n === 1 ? 'lt.gemessen1' : 'lt.gemessenN', {n})}` : ` ${t('lt.schaetzung')}`}</p></div>`;
+  }<p class="meta">${t('lt.tempo', {n: sph})}${n ? ` ${tn('lt.gemessen', n, {n})}` : ` ${t('lt.schaetzung')}`}</p></div>`;
 }

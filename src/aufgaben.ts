@@ -1,5 +1,5 @@
 import type {Schluessel} from './lang/de.js';
-import {t} from './sprache.js';
+import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
 import type {AufgabenWahl, AufgabenStand} from './typen.js';
@@ -658,7 +658,7 @@ export function questEvents() {
   }
   if (nt.length) {
     ev.push({
-      t: t(nt.length === 1 ? 'qa.geschafft1' : 'qa.geschafftN', {n: nt.length}),
+      t: tn('qa.geschafft', nt.length, {n: nt.length}),
       x: nt.join(' · '),
       q: 1
     });
@@ -943,7 +943,7 @@ export function questHTML() {
     st = qState(),
     m = st.L.find(x => x.k === k) || ({} as any);
   if (q.pz)
-    return `<div class="qcard"><div class="lvlh"><span class="lvln">${MN[k % 12]}</span><b>${t('qa.pausiert')}</b></div><p class="meta">${t('qa.pauseInfo', {x: t(st.run === 1 ? 'qa.monat1' : 'qa.monatN', {n: st.run})})}</p><p class="meta">${esc(pauseText())}</p>${jokerHTML(st.inv)}<button class="btn" data-qresume>${t('qa.fortsetzen')}</button></div>`;
+    return `<div class="qcard"><div class="lvlh"><span class="lvln">${MN[k % 12]}</span><b>${t('qa.pausiert')}</b></div><p class="meta">${t('qa.pauseInfo', {x: tn('qa.monat', st.run, {n: st.run})})}</p><p class="meta">${esc(pauseText())}</p>${jokerHTML(st.inv)}<button class="btn" data-qresume>${t('qa.fortsetzen')}</button></div>`;
   const rows = T.map((x: any, p: any) => {
     const e = x.bewerten(k);
     const sw = q.v && q.ch != null && !e.ok && x.t !== 'plan' && st.inv.b > 0 && m.st !== 'gem';
@@ -979,8 +979,8 @@ export function questHTML() {
         `<span class="${x.st === 'gem' || x.st === 'rescued' ? 'ok' : ''}">${MS[x.k % 12]}: ${x.st === 'paused' ? t('qa.pause') : `${x.n}/${x.N}${x.st === 'rescued' ? ` (${JN[x.by]})` : x.st === 'gem' ? ' ★' : x.st === 'pending' ? ` (${t('qa.offen')})` : ''}`}</span>`
     )
     .join('');
-  return `${pend}<div class="qcard"><div class="lvlh"><span class="lvln">${MN[k % 12]}</span><b>${t('cat.Monats-Aufgaben')} ${done} / 3</b><button class="qinfo" data-qrules aria-label="${t('qa.regelnAl')}">ⓘ</button></div><p class="meta">${val ? val.slice(3) : ''}</p>${rows}${choose}${drawBtn}
-  <h3 class="bcat">${t('qa.joker')} <small class="meta">${t('qa.serie', {x: t(st.run === 1 ? 'qa.monat1' : 'qa.monatN', {n: st.run})})}</small></h3>${jokerHTML(st.inv)}
+  return `${pend}<div class="qcard"><div class="lvlh"><span class="lvln">${MN[k % 12]}</span><b>${t('qa.aufgaben')} ${done} / 3</b><button class="qinfo" data-qrules aria-label="${t('qa.regelnAl')}">ⓘ</button></div><p class="meta">${val ? val.slice(3) : ''}</p>${rows}${choose}${drawBtn}
+  <h3 class="bcat">${t('qa.joker')} <small class="meta">${t('qa.serie', {x: tn('qa.monat', st.run, {n: st.run})})}</small></h3>${jokerHTML(st.inv)}
   <p class="meta qft">${t('qa.jokerInfo')}</p>
   ${past ? `<p class="meta qpast">${past}</p>` : ''}</div>`;
 }

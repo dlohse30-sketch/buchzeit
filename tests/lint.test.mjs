@@ -72,6 +72,8 @@ const BROWSER = new Set([
   'atob',
   'TextEncoder',
   'TextDecoder',
+  'DataView',
+  'DecompressionStream',
   'Event',
   'CustomEvent',
   'HTMLElement',

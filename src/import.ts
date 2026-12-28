@@ -1,5 +1,5 @@
 /* BuchZeit – import */
-import {t} from './sprache.js';
+import {datum, t, tn} from './sprache.js';
 import {str} from './modell.js';
 import {rem} from './grundlagen.js';
 import {toWish} from './merkliste.js';
@@ -39,7 +39,7 @@ export async function runImport(files: string | any[]) {
   if (!files.length) return;
   const pics = [...files].slice(0, OCR_MAX);
   openSheet2(
-    `<h3>${t('im.liest')}</h3><p><span class="spin"></span>${t(pics.length === 1 ? 'im.liest1' : 'im.liestN', {n: pics.length})}</p><div class="acts"><button class="btn" data-close id="impstop">${t('allg.abbrechen')}</button></div>`
+    `<h3>${t('im.liest')}</h3><p><span class="spin"></span>${tn('im.liest', pics.length, {n: pics.length})}</p><div class="acts"><button class="btn" data-close id="impstop">${t('allg.abbrechen')}</button></div>`
   );
   const ctl = new AbortController();
   $('#impstop').onclick = () => ctl.abort();
@@ -70,6 +70,15 @@ export function buildImport(items: any) {
         d: [],
         title: t('im.prTitel')
       });
+  /* Audible-Guthaben aus dem Screenshot */
+  const cr = items && items.credits;
+  if (cr && (cr.n != null || cr.next)) {
+    const d: string[] = [];
+    if (cr.n != null && cr.n !== S.cred.n) d.push(t('im.credJetzt', {n: cr.n, a: S.cred.n}));
+    const tag = cr.next ? +cr.next.slice(8, 10) : 0;
+    if (tag && tag !== S.cred.tag) d.push(t('im.credNext', {d: datum(cr.next)}));
+    if (d.length) rows.push({kind: 'cred', n: cr.n, tag, d, title: t('im.cred')});
+  }
   for (const it of items) {
     if (!it || typeof it !== 'object') continue;
     const title = str(it.title).trim();
@@ -234,7 +243,7 @@ export function buildImport(items: any) {
     )
     .join('');
   const hasNew = rows.some(r => r.kind === 'new' && r.n.status !== 'done');
-  openSheet2(`<h3>${t('im.vorschau')}</h3><p class="meta">${t('im.erkannt', {n: rows.filter(r => r.kind !== 'pr').length})}${same ? `, ${t('im.aktuell', {n: same})}` : ''}. ${t('im.pruefe')}</p>
+  openSheet2(`<h3>${t('im.vorschau')}</h3><p class="meta">${t('im.erkannt', {n: rows.filter(r => r.kind !== 'pr' && r.kind !== 'cred').length})}${same ? `, ${t('im.aktuell', {n: same})}` : ''}. ${t('im.pruefe')}</p>
   ${act.length ? `<ul class="chg">${li}</ul>` : `<p>${t('im.alles')}</p>`}
   ${hasNew ? `<label class="f" for="impwhere">${t('im.wohin')}</label><select id="impwhere" class="sel"><option value="end">${t('im.ende')}</option><option value="cur">${t('im.aktMonat')}</option><option value="wish">🔖 ${t('im.merk')}</option></select><p class="meta hide" id="impwn">${t('im.trotzdem')}</p>` : ''}
   <div class="acts">${act.length ? `<button class="btn pri" id="impgo">${t('allg.uebernehmen')}</button>` : ''}<button class="btn" data-close>${t(act.length ? 'allg.abbrechen' : 'sh.schliessen')}</button></div>`);
@@ -274,6 +283,14 @@ export function applyImport() {
     V.imp.rows.forEach((r: any, i: number) => {
       if (!on.has(i)) return;
       n++;
+      if (r.kind === 'cred') {
+        if (r.n != null) {
+          S.cred.n = r.n;
+          S.cred.k = curK();
+        }
+        if (r.tag) S.cred.tag = r.tag;
+        return;
+      }
       if (r.kind === 'pr') {
         const sel = document.querySelector(`#sh2 [data-pr="${i}"]`),
           b = sel && sel.value && find(sel.value);
@@ -322,7 +339,7 @@ export function applyImport() {
     if (id) covSet(id, covCut(r.cov.img, r.cov.r));
   });
   closeSheet2();
-  toast(n ? t(n === 1 ? 'im.ueb1' : 'im.uebN', {n}) : t('im.nichtsUeb'), !!n);
+  toast(n ? tn('im.ueb', n, {n}) : t('im.nichtsUeb'), !!n);
   if (colIds.length) {
     V.colQueue = colIds;
     colNext();
