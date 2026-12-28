@@ -1,12 +1,31 @@
 /* Hörplan – neues: „Neu in dieser Version“ nach einem Update und „Was ist neu“ zum Nachlesen.
-   Bei jedem Update oben einen Eintrag ergänzen (v = HP_VERSION). Ohne Punkte (p: []) erscheint kein Fenster. */
+   Bei jedem Update oben einen Eintrag ergänzen (v = HP_VERSION). Ohne Punkte (p: []) erscheint kein Fenster.
+   intern: true = rein technisch: kein Fenster nach dem Update, nur unter „Was ist neu“ → Technische Änderungen. */
 import {$, DEMO, S, esc} from './grundlagen.js';
-import {closeSheet2, openSheet2} from './fenster.js';
+import {closeSheet2, openSheet2, toast} from './fenster.js';
+import {updCheck} from './geraet.js';
 import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.28.1',
+    d: '2026-12-28',
+    p: [
+      {
+        t: 'Neue Versionsnummern: Jahr.Monat.Tag.Nummer, z. B. 2026.12.28.1 – so bleiben sie kurz.'
+      },
+      {
+        t: '⚙ → „Nach Updates suchen“: prüft sofort, ob es eine neue Version gibt.',
+        go: {tab: 'set'}
+      },
+      {
+        t: 'Rein technische Änderungen erscheinen nicht mehr nach dem Update, sondern nur noch unter „Was ist neu“ → „Technische Änderungen“.'
+      }
+    ]
+  },
+  {
     v: '2026-12-28-40',
+    intern: true,
     d: '2026-12-28',
     p: [
       {
@@ -16,6 +35,7 @@ export const NEWS = [
   },
   {
     v: '2026-12-28-39',
+    intern: true,
     d: '2026-12-28',
     p: [
       {
@@ -25,6 +45,7 @@ export const NEWS = [
   },
   {
     v: '2026-12-27-38',
+    intern: true,
     d: '2026-12-27',
     p: [
       {
@@ -34,6 +55,7 @@ export const NEWS = [
   },
   {
     v: '2026-12-27-37',
+    intern: true,
     d: '2026-12-27',
     p: [
       {
@@ -385,10 +407,15 @@ export const NEWS = [
     ]
   }
 ];
-/* „2026-12-23-11“ → vergleichbar (Datum, dann laufende Nummer) */
+/* Versionsnummern vergleichbar machen.
+   Neu (ab 28.12.2026): „2026.12.28.1“ – Datum, dann Nummer des Tages.
+   Alt: „2026-12-23-11“ – Datum, dann laufende Nummer. Am selben Tag gilt die neue Form als jünger. */
 export const vKey = v => {
-  const m = String(v || '').match(/^(\d{4}-\d\d-\d\d)-(\d+)$/);
-  return m ? m[1] + '-' + m[2].padStart(4, '0') : '';
+  const s = String(v || ''),
+    n = s.match(/^(\d{4})\.(\d\d)\.(\d\d)\.(\d+)$/),
+    o = s.match(/^(\d{4}-\d\d-\d\d)-(\d+)$/);
+  if (n) return `${n[1]}-${n[2]}-${n[3]}-1-${n[4].padStart(4, '0')}`;
+  return o ? `${o[1]}-0-${o[2].padStart(4, '0')}` : '';
 };
 export const SEEN = 'hoerplan.seen',
   BASE = '2026-12-23-9'; /* wer vor dem Hinweisfenster schon Daten hatte, sieht alles danach */
@@ -409,7 +436,14 @@ export function newsRecent() {
   const t = new Date();
   t.setMonth(t.getMonth() - 3);
   const lim = t.toISOString().slice(0, 10);
-  return NEWS.filter(n => n.p.length && n.d >= lim).slice(0, 10);
+  return NEWS.filter(n => newsUser(n) && n.d >= lim).slice(0, 10);
+}
+/* technische Änderungen der letzten 3 Monate (nur zum Nachlesen) */
+export function newsTech() {
+  const t = new Date();
+  t.setMonth(t.getMonth() - 3);
+  const lim = t.toISOString().slice(0, 10);
+  return NEWS.filter(n => n.intern && n.p.length && n.d >= lim);
 }
 export function newsHTML(L) {
   let gi = 0;
@@ -425,15 +459,20 @@ export function newsHTML(L) {
   ).join('');
 }
 export const NEWS_GO = [];
-/* wie in den Einstellungen: 23.12.2026-11 */
+/* Anzeige: neue Nummern so, wie sie sind (2026.12.28.1), alte wie früher (23.12.2026-11) */
 export const vName = v => {
   const m = String(v).match(/^(\d{4})-(\d\d)-(\d\d)-(\d+)$/);
-  return m ? `${m[3]}.${m[2]}.${m[1]}-${m[4]}` : v;
+  return m ? `${m[3]}.${m[2]}.${m[1]}-${m[4]}` : String(v || '');
 };
-export function openNews(L, title) {
+/* für dich sichtbare Neuerungen (ohne rein technische Versionen, intern: true) */
+export const newsUser = n => n.p.length && !n.intern;
+export function openNews(L, title, tech = []) {
   NEWS_GO.length = 0;
+  const T = tech.length
+    ? `<details class="ntech"><summary>Technische Änderungen</summary>${tech.map(n => `<p class="meta"><b>Version ${vName(n.v)}:</b> ${esc(n.p.map(x => x.t).join(' '))}</p>`).join('')}</details>`
+    : '';
   openSheet2(
-    `<h3>${title}</h3>${newsHTML(L)}<div class="acts"><button class="btn pri" data-close>Weiter</button></div>`
+    `<h3>${title}</h3>${newsHTML(L)}${T}<div class="acts"><button class="btn pri" data-close>Weiter</button></div>`
   );
 }
 /* Nach einem Update einmal zeigen (nicht beim ersten Start, nicht im Probemodus) */
@@ -449,7 +488,7 @@ export function newsCheck() {
     seen = BASE;
   }
   if (vKey(seen) >= vKey(cur)) return;
-  const L = NEWS.filter(n => n.p.length && vKey(n.v) > vKey(seen) && vKey(n.v) <= vKey(cur)).slice(0, 10);
+  const L = NEWS.filter(n => newsUser(n) && vKey(n.v) > vKey(seen) && vKey(n.v) <= vKey(cur)).slice(0, 10);
   if (!L.length) {
     seenSet(cur);
     return;
@@ -471,9 +510,14 @@ export const newsTry = (L, cur) => {
 
 export function init() {
   document.addEventListener('click', e => {
+    if (e.target.closest('#updchk')) {
+      toast('Suche nach Updates …');
+      updCheck(toast);
+      return;
+    }
     if (e.target.closest('#newsb')) {
       const L = newsRecent();
-      openNews(L, 'Was ist neu');
+      openNews(L, 'Was ist neu', newsTech());
       return;
     }
     const g = e.target.closest('[data-ngo]');

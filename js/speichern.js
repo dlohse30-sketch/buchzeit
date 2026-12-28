@@ -24,6 +24,7 @@ import {
   undoStack
 } from './grundlagen.js';
 import {ask, toast} from './fenster.js';
+import {vName} from './neues.js';
 import {render} from './ansichten.js';
 import {afterDone, logDelta, okLogDay} from './erfolge.js';
 import {achEvents} from './spiel.js';
@@ -246,9 +247,8 @@ export function flush() {
 export function start() {
   store.mode = 'local';
   {
-    const v = String(self.HP_VERSION || '').match(/^(\d{4})-(\d\d)-(\d\d)-(\d+)$/),
-      e = $('#vno');
-    if (e) e.textContent = v ? `${v[3]}.${v[2]}.${v[1]}-${v[4]}` : '';
+    const e = $('#vno');
+    if (e) e.textContent = vName(self.HP_VERSION || '');
   }
   if (!S.spdH.length) speedLog(); /* Ausgangswert für den Geschwindigkeitsverlauf */
   render();

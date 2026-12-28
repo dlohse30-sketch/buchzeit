@@ -44,13 +44,16 @@ def test_offline_und_update(browser, copy_url):
     assert pg.evaluate("hp.S.books.some(b=>b.id==='o1')")
     assert pg.evaluate("document.querySelector('#vno').textContent")
     ctx.set_offline(False)
-    # neue Version veröffentlichen → Hinweis „Neue Version verfügbar“ → Aktualisieren lädt sie
+    # „Nach Updates suchen“ ohne neue Version
+    pg.evaluate("hp.showTab('set')"); pg.click('#updchk')
+    pg.wait_for_function("document.querySelector('#toast') && document.querySelector('#toast').textContent.includes('neueste Version')", timeout=15000)
+    # neue Version veröffentlichen → „Nach Updates suchen“ → Hinweis „Neue Version verfügbar“ → Aktualisieren lädt sie
     v = (d / 'version.js').read_text()
-    (d / 'version.js').write_text(re.sub(r"HP_VERSION = '[^']+'", "HP_VERSION = '2099-01-01-1'", v))
-    pg.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
+    (d / 'version.js').write_text(re.sub(r"HP_VERSION = '[^']+'", "HP_VERSION = '2099.01.01.1'", v))
+    pg.click('#updchk')
     pg.wait_for_selector('.upd', timeout=15000)
     pg.click('.upd button')
-    pg.wait_for_function("document.querySelector('#vno') && document.querySelector('#vno').textContent.includes('2099')", timeout=15000)
+    pg.wait_for_function("document.querySelector('#vno') && document.querySelector('#vno').textContent.includes('2099.01.01.1')", timeout=15000)
     assert pg.evaluate("hp.S.books.some(b=>b.id==='o1')")              # Daten bleiben beim Update erhalten
     # derselbe Stand kommt noch einmal als wartender Service Worker an → kein zweiter „Aktualisieren“-Knopf
     pg.wait_for_timeout(500); pg.evaluate('window.__mark = 1')

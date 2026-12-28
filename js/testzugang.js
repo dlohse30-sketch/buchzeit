@@ -1,6 +1,6 @@
 /* Hörplan – testzugang: Zugang für die automatischen Tests (tests/) und zur Fehlersuche in der Konsole.
    Die App selbst benutzt dieses Objekt nicht. */
-import {NEWS, vKey, vName} from './neues.js';
+import {NEWS, newsUser, vKey, vName} from './neues.js';
 import {giftOrdered} from './wunsch.js';
 import {COV, covCut, covDetect, covFromFile, covOf, covSet} from './cover.js';
 import {
@@ -146,8 +146,9 @@ export function init() {
     giftText,
     giftShare,
     vName,
+    vKey,
     get NEWS_N() {
-      return NEWS.filter(n => n.p.length && vKey(n.v) > vKey('2026-12-23-9')).length;
+      return NEWS.filter(n => newsUser(n) && vKey(n.v) > vKey('2026-12-23-9')).length;
     },
     COV,
     covSet,

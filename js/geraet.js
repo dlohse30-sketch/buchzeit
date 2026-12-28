@@ -1,5 +1,25 @@
 /* Hörplan – geraet: Dateien speichern, Offline-Speicher (Service Worker) und Hinweis auf neue Version */
 export let LOCAL_DL;
+/* Service-Worker-Anmeldung und Anzeige „Neue Version verfügbar“ (für „Nach Updates suchen“) */
+let REG = null,
+  OFFER = null;
+/** @param {(t: string) => void} say */
+export async function updCheck(say) {
+  if (!REG) return say('Updates gibt es in der installierten App bzw. online im Browser.');
+  if (!navigator.onLine) return say('Keine Internetverbindung – später noch einmal versuchen.');
+  try {
+    await REG.update();
+  } catch (e) {
+    return say('Prüfen gerade nicht möglich – später noch einmal versuchen.');
+  }
+  if (REG.waiting) return OFFER && OFFER(REG.waiting, true);
+  const w = REG.installing;
+  if (w) {
+    say('Neue Version gefunden – wird geladen …');
+    return;
+  }
+  say('Du hast die neueste Version.');
+}
 
 /* ---------- App installierbar und offline; Hinweis auf neue Version ---------- */
 
@@ -53,7 +73,8 @@ export function init() {
               }
               setTimeout(() => r(''), 1500);
             });
-          const offer = async w => {
+          /** @param {any} w @param {boolean} [now] sofort anzeigen (Knopf „Nach Updates suchen“) */
+          const offer = async (w, now) => {
             if (!w) return;
             /* Gleiche Version wie die laufende Seite: still übernehmen, kein zweiter Knopf */
             if ((await verOf(w)) === self.HP_VERSION) {
@@ -72,8 +93,10 @@ export function init() {
               };
               document.body.appendChild(b);
             };
-            if (navigator.serviceWorker.controller) show();
+            if (navigator.serviceWorker.controller || now) show();
           };
+          REG = reg;
+          OFFER = offer;
           if (reg.waiting) offer(reg.waiting);
           reg.addEventListener('updatefound', () => {
             const w = reg.installing;
