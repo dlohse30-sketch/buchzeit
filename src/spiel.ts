@@ -13,7 +13,7 @@ import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
 import {weekInfo} from './erfolge.js';
 import {serieAus, totalDone} from './statistik.js';
-import {jahreszielHTML} from './entdecken.js';
+import {jahreszielHTML, stapelHTML} from './entdecken.js';
 import {splitNar} from './reihen.js';
 import {qHist, questEvents, questHTML, questPopup, questTeaser, setPause} from './aufgaben.js';
 /** Stufen: ab Stunden, Name */
@@ -36,6 +36,31 @@ export const LEVELS: [number, string][] = [
 ];
 export const MAMMUT_MIN = 100 * 60;
 /* Stufen (Etappe 9): Leiter aus [ab Stunden, Name]; von(h) sagt, wo man steht */
+/** Stapel-Quest (Etappe 22, .34): N Bücher vom eigenen Stapel (vorhanden, noch nicht begonnen) bis zu einem Tag schaffen.
+ * Reine Regeln, kein Bildschirm: Welche Bücher zählen, wie weit man ist, ob es geschafft oder abgelaufen ist. */
+export type Quest = {ids: string[]; n: number; von: string; bis: string};
+export class StapelQuest {
+  /** der Stapel: eigene Bücher, die noch nicht begonnen sind (auch auf der Merkliste), keine Wünsche
+   * @param books alle Bücher */
+  static stapel(books: Buchartig[]) {
+    return books.filter(
+      b => b.status === 'open' && !b.gift && !b.reOf && (b.owned || b.src === 'kauf' || b.src === 'ku')
+    );
+  }
+  /** neue Quest: der Stapel von heute, Ziel n Bücher bis Ende des Quartals @param heute JJJJ-MM-TT */
+  static neu(books: Buchartig[], n: number, heute: string): Quest {
+    const y = +heute.slice(0, 4),
+      q = Math.floor((+heute.slice(5, 7) - 1) / 3),
+      ende = new Date(Date.UTC(y, q * 3 + 3, 0)).toISOString().slice(0, 10);
+    return {ids: StapelQuest.stapel(books).map(b => b.id), n, von: heute, bis: ende};
+  }
+  /** Stand: wie viele Bücher vom Stapel seit Beginn fertig sind @param heute JJJJ-MM-TT */
+  static stand(q: Quest, books: Buchartig[], heute: string) {
+    const ids = new Set(q.ids),
+      ist = books.filter(b => ids.has(b.id) && b.status === 'done' && b.done && b.done >= q.von).length;
+    return {ist, n: q.n, p: Math.min(1, ist / q.n), geschafft: ist >= q.n, abgelaufen: ist < q.n && heute > q.bis};
+  }
+}
 export class Stufen {
   leiter: [number, string][];
   pre: string;
@@ -456,6 +481,7 @@ export function renderAch() {
     <div class="lvlt"><i style="width:${lv.p * 100}%"></i></div>
     <p class="meta">${t('sp.stdGeh', {n: Math.round(h)})}${lv.to ? ` · ${t('sp.nochStd', {n: fmtN(Math.ceil(lv.to - h)), i: lv.n + 1, x: lv.nextName})}` : ` · ${t('sp.hoechste')}`}</p></div>
     ${jahreszielHTML()}
+    ${stapelHTML()}
     ${leseStufeHTML()}
     ${questHTML()}
     ${near.length ? `<h3 class="bcat">${t('sp.bald')}</h3><div class="bgrid">${near.map(badge).join('')}</div><button class="lnk" data-asub="bd">${t('sp.alleAbz')}</button>` : ''}`;

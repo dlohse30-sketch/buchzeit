@@ -135,7 +135,10 @@ export function renderWish() {
   const cur = curK(),
     G = giftOrdered();
   const nGot = S.books.filter(isGot).length;
-  const seg = `<div class="seg" id="wmode"><button type="button" class="chip" data-wm="list" aria-pressed="${V.wmode !== 'gift' && V.wmode !== 'got' && V.wmode !== 'tell'}">${t('f.merkliste')}</button><button type="button" class="chip" data-wm="gift" aria-pressed="${V.wmode === 'gift'}">🎁 ${t('m.wuensche')} (${G.length})</button><button type="button" class="chip" data-wm="got" aria-pressed="${V.wmode === 'got'}">💝 ${t('w.bekommen')}${nGot ? ` (${nGot})` : ''}</button>${nGot ? `<button type="button" class="chip" data-wm="tell" aria-pressed="${V.wmode === 'tell'}">💬 ${t('w.erzaehlen')}${tellOpen().length ? ` (${tellOpen().length})` : ''}</button>` : ''}</div>`;
+  if (S.simple() && V.wmode !== 'list') V.wmode = 'list'; /* .34: Einfach = nur Merkliste, keine Wünsche/Geschenke */
+  const seg = S.simple()
+    ? ''
+    : `<div class="seg" id="wmode"><button type="button" class="chip" data-wm="list" aria-pressed="${V.wmode !== 'gift' && V.wmode !== 'got' && V.wmode !== 'tell'}">${t('f.merkliste')}</button><button type="button" class="chip" data-wm="gift" aria-pressed="${V.wmode === 'gift'}">🎁 ${t('m.wuensche')} (${G.length})</button><button type="button" class="chip" data-wm="got" aria-pressed="${V.wmode === 'got'}">💝 ${t('w.bekommen')}${nGot ? ` (${nGot})` : ''}</button>${nGot ? `<button type="button" class="chip" data-wm="tell" aria-pressed="${V.wmode === 'tell'}">💬 ${t('w.erzaehlen')}${tellOpen().length ? ` (${tellOpen().length})` : ''}</button>` : ''}</div>`;
   if (V.wmode === 'tell') {
     el.innerHTML = `<h2 class="sr">${t('w.erzaehlen')}</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
     return;

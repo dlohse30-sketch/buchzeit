@@ -22,7 +22,7 @@ export function credPlan(n: number) {
   return out;
 }
 export function monthBadges(k: number) {
-  if (k < curK()) return '';
+  if (k < curK() || S.simple()) return ''; /* .34: Abo-Feinheiten nicht im einfachen Modus */
   let tx = '';
   const sp = spoNeed(k);
   if (sp)
@@ -97,6 +97,7 @@ export function srcSetHTML() {
   <div><label class="f" for="cpb">${t('qu.cpb')}</label><select id="cpb" class="sel"${S.cpz.a < 0 ? ' disabled' : ''}>${pzOpts(S.cpz.b >= 0 ? S.cpz.b : S.cpz.a, '–', S.cpz.a)}</select></div></div>
   <div class="g2"><div><label class="f" for="kaud">${t('qu.kaud')} <small>(${t('qu.frei')})</small></label><input type="text" id="kaud" class="sel" inputmode="decimal" placeholder="${t('qu.kaudPh')}" value="${preisFeld(S.kosten.aud)}"></div>
   <div><label class="f" for="kspo">${t('qu.kspo')} <small>(${t('qu.frei')})</small></label><input type="text" id="kspo" class="sel" inputmode="decimal" placeholder="${t('qu.kspoPh')}" value="${preisFeld(S.kosten.spo)}"></div></div>
+  ${S.books.some(b => b.medium === 'lese') ? `<div class="g2"><div><label class="f" for="kku">${t('qu.kku')} <small>(${t('qu.frei')})</small></label><input type="text" id="kku" class="sel" inputmode="decimal" placeholder="11,99" value="${preisFeld(S.kosten.ku || 0)}"></div></div>` : ''}
   <p class="meta">${t('qu.kostenInfo')}</p>
   ${credSumHTML()}${rows.length ? `<details class="bcd"><summary><span class="bcn">${t('qu.monate')}</span><span class="meta">${rows.length}</span></summary><ul class="dl">${rows.map(r => `<li><span>${mLabel(r.k)}</span><small>${r.need ? `<span class="${r.bal < 0 ? 'w2' : ''}">${t('qu.kaufen', {n: r.need})} · ${t('sv.guthaben', {n: r.bal})}</span>` : ''}${r.need && r.spo ? ' · ' : ''}${r.spo ? `<span class="${r.spo > S.spoQ * 60 ? 'w2' : ''}">Spotify ${Math.round(r.spo / 60)}/${S.spoQ} ${t('e.std')}</span>` : ''}</small></li>`).join('')}</ul></details>` : `<p class="meta">${t('qu.nichts')}</p>`}`;
 }
@@ -104,9 +105,10 @@ export function srcSetHTML() {
 export function init() {
   $('#vset').addEventListener('change', (e: any) => {
     const id = e.target.id;
-    if (!['cq', 'cdef', 'cn', 'cp', 'cday', 'cpa', 'cpb', 'kaud', 'kspo'].includes(id)) return;
+    if (!['cq', 'cdef', 'cn', 'cp', 'cday', 'cpa', 'cpb', 'kaud', 'kspo', 'kku'].includes(id)) return;
     if (id === 'kaud') S.kosten = {...S.kosten, aud: preisAus(e.target.value)};
     if (id === 'kspo') S.kosten = {...S.kosten, spo: preisAus(e.target.value)};
+    if (id === 'kku') S.kosten = {...S.kosten, ku: preisAus(e.target.value)};
     if (id === 'cq') S.spoQ = +e.target.value;
     if (id === 'cday') S.spoDay = int(e.target.value, 0, 31, 0);
     if (id === 'cpa') {

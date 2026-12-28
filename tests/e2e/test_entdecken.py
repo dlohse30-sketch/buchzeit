@@ -111,3 +111,24 @@ def test_einfach_bleibt_minimal(app):
     pg.ev("bz.openSheet('o1')"); pg.wait_for_timeout(150)
     assert pg.ev("!!document.querySelector('#shc details.fmore #f_ei')") and pg.ev("!!document.querySelector('#f_r')")
     assert not pg.ev("document.querySelector('#shc details.fmore').open")
+
+
+def test_zufallsbuch_ueberspringt_keine_reihenbaende(app):
+    """Zufallsbuch: kein Band einer Reihe, vor dem ein früherer Band noch nicht fertig ist."""
+    pg = app(); pg.ev('bz.S.gam=false'); y = int(pg.ev('bz.today()')[:4])
+    add_books(pg, [
+        {'id': 'r1', 'title': 'Mistborn', 'series': 'Mistborn 1', 'umfang': 600, 'status': 'done', 'stand': 600, 'done': f'{y}-01-02', 'year': y, 'month': 1},
+        {'id': 'r2', 'title': 'Well of Ascension', 'series': 'Mistborn 2', 'umfang': 600, 'year': y, 'month': 12},
+        {'id': 'r3', 'title': 'Hero of Ages', 'series': 'Mistborn 3', 'umfang': 600, 'year': y, 'month': 12},
+        {'id': 'e1', 'title': 'Einzelband', 'umfang': 300, 'year': y, 'month': 12},
+        # Sturmlicht: Band 1 als Buch gelesen, als Hörbuch noch offen → Band 2 (Hörbuch) ist dran, Band 1 (Hörbuch) nicht
+        {'id': 's1l', 'title': 'Der Weg der Könige', 'series': 'Sturmlicht 1', 'umfang': 900, 'medium': 'lese', 'status': 'done', 'stand': 900, 'done': f'{y}-02-02', 'year': y, 'month': 2},
+        {'id': 's1h', 'title': 'The Way of Kings', 'series': 'Sturmlicht 1', 'umfang': 2700, 'year': y, 'month': 12},
+        {'id': 's2h', 'title': 'Words of Radiance', 'series': 'Sturmlicht 2', 'umfang': 2900, 'year': y, 'month': 12},
+    ])
+    regel = "{reihe: b => (b.series || '').replace(/\\s*\\d+$/, ''), band: b => +(b.series || '').match(/(\\d+)$/)?.[1] || NaN}"
+    assert sorted(pg.ev(f"bz.S.zufallsKandidaten('alle', {regel}).map(b => b.id)")) == ['e1', 'r2', 's2h']
+    for _ in range(15):
+        pg.ev("bz.showTab('wish')"); pg.click('#zfknopf'); pg.wait_for_timeout(50)
+        assert 'Hero of Ages' not in pg.ev("document.querySelector('#zfw').textContent")
+        pg.ev('bz.closeSheet2()')

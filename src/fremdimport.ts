@@ -274,7 +274,7 @@ export function buchAus(e: Eintrag) {
     o.year = +e.rel.slice(0, 4);
     o.month = +e.rel.slice(5, 7);
   }
-  if (o.medium === 'lese') o.src = e.fmt === 'ebook' ? 'kin' : o.owned ? 'kauf' : '';
+  if (o.medium === 'lese') o.src = o.owned || e.fmt === 'ebook' ? 'kauf' : '';
   else o.src = 'aud';
   return mk(o);
 }

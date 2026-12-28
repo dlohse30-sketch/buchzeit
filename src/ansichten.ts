@@ -51,6 +51,7 @@ import {credSum, monthBadges, srcSetHTML} from './quellen.js';
 import {ReihenAnsicht, narHTML, renderNext} from './reihen.js';
 import {ErfolgeAnsicht, qMedZeigen, renderAchTeaser} from './spiel.js';
 import {erinnerungHTML} from './entdecken.js';
+import {alleTags} from './buchextras.js';
 import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
 import {einstellungenZeigen} from './einstellungen.js';
@@ -270,9 +271,11 @@ export function match(b: Buchartig) {
       ? b.owned
       : V.filter === 'chk'
         ? issues(b).lvl > 0
-        : V.filter === 'aud' || V.filter === 'spo'
+        : V.filter === 'aud' || V.filter === 'spo' || V.filter === 'ku'
           ? b.src === V.filter
-          : b.status === V.filter);
+          : V.filter.startsWith('tag:')
+            ? (b.tags || []).some((x: string) => x.toLowerCase() === V.filter.slice(4).toLowerCase())
+            : b.status === V.filter);
   return f && qHit(b, q);
 }
 export function rowHTML(b: Buchartig) {
@@ -369,6 +372,7 @@ export function fltZeigen(auf?: boolean) {
   n.classList.toggle('hide', !aktiv);
 }
 export function renderList() {
+  chipsZeigen();
   fltZeigen();
   const el = $('#list');
   if (!S.books.some(b => !isWish(b))) {
@@ -497,14 +501,14 @@ export function cmpHTML(B: Book[] | Buchartig[], Bp: Book[] | Buchartig[], pa: n
       const d = x - y;
       return d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${fm(Math.abs(d))}</em>` : '<em>±0</em>';
     };
-  const H = (v: number) => Math.round(v / 60) + ' Std.',
+  const H = (v: number) => Math.round(v / 60) + ' ' + t('e.std'),
     N = (v: any) => String(v),
     R = (v: number) => v.toLocaleString(locale(), {maximumFractionDigits: 1});
-  return `<div class="cmp"><div class="cmh"><span></span><b>jetzt</b><b>${pa === pb ? mShort(pa) : mShort(pa) + '–' + mShort(pb)}</b><b>Diff.</b></div>
-  <div><span>Gehört</span><b>${H(c.h)}</b><b>${H(p.h)}</b>${dl(c.h, p.h, H)}</div>
-  <div><span>Geplant</span><b>${H(c.p)}</b><b>${H(p.p)}</b>${dl(c.p, p.p, H)}</div>
-  <div><span>Bücher fertig</span><b>${c.n}</b><b>${p.n}</b>${dl(c.n, p.n, N)}</div>
-  <div><span>Ø Bewertung</span><b>${c.r ? R(c.r) + ' ★' : '–'}</b><b>${p.r ? R(p.r) + ' ★' : '–'}</b>${c.r && p.r ? dl(c.r, p.r, R) : '<em>–</em>'}</div></div>`;
+  return `<div class="cmp"><div class="cmh"><span></span><b>${t('cmp.jetzt')}</b><b>${pa === pb ? mShort(pa) : mShort(pa) + '–' + mShort(pb)}</b><b>${t('cmp.diff')}</b></div>
+  <div><span>${t('cmp.gehoert')}</span><b>${H(c.h)}</b><b>${H(p.h)}</b>${dl(c.h, p.h, H)}</div>
+  <div><span>${t('cmp.geplant')}</span><b>${H(c.p)}</b><b>${H(p.p)}</b>${dl(c.p, p.p, H)}</div>
+  <div><span>${t('cmp.fertig')}</span><b>${c.n}</b><b>${p.n}</b>${dl(c.n, p.n, N)}</div>
+  <div><span>${t('cmp.bew')}</span><b>${c.r ? R(c.r) + ' ★' : '–'}</b><b>${p.r ? R(p.r) + ' ★' : '–'}</b>${c.r && p.r ? dl(c.r, p.r, R) : '<em>–</em>'}</div></div>`;
 }
 export let statSub = 'ov';
 export const setStatSub = (k: string) => (statSub = k);
@@ -533,10 +537,10 @@ export function beideHTML(BA: Buchartig[]) {
     Le = BA.filter(x => x.medium === 'lese'),
     fmtZ = formatZahlen(fertig);
   return `<div class="kp">
-    <div><b>${fertig.length} / ${BA.length}</b><span>Bücher fertig (gehört und gelesen)</span></div>
-    <div><b>${Math.round(sum(H, heardOf) / 60)} Std.</b><span>gehört von ${Math.round(sum(H, planOf) / 60)} Std.</span></div>
-    <div><b>${sum(Le, heardOf).toLocaleString(locale())} S.</b><span>gelesen von ${sum(Le, planOf).toLocaleString(locale())} S.</span></div>
-    <div><b>${fmtZ.druck} · ${fmtZ.ebook} · ${fmtZ.hoer}</b><span>fertig: gedruckt · E-Book · Hörbuch</span></div></div>`;
+    <div><b>${fertig.length} / ${BA.length}</b><span>${t('bd.fertig')}</span></div>
+    <div><b>${Math.round(sum(H, heardOf) / 60)} ${t('e.std')}</b><span>${t('bd.gehoert', {n: Math.round(sum(H, planOf) / 60) + ' ' + t('e.std')})}</span></div>
+    <div><b>${sum(Le, heardOf).toLocaleString(locale())} ${t('e.s')}</b><span>${t('bd.gelesen', {n: sum(Le, planOf).toLocaleString(locale()) + ' ' + t('e.s')})}</span></div>
+    <div><b>${fmtZ.druck} · ${fmtZ.ebook} · ${fmtZ.hoer}</b><span>${t('bd.format')}</span></div></div>`;
 }
 /** fertige Bücher nach Format */
 export function formatZahlen(fertig: Buchartig[]) {
@@ -713,7 +717,7 @@ export function renderStats() {
     ${ausgabenHTML(a, b, SM)}
     ${Bp ? cmpHTML(B, Bp, pa, pb) : ''}
     <div class="fc">${esc(fc)}</div>
-    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button><button class="btn" data-mcard="${a}">${t('allg.alsBild')}</button></div>` : ''}
+    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button><button class="btn" data-mcard="${a}">${t('allg.alsBild')}</button>${S.simple() ? '' : `<button class="btn" data-collage="${Math.floor(a / 12)}-${String((a % 12) + 1).padStart(2, '0')}">${t('cl.knopf')}</button>`}</div>` : ''}
     ${m === 'year' ? `<div class="acts"><button class="btn" data-ycard="${Math.floor(a / 12)}">${t('stat.jahrBild')}</button></div>` : ''}
     ${heatHTML()}`;
   else if (statSub === 'ver')
@@ -742,9 +746,22 @@ export function renderStats() {
 
 /* Filter-Chips über dem Plan (bei Sprachwechsel neu) */
 export function chipsZeigen() {
-  $('#chips').innerHTML = FI.map(
-    ([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === V.filter}">${t(l as Schluessel)}</button>`
-  ).join('');
+  /* Etappe 22 (.34): „Kindle Unlimited“ und eigene Tags nur, wenn es sie gibt – und nicht im einfachen Modus */
+  const extra: [string, string][] = S.simple()
+    ? []
+    : [
+        ...(S.books.some(b => b.src === 'ku') ? [['ku', t('fi.ku')] as [string, string]] : []),
+        ...alleTags().map(x => ['tag:' + x, '🏷 ' + x] as [string, string])
+      ];
+  $('#chips').innerHTML = [
+    ...FI.filter(([k]) => !S.simple() || ['all', 'open', 'run', 'done'].includes(k)).map(([k, l]) => [
+      k,
+      t(l as Schluessel)
+    ]),
+    ...extra
+  ]
+    .map(([k, l]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === V.filter}">${esc(l)}</button>`)
+    .join('');
 }
 /* ---------- Einstellungen ---------- */
 export function renderSet() {

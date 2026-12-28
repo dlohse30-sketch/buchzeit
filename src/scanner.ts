@@ -219,6 +219,17 @@ async function kameraAn() {
     toast(t('sc.keineKamera'));
   }
 }
+/** Strichcode aus einem Foto lesen (auch fürs Buch-Fenster) @returns Code oder null */
+export async function codeAusFoto(f: File): Promise<Code | null> {
+  try {
+    const d = await detektor(),
+      bm = await createImageBitmap(f);
+    const r = await d.detect(bm);
+    return r.map(x => codeAus(x.rawValue)).find(Boolean) || null;
+  } catch (e) {
+    return null;
+  }
+}
 async function fotoScan(f: File) {
   try {
     const d = await detektor(),

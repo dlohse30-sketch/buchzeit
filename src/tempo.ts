@@ -2,7 +2,7 @@ import {locale, t, tn, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – tempo */
-import {WK, audBuy, expFrac, find, isWish, spoPlus, wishList} from './grundlagen.js';
+import {WK, audBuy, expFrac, find, isWish, simple, spoPlus, wishList} from './grundlagen.js';
 import {credPaused} from './quellen.js';
 import {V} from './zustand.js';
 import {
@@ -293,7 +293,7 @@ export const fx = (v: number) => '×' + zahl(v);
 export function previewReplan() {
   sheetOnly('rp');
   const cur = curK();
-  V.rpD = JSON.parse(JSON.stringify({...paceOut(), gap: S.gap, fill: S.fill}));
+  V.rpD = JSON.parse(JSON.stringify({...paceOut(), gap: simple() ? 0 : S.gap, fill: simple() ? false : S.fill}));
   V.rpX = new Set();
   V.rp0 = JSON.stringify(V.rpD);
   V.rp = true;
@@ -323,18 +323,22 @@ export function previewReplan() {
     <label class="f" for="rpg">${t('tp.fertigBis')}</label>
     <input type="month" id="rpg" class="sel" min="${gmin}" value="${gv}">
   </div>
-  <details class="box sd"><summary>${t('tp.faktoren')} <span id="rpsn" class="meta"></span></summary>
+  ${
+    simple()
+      ? ''
+      : `<details class="box sd"><summary>${t('tp.faktoren')} <span id="rpsn" class="meta"></span></summary>
     <p class="meta">${t('tp.faktorInfo')}</p>
     <div class="sg">${seas}</div></details>
   <label class="f" for="rpgap">${t('tp.abstand')}</label>
   <select id="rpgap" class="sel"><option value="0">${t('tp.gap0')}</option><option value="1">${t('tp.gap1')}</option><option value="2">${t('tp.gap2')}</option></select>
-  ${wishList().length ? `<label class="chk"><input type="checkbox" id="rpfill"${C().fill ? ' checked' : ''}> ${t('tp.fill')}</label><p class="meta">${t('tp.fillInfo')}</p>` : ''}
+  ${wishList().length ? `<label class="chk"><input type="checkbox" id="rpfill"${C().fill ? ' checked' : ''}> ${t('tp.fill')}</label><p class="meta">${t('tp.fillInfo')}</p>` : ''}`
+  }
   <div id="rpout"></div>
   <div class="acts"><button class="btn pri" id="rpgo">${t('allg.uebernehmen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
   $('#rpw').value = String(C().paceWin);
   $('#rpc').value = C().corr;
   $('#rpo').value = C().perDay;
-  $('#rpgap').value = String(C().gap || 0);
+  if ($('#rpgap')) $('#rpgap').value = String(C().gap || 0);
   rpUpdate();
 }
 export function rpUpdate() {
@@ -346,7 +350,7 @@ export function rpUpdate() {
   $('#rpcv').textContent = (C().corr > 0 ? '+' : C().corr < 0 ? '−' : '±') + Math.abs(C().corr) + ' %';
   $('#rpov').textContent = t('tp.rpov', {a: hm(C().perDay), b: hrs(C().perDay * 30.44)});
   const ns = Object.values(C().seas).filter(v => +v !== 1).length;
-  $('#rpsn').textContent = ns ? t('tp.gesetzt', {n: ns}) : '';
+  if ($('#rpsn')) $('#rpsn').textContent = ns ? t('tp.gesetzt', {n: ns}) : '';
   const pd = paceDay(),
     p = computePlan(pd.d, {fill: !!C().fill && wishList().length > 0, skip: V.rpX});
   let head = `<p class="meta">${t('tp.head', {a: hm(pd.d / S.speed), b: hrs(pd.d * 30.44)})} · ${esc(pd.label)}</p>`;

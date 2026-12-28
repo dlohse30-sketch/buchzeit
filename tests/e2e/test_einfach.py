@@ -72,15 +72,32 @@ def test_bestehender_nutzer_alle_funktionen(app):
     assert not pg.ev("!!document.querySelector('#shc .fmore')")
 
 
-def test_reihen_erscheinen_von_selbst(app):
+def test_einfach_bleibt_ohne_reihen_und_geschenke(app):
+    """.34 (Checkliste Einfach-Modus): nur Plan, Merkliste, Statistik – Reihen erscheinen nicht mehr von selbst,
+    keine Wünsche/Bekommen/Erzählen, im Umplanen kein Reihen-Abstand, keine Saisonfaktoren, kein Lücken füllen,
+    Filter nur Alle/Offen/Läuft/Fertig. Beim Umschalten bleiben alle Daten erhalten."""
     pg = app()
     pg.ev("bz.setMode('simple')")
-    add_books(pg, [{'id': 'a', 'title': 'Mistborn 1', 'series': 'Mistborn 1', 'umfang': 600, 'year': 2027, 'month': 1}])
-    assert not pg.ev(f"{VIS}('#tab-series')")
-    add_books(pg, [{'id': 'b', 'title': 'Mistborn 2', 'series': 'Mistborn 2', 'umfang': 600, 'year': 2027, 'month': 2}])
-    assert pg.ev(f"{VIS}('#tab-series')") and pg.ev('bz.S.hint.ser') == 1
-    pg.wait_for_timeout(500)
-    assert 'Reihen' in pg.ev("document.querySelector('#tmsg').textContent")
+    add_books(pg, [{'id': 'a', 'title': 'Mistborn 1', 'series': 'Mistborn 1', 'umfang': 600, 'year': 2027, 'month': 1},
+                   {'id': 'b', 'title': 'Mistborn 2', 'series': 'Mistborn 2', 'umfang': 600, 'year': 2027, 'month': 2},
+                   {'id': 'g', 'title': 'Geschenk', 'umfang': 600, 'giftFrom': 'Oma', 'giftAt': '2026-12-24', 'owned': True, 'year': 2027, 'month': 2},
+                   {'id': 'm', 'title': 'Merk', 'umfang': 600, 'year': 2199, 'month': 12, 'tags': ['Urlaub'], 'rating': 3.5}])
+    assert not pg.ev(f"{VIS}('#tab-series')") and not pg.ev(f"{VIS}('#tab-ach')")
+    assert pg.ev("[...document.querySelectorAll('#chips .chip')].map(c => c.dataset.f)") == ['all', 'open', 'run', 'done']
+    assert not pg.ev("document.querySelector('#list .mbs')")                                  # keine Abo-Hinweise im Plan
+    assert pg.ev(f"{VIS}('#setq')") is not None
+    pg.ev("bz.V.wmode = 'got'; bz.showTab('wish')"); pg.wait_for_timeout(150)
+    assert not pg.ev("document.getElementById('wmode')") and pg.ev('bz.V.wmode') == 'list'
+    pg.ev("document.getElementById('replanb').click()"); pg.wait_for_timeout(300)
+    assert not pg.ev("document.querySelector('#sh2 #rpgap, #sh2 #rpfill, #sh2 details.sd')")
+    pg.ev('bz.closeSheet2()')
+    vorher = pg.ev("JSON.stringify(bz.S.books.map(b => JSON.parse(JSON.stringify(b))))")
+    pg.ev("bz.setMode('all')"); pg.ev("bz.setMode('simple')"); pg.ev("bz.setMode('all')")
+    assert pg.ev("JSON.stringify(bz.S.books.map(b => JSON.parse(JSON.stringify(b))))") == vorher        # kein Datenverlust
+    assert pg.ev(f"{VIS}('#tab-series')") and pg.ev(f"{VIS}('#tab-ach')")
+    pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
+    assert pg.ev("document.querySelectorAll('#wmode .chip').length") == 4
+    assert not pg.errors
 
 
 def test_buchfenster_statistik_einstellungen_einfach(app):

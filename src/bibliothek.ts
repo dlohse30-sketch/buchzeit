@@ -14,6 +14,8 @@ export function tagesWerte(x: Record<string, unknown>): Record<string, number> {
     }
   return o;
 }
+/** Reihe und Band eines Buchs (für das Zufallsbuch) */
+export type ZufallsRegeln = {reihe: (b: Book) => string; band: (b: Book) => number};
 export class Bibliothek {
   books: Book[];
   speed: number;
@@ -66,9 +68,10 @@ export class Bibliothek {
   /** Jahresziele (Etappe 22): Jahr → Anzahl Bücher */ ziel: Record<string, number>;
   /** Erinnerung an alte Gedanken: an/aus und Tag, an dem sie zuletzt weggeklickt wurde */ gedAn: boolean;
   gedT: string;
+  /** Stapel-Quest (.34) */ stq: {ids: string[]; n: number; von: string; bis: string} | null;
   logFix: Record<string, {v: number; t: number}>;
   /** Lese-Timer-Sitzungen (Etappe 17): Tag, Seiten, Minuten */ leseSitz: {d: string; s: number; m: number}[];
-  /** Abo-Kosten pro Monat in Cent (Etappe 18) */ kosten: {aud: number; spo: number};
+  /** Abo-Kosten pro Monat in Cent (Etappe 18) */ kosten: {aud: number; spo: number; ku?: number};
   leseTempo: {
     paceWin: number;
     pm: 'meas' | 'own' | 'goal';
@@ -139,6 +142,7 @@ export class Bibliothek {
     this.ziel = {};
     this.gedAn = true;
     this.gedT = '';
+    this.stq = null;
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = {} as Record<string, {v: number; t: number}>;
     /* Tempo fürs Lesen (vorbereitet; das Hör-Tempo sind die Felder oben: paceWin, pm, corr, perDay, goal, seas) */
@@ -188,14 +192,39 @@ export class Bibliothek {
   }
   /** Offene Bücher fürs Zufallsbuch (Etappe 22): nicht begonnen, nicht auf der Wunschliste
    * @param m 'alle', 'hoer' oder 'lese' */
-  zufallsKandidaten(m: 'alle' | 'hoer' | 'lese' = 'alle') {
+  zufallsKandidaten(m: 'alle' | 'hoer' | 'lese' = 'alle', r?: ZufallsRegeln) {
+    /* Reihen: nur der nächste Band – keins, vor dem ein früherer Band derselben Reihe noch nicht fertig ist */
+    /* Ein Band gilt als erledigt, wenn er gehört ODER gelesen ist (auch in der anderen Ausgabe) */
+    const fertig = new Set<string>();
+    if (r)
+      for (const x of this.books) if (x.status === 'done' && r.band(x) > 0) fertig.add(r.reihe(x) + '|' + r.band(x));
+    const offenVor = (b: Book) => {
+      if (!r) return false;
+      const n = r.band(b);
+      if (!(n > 0)) return false;
+      const k = r.reihe(b);
+      if (fertig.has(k + '|' + n)) return true; /* diesen Band schon gehört bzw. gelesen */
+      return this.books.some(
+        x =>
+          x !== b &&
+          !x.reOf &&
+          x.status !== 'dnf' &&
+          r.reihe(x) === k &&
+          r.band(x) < n &&
+          !fertig.has(k + '|' + r.band(x))
+      );
+    };
     return this.books.filter(
-      b => b.status === 'open' && !b.gift && (m === 'alle' || (b.medium === 'lese' ? 'lese' : 'hoer') === m)
+      b =>
+        b.status === 'open' &&
+        !b.gift &&
+        (m === 'alle' || (b.medium === 'lese' ? 'lese' : 'hoer') === m) &&
+        !offenVor(b)
     );
   }
   /** Ein Zufallsbuch; ohne: das gerade gezeigte nicht noch einmal (wenn es andere gibt) @param rnd Zufallszahl 0–1 */
-  zufall(m: 'alle' | 'hoer' | 'lese' = 'alle', ohne = '', rnd = Math.random()) {
-    const L = this.zufallsKandidaten(m),
+  zufall(m: 'alle' | 'hoer' | 'lese' = 'alle', ohne = '', rnd = Math.random(), r?: ZufallsRegeln) {
+    const L = this.zufallsKandidaten(m, r),
       A = L.length > 1 ? L.filter(b => b.id !== ohne) : L;
     return A.length ? A[Math.min(A.length - 1, Math.floor(rnd * A.length))] : null;
   }
@@ -205,9 +234,12 @@ export class Bibliothek {
     if (!this.gedAn || this.gedT === heute) return null;
     const tag = (s: string) => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5),
       h = tag(heute),
-      L = this.books
-        .filter(b => b.status === 'done' && b.done && (b.thought || '').trim() && h - tag(b.done) >= 30)
-        .sort((a, b) => (a.id < b.id ? -1 : 1));
+      L: {b: Book; text: string; zitat: boolean}[] = [];
+    for (const b of [...this.books].sort((a, c) => (a.id < c.id ? -1 : 1))) {
+      if (b.status !== 'done' || !b.done || h - tag(b.done) < 30) continue;
+      if ((b.thought || '').trim()) L.push({b, text: b.thought.trim(), zitat: false});
+      for (const z of b.zitate || []) L.push({b, text: z.t, zitat: true}); /* .34: auch Lieblingszitate */
+    }
     return L.length ? L[h % L.length] : null;
   }
   find(id: string) {
@@ -250,7 +282,11 @@ export class Bibliothek {
     if (['hoer', 'lese', 'beide'].includes(d.qMed)) this.qMed = d.qMed;
     if (['hoer', 'lese', 'beide'].includes(d.defMed)) this.defMed = d.defMed;
     if (d.kosten && typeof d.kosten === 'object')
-      this.kosten = {aud: int(d.kosten.aud, 0, 100000, 0), spo: int(d.kosten.spo, 0, 100000, 0)};
+      this.kosten = {
+        aud: int(d.kosten.aud, 0, 100000, 0),
+        spo: int(d.kosten.spo, 0, 100000, 0),
+        ...(int(d.kosten.ku, 0, 100000, 0) ? {ku: int(d.kosten.ku, 0, 100000, 0)} : {})
+      };
     if (Array.isArray(d.leseSitz)) {
       /* Sitzungen beider Seiten zusammenführen (gleiche Sitzung nur einmal) */
       const ein = new Map(this.leseSitz.map(x => [x.d + '|' + x.s + '|' + x.m, x]));
@@ -311,6 +347,19 @@ export class Bibliothek {
     if (d.ziel && typeof d.ziel === 'object' && !Array.isArray(d.ziel))
       for (const y in d.ziel) if (/^\d{4}$/.test(y)) this.ziel[y] = int(d.ziel[y], 1, 500, 12);
     if (typeof d.gedAn === 'boolean') this.gedAn = d.gedAn;
+    if (d.stq === null) this.stq = null;
+    else if (
+      d.stq &&
+      Array.isArray(d.stq.ids) &&
+      /^\d{4}-\d\d-\d\d$/.test(d.stq.von) &&
+      /^\d{4}-\d\d-\d\d$/.test(d.stq.bis)
+    )
+      this.stq = {
+        ids: d.stq.ids.filter((x: unknown) => typeof x === 'string').slice(0, 2000),
+        n: int(d.stq.n, 1, 100, 3),
+        von: d.stq.von,
+        bis: d.stq.bis
+      };
     if (/^\d{4}-\d\d-\d\d$/.test(d.gedT || '') && d.gedT > this.gedT) this.gedT = d.gedT;
     this.logFixMerge(d.logFix);
     if (typeof d.glCur === 'string' && /^[a-z0-9]{1,20}$/.test(d.glCur)) this.glCur = d.glCur;
@@ -426,7 +475,7 @@ export class Bibliothek {
       ...(this.qMed ? {qMed: this.qMed} : {}),
       ...(this.defMed ? {defMed: this.defMed} : {}),
       ...(this.leseSitz.length ? {leseSitz: this.leseSitz} : {}),
-      ...(this.kosten.aud || this.kosten.spo ? {kosten: this.kosten} : {}),
+      ...(this.kosten.aud || this.kosten.spo || this.kosten.ku ? {kosten: this.kosten} : {}),
       ...(this.erin.an ? {erin: this.erin} : {}),
       recap: this.recap,
       spoQ: this.spoQ,
@@ -458,6 +507,7 @@ export class Bibliothek {
       ...(Object.keys(this.ziel).length ? {ziel: this.ziel} : {}),
       ...(this.gedAn ? {} : {gedAn: false}),
       ...(this.gedT ? {gedT: this.gedT} : {}),
+      ...(this.stq ? {stq: this.stq} : {}),
       logFix: this.logFix,
       leseTempo: this.leseTempo
     };

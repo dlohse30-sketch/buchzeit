@@ -159,7 +159,7 @@ export const GUIDE = [
       'Einfach heißt: Im Buch stehen Titel, Autor, Länge, Monat, Status und Bewertung; der Rest liegt unter „Mehr“. Die Statistik zeigt Überblick und Highlights, „Mehr Auswertungen“ den Rest. Seltene Einstellungen liegen unter „Weitere Einstellungen“.'
     ],
     tip: [
-      'Der Reiter „Reihen“ erscheint von selbst, sobald zwei Bücher einer Reihe im Plan stehen. Erfolge und Feiern gibt es nur bei „Alle Funktionen“.',
+      'Reihen, Erfolge, Feiern, Wünsche und Geschenke gibt es nur bei „Alle Funktionen“ – „Einfach“ zeigt nur Plan, Merkliste und Statistik.',
       'Nach 10 Büchern oder einem Monat fragt die App einmal, ob du mehr sehen möchtest.',
       'Ausprobieren mit Beispieldaten zeigt immer alle Funktionen. Danach ist deine Ansicht wieder wie vorher.'
     ]
@@ -181,7 +181,7 @@ export const GUIDE = [
       'Mehrere Screenshots auf einmal sind kein Problem: Jeder wird einzeln ausgewertet, auch wenn Listen und Detailseiten gemischt sind.',
       'Klappt die Erkennung nicht: in ⚙ → Importieren „Text einfügen“ nutzen, etwa mit Text aus Google Lens.',
       'Cover: Beim Screenshot einer Detailseite schneidet die App das Cover aus (in der Vorschau „Ausschnitt anpassen“). Im Buch geht es auch nachträglich mit „Cover aus Screenshot“. Cover werden über Google Drive abgeglichen; in die Sicherung nur mit „Mit Covern“. Eine reine Cover-Datei lädst du über „Sicherung laden“ – sie ergänzt nur fehlende Cover.',
-      'Bücher bearbeiten: auf ein Buch tippen. Dort gibt es auch Reihe, Genre, Sprecher, Bewertung (zweimal auf denselben Stern tippen: halber Stern), Eindrücke zum Antippen, Gedanken mit einer Leitfrage, Notiz und „Englische Ausgabe“.',
+      'Bücher bearbeiten: auf ein Buch tippen. Dort gibt es auch Reihe, Genre, Sprecher, Bewertung (zweimal auf denselben Stern tippen: halber Stern), Eindrücke zum Antippen, Gedanken mit einer Leitfrage, eigene Tags, Lieblingszitate (abtippen oder Buchseite fotografieren, als Zitat-Karte teilen), Notiz, „Englische Ausgabe“ und unter „Ausgabe“ ISBN, Plattform bzw. Einband und Besonderheiten.',
       'Spotify-Bücher: im Buch „Hörbuch+“, „Album“ oder „Gekauft“ wählen. Nur Hörbuch+ zählt ins monatliche Kontingent. Steht auf dem Screenshot „Album“, wählt der Import das schon vor.',
       'Viele Bücher auf einmal ändern: ⚙ → Ausgeben → als Tabelle, in Excel bearbeiten und mit ⚙ → Importieren → „Tabelle laden“ zurückholen.'
     ]
@@ -211,11 +211,11 @@ export const GUIDE = [
       'Weitergelesen? Oben „Stand“ (bei beidem „📖 Lesen“ wählen) oder ＋ → „Heute gelesen“ tippen und „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“ eintragen. Die Seiten landen im Lesetagebuch.'
     ],
     tip: [
-      'Quellen fürs Lesen: Kindle, Bücherei, Gekauft, Geliehen oder Andere.',
+      'Bezug fürs Lesen: Gekauft, Kindle Unlimited, Abo, Bücherei, Geliehen oder Andere. Die Plattform (Kindle, Tolino …) steht beim E-Book unter „Ausgabe“; im Plan filtert „Kindle Unlimited“ deine KU-Bücher.',
       'Hörbücher und Bücher zum Lesen werden nie zusammengezählt: Minuten bleiben Minuten, Seiten bleiben Seiten.',
       'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan filtert „Alle / Hören / Lesen“.',
       'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.',
-      'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge). Unter Erfolge → Übersicht setzt du dir ein Jahresziel in Büchern (Challenge).',
+      'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge). Unter Erfolge → Übersicht setzt du dir ein Jahresziel in Büchern (Challenge) oder startest eine Stapel-Quest mit eigenen, noch nicht begonnenen Büchern. In der Statistik gibt es beim Monat eine Monats-Collage.',
       'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Mein Profil → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
       'Lese-Timer: In „Heute gelesen“ auf „⏱ Lese-Timer starten“ tippen. Unten läuft die Zeit mit; „Stopp“ fragt nach der Seite. Aus deinen Sitzungen misst die App dein Lesetempo in Seiten pro Stunde.',
       'Erinnerungen: ⚙ → Erinnerungen einschalten – für Leihfrist, Spotify vor der Erneuerung, Audible-Guthaben und neue Bände gefolgter Reihen. Auf Android als installierte App auch bei geschlossener App, sonst beim Öffnen.',

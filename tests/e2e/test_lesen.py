@@ -66,13 +66,13 @@ def test_lese_felder_in_sicherung_und_drive(app, drive):
     # Sicherung (JSON) enthält alles
     j = A.ev("JSON.parse(bz.exportText())")
     b = [x for x in j['books'] if x['id'] == 'l1'][0]
-    assert (b['medium'], b['fmt'], b['pct'], b['uebers'], b['src']) == ('lese', 'ebook', True, 'Ü', 'kin')
+    assert (b['medium'], b['fmt'], b['pct'], b['uebers'], b['src'], b['plat']) == ('lese', 'ebook', True, 'Ü', 'kauf', 'kin')  # .34: Kindle = Plattform
     assert j['set']['leseLog'] == {A.ev('bz.today()'): 30}
     # Drive: zweites Gerät bekommt Buch und Lesetagebuch
     A.ev('bz.driveOn()'); A.wait_for_timeout(1200)
     B = app(); B.ev('bz.driveOn()'); B.wait_for_timeout(1200)
     b2 = B.ev("JSON.parse(JSON.stringify(bz.find('l1')))")
-    assert (b2['medium'], b2['fmt'], b2['pct'], b2['uebers'], b2['src']) == ('lese', 'ebook', True, 'Ü', 'kin')
+    assert (b2['medium'], b2['fmt'], b2['pct'], b2['uebers'], b2['src']) == ('lese', 'ebook', True, 'Ü', 'kauf')
     assert B.ev("bz.S.leseLog") == {A.ev('bz.today()'): 30}
 
 

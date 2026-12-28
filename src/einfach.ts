@@ -36,11 +36,6 @@ export function uiRender() {
   const si = simple(),
     hs = si && serCount() > 0;
   document.body.classList.toggle('simple', si);
-  if (hs && !document.body.classList.contains('hasser') && S.ui === 'simple' && !S.hint.ser) {
-    S.hint.ser = 1;
-    persist();
-    setTimeout(() => toast(t('ob.neuReihen')), 400);
-  }
   document.body.classList.toggle('hasser', hs);
   if (!si) document.body.classList.remove('advon');
   if (si) $('#achb').classList.add('hide');

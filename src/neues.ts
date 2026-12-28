@@ -9,6 +9,49 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.34',
+    d: '2026-12-29',
+    p: [
+      {
+        t: '🏷 Eigene Tags und Regale: im Buch unter „Mehr“ vergeben und im Plan danach filtern.',
+        en: '🏷 Your own tags and shelves: add them in the book under “More” and filter the plan by them.',
+        ru: '🏷 Свои теги и полки: добавляйте их в книге в разделе «Ещё» и фильтруйте по ним план.'
+      },
+      {
+        t: '❝ Lieblingszitate: abtippen oder eine Buchseite fotografieren – und als Zitat-Karte teilen. Zitate tauchen auch bei „Weißt du noch?“ auf.',
+        en: '❝ Favourite quotes: type them or photograph a page – and share them as a quote card. Quotes also show up in “Remember?”.',
+        ru: '❝ Любимые цитаты: введите или сфотографируйте страницу – и поделитесь карточкой с цитатой. Цитаты появляются и в «Помните?».'
+      },
+      {
+        t: '📖 Ausgabe: ISBN (mit Prüfung und 📷), bei E-Books Plattform und Bezug wie Kindle Unlimited, bei gedruckten Büchern Einband und Besonderheiten wie Farbschnitt oder Sammleredition. Bisher „Kindle“ wird automatisch zu E-Book auf Kindle.',
+        en: '📖 Edition: ISBN (checked, with 📷), for e-books platform and source like Kindle Unlimited, for print the binding and extras like sprayed edges or collector’s editions. Former “Kindle” automatically becomes an e-book on Kindle.',
+        ru: '📖 Издание: ISBN (с проверкой и 📷), для e-book – платформа и источник, например Kindle Unlimited, для печатных – переплёт и особенности вроде цветного обреза или коллекционного издания. Прежний «Kindle» автоматически становится e-book на Kindle.'
+      },
+      {
+        t: '🖼️ Monats-Collage: Die Cover deiner fertigen Bücher eines Monats als Bild – in der Statistik beim Monat.',
+        en: '🖼️ Monthly collage: the covers of your finished books of a month as one image – in stats for a month.',
+        ru: '🖼️ Коллаж месяца: обложки завершённых за месяц книг одной картинкой – в итогах за месяц.',
+        go: {tab: 'stats'}
+      },
+      {
+        t: '📚 Stapel-Quest: Nimm dir vor, 3, 5 oder 10 eigene, noch nicht begonnene Bücher bis Quartalsende zu schaffen – unter Erfolge.',
+        en: '📚 Stack quest: aim to finish 3, 5 or 10 books you own but haven’t started by the end of the quarter – under Achievements.',
+        ru: '📚 Квест «стопка»: осильте 3, 5 или 10 своих неначатых книг до конца квартала – в «Успехах».',
+        go: {tab: 'ach'}
+      },
+      {
+        t: '🎲 Das Zufallsbuch hält die Reihenfolge von Reihen ein – auch wenn ein Band schon in der anderen Ausgabe gehört oder gelesen ist.',
+        en: '🎲 The random book keeps series in order – also when a volume was already listened to or read in the other edition.',
+        ru: '🎲 Случайная книга соблюдает порядок серий – даже если том уже прослушан или прочитан в другом издании.'
+      },
+      {
+        t: '„Einfach“ ist jetzt wirklich einfach: nur Plan, Merkliste und Statistik – ohne Reihen, Geschenke, Abo-Hinweise und Profi-Optionen. Alles andere bleibt unter „Alle Funktionen“ erhalten.',
+        en: '“Simple” is now really simple: only plan, wishlist and stats – without series, gifts, subscription hints and pro options. Everything else stays under “All features”.',
+        ru: '«Простой» режим теперь действительно простой: только план, отложенное и итоги – без серий, подарков, подсказок по подпискам и профи-настроек. Всё остальное – во «Всех функциях».'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.33',
     d: '2026-12-29',
     p: [

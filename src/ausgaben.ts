@@ -29,7 +29,15 @@ export function ausgaben(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
   let aud = 0,
     nAud = 0,
     spo = 0,
-    nSpo = 0;
+    nSpo = 0,
+    ku = 0,
+    nKu = 0;
+  /* Kindle Unlimited (Etappe 22, .34): zählt beim Lesen, bis zum aktuellen Monat */
+  if (sm !== 'hoer' && (S.kosten.ku || 0) > 0)
+    for (let k = a; k <= Math.min(b, curK()); k++) {
+      ku += S.kosten.ku || 0;
+      nKu++;
+    }
   if (sm !== 'lese') {
     const bis = Math.min(b, curK());
     for (let k = a; k <= bis; k++) {
@@ -46,8 +54,20 @@ export function ausgaben(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
   const fertig = S.books.filter(
     x => x.status === 'done' && !isWish(x) && passt(x) && kOf(x) >= a && kOf(x) <= b
   ).length;
-  const summe = buecher + aud + spo;
-  return {buecher, nB: B.length, aud, nAud, spo, nSpo, summe, fertig, proBuch: fertig ? Math.round(summe / fertig) : 0};
+  const summe = buecher + aud + spo + ku;
+  return {
+    buecher,
+    nB: B.length,
+    aud,
+    nAud,
+    spo,
+    nSpo,
+    ku,
+    nKu,
+    summe,
+    fertig,
+    proBuch: fertig ? Math.round(summe / fertig) : 0
+  };
 }
 /** Kachel für die Statistik (leer, solange weder Preise noch Abo-Kosten eingetragen sind) */
 export function ausgabenHTML(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
@@ -56,7 +76,8 @@ export function ausgabenHTML(a: number, b: number, sm: 'hoer' | 'lese' | 'beide'
   const teile = [
     z.nB ? `${t('ag2.buecher')} ${euro(z.buecher)} (${z.nB})` : '',
     z.nAud ? `${t('ag2.abo')} ${euro(S.kosten.aud)} × ${z.nAud} = ${euro(z.aud)}` : '',
-    z.nSpo ? `Spotify ${euro(S.kosten.spo)} × ${z.nSpo} = ${euro(z.spo)}` : ''
+    z.nSpo ? `Spotify ${euro(S.kosten.spo)} × ${z.nSpo} = ${euro(z.spo)}` : '',
+    z.nKu ? `Kindle Unlimited ${euro(S.kosten.ku || 0)} × ${z.nKu} = ${euro(z.ku)}` : ''
   ].filter(Boolean);
   return `<div class="box ausg"><b>💶 ${t('ag2.titel', {x: euro(z.summe)})}</b><p class="meta">${esc(teile.join(' · '))}${z.proBuch ? ` · ${t('ag2.schnitt', {x: euro(z.proBuch)})}` : ''}</p></div>`;
 }

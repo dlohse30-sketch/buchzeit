@@ -2,13 +2,18 @@
    Nur Oberfläche: Auswahl und Rechnen stecken in den Fachklassen (Bibliothek.zufall, Bibliothek.erinnerung,
    Statistik.jahresziel); hier wird gezeichnet und auf Klicks reagiert. */
 import {locale, t, tn} from './sprache.js';
-import {$, S, esc, find, persist, today} from './grundlagen.js';
+import {$, S, esc, fdate, find, persist, serKey, serNum, today} from './grundlagen.js';
+import {StapelQuest} from './spiel.js';
+
+/** Reihen-Regel fürs Zufallsbuch: nie ein Band, vor dem ein früherer noch offen ist */
+const REIHE = {reihe: (b: Book) => serKey(b), band: (b: Book) => serNum(b)};
 import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {covImg} from './cover.js';
 import {Statistik} from './statistik.js';
 import {Book} from './modell.js';
 import {openSheet} from './bearbeiten.js';
 import {render, renderList} from './ansichten.js';
+import {collageFenster} from './zitatkarte.js';
 
 type Med = 'alle' | 'hoer' | 'lese';
 
@@ -23,9 +28,9 @@ export function zufallOeffnen() {
   zufallWuerfeln();
 }
 export function zufallWuerfeln() {
-  const b = S.zufall(zf.m, zf.id);
+  const b = S.zufall(zf.m, zf.id, Math.random(), REIHE);
   zf.id = b ? b.id : '';
-  const n = S.zufallsKandidaten(zf.m).length,
+  const n = S.zufallsKandidaten(zf.m, REIHE).length,
     chips = beideMedien()
       ? `<div class="chips">${(
           [
@@ -64,12 +69,14 @@ export function seitText(von: string, heute: string) {
       : rtf.format(-tage, 'day');
 }
 export function erinnerungHTML() {
-  const b = S.erinnerung(today());
-  if (!b) return '';
+  const e = S.erinnerung(today());
+  if (!e) return '';
+  const b = e.b,
+    tx = e.text;
   const r = seitText(b.done, today()),
     kopf = t('ge.zu', {r: r.charAt(0).toLocaleUpperCase(locale()) + r.slice(1), t: b.title});
   return `<div class="gedk" role="note"><div class="gedh"><b>${t('ge.kopf')}</b><button type="button" class="lnk" id="gedweg">${t('ge.weg')}</button></div>
-  <button type="button" class="rb" data-gedopen="${esc(b.id)}"><small class="meta">${esc(kopf)}</small><q>${esc(b.thought.trim().slice(0, 280))}${b.thought.trim().length > 280 ? '…' : ''}</q></button></div>`;
+  <button type="button" class="rb" data-gedopen="${esc(b.id)}"><small class="meta">${esc(kopf)}</small><q${e.zitat ? ' class="zit"' : ''}>${esc(tx.slice(0, 280))}${tx.length > 280 ? '…' : ''}</q></button></div>`;
 }
 
 /* ---------- Jahresziel / Challenge (Erfolge, Übersicht) ---------- */
@@ -89,6 +96,25 @@ export function jahreszielHTML() {
   return `<div class="jz lvl"><div class="lvlh"><span class="lvln">${t('jz.titel', {y})}</span><b>${tn('jz.stand', n, {a: z.ist, n})}</b></div>
     <div class="lvlt"><i style="width:${z.p * 100}%"></i></div>
     <p class="meta">${lage} · <button type="button" class="lnk" id="jzset">${t('jz.aendern')}</button></p></div>`;
+}
+/* ---------- Stapel-Quest (Erfolge, Übersicht) ---------- */
+export function stapelHTML() {
+  const h = today(),
+    q = S.stq;
+  if (!q) {
+    const n = StapelQuest.stapel(S.books).length;
+    if (n < 3) return '';
+    return `<div class="jz stq"><div class="lvlh"><span class="lvln">📚 ${t('sq.titel')}</span></div><p class="meta">${tn('sq.leer', n, {n})}</p><div class="chips wrap">${[
+      3, 5, 10
+    ]
+      .filter(k => k <= n)
+      .map(k => `<button type="button" class="chip" data-stq="${k}">${tn('sq.ziel', k, {n: k})}</button>`)
+      .join('')}</div></div>`;
+  }
+  const z = StapelQuest.stand(q, S.books, h);
+  return `<div class="jz stq lvl"><div class="lvlh"><span class="lvln">📚 ${t('sq.titel')}</span><b>${t('sq.stand', {a: z.ist, n: z.n})}</b></div>
+    <div class="lvlt"><i style="width:${z.p * 100}%"></i></div>
+    <p class="meta">${z.geschafft ? t('jz.geschafft') : z.abgelaufen ? t('sq.vorbei') : t('sq.bis', {d: fdate(q.bis)})} · <button type="button" class="lnk" id="stqweg">${t(z.geschafft || z.abgelaufen ? 'sq.neu' : 'sq.aufgeben')}</button></p></div>`;
 }
 export function jahreszielFenster() {
   const y = +today().slice(0, 4),
@@ -140,6 +166,19 @@ export function init() {
     }
     const go = tg.closest('[data-gedopen]') as HTMLElement | null;
     if (go) return openSheet(go.dataset.gedopen as string);
+    const cl = tg.closest('[data-collage]') as HTMLElement | null;
+    if (cl) return void collageFenster(cl.dataset.collage);
+    const sq = tg.closest('[data-stq]') as HTMLElement | null;
+    if (sq) {
+      S.stq = StapelQuest.neu(S.books, +(sq.dataset.stq as string), today());
+      persist();
+      return render();
+    }
+    if (tg.closest('#stqweg')) {
+      S.stq = null;
+      persist();
+      return render();
+    }
     if (tg.closest('#jzset')) return jahreszielFenster();
     if (tg.closest('#jzok')) return jahreszielSpeichern();
     if (tg.closest('#jzweg')) return jahreszielSpeichern(true);

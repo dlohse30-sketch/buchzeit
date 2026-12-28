@@ -132,10 +132,70 @@ export const MEDIEN = {hoer: new Hoeren(), lese: new Lesen()};
 
 /* Quellen je Medium: Hören (Audible, Spotify, Andere) und Lesen (Kindle, Bücherei, gekauft, geliehen, Andere) */
 export const QUELLEN_HOEREN = ['aud', 'spo', 'oth'];
-export const QUELLEN_LESEN = ['kin', 'bib', 'kauf', 'leih', 'oth'];
+/* Etappe 22 (.34): „Kindle“ ist eine Plattform, kein Bezug – alte Daten mit src 'kin' werden zu E-Book + Plattform Kindle + Gekauft */
+export const QUELLEN_LESEN = ['kauf', 'ku', 'abo', 'bib', 'leih', 'oth'];
+/** E-Book-Plattformen (Anzeige t('pf.<k>')) */ export const PLATTFORMEN = ['kin', 'tol', 'apl', 'gpl', 'kob', 'oth'];
+/** Einband gedruckter Bücher (t('eb.<k>')) */ export const EINBAENDE = ['tb', 'sc', 'hc'];
+/** Besonderheiten gedruckter Ausgaben (t('bs.<k>')) */ export const BESONDERHEITEN = [
+  'farb',
+  'samm',
+  'schu',
+  'sign',
+  'erst',
+  'illu'
+];
+/** Eigene Tags säubern: getrimmt, höchstens 30 Zeichen, ohne Doppelte (Groß/klein egal), höchstens 20 */
+export function tagsAus(v: unknown): string[] {
+  const o: string[] = [],
+    seen = new Set<string>();
+  if (Array.isArray(v))
+    for (const x of v) {
+      const s = typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 30) : '';
+      if (s && !seen.has(s.toLowerCase()) && o.length < 20) {
+        seen.add(s.toLowerCase());
+        o.push(s);
+      }
+    }
+  return o;
+}
+/** Lieblingszitate säubern: Text (≤ 600), Stelle (≤ 20), Datum; höchstens 100 */
+export type Zitat = {t: string; s?: string; d: string};
+export function zitateAus(v: unknown): Zitat[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter(z => z && typeof z.t === 'string' && z.t.trim())
+    .slice(0, 100)
+    .map(z => ({
+      t: z.t.trim().slice(0, 600),
+      ...(typeof z.s === 'string' && z.s.trim() ? {s: z.s.trim().slice(0, 20)} : {}),
+      d: /^\d{4}-\d\d-\d\d$/.test(z.d || '') ? z.d : ''
+    }));
+}
+/** gültige ISBN-10 oder ISBN-13 (Prüfziffer)? @param s mit oder ohne Bindestriche */
+export function isbnOk(s: string) {
+  const x = String(s || '')
+    .replace(/[\s-]/g, '')
+    .toUpperCase();
+  if (/^\d{13}$/.test(x)) {
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += +x[i] * (i % 2 ? 3 : 1);
+    return (10 - (sum % 10)) % 10 === +x[12];
+  }
+  if (/^\d{9}[\dX]$/.test(x)) {
+    let sum = 0;
+    for (let i = 0; i < 10; i++) sum += (x[i] === 'X' ? 10 : +x[i]) * (10 - i);
+    return sum % 11 === 0;
+  }
+  return false;
+}
 export class Book {
   /** Stand */ status: 'open' | 'run' | 'pause' | 'done' | 'dnf';
-  /** Quelle */ src: '' | 'aud' | 'spo' | 'oth' | 'kin' | 'bib' | 'kauf' | 'leih';
+  /** Quelle */ src: '' | 'aud' | 'spo' | 'oth' | 'bib' | 'kauf' | 'leih' | 'ku' | 'abo';
+  /** eigene Tags/Regale (Etappe 22) */ tags?: string[];
+  /** Lieblingszitate (Etappe 22) */ zitate?: Zitat[];
+  /** E-Book-Plattform */ plat?: string;
+  /** Einband */ einb?: string;
+  /** Besonderheiten der Ausgabe */ bes?: string[];
   /** Spotify-Art */ spoT: '' | 'album';
   /** Sprache */ lang: '' | 'en';
   /** Hören oder Lesen (alte Daten: Hören) */ medium: 'hoer' | 'lese';
@@ -189,6 +249,7 @@ export class Book {
     /* nur bei Sammelbänden: cid ct ci cn, optional cof rpl */
 
     o = o || {};
+    const altKin = String(o.src) === 'kin'; /* bis .33: Quelle „Kindle“ */
     const t = new Date();
     Object.assign(this, {
       id: /^[A-Za-z0-9_\-]{1,60}$/.test(o.id || '') ? o.id : uid(),
@@ -200,7 +261,12 @@ export class Book {
       stand: int(o.stand ?? o.heard, 0, 100000, 0) /* bis Format 3: heard */,
       status: ['open', 'run', 'pause', 'done', 'dnf'].includes(o.status) ? o.status : 'open',
       genre: str(o.genre).slice(0, 60),
-      src: (o.medium === 'lese' ? QUELLEN_LESEN : QUELLEN_HOEREN).includes(o.src) ? o.src : '',
+      src:
+        o.medium === 'lese' && altKin
+          ? 'kauf'
+          : (o.medium === 'lese' ? QUELLEN_LESEN : QUELLEN_HOEREN).includes(o.src)
+            ? o.src
+            : '',
       pausedAt: /^\d{4}-\d\d-\d\d$/.test(o.pausedAt || '') ? o.pausedAt : '',
       pauseDays: int(o.pauseDays, 0, 5000, 0),
       owned: !!o.owned,
@@ -228,14 +294,31 @@ export class Book {
       /* Felder fürs Lesen nur bei Büchern zum Lesen – Hörbücher bleiben im JSON wie bisher */
       ...(o.medium === 'lese'
         ? {
-            fmt: o.fmt === 'ebook' ? 'ebook' : '',
+            fmt: o.fmt === 'ebook' || altKin ? 'ebook' : '',
             pct: o.fmt === 'ebook' && !!o.pct,
             uebers: str(o.uebers).slice(0, 120),
-            rueck: (o.src === 'bib' || o.src === 'leih') && /^\d{4}-\d\d-\d\d$/.test(o.rueck || '') ? o.rueck : ''
+            rueck: (o.src === 'bib' || o.src === 'leih') && /^\d{4}-\d\d-\d\d$/.test(o.rueck || '') ? o.rueck : '',
+            /* Ausgabe (Etappe 22): Plattform nur bei E-Books, Einband und Besonderheiten nur gedruckt */
+            ...(o.fmt === 'ebook' || altKin
+              ? PLATTFORMEN.includes(o.plat)
+                ? {plat: o.plat}
+                : altKin
+                  ? {plat: 'kin'}
+                  : {}
+              : {
+                  ...(EINBAENDE.includes(o.einb) ? {einb: o.einb} : {}),
+                  ...(Array.isArray(o.bes) && o.bes.some((k: string) => BESONDERHEITEN.includes(k))
+                    ? {bes: BESONDERHEITEN.filter(k => o.bes.includes(k))}
+                    : {})
+                })
           }
         : {}),
+      ...(tagsAus(o.tags).length ? {tags: tagsAus(o.tags)} : {}),
+      ...(zitateAus(o.zitate).length ? {zitate: zitateAus(o.zitate)} : {}),
       ...(/^\d{4}-\d\d-\d\d$/.test(o.rel || '') ? {rel: o.rel} : {}),
-      ...(/^[0-9X]{8,18}$/.test(String(o.isbn || '')) ? {isbn: String(o.isbn)} : {}),
+      ...(/^[0-9X]{8,18}$/.test(String(o.isbn || '').replace(/-/g, ''))
+        ? {isbn: String(o.isbn).replace(/-/g, '')}
+        : {}),
       ...(Number.isInteger(+o.preis) && +o.preis > 0 && +o.preis < 10000000 ? {preis: +o.preis} : {}),
       year: int(o.year, 2000, 2200, t.getFullYear()),
       month: int(o.month, 1, 12, t.getMonth() + 1),

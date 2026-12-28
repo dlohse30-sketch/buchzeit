@@ -7,7 +7,19 @@ import {spotifyImport} from './spotifyexport.js';
 import {preisAus, preisFeld} from './ausgaben.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – bearbeiten */
-import {Book, EINDRUECKE, WM, WY, Wunschliste, leitfrage, sterne, uid} from './modell.js';
+import {Book, EINDRUECKE, WM, WY, Wunschliste, isbnOk, leitfrage, sterne, uid} from './modell.js';
+import {
+  ausgabeHTML,
+  extrasAufraeumen,
+  extrasKlick,
+  isbnAusFeld,
+  isbnFoto,
+  tagAusFeld,
+  tagsHTML,
+  zitatFenster,
+  zitateHTML
+} from './buchextras.js';
+import {zitatKarteTeilen} from './zitatkarte.js';
 import {covDirtySet, covMerge, covOut} from './cover.js';
 import {covCut, covFromFile, covOf, covSet, covSliders, covSrc} from './cover.js';
 import {fdate, genreName} from './grundlagen.js';
@@ -100,6 +112,23 @@ export function paint() {
   if (rv) rv.textContent = r ? t('f.sterneHalbAl', {i: r.toLocaleString(locale())}) : '';
   for (const c of document.querySelectorAll('#f_ei [data-ei]'))
     c.setAttribute('aria-pressed', String((draft.eindr || []).includes((c as HTMLElement).dataset.ei)));
+}
+/** Tags, Zitate und Ausgabe im Buch-Fenster neu zeichnen (Etappe 22, .34) */
+export function extrasNeu() {
+  if (!draft) return;
+  const offen = !!($('#f_ausg') as HTMLDetailsElement | null)?.open,
+    tg = $('#f_tagw'),
+    zt = $('#f_ztw'),
+    au = $('#f_ausw');
+  if (au) {
+    const isbn = ($('#f_isbn') as HTMLInputElement | null)?.value;
+    if (isbn !== undefined) draft.isbn = isbn;
+  }
+  if (tg) tg.innerHTML = tagsHTML(draft);
+  if (zt) zt.innerHTML = zitateHTML(draft);
+  if (au) au.innerHTML = ausgabeHTML(draft);
+  const det = $('#f_ausg') as HTMLDetailsElement | null;
+  if (det && offen) det.open = true;
 }
 export function syncProg(src?: string) {
   const d = draft,
@@ -224,6 +253,7 @@ export function sheetZeichnen(b: Book | null) {
   <span class="lbl">${t('f.eindruecke')}</span><div class="chips" id="f_ei">${EINDRUECKE.map(k => `<button type="button" class="chip" data-ei="${k}" aria-pressed="false">${t(('ei.' + k) as Schluessel)}</button>`).join('')}</div><!--/mv-->
   <!--more--><!--mv--><label class="f" for="f_d">${t(L ? 'f.fertigL' : 'f.fertigH')}</label><input type="date" id="f_d" value="${esc(d.done)}">
   <label class="f" for="f_th">${t('f.gedanken')}</label><p class="meta lf">💭 ${t(leitfrage(d.id || d.title || ''))}</p><textarea id="f_th" placeholder="${t('f.gedankenPh')}">${esc(d.thought)}</textarea>
+  <div id="f_tagw">${tagsHTML(d)}</div><div id="f_ztw">${zitateHTML(d)}</div><div id="f_ausw">${ausgabeHTML(d)}</div>
   <label class="f" for="f_x">${t('f.notiz')}</label><textarea id="f_x">${esc(d.note)}</textarea><!--/mv-->
   <div class="acts"><button class="btn pri" id="f_save">${t('allg.speichern')}</button><button class="btn" id="f_cancel">${t('allg.abbrechen')}</button></div>
   ${
@@ -306,6 +336,9 @@ export async function saveSheet() {
     return;
   }
   formNachEntwurf();
+  tagAusFeld(d);
+  if (!isbnAusFeld(d)) return;
+  extrasAufraeumen(d);
   d.series = $('#f_s').value.trim();
   d.rel = $('#f_rel') && /^\d{4}-\d\d-\d\d$/.test($('#f_rel').value) ? $('#f_rel').value : '';
   if ($('#f_pr')) d.preis = preisAus($('#f_pr').value);
@@ -1130,6 +1163,10 @@ export async function bkDownload() {
 }
 export function init() {
   $('#shc').addEventListener('click', (e: any) => {
+    if (draft && extrasKlick(e.target, draft, extrasNeu)) return;
+    if (e.target.closest('#f_ztneu')) return zitatFenster(draft, extrasNeu);
+    const zk = e.target.closest('[data-ztkarte]');
+    if (zk) return zitatKarteTeilen(draft, +zk.dataset.ztkarte);
     if (e.target.id === 'f_ics') {
       const dt = $('#f_rk') && $('#f_rk').value,
         ti = $('#f_t').value.trim() || t('allg.buch');
@@ -1250,6 +1287,11 @@ export function init() {
   });
   $('#shc').addEventListener('input', (e: any) => {
     const id = e.target.id;
+    if (id === 'f_isbn') {
+      const x = e.target.value.replace(/[\s-]/g, '');
+      const w = $('#f_isbnw');
+      if (w) w.classList.toggle('hide', !(x.length >= 10 && !isbnOk(x)));
+    }
     if (id === 'f_t') e.target.removeAttribute('aria-invalid');
     if (id === 'f_dh' || id === 'f_dm' || id === 'f_dp') syncProg('d');
     if (id === 'f_sp') syncProg('h');
@@ -1258,8 +1300,24 @@ export function init() {
     if (id === 'f_rh' || id === 'f_rm') syncProg('r');
     if (id === 'f_p') syncProg('p');
   });
+  $('#shc').addEventListener('keydown', (e: KeyboardEvent) => {
+    if ((e.target as HTMLElement).id === 'f_tagi' && (e.key === 'Enter' || e.key === ',')) {
+      e.preventDefault();
+      tagAusFeld(draft);
+      extrasNeu();
+      ($('#f_tagi') as HTMLInputElement | null)?.focus();
+    }
+  });
   $('#shc').addEventListener('change', (e: any) => {
+    if (e.target.id === 'f_isbnf' && e.target.files && e.target.files[0]) {
+      isbnFoto(e.target.files[0]);
+      e.target.value = '';
+      return;
+    }
     if (e.target.id === 'f_eb') {
+      if (draft) draft.fmt = e.target.checked ? 'ebook' : '';
+      $('#f_platw')?.classList.toggle('hide', !e.target.checked);
+      $('#f_druckw')?.classList.toggle('hide', e.target.checked);
       $('#f_pcw').classList.toggle('hide', !e.target.checked);
       if (!e.target.checked && $('#f_pc').checked) {
         $('#f_pc').checked = false;

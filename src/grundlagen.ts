@@ -156,9 +156,10 @@ export const SRC = [
 ];
 /* Quellen fürs Lesen (Etappe 14a) */
 export const SRC_LESEN = [
-  ['kin', 'Kindle', 'KIN'],
-  ['bib', 'Bücherei', 'BÜC'],
   ['kauf', 'Gekauft', 'GEK'],
+  ['ku', 'Kindle Unlimited', 'KU'],
+  ['abo', 'Abo', 'ABO'],
+  ['bib', 'Bücherei', 'BÜC'],
   ['leih', 'Geliehen', 'LEI'],
   ['oth', 'Andere', 'AND']
 ];
