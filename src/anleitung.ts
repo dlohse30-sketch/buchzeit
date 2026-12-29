@@ -1,7 +1,7 @@
 /* BuchZeit – anleitung: alle Erklärtexte an einer Stelle.
    Die Anleitung (Mehr → Hilfe → Anleitung) und die Spielregeln (Erfolge, Aufgabenwahl) lesen beide von hier.
    Zahlen stehen nicht im Text, sondern als {Platzhalter}: Die App setzt die Werte ein, mit denen sie auch rechnet. */
-import {setStatSub} from './ansichten.js';
+import {setStatSub} from './statistikansicht.js';
 import {V} from './zustand.js';
 import {$} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';

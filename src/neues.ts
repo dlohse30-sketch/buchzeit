@@ -9,6 +9,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.45',
+    d: '2026-12-29',
+    intern: true,
+    p: [
+      {
+        t: 'Technik aufgeräumt: Plan, Statistik und Mehr sind eigene Ansichten mit eigenem, klar festgelegtem Zustand (Filter, Zeitraum, Unterpunkt). Für dich ändert sich nichts.',
+        en: 'Tidier code: Plan, Statistics and More are separate views, each with its own clearly defined state (filters, period, section). Nothing changes for you.',
+        ru: 'Техника приведена в порядок: План, Статистика и Ещё — отдельные представления со своим чётко заданным состоянием (фильтры, период, раздел). Для вас ничего не меняется.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.44',
     d: '2026-12-29',
     intern: true,

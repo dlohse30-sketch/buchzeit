@@ -27,7 +27,7 @@ def test_fachklasse_lesezeit_und_beides(app):
 def test_beides_ansicht_dreisprachig_und_320px(app):
     for lang, wort in (('de', 'BuchZeit'), ('en', 'BookTime'), ('ru', 'Время с книгой')):
         pg = app(width=320); pg.ev(f"bz.setzeSprache('{lang}')"); pg.ev('bz.S.gam=false'); _daten(pg)
-        pg.ev("bz.V.statMed = 'beide'; bz.showTab('stats')"); pg.wait_for_timeout(200)
+        pg.ev("bz.STAT_Z.medium = 'beide'; bz.showTab('stats')"); pg.wait_for_timeout(200)
         t = pg.ev("document.getElementById('vstats').textContent")
         assert wort in t and '🎧 1 · 📖 1' in t, lang
         assert pg.ev("!!document.querySelector('#vstats [data-bd]')")                      # Buchkalender
@@ -56,7 +56,7 @@ def test_beides_im_einfachen_modus_nur_ueberblick(app):
     for lang in ('de', 'en', 'ru'):
         pg = app(width=320); pg.ev(f"bz.setzeSprache('{lang}')"); _daten(pg); pg.ev("bz.setMode('simple')")
         pg.ev("bz.change(() => {bz.S.kosten = {aud: 1000, spo: 0}}, '')")
-        pg.ev("bz.V.statMed = 'beide'; bz.V.statAll = false; bz.showTab('stats')"); pg.wait_for_timeout(200)
+        pg.ev("bz.STAT_Z.medium = 'beide'; bz.STAT_Z.alle = false; bz.showTab('stats')"); pg.wait_for_timeout(200)
         assert pg.ev("document.querySelectorAll('#vstats .kp > div').length") == 3, lang
         assert not pg.ev("document.querySelector('#vstats .col, #vstats .ausg, #vstats [data-ssub=ver], #vstats [data-ssub=vt]')")
         assert pg.ev("!!document.querySelector('#vstats [data-bd]')")

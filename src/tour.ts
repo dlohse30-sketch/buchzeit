@@ -3,10 +3,10 @@
    lässt sich überspringen und unter Mehr → Hilfe wiederholen. Gemerkt über S.hint.tour (mit Drive abgeglichen). */
 import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
-import {V} from './zustand.js';
+import {STAT_Z, V} from './zustand.js';
 import {$, DEMO, S, persist, simple, store} from './grundlagen.js';
 import {setTab} from './bearbeiten.js';
-import {render, statSub} from './ansichten.js';
+import {render} from './ansichten.js';
 import {ask, toast} from './fenster.js';
 import {EREIGNISSE} from './ereignisse.js';
 
@@ -357,9 +357,11 @@ function miniPruefen() {
   if (S.hint.minisVorbereiten(STICHTAG, DEMO, S.hatDaten, S.nutztTiers) || S.hint.tourenZwang(TOUR_ZWANG)) persist();
   /* erst die große Tour, dann die kleinen */
   if (S.hint.tourFaellig(TOUR_FASSUNG, S.hatDaten) || !S.hint.minisAn) return;
-  const wo = V.tab + (V.tab === 'stats' ? ':' + statSub : '');
+  const wo = V.tab + (V.tab === 'stats' ? ':' + STAT_Z.sub : '');
   if (V.miniWo === wo) return;
-  const m = MINIS.find(x => x.tab === V.tab && (x.sub ? x.sub === statSub : V.tab !== 'stats' || statSub !== 'tier'));
+  const m = MINIS.find(
+    x => x.tab === V.tab && (x.sub ? x.sub === STAT_Z.sub : V.tab !== 'stats' || STAT_Z.sub !== 'tier')
+  );
   if (!m || !S.hint.miniErlaubt(m.id, m.seit)) return;
   if (!m.s.some(x => document.querySelector(x.el))) return;
   V.miniWo = wo;

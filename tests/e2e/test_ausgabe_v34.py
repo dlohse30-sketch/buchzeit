@@ -75,11 +75,11 @@ def test_tags_und_filter(app):
     pg.click('#f_save'); pg.wait_for_timeout(150)
     pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
     assert pg.ev("!!document.querySelector('#chips [data-f=\"tag:Urlaub\"]')") and pg.ev("!!document.querySelector('#chips [data-f=ku]')")
-    pg.ev("bz.V.filter='tag:Urlaub'; bz.render()")
+    pg.ev("bz.PLAN_Z.filter='tag:Urlaub'; bz.render()")
     assert 'Gedruckt' in pg.ev("document.getElementById('list').textContent") and 'Digital' not in pg.ev("document.getElementById('list').textContent")
-    pg.ev("bz.V.filter='ku'; bz.render()")
+    pg.ev("bz.PLAN_Z.filter='ku'; bz.render()")
     assert 'Digital' in pg.ev("document.getElementById('list').textContent") and 'Gedruckt' not in pg.ev("document.getElementById('list').textContent")
-    pg.ev("bz.V.filter='all'; bz.openSheet('e1')"); pg.ev(MEHR)
+    pg.ev("bz.PLAN_Z.filter='all'; bz.openSheet('e1')"); pg.ev(MEHR)
     assert pg.ev("!!document.querySelector('[data-tagneu=Urlaub]')")                         # Vorschlag
     assert not pg.errors
 

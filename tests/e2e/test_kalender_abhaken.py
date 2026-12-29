@@ -103,7 +103,7 @@ def test_statistik_startet_auf_beides(app):
     assert pg.ev("bz.statMedium()") == 'beide'
     pg.ev("bz.showTab('stats')"); pg.ev("document.querySelector('[data-smed=hoer]').click()")
     assert pg.ev("bz.S.statMed") == 'hoer' and pg.ev("bz.S.extras().statMed") == 'hoer'
-    pg.ev("bz.V.statMed = ''")
+    pg.ev("bz.STAT_Z.medium = ''")
     assert pg.ev("bz.statMedium()") == 'hoer'                                                    # gemerkt
     assert pg.ev("new bz.Statistik([{medium: 'hoer'}]).startMedium('beide')") == 'hoer'
     assert pg.ev("new bz.Statistik([{medium: 'lese'}]).startMedium()") == 'lese'

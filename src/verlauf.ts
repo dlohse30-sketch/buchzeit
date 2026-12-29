@@ -4,7 +4,7 @@ import {sterne} from './modell.js';
 import {t, tn} from './sprache.js';
 import {covImg, covOf} from './cover.js';
 import {$, MN, S, dayNum, esc, fdate, hm, hrs, today} from './grundlagen.js';
-import {renderStats} from './ansichten.js';
+import {renderStats} from './statistikansicht.js';
 import {openSheet} from './bearbeiten.js';
 import {dayMap, dnDate, dnLabel, showCard} from './auswertung.js';
 

@@ -28,7 +28,8 @@ import {
 } from './grundlagen.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {saveLocal, schedule} from './speichern.js';
-import {mLabel, render} from './ansichten.js';
+import {render} from './ansichten.js';
+import {mLabel} from './statistikansicht.js';
 import {openSheet} from './bearbeiten.js';
 import {computePlan} from './tempo.js';
 import {dkey} from './erfolge.js';

@@ -39,7 +39,7 @@ import {pauseText, qState, setPause} from './aufgaben.js';
 import {importCsv, outCsv, outList} from './bearbeiten.js';
 import {weekInfo} from './erfolge.js';
 import {previewReplan} from './tempo.js';
-import {V} from './zustand.js';
+import {PLAN_Z, STAT_Z, V} from './zustand.js';
 import {parseBooksText, parseColText, parseStandText} from './text.js';
 import {Book, MEDIEN, Wunschliste, isbnOk, sterne} from './modell.js';
 import {aufraeumen} from './aufraeumen.js';
@@ -52,7 +52,7 @@ import {Statistik} from './statistik.js';
 import {seitText} from './entdecken.js';
 import {dAdd} from './aufgaben.js';
 import {dayMap} from './auswertung.js';
-import {setStatSub, statMedium} from './ansichten.js';
+import {STATISTIK, setStatSub, statMedium} from './statistikansicht.js';
 import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
@@ -68,6 +68,8 @@ import {FENSTER, MINIS, TOUR_FASSUNG, fensterTour, miniStart, tourAuto, tourSchr
 import {TierListe} from './tierliste.js';
 import {Hinweise} from './hinweise.js';
 import {EREIGNISSE} from './ereignisse.js';
+import {PLAN} from './planansicht.js';
+import {MEHR} from './mehransicht.js';
 import {einordnen, neueListe, tierBild} from './tiers.js';
 import {openStand} from './hoerstand.js';
 import {
@@ -146,6 +148,11 @@ export function init() {
     TierListe,
     Hinweise,
     EREIGNISSE,
+    PLAN_Z,
+    STAT_Z,
+    PLAN,
+    STATISTIK,
+    MEHR,
     neueListe,
     einordnen,
     tierBild,

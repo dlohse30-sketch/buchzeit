@@ -5,7 +5,7 @@ from test_barrierefrei import demo
 def test_tempo_wochentage_highlights(app):
     pg = app()
     demo(pg)
-    pg.ev("bz.S.gam=false;bz.V.statMed='hoer';bz.showTab('stats');document.querySelector('[data-ssub=ver]').click()"); pg.wait_for_timeout(200)
+    pg.ev("bz.S.gam=false;bz.STAT_Z.medium='hoer';bz.showTab('stats');document.querySelector('[data-ssub=ver]').click()"); pg.wait_for_timeout(200)
     assert pg.ev("!!document.querySelector('.tline .tl')")   # .37: mit Hören und Lesen startet sie auf „Beides“ – hier Hören
     pg.ev("document.querySelectorAll('[data-tw]')[5].dispatchEvent(new MouseEvent('click',{bubbles:true}))"); pg.wait_for_timeout(150)
     assert 'pro Tag' in pg.ev("document.querySelector('.tline').parentElement.querySelectorAll('.colsel')[1].textContent")

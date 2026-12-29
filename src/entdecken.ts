@@ -12,7 +12,8 @@ import {covImg} from './cover.js';
 import {Statistik} from './statistik.js';
 import {Book} from './modell.js';
 import {openSheet} from './bearbeiten.js';
-import {render, renderList} from './ansichten.js';
+import {render} from './ansichten.js';
+import {renderList} from './planansicht.js';
 import {collageFenster} from './zitatkarte.js';
 
 type Med = 'alle' | 'hoer' | 'lese';

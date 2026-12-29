@@ -7,8 +7,8 @@ import {closeSheet2, openSheet2} from './fenster.js';
 import {change} from './speichern.js';
 import {toWish} from './merkliste.js';
 import {isWish} from './grundlagen.js';
-import {renderStats, setColSel} from './ansichten.js';
-import {V} from './zustand.js';
+import {renderStats, setColSel} from './statistikansicht.js';
+import {V, PLAN_Z} from './zustand.js';
 import {Ansicht} from './ansicht.js';
 import {
   $,
@@ -69,8 +69,8 @@ export function narHTML(B: Buchartig[]) {
 }
 export function showInPlan(q: any) {
   V.tab = 'plan';
-  V.filter = 'all';
-  V.query = q;
+  PLAN_Z.filter = 'all';
+  PLAN_Z.query = q;
   $('#q').value = q;
   for (const x of document.querySelectorAll('#chips [data-f]'))
     x.setAttribute('aria-pressed', String(x.dataset.f === 'all'));
@@ -80,17 +80,17 @@ export function showInPlan(q: any) {
 }
 export function planReset(f?: string) {
   V.tab = 'plan';
-  V.filter = f || 'all';
-  V.query = '';
+  PLAN_Z.filter = f || 'all';
+  PLAN_Z.query = '';
   $('#q').value = '';
   for (const x of document.querySelectorAll('#chips [data-f]'))
-    x.setAttribute('aria-pressed', String(x.dataset.f === V.filter));
+    x.setAttribute('aria-pressed', String(x.dataset.f === PLAN_Z.filter));
 }
 export function goBook(id: string) {
   const b = find(id);
   if (!b) return;
   planReset();
-  if (kOf(b) < curK()) V.showPast = true;
+  if (kOf(b) < curK()) PLAN_Z.showPast = true;
   S.col[b.year + '-' + Math.ceil(b.month / 3)] = false;
   setTab();
   render();
@@ -338,7 +338,7 @@ export function init() {
     if (m) {
       const k = +m.dataset.ym;
       planReset();
-      if (k < curK()) V.showPast = true;
+      if (k < curK()) PLAN_Z.showPast = true;
       view.y = Math.floor(k / 12);
       view.m = (k % 12) + 1;
       showMonth();
@@ -358,10 +358,10 @@ export function init() {
   $('#nextb').addEventListener('click', () => {
     const id = $('#nextb').dataset.id;
     if (!id) return;
-    if (V.tab !== 'plan' || V.filter !== 'all' || V.query) {
+    if (V.tab !== 'plan' || PLAN_Z.filter !== 'all' || PLAN_Z.query) {
       V.tab = 'plan';
-      V.filter = 'all';
-      V.query = '';
+      PLAN_Z.filter = 'all';
+      PLAN_Z.query = '';
       $('#q').value = '';
       for (const x of document.querySelectorAll('#chips [data-f]'))
         x.setAttribute('aria-pressed', String(x.dataset.f === 'all'));

@@ -38,10 +38,14 @@ import * as m_tour from './tour.js';
 import * as m_tiers from './tiers.js';
 import * as m_testzugang from './testzugang.js';
 import * as m_start from './start.js';
+import * as m_planansicht from './planansicht.js';
+import * as m_statistikansicht from './statistikansicht.js';
 for (const m of [
   m_geraet,
   m_speichern,
   m_ansichten,
+  m_planansicht,
+  m_statistikansicht,
   m_bearbeiten,
   m_tempo,
   m_import,

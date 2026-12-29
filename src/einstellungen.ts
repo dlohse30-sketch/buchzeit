@@ -8,7 +8,8 @@ import {lesePace} from './tempo.js';
 import {SPRACHEN, SPRACHNAME, beiWechsel, domUebersetzen, setzeSprache, sprache, t} from './sprache.js';
 import type {Sprache} from './sprache.js';
 import {monateFuellen} from './grundlagen.js';
-import {chipsZeigen, render} from './ansichten.js';
+import {render} from './ansichten.js';
+import {chipsZeigen} from './planansicht.js';
 
 const MED: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'h.beides'};
 const QM: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'pr.gemischt'};

@@ -86,7 +86,7 @@ def test_reiter_mit_pfeiltasten(app):
 def test_saeule_zeigt_werte(app):
     pg = app()
     demo(pg)
-    pg.ev("bz.V.statMed='hoer';bz.showTab('stats');document.querySelector('[data-ssub=ver]').click()"); pg.wait_for_timeout(200)
+    pg.ev("bz.STAT_Z.medium='hoer';bz.showTab('stats');document.querySelector('[data-ssub=ver]').click()"); pg.wait_for_timeout(200)
     assert 'antippen' in pg.ev("document.querySelector('.colsel').textContent")
     pg.ev("document.querySelectorAll('[data-colk]')[2].click()"); pg.wait_for_timeout(200)
     t = pg.ev("document.querySelector('.colsel').textContent")

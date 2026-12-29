@@ -27,7 +27,7 @@ import {giftDetails, giftList, glGet, glLists, glNone, giftedSheet, tellShare} f
 import {speedLog} from './verlauf.js';
 import {toWish, wishEnd, wishPlanSheet} from './merkliste.js';
 import {isWish, simple, wishList} from './grundlagen.js';
-import {V} from './zustand.js';
+import {V, PLAN_Z} from './zustand.js';
 import {ANSICHTEN} from './ansicht.js';
 import {PF} from './plattform.js';
 import {
@@ -62,7 +62,8 @@ import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {SP, bkCheck, change, saveLocal, schedule, undo} from './speichern.js';
 import {buchTierZeile} from './tiers.js';
 import {EREIGNISSE} from './ereignisse.js';
-import {ansichtenAnmelden, goMonth, placeNear, render, renderHero, renderList, showMonth} from './ansichten.js';
+import {ansichtenAnmelden, goMonth, placeNear, render, renderHero, showMonth} from './ansichten.js';
+import {renderList} from './planansicht.js';
 import {runImport} from './import.js';
 import {openAgain} from './erfolge.js';
 import {genreList} from './auswertung.js';
@@ -1366,12 +1367,12 @@ export function init() {
   list = $('#list');
   list.addEventListener('click', (e: any) => {
     if (e.target.closest('#past')) {
-      V.showPast = !V.showPast;
+      PLAN_Z.showPast = !PLAN_Z.showPast;
       renderList();
       return;
     }
     if (e.target.closest('#qwish')) {
-      V.wq = V.query;
+      V.wq = PLAN_Z.query;
       V.wmode = 'list';
       V.wf = 'all';
       V.tab = 'wish';
@@ -1474,13 +1475,13 @@ export function init() {
   $('#chips').addEventListener('click', (e: any) => {
     const c = e.target.closest('[data-f]');
     if (!c) return;
-    V.filter = c.dataset.f;
+    PLAN_Z.filter = c.dataset.f;
     for (const x of document.querySelectorAll('#chips [data-f]'))
-      x.setAttribute('aria-pressed', String(x.dataset.f === V.filter));
+      x.setAttribute('aria-pressed', String(x.dataset.f === PLAN_Z.filter));
     renderList();
   });
   $('#q').addEventListener('input', (e: any) => {
-    V.query = e.target.value;
+    PLAN_Z.query = e.target.value;
     renderList();
   });
   $('#prev').addEventListener('click', () => goMonth(ymi(view.y, view.m) - 1));

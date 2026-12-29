@@ -31,7 +31,7 @@ import {
 } from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {change} from './speichern.js';
-import {mShort} from './ansichten.js';
+import {mShort} from './statistikansicht.js';
 import {paceDay} from './tempo.js';
 import {achEvents} from './spiel.js';
 /* ---------- Erfolge ---------- */

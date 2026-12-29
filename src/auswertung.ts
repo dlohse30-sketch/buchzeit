@@ -32,7 +32,7 @@ import {
   ymi
 } from './grundlagen.js';
 import {openSheet2, sheetOnly, toast} from './fenster.js';
-import {ymStr} from './ansichten.js';
+import {ymStr} from './statistikansicht.js';
 import {paceDay} from './tempo.js';
 import {serStats} from './erfolge.js';
 import {Statistik, spreadBook} from './statistik.js';

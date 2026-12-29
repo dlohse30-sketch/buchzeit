@@ -33,7 +33,8 @@ import {
 } from './grundlagen.js';
 import {ask, closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {change} from './speichern.js';
-import {mLabel, mShort, render} from './ansichten.js';
+import {render} from './ansichten.js';
+import {mLabel, mShort} from './statistikansicht.js';
 import {doneByMonth, leseTempoAus} from './statistik.js';
 import {Planer, nachMedium} from './planer.js';
 /* ---------- Tempo und Umplanen ---------- */

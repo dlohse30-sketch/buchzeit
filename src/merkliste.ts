@@ -33,7 +33,7 @@ import {
 import {change} from './speichern.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {openSheet} from './bearbeiten.js';
-import {mLabel} from './ansichten.js';
+import {mLabel} from './statistikansicht.js';
 import {lesePace, paceDay} from './tempo.js';
 
 /* ---------- Verschieben ---------- */
