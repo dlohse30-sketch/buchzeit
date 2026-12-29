@@ -59,6 +59,7 @@ self.BZ_FILES = [
   'js/ablage.js',
   'js/aenderung.js',
   'js/werte.js',
+  'js/profil.js',
   'js/sprache.js',
   'js/lang/de.js',
   'js/lang/en.js',

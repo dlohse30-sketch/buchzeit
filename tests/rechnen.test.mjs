@@ -7,6 +7,7 @@ const js = f => import(path.join(here, '..', 'dist', 'js', f));
 const {Planer, PlanRechner, FILL_MIN, nachMedium} = await js('planer.js');
 const ST = await js('statistik.js');
 const W = await js('werte.js');
+const PR = await js('profil.js');
 
 let n = 0,
   fail = 0;
@@ -371,6 +372,38 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(new GeldBetrag(1299).feld, '12,99');
     assert.equal(new GeldBetrag(0).feld, '');
     assert.equal(new GeldBetrag(500).plus(new GeldBetrag(99)).cent, 599);
+  });
+}
+
+/* ---------- OOP 2: AnsichtsProfil ---------- */
+{
+  const {AnsichtsProfil, GRUPPEN} = PR;
+  test('Profil: ohne Wahl ist nur eine ganz neue App einfach; Alle zeigt alles', () => {
+    const p = new AnsichtsProfil();
+    assert.equal(p.einfach(true), true);
+    assert.equal(p.einfach(false), false);
+    p.wechseln('all', false, 5, '2026-12-29');
+    assert.ok(GRUPPEN.every(g => p.hat(g, false)));
+  });
+  test('Profil: Benutzerdefiniert startet mit dem Sichtbaren, Gruppen schalten in fester Reihenfolge', () => {
+    const p = new AnsichtsProfil();
+    p.wechseln('simple', false, 1, '2026-12-01');
+    assert.equal(p.wechseln('custom', false, 2, '2026-12-02'), true);
+    assert.deepEqual(p.gruppen, []);
+    p.gruppeSchalten('statistik', true, 3);
+    p.gruppeSchalten('reihen', true, 4);
+    assert.deepEqual(p.gruppen, ['reihen', 'statistik']);
+    assert.equal(p.hat('reihen', false) && !p.hat('abos', false), true);
+    assert.equal(p.seit, '2026-12-01');
+    assert.deepEqual(p.json(), {ui: 'custom', uiF: ['reihen', 'statistik'], uiT: 4, uiAt: '2026-12-01'});
+  });
+  test('Profil: nach der Einrichtung ohne Wahl Einfach; Tage seit Einfach', () => {
+    const p = new AnsichtsProfil();
+    p.nachEinrichtung('2026-12-01');
+    assert.equal(p.modus, 'simple');
+    assert.equal(p.tageEinfach('2026-12-31'), 30);
+    p.nachEinrichtung('2026-12-20');
+    assert.equal(p.seit, '2026-12-01');
   });
 }
 

@@ -2,8 +2,8 @@
 import type {Schluessel} from './lang/de.js';
 import {sprache, t, tn} from './sprache.js';
 import {V} from './zustand.js';
-import {GRUPPEN} from './bibliothek.js';
-import type {Gruppe} from './bibliothek.js';
+import {GRUPPEN} from './profil.js';
+import type {Gruppe, Modus} from './profil.js';
 import {$, DEMO, MN, S, curK, esc, hm, hrs, isWish, mk, persist, serKey, simple, today} from './grundlagen.js';
 import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
@@ -27,13 +27,8 @@ export function serCount() {
   return Object.values(c).filter(n => n >= 2).length;
 }
 export function setMode(m: string) {
-  /* .36: „Benutzerdefiniert“ startet mit dem, was gerade zu sehen ist */
-  if (m === 'custom' && S.ui !== 'custom') S.uiF = GRUPPEN.filter(g => S.hat(g));
-  /* .42: von Einfach auf mehr – die neuen Bereiche stellen sich beim ersten Öffnen kurz vor */
-  const vonEinfach = simple() && m !== 'simple';
-  S.ui = m;
-  S.uiT = Date.now();
-  if (m === 'simple' && !S.uiAt) S.uiAt = today();
+  /* .36/.42/OOP 2: die Regeln stehen im AnsichtsProfil; von Einfach auf mehr stellen sich die neuen Bereiche vor */
+  const vonEinfach = S.profil.wechseln(m as Modus, S.ganzNeu, Date.now(), today());
   if (m === 'all') S.hint.mehrVorgeschlagen();
   persist();
   render();
@@ -133,7 +128,7 @@ async function maybeHint() {
     if (await ask(t('ob.sichernFrage'), t('ob.sichernText'), t('ob.driveVerbinden'), t('allg.spaeter'))) driveOn();
     return;
   }
-  const days = S.uiAt ? Math.round((Date.parse(today()) - Date.parse(S.uiAt)) / 864e5) : 0;
+  const days = S.profil.tageEinfach(today());
   if (S.ui === 'simple' && !S.hint.more && (n >= 10 || days >= 30)) {
     V.hintDone = true;
     S.hint.mehrVorgeschlagen();
@@ -189,11 +184,7 @@ function obApply() {
     if (o.src === 'aud' || o.src === 'both') S.cred = {n: o.cn, per: o.cp, k: curK()};
     if (o.src === 'spo' || o.src === 'both') S.spoQ = o.spq;
   }
-  if (!S.ui) {
-    S.ui = 'simple';
-    S.uiT = 1;
-    S.uiAt = today();
-  }
+  S.profil.nachEinrichtung(today());
   persist();
 }
 function obGo(dir: number) {
@@ -461,9 +452,8 @@ export function init() {
     const gr = e.target.closest('[data-gr]');
     if (gr) {
       const g = gr.dataset.gr as Gruppe;
-      S.uiF = GRUPPEN.filter(x => (x === g ? gr.checked : S.uiF.includes(x)));
+      S.profil.gruppeSchalten(g, gr.checked, Date.now());
       if (gr.checked) EREIGNISSE.melden('modus:mehr', null);
-      S.uiT = Date.now();
       persist();
       render();
       return;

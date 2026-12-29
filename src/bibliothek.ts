@@ -5,6 +5,8 @@
 import {Book, MEDIEN, Wunschliste, int, isWishB} from './modell.js';
 import {TierListe} from './tierliste.js';
 import {Hinweise} from './hinweise.js';
+import {AnsichtsProfil} from './profil.js';
+import type {Gruppe, Modus} from './profil.js';
 
 /** Tageswerte prüfen: nur JJJJ-MM-TT, ganze Zahlen über 0 */
 export function tagesWerte(x: Record<string, unknown>): Record<string, number> {
@@ -16,19 +18,6 @@ export function tagesWerte(x: Record<string, unknown>): Record<string, number> {
     }
   return o;
 }
-/** Funktionsgruppen für den Modus „Benutzerdefiniert“ (.36); die Grundansicht ist immer da */
-export const GRUPPEN = [
-  'reihen',
-  'erfolge',
-  'geschenke',
-  'statistik',
-  'abos',
-  'details',
-  'entdecken',
-  'profi',
-  'erinnerung'
-] as const;
-export type Gruppe = (typeof GRUPPEN)[number];
 /** Reihe und Band eines Buchs (für das Zufallsbuch) */
 export type ZufallsRegeln = {reihe: (b: Book) => string; band: (b: Book) => number};
 export class Bibliothek {
@@ -70,10 +59,7 @@ export class Bibliothek {
   cpz: {a: number; b: number};
   spdH: [string, number][];
   gopt: {len: boolean; link: boolean; ed: boolean};
-  ui: string;
-  /** Modus „Benutzerdefiniert“ (.36): eingeschaltete Gruppen */ uiF: string[];
-  uiT: number;
-  uiAt: string;
+  /** OOP 2: welche Funktionen sichtbar sind (Einfach / Alle / Benutzerdefiniert) */ profil = new AnsichtsProfil();
   onbAt: string;
   /** Hinweise, Touren, Erste Schritte (.44: eigene Fachklasse) */ hint: Hinweise;
   thg: Record<string, string>;
@@ -139,12 +125,6 @@ export class Bibliothek {
     this.spdH = [] as [string, number][];
     /* Wunschliste teilen: Längen, Links, „genau diese Ausgabe“ */
     this.gopt = {len: true, link: true, ed: true};
-    /* Ansicht: 'simple' (einfach), 'all' (alle Funktionen), '' (noch nicht gewählt) */
-    this.ui = '' as '' | 'simple' | 'all' | 'custom';
-    this.uiF = [];
-    this.uiT = 0;
-    /* seit wann einfach */
-    this.uiAt = '';
     /* Tag der Einrichtung */
     this.onbAt = '';
     /* einmalige Hinweise */
@@ -283,13 +263,41 @@ export class Bibliothek {
   /* Einfacher Modus: gewählt oder (ohne Wahl) eine ganz neue, leere App */
   /** schlanke Grundansicht: „Einfach“ und „Benutzerdefiniert“ (dort kommen nur die gewählten Gruppen dazu) */
   simple() {
-    return this.ui === 'simple' || this.ui === 'custom' || (!this.ui && !this.onb && !this.books.length);
+    return this.profil.einfach(this.ganzNeu);
   }
   /** Ist diese Funktionsgruppe sichtbar? Einfach: nein · Alle Funktionen: ja · Benutzerdefiniert: nach Auswahl
    * @param g eine von GRUPPEN */
   hat(g: Gruppe) {
-    if (this.ui === 'custom') return this.uiF.includes(g);
-    return !this.simple();
+    return this.profil.hat(g, this.ganzNeu);
+  }
+  /** noch keine Einrichtung und keine Bücher */
+  get ganzNeu() {
+    return !this.onb && !this.books.length;
+  }
+  /* bisherige Namen der Profil-Felder (gespeichert und von Aufrufern genutzt) */
+  get ui(): Modus {
+    return this.profil.modus;
+  }
+  set ui(m: Modus) {
+    this.profil.modus = m;
+  }
+  get uiF(): Gruppe[] {
+    return this.profil.gruppen;
+  }
+  set uiF(g: Gruppe[]) {
+    this.profil.gruppen = g;
+  }
+  get uiT() {
+    return this.profil.zeit;
+  }
+  set uiT(t: number) {
+    this.profil.zeit = t;
+  }
+  get uiAt() {
+    return this.profil.seit;
+  }
+  set uiAt(t: string) {
+    this.profil.seit = t;
   }
 
   /* ---------- Laden und Zusammenführen (Gerät, Sicherung, Drive) ----------
@@ -398,14 +406,8 @@ export class Bibliothek {
     if (/^\d{4}-\d\d-\d\d$/.test(d.gedT || '') && d.gedT > this.gedT) this.gedT = d.gedT;
     this.logFixMerge(d.logFix);
     if (typeof d.glCur === 'string' && /^[a-z0-9]{1,20}$/.test(d.glCur)) this.glCur = d.glCur;
-    if (['simple', 'all', 'custom'].includes(d.ui) && (+d.uiT || 0) >= this.uiT) {
-      this.ui = d.ui;
-      this.uiT = +d.uiT || 0;
-      if (Array.isArray(d.uiF)) this.uiF = GRUPPEN.filter(g => d.uiF.includes(g));
-    }
+    this.profil.zusammen(d);
     if (typeof d.onbAt === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.onbAt) && !this.onbAt) this.onbAt = d.onbAt;
-    if (typeof d.uiAt === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.uiAt) && (!this.uiAt || d.uiAt < this.uiAt))
-      this.uiAt = d.uiAt;
     if (d.hint && typeof d.hint === 'object') this.hint.zusammen(d.hint);
     if (d.thg && typeof d.thg === 'object' && !Array.isArray(d.thg)) {
       const o = {...this.thg};
@@ -567,10 +569,7 @@ export class Bibliothek {
       cred: this.cred,
       srcMig: this.srcMig,
       onb: this.onb,
-      ui: this.ui,
-      ...(this.uiF.length ? {uiF: this.uiF} : {}),
-      uiT: this.uiT,
-      uiAt: this.uiAt,
+      ...this.profil.json(),
       onbAt: this.onbAt,
       hint: this.hint,
       ach: this.ach,
