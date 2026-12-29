@@ -9,6 +9,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.44',
+    d: '2026-12-29',
+    intern: true,
+    p: [
+      {
+        t: 'Technik aufgeräumt: Hinweise und Touren haben eine eigene Klasse, die Bereiche der App melden sich gegenseitig über Ereignisse, die Gestaltung der Tier-Listen und Touren hat eigene Namen. Für dich ändert sich nichts.',
+        en: 'Tidier code: hints and tours have their own class, the parts of the app inform each other through events, and the styles of tier lists and tours have their own names. Nothing changes for you.',
+        ru: 'Техника приведена в порядок: подсказки и туры получили собственный класс, части приложения сообщают друг другу о событиях, у оформления тир-листов и туров свои имена. Для вас ничего не меняется.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.43',
     d: '2026-12-29',
     p: [

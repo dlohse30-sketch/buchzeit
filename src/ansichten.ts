@@ -59,7 +59,7 @@ import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
 import {einstellungenZeigen, extraText} from './einstellungen.js';
 import {setzeZeigeTiers, tierHTML} from './tiers.js';
-import {miniVielleicht} from './tour.js';
+import {EREIGNISSE} from './ereignisse.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -585,7 +585,7 @@ export function renderStats() {
     return;
   }
   if (statSub === 'tier') {
-    el.innerHTML = tabHTML + `<div class="tierw">${tierHTML()}</div>`;
+    el.innerHTML = tabHTML + `<div class="tier-rahmen">${tierHTML()}</div>`;
     return;
   }
   const [a, b, label] = range(),
@@ -1020,7 +1020,7 @@ export function init() {
     if (t) {
       statSub = t.dataset.ssub;
       renderStats();
-      miniVielleicht(); /* .42: Unterpunkt zum ersten Mal geöffnet */
+      EREIGNISSE.melden('ansicht:gezeigt', null); /* .42: Unterpunkt geöffnet → evtl. Mini-Tour */
       const n = document.querySelector('nav.tabs');
       if ($('#vstats').getBoundingClientRect().top < 0) window.scrollTo({top: n.offsetTop});
       return;

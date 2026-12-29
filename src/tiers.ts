@@ -8,6 +8,7 @@ import {ask, closeSheet2, openSheet2, TeilenFenster, toast} from './fenster.js';
 import {covDaten, covImg} from './cover.js';
 import {Karte} from './karte.js';
 import {TIER_MAX, TIER_MIN, TIER_VORLAGEN, TierListe} from './tierliste.js';
+import {EREIGNISSE} from './ereignisse.js';
 import type {TierBuch, TierEintrag} from './tierliste.js';
 
 /** Farben der Reihen (App-Palette; ab der 6. Reihe ruhige Töne) */
@@ -50,19 +51,19 @@ function eintragHTML(L: TierListe, e: TierEintrag) {
     al = `${e.name}${L.art !== 'buch' ? ', ' + tn('allg.buch', e.n, {n: e.n}) : ''}`;
   if (L.art === 'buch') {
     const id = e.ids[0],
-      img = covImg(id, 'tcv');
-    return `<button type="button" class="tit${sel ? ' sel' : ''}" data-tk="${esc(e.key)}" aria-pressed="${sel}" aria-label="${esc(al)}"><span class="tn" aria-hidden="true">${esc(e.name)}</span>${img || `<span class="tcv tcvn" style="background:${farbeVon(e.key)}" aria-hidden="true"></span>`}</button>`;
+      img = covImg(id, 'tier-cover');
+    return `<button type="button" class="tier-eintrag${sel ? ' sel' : ''}" data-tk="${esc(e.key)}" aria-pressed="${sel}" aria-label="${esc(al)}"><span class="tier-name" aria-hidden="true">${esc(e.name)}</span>${img || `<span class="tier-cover tier-cover-leer" style="background:${farbeVon(e.key)}" aria-hidden="true"></span>`}</button>`;
   }
-  return `<button type="button" class="tit tper${sel ? ' sel' : ''}" data-tk="${esc(e.key)}" aria-pressed="${sel}" aria-label="${esc(al)}"><span class="tn" aria-hidden="true">${esc(e.name)}</span><span class="tkr" style="background:${farbeVon(e.key)}" aria-hidden="true">${esc(kuerzel(e.name))}<i>${e.n}</i></span></button>`;
+  return `<button type="button" class="tier-eintrag tier-person${sel ? ' sel' : ''}" data-tk="${esc(e.key)}" aria-pressed="${sel}" aria-label="${esc(al)}"><span class="tier-name" aria-hidden="true">${esc(e.name)}</span><span class="tier-kreis" style="background:${farbeVon(e.key)}" aria-hidden="true">${esc(kuerzel(e.name))}<i>${e.n}</i></span></button>`;
 }
 /** Inhalt von Statistik → 🏅 Tiers */
 export function tierHTML() {
   const L = aktuelle();
-  if (!L) return `<div class="tleer"><p class="meta">${t('tr.intro')}</p>${vorlagenHTML()}</div>`;
+  if (!L) return `<div class="tier-leer"><p class="meta">${t('tr.intro')}</p>${vorlagenHTML()}</div>`;
   V.tierId = L.id;
   const E = L.eintraege(buecher(), reiheVon),
     {R, offen} = L.verteilt(E),
-    chips = `<div class="seg tlists" role="group" aria-label="${t('tr.listen')}">${listen()
+    chips = `<div class="seg tier-listen" role="group" aria-label="${t('tr.listen')}">${listen()
       .map(
         x =>
           `<button type="button" class="chip" data-tlist="${x.id}" aria-pressed="${x.id === L.id}">${VICON[x.vorlage] || '🏅'} ${esc(x.name)}</button>`
@@ -72,11 +73,11 @@ export function tierHTML() {
   const rows =
     R.map(
       (es, i) =>
-        `<div class="tzeile" data-tr="${i}"><span class="tlab" style="background:${TIER_FARBEN[i]}"><b>${esc(L.reihen[i])}</b></span><div class="tits">${es.map(e => eintragHTML(L, e)).join('')}</div></div>`
+        `<div class="tier-zeile" data-tr="${i}"><span class="tier-stufe" style="background:${TIER_FARBEN[i]}"><b>${esc(L.reihen[i])}</b></span><div class="tier-feld">${es.map(e => eintragHTML(L, e)).join('')}</div></div>`
     ).join('') +
-    `<div class="tzeile toffen" data-tr="-1"><span class="tlab"><b>${t('tr.offenKurz')}</b></span><div class="tits">${offen.length ? offen.map(e => eintragHTML(L, e)).join('') : `<span class="meta">${t(E.length ? 'tr.alleDrin' : 'tr.leer')}</span>`}</div></div>`;
+    `<div class="tier-zeile tier-offen" data-tr="-1"><span class="tier-stufe"><b>${t('tr.offenKurz')}</b></span><div class="tier-feld">${offen.length ? offen.map(e => eintragHTML(L, e)).join('') : `<span class="meta">${t(E.length ? 'tr.alleDrin' : 'tr.leer')}</span>`}</div></div>`;
   const pick = sel
-    ? `<div class="tpick" role="group" aria-label="${esc(t('tr.einordnenX', {x: sel.name}))}"><b>${esc(t('tr.einordnenX', {x: sel.name}))}</b><div class="tpr">${L.reihen
+    ? `<div class="tier-wahl" role="group" aria-label="${esc(t('tr.einordnenX', {x: sel.name}))}"><b>${esc(t('tr.einordnenX', {x: sel.name}))}</b><div class="tier-reihen">${L.reihen
         .map(
           (r, i) =>
             `<button type="button" data-tset="${i}" style="background:${TIER_FARBEN[i]}" aria-pressed="${L.platz[sel.key] === i}">${esc(r)}</button>`
@@ -86,14 +87,14 @@ export function tierHTML() {
         )}</div><div class="acts"><button type="button" class="btn sm" data-tset="-1">${t('tr.zurueckOffen')}</button><button type="button" class="btn sm" data-traus>${t('tr.raus')}</button><button type="button" class="lnk" data-tselx>${t('sh.schliessen')}</button></div></div>`
     : '';
   const sternOffen = offen.some(e => e.sterne > 0);
-  return `${chips}<h2 class="th">${VICON[L.vorlage] || '🏅'} ${esc(L.name)}</h2>
+  return `${chips}<h2 class="tier-titel">${VICON[L.vorlage] || '🏅'} ${esc(L.name)}</h2>
   <p class="meta">${esc(t('tr.meta', {n: tn('tr.eintraege', E.length, {n: E.length}), a: t(('tr.art.' + L.art) as Schluessel)}))}${E.length ? ' · ' + t('tr.bedienen') : ''}</p>
-  <div class="tiers" data-tl="${L.id}">${rows}</div>${pick}
+  <div class="tier-raster" data-tl="${L.id}">${rows}</div>${pick}
   <div class="acts"><button type="button" class="btn pri" data-tshare>${t('tr.teilen')}</button><button type="button" class="btn" data-tedit>${t('tr.bearbeiten')}</button>${sternOffen ? `<button type="button" class="btn" data-tstern>${t('tr.ausSternen')}</button>` : ''}</div>`;
 }
 function vorlagenHTML() {
   const y = new Date().getFullYear();
-  return `<div class="tvl">${TIER_VORLAGEN.map(v => `<button type="button" class="btn tvb" data-tvl="${v.k}"><span aria-hidden="true">${VICON[v.k]}</span><b>${esc(vorlageName(v.k, y))}</b><small>${t(('tr.vi.' + v.k) as Schluessel)}</small></button>`).join('')}</div>`;
+  return `<div class="tier-vorlagen">${TIER_VORLAGEN.map(v => `<button type="button" class="btn tier-vorlage" data-tvl="${v.k}"><span aria-hidden="true">${VICON[v.k]}</span><b>${esc(vorlageName(v.k, y))}</b><small>${t(('tr.vi.' + v.k) as Schluessel)}</small></button>`).join('')}</div>`;
 }
 /** neue Liste aus einer Vorlage anlegen und zeigen */
 export function neueListe(k: string) {
@@ -142,9 +143,9 @@ function bearbeiten(L: TierListe) {
   )}</select></label></div>
   <p class="meta">${esc(tn('tr.eintraege', E.length, {n: E.length}))}</p>
   <h4 class="sh">${t('tr.reihen')}</h4>
-  <div id="tr_rows">${L.reihen.map((r, i) => `<div class="trr"><span class="tdot" style="background:${TIER_FARBEN[i]}" aria-hidden="true"></span><input type="text" data-trn="${i}" maxlength="24" value="${esc(r)}" aria-label="${esc(t('tr.reiheNr', {i: i + 1}))}">${L.reihen.length > TIER_MIN ? `<button type="button" class="ib2" data-trweg="${i}" aria-label="${esc(t('tr.reiheWeg', {x: r}))}">✕</button>` : ''}</div>`).join('')}</div>
+  <div id="tr_rows">${L.reihen.map((r, i) => `<div class="tier-reihe"><span class="tier-punkt" style="background:${TIER_FARBEN[i]}" aria-hidden="true"></span><input type="text" data-trn="${i}" maxlength="24" value="${esc(r)}" aria-label="${esc(t('tr.reiheNr', {i: i + 1}))}">${L.reihen.length > TIER_MIN ? `<button type="button" class="ib2" data-trweg="${i}" aria-label="${esc(t('tr.reiheWeg', {x: r}))}">✕</button>` : ''}</div>`).join('')}</div>
   ${L.reihen.length < TIER_MAX ? `<div class="acts"><button type="button" class="btn sm" data-trdazu>${t('tr.reiheDazu')}</button></div>` : ''}
-  ${weg.length ? `<h4 class="sh">${t('tr.herausgenommen')}</h4><div class="tweg">${weg.map(k => `<button type="button" class="chip" data-trrein="${esc(k)}">＋ ${esc(nameVon(L, k))}</button>`).join('')}</div>` : ''}
+  ${weg.length ? `<h4 class="sh">${t('tr.herausgenommen')}</h4><div class="tier-weg">${weg.map(k => `<button type="button" class="chip" data-trrein="${esc(k)}">＋ ${esc(nameVon(L, k))}</button>`).join('')}</div>` : ''}
   <div class="acts"><button type="button" class="btn pri" id="tr_ok">${t('allg.speichern')}</button><button type="button" class="btn del" id="tr_del">${t('tr.loeschen')}</button></div>`);
 }
 function nameVon(L: TierListe, key: string) {
@@ -297,7 +298,7 @@ export function buchTierZeile(id: string) {
         const p = L.platz[root];
         return `<button type="button" class="lnk" data-tgo="${L.id}" data-tgk="${esc(root)}">${esc(L.name)} ${p === undefined ? '–' : esc(L.reihen[p])}</button>`;
       });
-  return `<p class="tbz">🏅 ${T.length ? T.join(' · ') : `<button type="button" class="lnk" data-teinordnen="${esc(root)}">${t('tr.einordnen')}</button>`}</p>`;
+  return `<p class="tier-buch">🏅 ${T.length ? T.join(' · ') : `<button type="button" class="lnk" data-teinordnen="${esc(root)}">${t('tr.einordnen')}</button>`}</p>`;
 }
 /** Fenster „Einordnen“ (nach dem Abhaken): Buch in jeder passenden Liste einordnen, sonst „Gesamt“ anlegen */
 export function einordnen(id: string) {
@@ -310,12 +311,14 @@ export function einordnen(id: string) {
     T.length
       ? T.map(
           L =>
-            `<div class="tein"><b>${esc(L.name)}</b><div class="tpr">${L.reihen.map((r, i) => `<button type="button" data-tein="${L.id}" data-ti="${i}" data-tk="${esc(root)}" style="background:${TIER_FARBEN[i]}" aria-pressed="${L.platz[root] === i}">${esc(r)}</button>`).join('')}</div></div>`
+            `<div class="tier-ein"><b>${esc(L.name)}</b><div class="tier-reihen">${L.reihen.map((r, i) => `<button type="button" data-tein="${L.id}" data-ti="${i}" data-tk="${esc(root)}" style="background:${TIER_FARBEN[i]}" aria-pressed="${L.platz[root] === i}">${esc(r)}</button>`).join('')}</div></div>`
         ).join('')
       : `<p class="meta">${t('tr.nochKeine')}</p><div class="acts"><button type="button" class="btn pri" data-tvl="gesamt" data-tvlbuch="${esc(root)}">${esc(vorlageName('gesamt'))}</button></div>`
   }
   <div class="acts"><button type="button" class="btn" data-close>${t('sh.schliessen')}</button></div>`);
 }
+/* .44: auf „Buch abgehakt“ hören */
+EREIGNISSE.an('buch:abgehakt', d => nachAbhaken(d.id, d.meldung));
 /** nach dem Abhaken: Meldung mit „Einordnen“ (nur mit der Gruppe Entdecken) */
 export function nachAbhaken(id: string, msg: string) {
   if (!S.hat('entdecken')) return;
@@ -325,7 +328,7 @@ export function nachAbhaken(id: string, msg: string) {
 function zeichnen() {
   const v = $('#vstats');
   if (!v) return;
-  const tl = v.querySelector('.tierw');
+  const tl = v.querySelector('.tier-rahmen');
   if (tl) tl.innerHTML = tierHTML();
 }
 /* ---------- Ziehen (Maus: sofort, Finger: kurz halten) ---------- */
@@ -340,7 +343,7 @@ let zug: {
 } | null = null;
 function zugStart(el: HTMLElement, x: number, y: number) {
   const g = el.cloneNode(true) as HTMLElement;
-  g.classList.add('tgeist');
+  g.classList.add('tier-geist');
   g.style.left = x - 30 + 'px';
   g.style.top = y - 40 + 'px';
   document.body.appendChild(g);
@@ -348,16 +351,16 @@ function zugStart(el: HTMLElement, x: number, y: number) {
     zug.geist = g;
     zug.an = true;
   }
-  el.classList.add('tzieht');
+  el.classList.add('tier-zieht');
 }
 function zugBewegen(x: number, y: number) {
   if (!zug || !zug.geist) return;
   zug.geist.style.left = x - 30 + 'px';
   zug.geist.style.top = y - 40 + 'px';
-  for (const r of document.querySelectorAll('.tzeile.tziel')) r.classList.remove('tziel');
+  for (const r of document.querySelectorAll('.tier-zeile.tier-ziel')) r.classList.remove('tier-ziel');
   const u = document.elementFromPoint(x, y),
-    r = u && (u.closest('.tzeile') as HTMLElement | null);
-  if (r) r.classList.add('tziel');
+    r = u && (u.closest('.tier-zeile') as HTMLElement | null);
+  if (r) r.classList.add('tier-ziel');
 }
 function zugEnde(x: number, y: number) {
   if (!zug) return;
@@ -365,11 +368,11 @@ function zugEnde(x: number, y: number) {
   zug = null;
   clearTimeout(z.timer);
   if (z.geist) z.geist.remove();
-  z.el.classList.remove('tzieht');
-  for (const r of document.querySelectorAll('.tzeile.tziel')) r.classList.remove('tziel');
+  z.el.classList.remove('tier-zieht');
+  for (const r of document.querySelectorAll('.tier-zeile.tier-ziel')) r.classList.remove('tier-ziel');
   if (!z.an) return;
   const u = document.elementFromPoint(x, y),
-    r = u && (u.closest('.tzeile') as HTMLElement | null),
+    r = u && (u.closest('.tier-zeile') as HTMLElement | null),
     L = aktuelle();
   if (!r || !L) return;
   L.setzen(z.key, +(r.dataset.tr as string));
@@ -429,12 +432,12 @@ export function init() {
       return;
     }
     if (!L) return;
-    const it = x.closest('.tiers [data-tk]') as HTMLElement | null;
+    const it = x.closest('.tier-raster [data-tk]') as HTMLElement | null;
     if (it) {
       if (V.tierGezogen && Date.now() - V.tierGezogen < 400) return;
       V.tierSel = V.tierSel === it.dataset.tk ? '' : it.dataset.tk;
       zeichnen();
-      const p = document.querySelector('.tpick button') as HTMLElement | null;
+      const p = document.querySelector('.tier-wahl button') as HTMLElement | null;
       if (p && V.tierSel) p.focus();
       return;
     }
@@ -445,7 +448,7 @@ export function init() {
       V.tierSel = '';
       persist();
       zeichnen();
-      const b = document.querySelector(`.tiers [data-tk="${CSS.escape(k)}"]`) as HTMLElement | null;
+      const b = document.querySelector(`.tier-raster [data-tk="${CSS.escape(k)}"]`) as HTMLElement | null;
       if (b) b.focus();
       return;
     }
@@ -512,7 +515,7 @@ export function init() {
   });
   /* Ziehen */
   document.addEventListener('pointerdown', (e: PointerEvent) => {
-    const el = (e.target as HTMLElement).closest('.tiers [data-tk]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('.tier-raster [data-tk]') as HTMLElement | null;
     if (!el || e.button > 0) return;
     zug = {key: el.dataset.tk as string, el, geist: null, x0: e.clientX, y0: e.clientY, an: false, timer: null};
     if (e.pointerType === 'touch') zug.timer = setTimeout(() => zug && !zug.an && zugStart(el, zug.x0, zug.y0), 320);

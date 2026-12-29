@@ -64,8 +64,8 @@ def test_zwang_einmal_fuer_alle(app):
     pg = app()
     add_books(pg, BUCH)
     r = pg.ev("""(() => {const S = bz.S; S.hint.tour = 2; S.hint.tp = ['stats', 'wish']; S.hint.trT = 0;
-        const z = Date.UTC(2026, 11, 29, 10, 30), a = S.tourenZwang(z), b = S.tourenZwang(z);
-        const alt = S.tourenZusammen({tour: 2, tp: ['stats'], trT: 0});
+        const z = Date.UTC(2026, 11, 29, 10, 30), a = S.hint.tourenZwang(z), b = S.hint.tourenZwang(z);
+        const alt = S.hint.tourenZusammen({tour: 2, tp: ['stats'], trT: 0});
         return {a, b, tour: S.hint.tour, tp: S.hint.tp, alt}})()""")
     assert r['a'] is True and r['b'] is False and r['tour'] == 0 and r['tp'] == []
     assert r['alt']['tp'] == [] and 'tour' not in r['alt']
@@ -80,7 +80,7 @@ def test_grosse_tour_endet_mit_touren_steuern(app):
         pg.click('#tourw'); pg.wait_for_timeout(250)
     pg.wait_for_timeout(200)
     assert pg.ev("bz.tab") == 'set' and pg.ev("document.getElementById('hilfd').open")
-    assert pg.ev("(() => {const h = document.getElementById('tourhl').getBoundingClientRect(), b = document.querySelector('#vset .tourbox').getBoundingClientRect(); return Math.abs(h.top + 6 - b.top) < 2})()")
+    assert pg.ev("(() => {const h = document.getElementById('tourhl').getBoundingClientRect(), b = document.querySelector('#vset .tour-box').getBoundingClientRect(); return Math.abs(h.top + 6 - b.top) < 2})()")
     pg.click('#tourw'); pg.wait_for_timeout(250)
     assert pg.ev("bz.tab") == 'plan' and pg.ev("!document.getElementById('tourb')")
     assert not pg.errors
@@ -91,10 +91,10 @@ def test_hinweis_in_fenstern(app):
     # Stand: Hinweis höchstens dreimal, Antippen startet die Mini-Tour im Fenster
     for i in range(3):
         pg.ev("bz.openStand()"); pg.wait_for_timeout(200)
-        assert pg.ev("!!document.querySelector('#sh2 .fhint')"), i
+        assert pg.ev("!!document.querySelector('#sh2 .tour-hinweis')"), i
         pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
     pg.ev("bz.openStand()"); pg.wait_for_timeout(200)
-    assert pg.ev("!document.querySelector('#sh2 .fhint')")                     # viertes Mal: nicht mehr
+    assert pg.ev("!document.querySelector('#sh2 .tour-hinweis')")                     # viertes Mal: nicht mehr
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
     # ＋: antippen → Tour im Fenster, endet beim Schließen
     pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)
@@ -105,17 +105,17 @@ def test_hinweis_in_fenstern(app):
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(200)
     assert offen(pg) == ''
     pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)
-    assert pg.ev("!document.querySelector('#sh2 .fhint')")                     # gesehen
+    assert pg.ev("!document.querySelector('#sh2 .tour-hinweis')")                     # gesehen
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
     # Buch-Fenster: ✕ blendet aus
     pg.ev("bz.openSheet('b')"); pg.wait_for_timeout(200)
     pg.ev("document.querySelector('#shc [data-fhx]').click()"); pg.wait_for_timeout(100)
-    assert pg.ev("!document.querySelector('#shc .fhint')") and 'f:buch' in pg.ev("bz.S.hint.tp")
+    assert pg.ev("!document.querySelector('#shc .tour-hinweis')") and 'f:buch' in pg.ev("bz.S.hint.tp")
     pg.ev("bz.closeSheet()"); pg.wait_for_timeout(150)
     # Umplanen
     pg.ev("document.getElementById('replanb') ? document.getElementById('replanb').click() : 0"); pg.wait_for_timeout(250)
     if pg.ev("!!document.querySelector('#sh2 #rpmode')"):
-        assert pg.ev("!!document.querySelector('#sh2 .fhint')")
+        assert pg.ev("!!document.querySelector('#sh2 .tour-hinweis')")
     assert not pg.errors
 
 
@@ -124,7 +124,7 @@ def test_schalter_und_zuruecksetzen(app):
     pg.ev("bz.showTab('set');document.getElementById('hilfd').open=true"); pg.wait_for_timeout(1000)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     pg.click('#mtan'); pg.wait_for_timeout(100)
-    assert pg.ev("bz.S.minisAn") is False
+    assert pg.ev("bz.S.hint.minisAn") is False
     pg.ev("bz.showTab('ach')"); pg.wait_for_timeout(1000)
     assert offen(pg) == ''
     pg.ev("bz.showTab('set');document.getElementById('hilfd').open=true"); pg.wait_for_timeout(200)
@@ -138,8 +138,8 @@ def test_schalter_und_zuruecksetzen(app):
 def test_drive_zusammen(app):
     pg = app()
     r = pg.ev("""(() => {const S = bz.S; S.hint.tour = 2; S.hint.tp = ['stats', 'wish'];
-        const a = S.tourenZusammen({tour: 1, tp: ['ach']});
-        S.hint.trT = 0; const b = S.tourenZusammen({tour: 0, tp: [], trT: Date.now()});
+        const a = S.hint.tourenZusammen({tour: 1, tp: ['ach']});
+        S.hint.trT = 0; const b = S.hint.tourenZusammen({tour: 0, tp: [], trT: Date.now()});
         return {a, b}})()""")
     assert r['a']['tour'] == 2 and sorted(r['a']['tp']) == ['ach', 'stats', 'wish']
     assert r['b']['tp'] == [] and 'tour' not in r['b']                                # später zurückgesetzt: gilt

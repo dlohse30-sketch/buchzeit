@@ -13,7 +13,7 @@ import {runImport} from './import.js';
 import {computePlan} from './tempo.js';
 import {DRV, driveOn} from './drive.js';
 import {guideGo} from './anleitung.js';
-import {miniVielleicht, minisNachUmstellen, tourAuto} from './tour.js';
+import {EREIGNISSE} from './ereignisse.js';
 
 const planBooks = () => S.books.filter(b => !isWish(b) && !b.reOf);
 /* Reihen mit mindestens zwei Büchern im Plan */
@@ -33,10 +33,10 @@ export function setMode(m: string) {
   S.ui = m;
   S.uiT = Date.now();
   if (m === 'simple' && !S.uiAt) S.uiAt = today();
-  if (m === 'all') S.hint.more = 1;
+  if (m === 'all') S.hint.mehrVorgeschlagen();
   persist();
   render();
-  if (vonEinfach) minisNachUmstellen();
+  if (vonEinfach) EREIGNISSE.melden('modus:mehr', null);
 }
 
 /* ---------- Anzeige je nach Modus (nach jedem render) ---------- */
@@ -80,7 +80,7 @@ export function uiRender() {
     ab.setAttribute('aria-expanded', on);
   }
   renderFirst();
-  miniVielleicht();
+  EREIGNISSE.melden('ansicht:gezeigt', null);
   if (!V.hintT) V.hintT = setTimeout(maybeHint, 1500);
 }
 
@@ -104,7 +104,7 @@ function renderFirst() {
   const F = firstSteps(),
     n = F.filter(x => x[2]).length;
   /* .38: in jeder Ansicht, bis alles erledigt oder ausgeblendet ist – nicht mit Beispieldaten */
-  if (DEMO || !S.onb || S.hint.fs || n === F.length) {
+  if (DEMO || !S.onb || S.hint.ersteSchritteAus || n === F.length) {
     el.classList.add('hide');
     return;
   }
@@ -127,7 +127,7 @@ async function maybeHint() {
   const n = planBooks().length;
   if (S.hint.drv === 'later' && !(DRV && DRV.on) && n >= 5) {
     V.hintDone = true;
-    S.hint.drv = 'done';
+    S.hint.driveErledigt();
     persist();
     if (await ask(t('ob.sichernFrage'), t('ob.sichernText'), t('ob.driveVerbinden'), t('allg.spaeter'))) driveOn();
     return;
@@ -135,7 +135,7 @@ async function maybeHint() {
   const days = S.uiAt ? Math.round((Date.parse(today()) - Date.parse(S.uiAt)) / 864e5) : 0;
   if (S.ui === 'simple' && !S.hint.more && (n >= 10 || days >= 30)) {
     V.hintDone = true;
-    S.hint.more = 1;
+    S.hint.mehrVorgeschlagen();
     persist();
     if (await ask(t('ob.mehrFrage'), t('ob.mehrText'), t('ob.alleZeigen'), t('allg.spaeter'))) setMode('all');
   }
@@ -211,14 +211,13 @@ export function obFinish(drv?: boolean) {
   obApply();
   S.onb = true;
   /* .38: ab jetzt einmalige Hinweise beim ersten Besuch der Reiter */
-  if (!Array.isArray(S.hint.tp)) S.hint.tp = [];
+  S.hint.nachEinrichtung();
   if (!S.onbAt) S.onbAt = today();
-  if (S.hint.drv !== 'done') S.hint.drv = 'later';
   persist();
   closeSheet2();
   render();
   if (drv) driveOn();
-  else setTimeout(tourAuto, 800); /* .39: danach einmal die Tour */
+  else EREIGNISSE.melden('einrichtung:fertig', null); /* .39: danach einmal die Tour */
 }
 function prevHTML() {
   const p = computePlan(S.perDay),
@@ -462,7 +461,7 @@ export function init() {
     if (gr) {
       const g = gr.dataset.gr as Gruppe;
       S.uiF = GRUPPEN.filter(x => (x === g ? gr.checked : S.uiF.includes(x)));
-      if (gr.checked) minisNachUmstellen();
+      if (gr.checked) EREIGNISSE.melden('modus:mehr', null);
       S.uiT = Date.now();
       persist();
       render();
@@ -482,7 +481,7 @@ export function init() {
     else if (k === 'done') toast(t('fs.doneTipp'));
     else if (k === 'stand') toast(t('fs.standTipp'));
     else if (k === 'weg') {
-      S.hint.fs = 1;
+      S.hint.ersteSchritteAusblenden();
       persist();
       renderFirst();
     } else {

@@ -4,6 +4,7 @@
    Dieses Modul hängt nur von modell.js ab, damit es keine Kreis-Abhängigkeiten gibt. */
 import {Book, MEDIEN, Wunschliste, int, isWishB} from './modell.js';
 import {TierListe} from './tierliste.js';
+import {Hinweise} from './hinweise.js';
 
 /** Tageswerte prüfen: nur JJJJ-MM-TT, ganze Zahlen über 0 */
 export function tagesWerte(x: Record<string, unknown>): Record<string, number> {
@@ -74,21 +75,7 @@ export class Bibliothek {
   uiT: number;
   uiAt: string;
   onbAt: string;
-  hint: {
-    more: number;
-    ser: number;
-    drv: string;
-    bk: number;
-    vt?: string;
-    fs?: number;
-    tp?: string[];
-    tour?: number;
-    tb?: string;
-    mt?: number;
-    mtT?: number;
-    trT?: number;
-    fh?: Record<string, number>;
-  };
+  /** Hinweise, Touren, Erste Schritte (.44: eigene Fachklasse) */ hint: Hinweise;
   thg: Record<string, string>;
   gl: Record<string, Wunschliste>;
   glCur: string;
@@ -161,7 +148,7 @@ export class Bibliothek {
     /* Tag der Einrichtung */
     this.onbAt = '';
     /* einmalige Hinweise */
-    this.hint = {more: 0, ser: 0, drv: '', bk: 0};
+    this.hint = new Hinweise();
     /* Danke: eigene Anrede je Person {name klein: Anrede} */
     this.thg = {} as Record<string, string>;
     /* benannte Wunschlisten: {id: {n: Name, o: [Reihenfolge], x: [nicht dabei], t, del}} */
@@ -419,24 +406,7 @@ export class Bibliothek {
     if (typeof d.onbAt === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.onbAt) && !this.onbAt) this.onbAt = d.onbAt;
     if (typeof d.uiAt === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.uiAt) && (!this.uiAt || d.uiAt < this.uiAt))
       this.uiAt = d.uiAt;
-    if (d.hint && typeof d.hint === 'object') {
-      const h = d.hint,
-        rk = (x: string) => ['', 'later', 'done'].indexOf(x);
-      this.hint = {
-        more: h.more || this.hint.more ? 1 : 0,
-        ser: h.ser || this.hint.ser ? 1 : 0,
-        bk: h.bk || this.hint.bk ? 1 : 0,
-        drv: rk(h.drv) > rk(this.hint.drv) ? h.drv : this.hint.drv,
-        ...(typeof h.vt === 'string' && h.vt > (this.hint.vt || '')
-          ? {vt: h.vt}
-          : this.hint.vt
-            ? {vt: this.hint.vt}
-            : {}),
-        /* .38: „Erste Schritte“ ausgeblendet, gesehene Reiter-Hinweise – beides geräteübergreifend vereinigt */
-        ...(h.fs || this.hint.fs ? {fs: 1} : {}),
-        ...this.tourenZusammen(h)
-      };
-    }
+    if (d.hint && typeof d.hint === 'object') this.hint.zusammen(d.hint);
     if (d.thg && typeof d.thg === 'object' && !Array.isArray(d.thg)) {
       const o = {...this.thg};
       for (const k in d.thg) if (typeof d.thg[k] === 'string') o[String(k).slice(0, 80)] = d.thg[k].slice(0, 120);
@@ -482,113 +452,13 @@ export class Bibliothek {
     }
     this.logFixApply();
   }
-  /** .39/.42: Die große Tour startet einmal je Fassung von selbst – nach der Einrichtung bzw. für alle mit Büchern */
-  tourFaellig(fassung = 1) {
-    return (+(this.hint.tour || 0) || 0) < fassung && (this.onb || this.books.some(b => !b.reOf));
+  /** Einrichtung gemacht oder eigene Bücher da (für Touren) */
+  get hatDaten() {
+    return !!this.onb || this.books.some(b => !b.reOf);
   }
-  /** .42: Mini-Touren vorbereiten (einmal): Wer schon Bücher hat, bekommt nur Neues ab dem Stichtag;
-   * neue Nutzer und Beispieldaten bekommen alle. Wer die Tier-Listen schon nutzt, kennt sie. @param stichtag @param alle */
-  minisVorbereiten(stichtag: string, alle: boolean) {
-    if (Array.isArray(this.hint.tp)) return false;
-    this.hint.tp = this.tiers.some(x => !x.weg) ? ['tier'] : [];
-    if (!alle && (this.onb || this.books.some(b => !b.reOf))) this.hint.tb = stichtag;
-    return true;
-  }
-  /** Darf die Mini-Tour id (neu seit Version seit) kommen? */
-  miniErlaubt(id: string, seit: string) {
-    if (this.hint.mt === 0 && this.hint.mtT) return false;
-    const tp = this.hint.tp;
-    if (!Array.isArray(tp) || tp.includes(id)) return false;
-    const tb = this.hint.tb;
-    return !tb || tb === '-' || seit > tb;
-  }
-  miniGesehen(id: string) {
-    this.hint.tp = [...new Set([...(this.hint.tp || []), id])];
-  }
-  /** Von Einfach auf mehr umgestellt: alle Bereiche sind neu, also alle Mini-Touren freigeben */
-  minisAlleFrei() {
-    if (this.hint.tb && this.hint.tb !== '-') this.hint.tb = '-';
-  }
-  /** Mini-Touren an/aus */
-  minisSchalten(an: boolean) {
-    this.hint.mt = an ? 1 : 0;
-    this.hint.mtT = Date.now();
-  }
-  get minisAn() {
-    return !(this.hint.mt === 0 && this.hint.mtT);
-  }
-  /** Alle Touren zurücksetzen: große Tour und alle Mini-Touren kommen wieder (Zeitpunkt gilt auch für Drive) */
-  tourenZuruecksetzen() {
-    this.hint.tour = 0;
-    this.hint.tp = [];
-    this.hint.tb = '-';
-    this.hint.fh = {};
-    this.hint.trT = Date.now();
-  }
-  /** .43: mit einem Update alle Touren einmal als „nicht gesehen“ setzen (fester Zeitpunkt, gleich auf allen Geräten) */
-  tourenZwang(zeitpunkt: number) {
-    if ((this.hint.trT || 0) >= zeitpunkt) return false;
-    this.tourenZuruecksetzen();
-    this.hint.trT = zeitpunkt;
-    return true;
-  }
-  /** .43: Hinweis „Zeig mir, wie es geht“ in einem Fenster – höchstens dreimal, bis er angetippt oder weggeklickt ist */
-  fensterHinweis(id: string) {
-    const tp = this.hint.tp;
-    return this.minisAn && Array.isArray(tp) && !tp.includes(id) && ((this.hint.fh || {})[id] || 0) < 3;
-  }
-  fensterHinweisGezeigt(id: string) {
-    this.hint.fh = {...(this.hint.fh || {}), [id]: ((this.hint.fh || {})[id] || 0) + 1};
-  }
-  /** Touren-Stand zweier Geräte zusammenführen: Wurde irgendwo später zurückgesetzt, gilt dieser Stand;
-   * sonst höchste Tour-Fassung, alle gesehenen Mini-Touren, kleinster Stichtag; beim Schalter die neuere Wahl.
-   * @param h Stand von außen (Drive) */
-  tourenZusammen(h: {
-    tour?: unknown;
-    tp?: unknown;
-    tb?: unknown;
-    trT?: unknown;
-    mt?: unknown;
-    mtT?: unknown;
-    fh?: unknown;
-  }) {
-    const a = this.hint,
-      ra = a.trT || 0,
-      rb = +h.trT || 0,
-      tpB = Array.isArray(h.tp) ? h.tp.filter((x: unknown): x is string => typeof x === 'string') : null;
-    const o: Partial<Bibliothek['hint']> = {};
-    if (rb > ra) {
-      o.trT = rb;
-      if (+h.tour) o.tour = +h.tour;
-      o.tp = tpB || [];
-      if (typeof h.tb === 'string') o.tb = h.tb;
-    } else {
-      if (ra) o.trT = ra;
-      const tour = rb < ra ? +(a.tour || 0) : Math.max(+h.tour || 0, +(a.tour || 0));
-      if (tour) o.tour = tour;
-      if (rb < ra) {
-        if (a.tp) o.tp = a.tp;
-        if (a.tb) o.tb = a.tb;
-      } else {
-        if (Array.isArray(a.tp) || tpB) o.tp = [...new Set([...(a.tp || []), ...(tpB || [])])];
-        const tb = [h.tb, a.tb].filter((x): x is string => typeof x === 'string').sort()[0];
-        if (tb) o.tb = tb;
-      }
-    }
-    const fhB = h.fh && typeof h.fh === 'object' ? (h.fh as Record<string, unknown>) : {},
-      fh: Record<string, number> = rb > ra ? {} : {...(a.fh || {})};
-    if (rb >= ra)
-      for (const [k, v] of Object.entries(fhB))
-        if (typeof v === 'number' && k.length < 40) fh[k] = Math.max(fh[k] || 0, Math.min(9, Math.round(v)));
-    if (Object.keys(fh).length) o.fh = fh;
-    if ((+h.mtT || 0) > (a.mtT || 0)) {
-      o.mt = h.mt ? 1 : 0;
-      o.mtT = +h.mtT;
-    } else if (a.mtT) {
-      o.mt = a.mt ? 1 : 0;
-      o.mtT = a.mtT;
-    }
-    return o;
+  /** Werden Tier-Listen schon genutzt? */
+  get nutztTiers() {
+    return this.tiers.some(x => !x.weg);
   }
   /** .37: Lücke vor heute – Tage ohne Hörzeit zwischen dem letzten Hörtag und heute (1–6 Tage), sonst null.
    * Nur wenn heute schon Hörzeit eingetragen ist und für diese Lücke noch nicht gefragt wurde. @param heute */
@@ -606,7 +476,7 @@ export class Bibliothek {
       if (k >= heute) break;
       tage.push(k);
     }
-    if (!tage.length || tage.length > 6 || this.hint.vt === vor + '|' + heute) return null;
+    if (!tage.length || tage.length > 6 || this.hint.lueckeSchonGefragt(vor, heute)) return null;
     return {vor, tage};
   }
   /** .37: Hörzeit von heute gleichmäßig auf die Lücke und heute verteilen (als Korrektur, damit Drive sie übernimmt)

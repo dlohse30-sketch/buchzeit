@@ -60,7 +60,8 @@ import {
 } from './grundlagen.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {SP, bkCheck, change, saveLocal, schedule, undo} from './speichern.js';
-import {buchTierZeile, nachAbhaken} from './tiers.js';
+import {buchTierZeile} from './tiers.js';
+import {EREIGNISSE} from './ereignisse.js';
 import {ansichtenAnmelden, goMonth, placeNear, render, renderHero, renderList, showMonth} from './ansichten.js';
 import {runImport} from './import.js';
 import {openAgain} from './erfolge.js';
@@ -1158,7 +1159,7 @@ export async function importCsv(txt: string | string[]) {
 export async function bkDownload() {
   try {
     await PF.speichern(`buchzeit-${today()}.json`, exportText(withCov()));
-    S.hint.bk = 1;
+    S.hint.sicherungGemacht();
     persist();
     SP.gesichert();
     bkCheck();
@@ -1418,8 +1419,8 @@ export function init() {
         },
         was ? t('m.wiederOffen', {t: b.title}) : t('m.abgehakt', {t: b.title})
       );
-      /* .41: nach dem Abhaken „Einordnen“ in die Tier-Listen anbieten */
-      if (!was) nachAbhaken(b.id, t('m.abgehakt', {t: b.title}));
+      /* .41/.44: abgehakt melden (die Tier-Listen bieten dann „Einordnen“ an) */
+      if (!was) EREIGNISSE.melden('buch:abgehakt', {id: b.id, meldung: t('m.abgehakt', {t: b.title})});
       return;
     }
     if (e.target.closest('[data-ed]')) openSheet(b.id);

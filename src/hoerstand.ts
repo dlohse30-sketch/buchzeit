@@ -223,7 +223,7 @@ export async function luckeFragen() {
   const h = today(),
     l = S.hoerLuecke(h);
   if (!l) return;
-  S.hint.vt = l.vor + '|' + h;
+  S.hint.lueckeGefragt(l.vor, h);
   persist();
   const n = l.tage.length + 1;
   if (

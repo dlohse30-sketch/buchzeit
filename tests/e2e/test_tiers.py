@@ -51,23 +51,23 @@ def test_statistik_tiers_bedienen(app):
     pg.ev("document.querySelector('[data-ssub=tier]').click()"); pg.wait_for_timeout(150)
     assert pg.ev("document.querySelectorAll('#vstats [data-tvl]').length") == 8           # Vorlagen
     pg.ev("document.querySelector('[data-tvl=gesamt]').click()"); pg.wait_for_timeout(150)
-    rows = pg.ev("[...document.querySelectorAll('.tzeile')].map(r => r.querySelectorAll('[data-tk]').length)")
+    rows = pg.ev("[...document.querySelectorAll('.tier-zeile')].map(r => r.querySelectorAll('[data-tk]').length)")
     assert rows == [1, 1, 1, 1, 0, 1]                                                      # S A B C D + offen
-    assert pg.ev("document.querySelector('.tzeile [data-tk=a] .tn').textContent") == 'Der Name des Windes'
+    assert pg.ev("document.querySelector('.tier-zeile [data-tk=a] .tier-name').textContent") == 'Der Name des Windes'
     # antippen → Reihe wählen
-    pg.ev("document.querySelector('.toffen [data-tk=e]').click()"); pg.wait_for_timeout(100)
-    assert 'Stolz und Vorurteil' in pg.ev("document.querySelector('.tpick').textContent")
-    pg.ev("document.querySelector('.tpick [data-tset=\"4\"]').click()"); pg.wait_for_timeout(100)
-    assert pg.ev("bz.S.tiers[0].platz.e") == 4 and pg.ev("!document.querySelector('.tpick')")
+    pg.ev("document.querySelector('.tier-offen [data-tk=e]').click()"); pg.wait_for_timeout(100)
+    assert 'Stolz und Vorurteil' in pg.ev("document.querySelector('.tier-wahl').textContent")
+    pg.ev("document.querySelector('.tier-wahl [data-tset=\"4\"]').click()"); pg.wait_for_timeout(100)
+    assert pg.ev("bz.S.tiers[0].platz.e") == 4 and pg.ev("!document.querySelector('.tier-wahl')")
     # herausnehmen und unter „Bearbeiten“ zurückholen, Reihe umbenennen
     pg.ev("document.querySelector('[data-tk=c]').click()"); pg.ev("document.querySelector('[data-traus]').click()"); pg.wait_for_timeout(100)
-    assert pg.ev("!document.querySelector('.tiers [data-tk=c]')")
+    assert pg.ev("!document.querySelector('.tier-raster [data-tk=c]')")
     pg.ev("document.querySelector('[data-tedit]').click()"); pg.wait_for_timeout(100)
     pg.ev("document.querySelector('[data-trrein=c]').click()"); pg.wait_for_timeout(100)
     pg.fill('[data-trn="0"]', 'Lieblinge'); pg.fill('#tr_n', 'Mein Jahr')
     pg.ev("document.getElementById('tr_ok').click()"); pg.wait_for_timeout(150)
     assert pg.ev("bz.S.tiers[0].reihen[0]") == 'Lieblinge' and pg.ev("bz.S.tiers[0].name") == 'Mein Jahr'
-    assert pg.ev("!!document.querySelector('.tiers [data-tk=c]')")
+    assert pg.ev("!!document.querySelector('.tier-raster [data-tk=c]')")
     # Bild zum Teilen
     assert pg.ev("bz.tierBild(bz.S.tiers[0]).then(b => b.size)") > 10000
     # löschen mit Rückfrage
@@ -84,9 +84,9 @@ def test_buchfenster_und_einordnen_nach_abhaken(app):
     assert pg.ev("!!document.querySelector('#shc [data-teinordnen]')")                   # noch keine Liste
     pg.ev("bz.closeSheet();bz.neueListe('gesamt')")
     pg.ev("bz.openSheet('a')"); pg.wait_for_timeout(150)
-    assert 'Gesamt 2026 S' in pg.ev("document.querySelector('#shc .tbz').textContent")
+    assert 'Gesamt 2026 S' in pg.ev("document.querySelector('#shc .tier-buch').textContent")
     pg.ev("document.querySelector('#shc [data-tgo]').click()"); pg.wait_for_timeout(200)
-    assert pg.ev("bz.tab") == 'stats' and pg.ev("document.querySelector('.tpick') && document.querySelector('.tpick').textContent.includes('Der Name des Windes')")
+    assert pg.ev("bz.tab") == 'stats' and pg.ev("document.querySelector('.tier-wahl') && document.querySelector('.tier-wahl').textContent.includes('Der Name des Windes')")
     # abhaken im Plan → Meldung mit „Einordnen“ → Fenster mit den Reihen
     pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
     pg.ev("document.querySelector('#list [data-id=x] [data-ck]').click()"); pg.wait_for_timeout(150)
@@ -105,7 +105,7 @@ def test_einfach_ohne_tiers(app):
     pg.ev("document.querySelector('#list [data-id=x] [data-ck]').click()"); pg.wait_for_timeout(150)
     assert pg.ev("document.getElementById('tact').classList.contains('hide')")
     pg.ev("bz.openSheet('a')"); pg.wait_for_timeout(150)
-    assert pg.ev("!document.querySelector('#shc .tbz')")
+    assert pg.ev("!document.querySelector('#shc .tier-buch')")
     # Benutzerdefiniert mit „Entdecken“: da
     pg.ev("bz.closeSheet();bz.setMode('custom');bz.S.uiF=['entdecken'];bz.render();bz.showTab('stats')"); pg.wait_for_timeout(150)
     assert pg.ev("!!document.querySelector('[data-ssub=tier]')")
@@ -116,9 +116,9 @@ def test_tiers_320px_drei_sprachen(app):
         pg = app(width=320); pg.ev(f"bz.setzeSprache('{lang}')"); setup(pg)
         pg.ev("bz.neueListe('sprecher');bz.neueListe('gesamt');bz.showTab('stats')"); pg.wait_for_timeout(150)
         pg.ev("document.querySelector('[data-ssub=tier]').click()"); pg.wait_for_timeout(150)
-        pg.ev("document.querySelector('.tiers [data-tk]').click()"); pg.wait_for_timeout(100)
+        pg.ev("document.querySelector('.tier-raster [data-tk]').click()"); pg.wait_for_timeout(100)
         assert pg.ev("document.documentElement.scrollWidth") <= 320, lang
-        r = pg.ev("""[...document.querySelectorAll('.tlab b, .tpr button')].map(e => e.scrollWidth <= e.clientWidth + 1)""")
+        r = pg.ev("""[...document.querySelectorAll('.tier-stufe b, .tier-reihen button')].map(e => e.scrollWidth <= e.clientWidth + 1)""")
         assert all(r), (lang, r)
         pg.ev("document.querySelector('[data-tedit]').click()"); pg.wait_for_timeout(100)
         assert pg.ev("document.documentElement.scrollWidth") <= 320, lang

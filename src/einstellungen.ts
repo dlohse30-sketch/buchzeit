@@ -73,7 +73,7 @@ export function einstellungenZeigen() {
   const nurLesen = m === 'lese';
   for (const x of document.querySelectorAll('#vset .hoeronly')) x.classList.toggle('hide', nurLesen);
   const mt = document.getElementById('mtan') as HTMLInputElement | null;
-  if (mt) mt.checked = S.minisAn;
+  if (mt) mt.checked = S.hint.minisAn;
   sucheAnwenden();
 }
 /** Suchfeld: passende Einträge zeigen und aufklappen, Bereiche ohne Treffer ausblenden.

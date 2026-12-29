@@ -21,12 +21,12 @@ def test_weiter_zurueck_ueberspringen(app):
     pg.ev("bz.setMode('simple');bz.showTab('wish')")
     pg.ev("bz.tourStart()"); pg.wait_for_timeout(150)
     assert pg.ev("bz.tab") == 'plan' and pg.ev("document.activeElement.id") == 'tourw'
-    assert pg.ev("document.querySelector('#tourb .tourn').textContent") == '1 von 5'
+    assert pg.ev("document.querySelector('#tourb .tour-nr').textContent") == '1 von 5'
     assert pg.ev("bz.S.hint.tour") == pg.ev("bz.TOUR_FASSUNG") == 2
     pg.click('#tourw'); pg.wait_for_timeout(100)
     assert pg.ev("document.getElementById('tourt').textContent") == 'Stand eintragen'
     pg.click('#tourz'); pg.wait_for_timeout(100)
-    assert pg.ev("document.querySelector('#tourb .tourn').textContent") == '1 von 5'
+    assert pg.ev("document.querySelector('#tourb .tour-nr').textContent") == '1 von 5'
     pg.click('#tourw'); pg.click('#tourw'); pg.click('#tourw'); pg.wait_for_timeout(100)
     pg.click('#tourw'); pg.wait_for_timeout(300)                          # .43: letzter Schritt in Mehr → Hilfe
     assert pg.ev("document.getElementById('tourt').textContent").startswith('🔁') and pg.ev("!document.getElementById('tourx')")

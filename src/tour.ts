@@ -8,6 +8,7 @@ import {$, DEMO, S, persist, simple, store} from './grundlagen.js';
 import {setTab} from './bearbeiten.js';
 import {render, statSub} from './ansichten.js';
 import {ask, toast} from './fenster.js';
+import {EREIGNISSE} from './ereignisse.js';
 
 /** .42: Fassung der großen Tour – höher setzen, damit sie nach einem Update einmal für alle kommt */
 export const TOUR_FASSUNG = 2;
@@ -24,9 +25,9 @@ export const MINIS: {id: string; tab: string; sub?: string; seit: string; s: Sch
     sub: 'tier',
     seit: '2026.12.29.41',
     s: [
-      {id: 'tier0', el: '#vstats .tvl', k: 'tier0'},
-      {id: 'tier1', el: '#vstats .tlists', k: 'tier1'},
-      {id: 'tier2', el: '#vstats .tiers', k: 'tier2'},
+      {id: 'tier0', el: '#vstats .tier-vorlagen', k: 'tier0'},
+      {id: 'tier1', el: '#vstats .tier-listen', k: 'tier1'},
+      {id: 'tier2', el: '#vstats .tier-raster', k: 'tier2'},
       {id: 'tier3', el: '#vstats [data-tedit]', k: 'tier3'}
     ]
   },
@@ -75,7 +76,7 @@ export function tourSchritte(): Schritt[] {
     L.push({id: 'set', el: '#tab-set'});
   }
   /* .43: zum Schluss zeigen, wo man Touren an- und ausschaltet und wiederholt */
-  L.push({id: 'touren', el: '#vset .tourbox', tab: 'set', auf: '#hilfd'});
+  L.push({id: 'touren', el: '#vset .tour-box', tab: 'set', auf: '#hilfd'});
   return L;
 }
 /** .43: Hinweise „Zeig mir, wie es geht“ in Fenstern: woran das Fenster zu erkennen ist, wohin der Hinweis kommt, Schritte */
@@ -141,15 +142,15 @@ function fensterPruefen() {
   const F = FENSTER.find(f => sichtbar(f.da));
   if (!F) return;
   const box = document.querySelector(F.in) as HTMLElement | null;
-  if (!box || box.querySelector('.fhint')) return;
+  if (!box || box.querySelector('.tour-hinweis')) return;
   if (V.fhAuf !== F.id) {
     V.fhAuf = F.id;
-    V.fhZeig = S.fensterHinweis(F.id);
+    V.fhZeig = S.hint.fensterHinweis(F.id);
     if (!V.fhZeig) return;
-    S.fensterHinweisGezeigt(F.id);
+    S.hint.fensterHinweisGezeigt(F.id);
     persist();
-  } else if (!V.fhZeig || !S.minisAn || (S.hint.tp || []).includes(F.id)) return;
-  const h = `<div class="fhint" role="note"><span aria-hidden="true">💡</span><button type="button" class="lnk" data-fhgo="${F.id}">${t('fh.zeig')}</button><button type="button" class="ib2" data-fhx="${F.id}" aria-label="${t('fh.weg')}">✕</button></div>`;
+  } else if (!V.fhZeig || !S.hint.minisAn || S.hint.istGesehen(F.id)) return;
+  const h = `<div class="tour-hinweis" role="note"><span aria-hidden="true">💡</span><button type="button" class="lnk" data-fhgo="${F.id}">${t('fh.zeig')}</button><button type="button" class="ib2" data-fhx="${F.id}" aria-label="${t('fh.weg')}">✕</button></div>`;
   /* unter die Überschrift (oben rechts sitzt das ✕ des Fensters) */
   const nach = box.querySelector('h3');
   if (nach) nach.insertAdjacentHTML('afterend', h);
@@ -160,9 +161,9 @@ export function fensterTour(id: string) {
   const F = FENSTER.find(f => f.id === id);
   if (!F) return;
   tourEnde(false);
-  S.miniGesehen(id);
+  S.hint.miniGesehen(id);
   persist();
-  for (const e of document.querySelectorAll('.fhint')) e.remove();
+  for (const e of document.querySelectorAll('.tour-hinweis')) e.remove();
   T = {L: F.s.map(x => ({...x})), i: 0, vorher: document.activeElement as HTMLElement | null, mini: id, fenster: id};
   blase();
 }
@@ -178,9 +179,9 @@ export function tourStart() {
     setTab();
     render();
   }
-  S.hint.tour = TOUR_FASSUNG;
+  S.hint.tourGesehen(TOUR_FASSUNG);
   /* .43: nach der großen Tour stellen sich alle Bereiche beim ersten Öffnen kurz vor */
-  S.minisAlleFrei();
+  S.hint.minisAlleFrei();
   persist();
   T = {L: tourSchritte(), i: 0, vorher: document.activeElement as HTMLElement | null};
   blase();
@@ -190,7 +191,7 @@ export function miniStart(id: string) {
   const m = MINIS.find(x => x.id === id);
   if (!m) return;
   tourEnde(false);
-  S.miniGesehen(id);
+  S.hint.miniGesehen(id);
   persist();
   T = {L: m.s.map(x => ({...x})), i: 0, vorher: document.activeElement as HTMLElement | null, mini: id};
   blase();
@@ -265,7 +266,7 @@ function zeigen() {
     height: r.height + pad * 2 + 'px'
   });
   const kb = s.k ? 'mt.' + s.k : 'tour.' + s.id;
-  b.innerHTML = `<p class="tourn">${n > 1 ? t('tour.schritt', {i: T.i + 1, n}) : t('mt.kurz')}</p><h3 id="tourt">${t((kb + 'T') as Schluessel)}</h3><p>${t(kb as Schluessel)}${!T.mini && s.id === 'stats' && S.hat('entdecken') ? ' ' + t('tour.statsTier') : ''}</p>${letzter && T.mini ? `<p class="meta">${t('mt.wieder')}</p>` : ''}
+  b.innerHTML = `<p class="tour-nr">${n > 1 ? t('tour.schritt', {i: T.i + 1, n}) : t('mt.kurz')}</p><h3 id="tourt">${t((kb + 'T') as Schluessel)}</h3><p>${t(kb as Schluessel)}${!T.mini && s.id === 'stats' && S.hat('entdecken') ? ' ' + t('tour.statsTier') : ''}</p>${letzter && T.mini ? `<p class="meta">${t('mt.wieder')}</p>` : ''}
   <div class="acts"><button type="button" class="btn pri" id="tourw">${t(letzter ? 'tour.fertig' : 'allg.weiter')}</button>${T.i ? `<button type="button" class="btn" id="tourz">${t('allg.zurueck')}</button>` : ''}${letzter ? '' : `<button type="button" class="lnk" id="tourx">${t('tour.ueberspringen')}</button>`}</div>`;
   platzieren(b, r, pad);
   (($('#tourw') as HTMLElement) || b).focus();
@@ -320,8 +321,8 @@ export function tourAuto() {
     V.tourT = setTimeout(tourAuto, 1500);
     return;
   }
-  if (S.tourenZwang(TOUR_ZWANG)) persist();
-  if (!S.tourFaellig(TOUR_FASSUNG)) return;
+  if (S.hint.tourenZwang(TOUR_ZWANG)) persist();
+  if (!S.hint.tourFaellig(TOUR_FASSUNG, S.hatDaten)) return;
   if (fensterOffen()) {
     V.tourT = setTimeout(tourAuto, 1500);
     return;
@@ -353,22 +354,26 @@ export function miniVielleicht() {
 }
 function miniPruefen() {
   if (window.__bzNoTour || T || store.mode === 'loading' || fensterOffen()) return;
-  if (S.minisVorbereiten(STICHTAG, DEMO) || S.tourenZwang(TOUR_ZWANG)) persist();
+  if (S.hint.minisVorbereiten(STICHTAG, DEMO, S.hatDaten, S.nutztTiers) || S.hint.tourenZwang(TOUR_ZWANG)) persist();
   /* erst die große Tour, dann die kleinen */
-  if (S.tourFaellig(TOUR_FASSUNG) || !S.minisAn) return;
+  if (S.hint.tourFaellig(TOUR_FASSUNG, S.hatDaten) || !S.hint.minisAn) return;
   const wo = V.tab + (V.tab === 'stats' ? ':' + statSub : '');
   if (V.miniWo === wo) return;
   const m = MINIS.find(x => x.tab === V.tab && (x.sub ? x.sub === statSub : V.tab !== 'stats' || statSub !== 'tier'));
-  if (!m || !S.miniErlaubt(m.id, m.seit)) return;
+  if (!m || !S.hint.miniErlaubt(m.id, m.seit)) return;
   if (!m.s.some(x => document.querySelector(x.el))) return;
   V.miniWo = wo;
   miniStart(m.id);
 }
+/* .44: Zuhörer – die Touren reagieren auf Meldungen der anderen Bereiche */
+EREIGNISSE.an('ansicht:gezeigt', () => miniVielleicht());
+EREIGNISSE.an('modus:mehr', () => minisNachUmstellen());
+EREIGNISSE.an('einrichtung:fertig', () => setTimeout(tourAuto, 800));
 /** nach dem Umstellen von Einfach auf mehr: alle Bereiche sind neu */
 export function minisNachUmstellen() {
-  S.minisAlleFrei();
+  S.hint.minisAlleFrei();
   persist();
-  if (S.minisAn) setTimeout(() => toast(t('mt.neuBereiche')), 2600);
+  if (S.hint.minisAn) setTimeout(() => toast(t('mt.neuBereiche')), 2600);
 }
 export function init() {
   const mo = new MutationObserver(() => {
@@ -396,12 +401,12 @@ export function init() {
     else if (x.closest('[data-tourreset]')) tourenReset();
     else if (x.closest('[data-fhgo]')) fensterTour((x.closest('[data-fhgo]') as HTMLElement).dataset.fhgo as string);
     else if (x.closest('[data-fhx]')) {
-      S.miniGesehen((x.closest('[data-fhx]') as HTMLElement).dataset.fhx as string);
+      S.hint.miniGesehen((x.closest('[data-fhx]') as HTMLElement).dataset.fhx as string);
       persist();
-      const h = x.closest('.fhint');
+      const h = x.closest('.tour-hinweis');
       if (h) h.remove();
     } else if (x.id === 'mtan') {
-      S.minisSchalten((x as HTMLInputElement).checked);
+      S.hint.minisSchalten((x as HTMLInputElement).checked);
       persist();
     }
   });
@@ -434,7 +439,7 @@ export function init() {
 
 async function tourenReset() {
   if (!(await ask(t('mt.resetFrage'), t('mt.resetText'), t('mt.reset'), t('allg.abbrechen')))) return;
-  S.tourenZuruecksetzen();
+  S.hint.tourenZuruecksetzen();
   V.miniWo = '';
   persist();
   toast(t('mt.resetOk'));

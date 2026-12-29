@@ -66,6 +66,8 @@ import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
 import {FENSTER, MINIS, TOUR_FASSUNG, fensterTour, miniStart, tourAuto, tourSchritte, tourStart} from './tour.js';
 import {TierListe} from './tierliste.js';
+import {Hinweise} from './hinweise.js';
+import {EREIGNISSE} from './ereignisse.js';
 import {einordnen, neueListe, tierBild} from './tiers.js';
 import {openStand} from './hoerstand.js';
 import {
@@ -142,6 +144,8 @@ export function init() {
     TOUR_FASSUNG,
     miniStart,
     TierListe,
+    Hinweise,
+    EREIGNISSE,
     neueListe,
     einordnen,
     tierBild,
