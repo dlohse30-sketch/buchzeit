@@ -9,6 +9,23 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.41',
+    d: '2026-12-29',
+    p: [
+      {
+        t: 'Neu: Tier-Listen unter Statistik → 🏅 Tiers. Ordne fertige Bücher, Sprecher, Autoren oder Reihen nach eigenen Kriterien ein – „Gesamt“ startet aus deinen Sternen, Reihen S–D lassen sich umbenennen, und jede Liste lässt sich als Bild teilen. Nach dem Abhaken kannst du ein Buch gleich einordnen.',
+        en: 'New: tier lists under Stats → 🏅 Tiers. Rank finished books, narrators, authors or series by your own criteria – “Overall” starts from your stars, the S–D rows can be renamed, and every list can be shared as an image. After ticking off a book you can rank it right away.',
+        ru: 'Новое: тир-листы в Итоги → 🏅 Тиры. Распределяйте завершённые книги, чтецов, авторов или серии по своим критериям – «Итог» начинается по вашим звёздам, ряды S–D можно переименовать, а каждым списком можно поделиться картинкой. После отметки книги её можно сразу распределить.',
+        go: {tab: 'stats', ssub: 'tier'}
+      },
+      {
+        t: 'Mit Beispieldaten startet jetzt auch die Tour – und zwei Beispiel-Tier-Listen sind schon dabei.',
+        en: 'With sample data the tour now starts too – and two sample tier lists are already included.',
+        ru: 'С примером данных теперь тоже запускается тур – и уже есть два примера тир-листов.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.40',
     d: '2026-12-29',
     intern: true,

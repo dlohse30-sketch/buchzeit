@@ -37,6 +37,26 @@ export class Karte {
     while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1);
     return t + '…';
   }
+  /** Text in Zeilen umbrechen (höchstens max, letzte gekürzt) @param text @param breite @param max */
+  zeilen(text: string, breite: number, max: number) {
+    const w = String(text).split(/\s+/),
+      out: string[] = [];
+    let z = '';
+    for (const x of w) {
+      const n = z ? z + ' ' + x : x;
+      if (this.x.measureText(n).width > breite && z) {
+        out.push(z);
+        z = x;
+      } else z = n;
+    }
+    if (z) out.push(z);
+    for (let i = 0; i < out.length; i++) out[i] = this.fit(out[i], breite);
+    if (out.length > max) {
+      out.length = max;
+      out[max - 1] = this.fit(out[max - 1] + ' …', breite);
+    }
+    return out;
+  }
   /* dunkelblauer Verlauf mit orangem Kreis oben rechts */
   hintergrund() {
     const {x, W, H} = this,

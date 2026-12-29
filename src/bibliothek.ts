@@ -3,6 +3,7 @@
    Die Felder heißen wie bisher (S.books, S.speed …), Laden und Zusammenführen sind Methoden.
    Dieses Modul hängt nur von modell.js ab, damit es keine Kreis-Abhängigkeiten gibt. */
 import {Book, MEDIEN, Wunschliste, int, isWishB} from './modell.js';
+import {TierListe} from './tierliste.js';
 
 /** Tageswerte prüfen: nur JJJJ-MM-TT, ganze Zahlen über 0 */
 export function tagesWerte(x: Record<string, unknown>): Record<string, number> {
@@ -84,6 +85,7 @@ export class Bibliothek {
   gedT: string;
   /** .37: zuletzt gewählte Statistik-Ansicht (hoer/lese/beide) */ statMed: string;
   /** Stapel-Quest (.34) */ stq: {ids: string[]; n: number; von: string; bis: string} | null;
+  /** Tier-Listen (.41), gelöschte als weg: true (für Drive) */ tiers: TierListe[];
   logFix: Record<string, {v: number; t: number}>;
   /** Lese-Timer-Sitzungen (Etappe 17): Tag, Seiten, Minuten */ leseSitz: {d: string; s: number; m: number}[];
   /** Abo-Kosten pro Monat in Cent (Etappe 18) */ kosten: {aud: number; spo: number; ku?: number};
@@ -160,6 +162,7 @@ export class Bibliothek {
     this.gedT = '';
     this.statMed = '';
     this.stq = null;
+    this.tiers = [];
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = {} as Record<string, {v: number; t: number}>;
     /* Tempo fürs Lesen (vorbereitet; das Hör-Tempo sind die Felder oben: paceWin, pm, corr, perDay, goal, seas) */
@@ -372,6 +375,12 @@ export class Bibliothek {
       for (const y in d.ziel) if (/^\d{4}$/.test(y)) this.ziel[y] = int(d.ziel[y], 1, 500, 12);
     if (typeof d.gedAn === 'boolean') this.gedAn = d.gedAn;
     if (['hoer', 'lese', 'beide'].includes(d.statMed)) this.statMed = d.statMed;
+    /* .41: Tier-Listen – je Liste gewinnt die neuere (Gerät und Drive) */
+    if (Array.isArray(d.tiers))
+      this.tiers = TierListe.zusammen(
+        this.tiers.map(x => x.json()),
+        d.tiers
+      );
     if (d.stq === null) this.stq = null;
     else if (
       d.stq &&
@@ -614,6 +623,7 @@ export class Bibliothek {
       ...(this.gedT ? {gedT: this.gedT} : {}),
       ...(this.statMed ? {statMed: this.statMed} : {}),
       ...(this.stq ? {stq: this.stq} : {}),
+      ...(this.tiers.length ? {tiers: this.tiers.map(x => x.json())} : {}),
       logFix: this.logFix,
       leseTempo: this.leseTempo
     };

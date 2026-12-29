@@ -4,7 +4,7 @@
 import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
 import {V} from './zustand.js';
-import {$, DEMO, S, persist, simple} from './grundlagen.js';
+import {$, S, persist, simple} from './grundlagen.js';
 import {setTab} from './bearbeiten.js';
 import {render} from './ansichten.js';
 
@@ -118,7 +118,8 @@ function weiter(d: number) {
 }
 /** einmal von selbst: wartet, bis kein Fenster offen ist (z. B. „Was ist neu“ oder die Einrichtung) */
 export function tourAuto() {
-  if (DEMO || window.__bzNoTour || T || !S.tourFaellig()) return;
+  /* .41: auch mit Beispieldaten (eigener Speicher, nichts geht nach Drive) */
+  if (window.__bzNoTour || T || !S.tourFaellig()) return;
   if (fensterOffen()) {
     V.tourT = setTimeout(tourAuto, 1500);
     return;

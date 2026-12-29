@@ -44,7 +44,7 @@ import {
   ymi
 } from './grundlagen.js';
 import {SP, migrateSrc, saveLocal} from './speichern.js';
-import {setTab} from './bearbeiten.js';
+import {closeSheet, setTab} from './bearbeiten.js';
 import {fertigAm, paceDay, renderHint, renderSetPace} from './tempo.js';
 import {achHTML, maybeRecap, serStats, weekInfo} from './erfolge.js';
 import {dayMap, genreBars, heatHTML, keyBars} from './auswertung.js';
@@ -58,6 +58,7 @@ import {alleTags} from './buchextras.js';
 import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
 import {einstellungenZeigen, extraText} from './einstellungen.js';
+import {setzeZeigeTiers, tierHTML} from './tiers.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -564,12 +565,15 @@ export function renderStats() {
     ['ov', t('stat.ov')],
     ['ver', t('stat.ver')],
     ['vt', t('stat.vt')],
-    ['hl', t('stat.hl')]
+    ['hl', t('stat.hl')],
+    /* .41: Tier-Listen (Gruppe Entdecken) */
+    ...(S.hat('entdecken') ? [['tier', t('tr.tab')]] : [])
   ];
   const few = !S.hat('statistik') && !V.statAll;
-  if (few && !['ov', 'hl'].includes(statSub)) statSub = 'ov';
+  if (few && !['ov', 'hl', 'tier'].includes(statSub)) statSub = 'ov';
+  if (statSub === 'tier' && !S.hat('entdecken')) statSub = 'ov';
   const tabHTML = `<div class="asub" role="tablist">${tabs
-    .filter(([k]) => !few || k === 'ov' || k === 'hl')
+    .filter(([k]) => !few || k === 'ov' || k === 'hl' || k === 'tier')
     .map(
       ([k, ti]) =>
         `<button role="tab" aria-selected="${statSub === k}" class="${statSub === k ? 'on' : ''}" data-ssub="${k}">${ti}</button>`
@@ -577,6 +581,10 @@ export function renderStats() {
     .join('')}${few ? `<button type="button" class="lnk smore" data-sall>${t('stat.mehr')}</button>` : ''}</div>`;
   if (statSub === 'hl') {
     el.innerHTML = tabHTML + hlHTML();
+    return;
+  }
+  if (statSub === 'tier') {
+    el.innerHTML = tabHTML + `<div class="tierw">${tierHTML()}</div>`;
     return;
   }
   const [a, b, label] = range(),
@@ -834,6 +842,15 @@ const lokalTag = (ms: number) => {
   const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+/* .41: Sprung zu Statistik → 🏅 Tiers (aus dem Buch-Fenster oder nach dem Anlegen einer Liste) */
+setzeZeigeTiers((id: string) => {
+  V.tierId = id;
+  V.tab = 'stats';
+  statSub = 'tier';
+  closeSheet();
+  setTab();
+  render();
+});
 export let QPS = new Set();
 /* Reiter als Ansicht-Objekte (Etappe 8); einmal beim ersten Zeichnen angemeldet */
 export function ansichtenAnmelden() {

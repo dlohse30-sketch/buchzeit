@@ -41,9 +41,21 @@ export function closeSheet2() {
       f();
     } catch (e) {}
 }
-export function toast(msg: string, canUndo?: boolean) {
+/** Meldung unten; canUndo zeigt „Rückgängig“, akt einen zweiten Knopf (z. B. „Einordnen“) */
+export function toast(msg: string, canUndo?: boolean, akt?: {l: string; f: () => void}) {
   $('#tmsg').textContent = msg;
   $('#tundo').classList.toggle('hide', !canUndo);
+  const a = $('#tact');
+  if (a) {
+    a.classList.toggle('hide', !akt);
+    a.textContent = akt ? akt.l : '';
+    a.onclick = akt
+      ? () => {
+          $('#toast').classList.add('hide');
+          akt.f();
+        }
+      : null;
+  }
   $('#toast').classList.remove('hide');
   clearTimeout(V.tt);
   V.tt = setTimeout(() => $('#toast').classList.add('hide'), 5000);

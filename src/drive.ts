@@ -9,6 +9,7 @@ import {logFixMerge} from './grundlagen.js';
 import {covClean, covCount, covDirty, covMerge, covOut} from './cover.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
+import {TierListe} from './tierliste.js';
 import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf, undoStack} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
 import {SP, bkCheck, logMax, saveLocal} from './speichern.js';
@@ -229,6 +230,12 @@ export function driveMerge(rem: any) {
   if (st.log && typeof st.log === 'object') S.log = logMax(S.log, st.log)[0];
   /* Korrekturen immer zusammenführen (auch wenn hier gerade Einstellungen ungespeichert sind) */
   logFixMerge(st.logFix);
+  /* .41: Tier-Listen ebenso – je Liste gewinnt die neuere */
+  if (Array.isArray(st.tiers))
+    S.tiers = TierListe.zusammen(
+      S.tiers.map(x => x.json()),
+      st.tiers
+    );
 }
 
 /* Ein anderes Gerät hat zurückgesetzt: dessen Stand vollständig übernehmen, nichts zusammenführen */
@@ -242,6 +249,7 @@ export function driveAdopt(rem: any) {
   S.recap = -1;
   S.col = {};
   S.dismissed = -1;
+  S.tiers = [];
   const sp = +st.speed;
   if (sp >= 0.5 && sp <= 4) S.speed = sp;
   loadPace(st);

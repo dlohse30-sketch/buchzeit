@@ -65,6 +65,8 @@ import {logDelta} from './erfolge.js';
 import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
 import {tourAuto, tourSchritte, tourStart} from './tour.js';
+import {TierListe} from './tierliste.js';
+import {einordnen, neueListe, tierBild} from './tiers.js';
 import {openStand} from './hoerstand.js';
 import {
   QT,
@@ -134,6 +136,10 @@ export function init() {
     openStand,
     openOnboard,
     tourAuto,
+    TierListe,
+    neueListe,
+    einordnen,
+    tierBild,
     tourSchritte,
     tourStart,
     firstSteps,
