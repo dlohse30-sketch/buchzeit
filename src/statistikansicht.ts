@@ -106,7 +106,7 @@ export function statMedium(): 'hoer' | 'lese' | 'beide' {
 }
 function medStatHTML(sm: string) {
   if (!S.books.some(b => b.medium === 'lese')) return '';
-  return `<div class="seg" id="smed" role="group" aria-label="Medium">${[
+  return `<div class="seg" id="smed" role="group" aria-label="${t('stat.medium')}">${[
     ['hoer', 'h.hoeren'],
     ['lese', 'h.lesen'],
     ['beide', 'h.beides']
@@ -251,16 +251,23 @@ export function renderStats() {
     const sl = ST.saeulen(a, b, x => kOf(x), planOf, heardOf),
       step = sl.step;
     rt = t(step === 1 ? 'stat.monate' : 'stat.quartale');
-    const cols = sl.cols.map((c, i) => ({
-      ...c,
-      lab:
-        step === 1
-          ? MS[c.k % 12] + (c.k % 12 === 0 || !i ? ' ' + String(Math.floor(c.k / 12)).slice(2) : '')
-          : `Q${(c.k % 12) / 3 + 1} ${String(Math.floor(c.k / 12)).slice(2)}`
-    }));
+    /* .46: Achse ohne Überlappung – Jahr in eigener Zeile (nur wenn der Zeitraum über ein Jahr hinausgeht:
+       an der ersten Säule und im Januar bzw. Q1), bei mehr als 12 Säulen nur jede n-te beschriftet */
+    const jahre = Math.floor(a / 12) !== Math.floor(b / 12),
+      jede = Math.ceil(sl.cols.length / 12),
+      yy = (k: number) => String(Math.floor(k / 12)).slice(2);
+    const cols = sl.cols.map((c, i) => {
+      const neuJahr = jahre && (!i || c.k % 12 === 0 || (step === 3 && c.k % 12 < 3)),
+        kurz = step === 1 ? MS[c.k % 12] : `Q${Math.floor((c.k % 12) / 3) + 1}`;
+      return {
+        ...c,
+        lab: `${kurz} ${yy(c.k)}`,
+        achse: i % jede ? '' : `${esc(kurz)}${neuJahr ? `<br>${yy(c.k)}` : ''}`
+      };
+    });
     const mx = Math.max(1, ...cols.map(c => Math.max(c.p, c.h)));
     const sel = cols.find(c => c.k === STAT_Z.spalte);
-    rows = `<div class="cols" style="--n:${cols.length}">${cols.map(c => `<button class="col${c.k === STAT_Z.spalte ? ' on' : ''}" data-colk="${c.k}" aria-pressed="${c.k === STAT_Z.spalte}" aria-label="${c.lab}: ${t('stat.von2', {a: Z(c.h), b: Z(c.p)})}"><em>${L ? Math.round(c.h) : Math.round(c.h / 60)}</em><span class="cb"><i class="cp" style="height:${(c.p / mx) * 100}%"></i><i class="ch" style="height:${(c.h / mx) * 100}%"></i></span><small>${c.lab}</small></button>`).join('')}</div><p class="colsel" aria-live="polite">${sel ? colInfo(sel, step) : t('stat.saeule')}</p><p class="meta">${t(L ? 'stat.legendeL' : 'stat.legendeH')}</p>`;
+    rows = `<div class="cols" style="--n:${cols.length}">${cols.map(c => `<button class="col${c.k === STAT_Z.spalte ? ' on' : ''}" data-colk="${c.k}" aria-pressed="${c.k === STAT_Z.spalte}" aria-label="${c.lab}: ${t('stat.von2', {a: Z(c.h), b: Z(c.p)})}"><em>${L ? Math.round(c.h) : Math.round(c.h / 60)}</em><span class="cb"><i class="cp" style="height:${(c.p / mx) * 100}%"></i><i class="ch" style="height:${(c.h / mx) * 100}%"></i></span><small>${c.achse}</small></button>`).join('')}</div><p class="meta clegende">${t(L ? 'stat.legendeL' : 'stat.legendeH')}</p><p class="colsel" aria-live="polite">${sel ? colInfo(sel, step) : t('stat.saeule')}</p>`;
   }
   const top = ST.spitze(x => x.author || '', planOf).map(([n, v]) => [n || t('stat.unbekannt'), v] as [string, number]),
     mx = top.length ? top[0][1] : 1;

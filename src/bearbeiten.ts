@@ -515,6 +515,9 @@ export function setTab() {
   ansichtenAnmelden();
   for (const a of ANSICHTEN.values()) a.umschalten();
   $('#fab').classList.toggle('hide', V.tab !== 'plan');
+  /* .46: für die Gestaltung je Reiter (z. B. schmaler Kopf in der Statistik) */
+  for (const c of [...document.body.classList]) if (c.startsWith('reiter-')) document.body.classList.remove(c);
+  document.body.classList.add('reiter-' + V.tab);
 }
 
 /* ＋: Auswahl, wie ein Buch oder der Hörstand dazukommt */

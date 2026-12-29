@@ -591,3 +591,13 @@ body.simple:not(.advon) .setd.adv{display:none}
 .tour-hinweis{display:flex;align-items:center;gap:8px;background:var(--soft);border-left:4px solid var(--acc);border-radius:10px;padding:2px 4px 2px 10px;margin:6px 0 10px;font-size:14px}
 .tour-hinweis .lnk{flex:1;text-align:left;font-weight:700;min-height:40px}
 .tour-hinweis .ib2{flex:none}
+
+/* .46: Statistik aufgeräumt – schmaler Kopf (nur Name und ↶), Chips umbrechen statt abgeschnitten,
+   kein ✓ (Farbe und Rahmen zeigen die Wahl), Legende direkt am Diagramm, Achse ohne Überlappung */
+body.reiter-stats #hero{padding:8px 0}body.reiter-stats .bar1{flex-wrap:nowrap}body.reiter-stats .bar1 h1{flex:1 1 auto}body.reiter-stats .bar1 h1 small{display:none}
+body.reiter-stats #hero .wrap>:not(.bar1),body.reiter-stats #hero .bar1>:not(h1):not(#undo){display:none}
+#vstats .chips,#vstats .asub,#vstats #smed{flex-wrap:wrap;overflow:visible}
+#vstats .chips .chip,#vstats .asub button,#vstats #smed .chip{flex:1 1 auto;min-width:0;white-space:nowrap}
+#vstats .chip[aria-pressed=true]::before,#vstats .asub button.on::before{content:none}
+#vstats .col small{display:block;width:100%;text-align:center;overflow:hidden;line-height:1.15;min-height:2.3em;font-size:10.5px}
+#vstats .clegende{margin:2px 0 4px}

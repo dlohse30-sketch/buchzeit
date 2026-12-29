@@ -96,6 +96,7 @@ export const GUIDE_EN = [
       '＋ → “Search for a book or scan ISBN”: scan (or photograph) the barcode on the back of the book, or type in the ISBN, title or author. For a hit, choose “Read” or “Audiobook” and put it into the month, on the wishlist or on a gift list with one tap.'
     ],
     tip: [
+      'Spotify screenshots are only recognised experimentally so far – not always reliably. The Spotify data export under More → Add books works reliably.',
       'Comic issues often have a UPC code instead of an ISBN. The app then keeps searching by title and shows “View on Metron” and “View on Comic Geeks”. If it finds nothing, type in title and issue number (e.g. “Batman 125”).',
       'The book search asks Open Library or Google Books – only with the ISBN or your search term. The camera image stays on your device.',
       'Several screenshots at once are no problem: each is analysed on its own, even if lists and details pages are mixed.',

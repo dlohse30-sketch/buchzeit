@@ -177,6 +177,7 @@ export const GUIDE = [
       '＋ → „Buch suchen oder ISBN scannen“: den Strichcode hinten auf dem Buch scannen (oder fotografieren) bzw. ISBN, Titel oder Autor eintippen. Beim Treffer „Lesen“ oder „Hörbuch“ wählen und mit einem Tippen in den Monat, auf die Merkliste oder eine Wunschliste legen.'
     ],
     tip: [
+      'Spotify-Screenshots erkennt die App bisher nur experimentell – nicht immer verlässlich. Verlässlich geht der Spotify-Datenexport unter Mehr → Bücher holen.',
       'Comic-Hefte haben oft einen UPC-Code statt einer ISBN. Dann sucht die App nach dem Titel weiter und zeigt „Bei Metron ansehen“ und „Bei Comic Geeks ansehen“. Findet sie nichts, Titel und Heftnummer eintippen (z. B. „Batman 125“).',
       'Die Buchsuche fragt Open Library bzw. Google Books – nur mit der ISBN oder deinem Suchwort. Das Kamerabild bleibt auf dem Gerät.',
       'Mehrere Screenshots auf einmal sind kein Problem: Jeder wird einzeln ausgewertet, auch wenn Listen und Detailseiten gemischt sind.',

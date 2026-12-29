@@ -2183,4 +2183,5 @@ export const ru: Sprachdatei = {
   "fab.shotU": "Скриншоты библиотеки или страницы книги",
   "fab.standU": "Скриншот плеера",
   "fab.fortschritt": "Прогресс",
+  "stat.medium": "Формат",
 };

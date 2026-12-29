@@ -13,10 +13,16 @@ export const NEWS = [
     d: '2026-12-29',
     p: [
       {
-        t: '＋ Hinzufügen aufgeräumt: zuerst „Buch suchen oder ISBN scannen“ und „Buch eintippen“, dann „Aus Audible übernehmen“; darunter unter „Fortschritt“ der Hörstand per Screenshot. Der 📷-Knopf neben der Suche ist weg – Screenshots gehen jetzt über ＋.',
-        en: '＋ Add is tidier: first “Search for a book or scan ISBN” and “Type in a book”, then “Import from Audible”; below, under “Progress”, progress from a screenshot. The 📷 button next to the search is gone – screenshots now go through ＋.',
-        ru: '＋ «Добавить» стало аккуратнее: сначала «Найти книгу или сканировать ISBN» и «Ввести книгу вручную», затем «Перенести из Audible»; ниже, в разделе «Прогресс», – прогресс со скриншота. Кнопки 📷 рядом с поиском больше нет – скриншоты теперь через ＋.',
+        t: '＋ Hinzufügen aufgeräumt: zuerst „Buch suchen oder ISBN scannen“ und „Buch eintippen“, dann „Aus Audible übernehmen“; darunter unter „Fortschritt“ der Hörstand per Screenshot. Der 📷-Knopf neben der Suche ist weg – Screenshots gehen jetzt über ＋. Spotify-Screenshots erkennt die App bisher nur experimentell.',
+        en: '＋ Add is tidier: first “Search for a book or scan ISBN” and “Type in a book”, then “Import from Audible”; below, under “Progress”, progress from a screenshot. The 📷 button next to the search is gone – screenshots now go through ＋. Spotify screenshots are only recognised experimentally so far.',
+        ru: '＋ «Добавить» стало аккуратнее: сначала «Найти книгу или сканировать ISBN» и «Ввести книгу вручную», затем «Перенести из Audible»; ниже, в разделе «Прогресс», – прогресс со скриншота. Кнопки 📷 рядом с поиском больше нет – скриншоты теперь через ＋. Скриншоты Spotify пока распознаются только экспериментально.',
         go: {tab: 'plan', el: '#fab'}
+      },
+      {
+        t: 'Statistik aufgeräumt: oben nur noch eine schmale Zeile statt des Plan-Kopfs, Auswahl-Knöpfe brechen sauber um statt abgeschnitten zu werden, die Legende steht direkt am Diagramm und die Monatsachse überlappt nicht mehr.',
+        en: 'Tidier statistics: just a slim bar at the top instead of the plan header, choice buttons wrap cleanly instead of being cut off, the legend sits right by the chart and the month axis no longer overlaps.',
+        ru: 'Итоги стали аккуратнее: вверху только узкая строка вместо шапки плана, кнопки выбора переносятся, а не обрезаются, легенда стоит прямо у диаграммы, подписи месяцев больше не наезжают друг на друга.',
+        go: {tab: 'stats'}
       }
     ]
   },

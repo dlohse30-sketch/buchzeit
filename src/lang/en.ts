@@ -2071,4 +2071,5 @@ export const en: Sprachdatei = {
   "fab.shotU": "Screenshots of your library or a book page",
   "fab.standU": "Screenshot of the player",
   "fab.fortschritt": "Progress",
+  "stat.medium": "Format",
 };
