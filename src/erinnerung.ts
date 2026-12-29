@@ -227,7 +227,7 @@ export function erinZeigen() {
     }
   }
   const sv = document.getElementById('sv_erin');
-  if (sv) sv.textContent = E.an ? 'an' : 'aus';
+  if (sv) sv.textContent = t(E.an ? 'allg.an' : 'allg.aus');
 }
 export function init() {
   document.addEventListener('change', async (e: Event) => {

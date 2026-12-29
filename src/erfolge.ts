@@ -198,7 +198,8 @@ export function recapHTML(k: number) {
 }
 export let recapChecked = false;
 export function maybeRecap() {
-  if (recapChecked || store.mode === 'loading' || !S.books.length) return;
+  /* .38: Monatsrückblick gehört zu den Erfolgen – im Einfach-Modus (Checkliste: keine Automatiken) kommt er nicht */
+  if (recapChecked || store.mode === 'loading' || !S.books.length || !S.hat('erfolge')) return;
   recapChecked = true;
   const cur = curK(),
     k = cur - 1;

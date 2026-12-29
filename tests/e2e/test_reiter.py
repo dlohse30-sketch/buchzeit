@@ -21,7 +21,7 @@ def test_reiter_beschriftung_und_bedienung(app):
     pg = app()
     pg.ev("bz.setMode('all')"); pg.wait_for_timeout(100)
     t = pg.ev(TABS + ".map(b => b.querySelector('.tl').textContent.trim())")
-    assert t == ['Plan', 'Merken', 'Statistik', 'Reihen', 'Erfolge', 'Mehr'], t
+    assert t == ['Plan', 'Listen', 'Statistik', 'Reihen', 'Erfolge', 'Mehr'], t
     # Symbole werden nicht vorgelesen, der Name des Reiters ist das Wort
     assert pg.ev("[...document.querySelectorAll('nav.tabs .ti')].every(e => e.getAttribute('aria-hidden') === 'true')")
     pg.click('#tab-set'); pg.wait_for_timeout(100)
@@ -31,4 +31,4 @@ def test_reiter_beschriftung_und_bedienung(app):
     assert 'Списки' in t and 'Ещё' in t, t
     pg.ev("bz.setzeSprache('en')"); pg.wait_for_timeout(100)
     t = pg.ev(TABS + ".map(b => b.querySelector('.tl').textContent.trim())")
-    assert 'Saved' in t and 'More' in t, t
+    assert 'Lists' in t and 'More' in t, t

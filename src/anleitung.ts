@@ -1,5 +1,5 @@
 /* BuchZeit – anleitung: alle Erklärtexte an einer Stelle.
-   Die Anleitung (⚙ → Anleitung) und die Spielregeln (Erfolge, Aufgabenwahl) lesen beide von hier.
+   Die Anleitung (Mehr → Hilfe → Anleitung) und die Spielregeln (Erfolge, Aufgabenwahl) lesen beide von hier.
    Zahlen stehen nicht im Text, sondern als {Platzhalter}: Die App setzt die Werte ein, mit denen sie auch rechnet. */
 import {setStatSub} from './ansichten.js';
 import {V} from './zustand.js';
@@ -112,7 +112,7 @@ export const RULES = [
   {
     t: 'Pause',
     p: [
-      'In ⚙ → Mein Profil → Erfolge kannst du die Erfolge pausieren. Pausierte Monate zählen nicht: keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker und Gold-Garantie bleiben erhalten. Pause und Fortsetzen gelten ab dem nächsten Monat, in den ersten {wahl} Tagen eines Monats auch für den laufenden.'
+      'In Mehr → Erinnerungen & Extras → Erfolge kannst du die Erfolge pausieren. Pausierte Monate zählen nicht: keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker und Gold-Garantie bleiben erhalten. Pause und Fortsetzen gelten ab dem nächsten Monat, in den ersten {wahl} Tagen eines Monats auch für den laufenden.'
     ]
   }
 ];
@@ -138,15 +138,15 @@ export const GUIDE = [
     k: 'Einrichten oder erst mit Beispieldaten umsehen.',
     go: {tab: 'set', open: 'Ausprobieren'},
     s: [
-      'Auf der leeren Startseite „Jetzt einrichten“ tippen. Die Einrichtung fragt Schritt für Schritt: wo du hörst (bei Audible auch das Guthaben, bei Spotify die Stunden), wie viel pro Tag, deine ersten Bücher und ob du mit Google Drive sichern willst.',
+      'Auf der leeren Startseite „Jetzt einrichten“ tippen. Nach dem Willkommen fragt die Einrichtung auf einer Seite, ob du hörst, liest oder beides, wo du hörst (das Audible-Guthaben freiwillig) und wie viel pro Tag. Dann trägst du dein erstes Buch ein (beim Lesen mit Seiten) und entscheidest, ob du mit Google Drive sichern willst.',
       'Bücher per Screenshot holen oder direkt in der Einrichtung eintippen. Eine Vorschau zeigt, wie „Umplanen“ sie auf die Monate verteilt.',
-      'Jeder Schritt lässt sich überspringen, die Sicherung auch auf „Später“ legen. Oben auf der Startseite zeigt „Erste Schritte“, was noch fehlt.'
+      'Jeder Schritt lässt sich überspringen, die Sicherung auch auf „Später“ legen. Oben auf der Startseite zeigt „Erste Schritte“, was noch fehlt (Buch eintragen, Stand eintragen, abhaken, sichern) – mit „Ausblenden“ verschwindet die Karte. Beim ersten Besuch von Listen, Statistik, Reihen und Erfolge erklärt ein kurzer Hinweis, was dort passiert.'
     ],
     tip: [
       'Schon auf einem anderen Gerät? In der Einrichtung „Mit Google Drive verbinden“ tippen – dein Plan kommt dann von dort.',
-      'Zum Umsehen ohne eigene Daten: ⚙ → Ausprobieren. Dein Plan bleibt dabei unberührt.',
-      'Nach jedem Update zeigt die App, was neu ist. Nachlesen: ⚙ → Anleitung → „Was ist neu?“ (rein technische Änderungen stehen dort zusammengeklappt). Updates kommen von selbst; sofort prüfen: ⚙ ganz unten → „Nach Updates suchen“. Die Versionsnummer lautet Jahr.Monat.Tag.Nummer.',
-      'Als App auf dem Startbildschirm startet BuchZeit schneller und läuft auch offline: ⚙ → Als App auf den Startbildschirm. Symbol gedrückt halten: Kurzbefehle zu Plan, Merkliste und Statistik.'
+      'Zum Umsehen ohne eigene Daten: Mehr → Hilfe → Ausprobieren. Dein Plan bleibt dabei unberührt.',
+      'Nach jedem Update zeigt die App, was neu ist. Nachlesen: Mehr → Hilfe → Anleitung → „Was ist neu?“ (rein technische Änderungen stehen dort zusammengeklappt). Updates kommen von selbst; sofort prüfen: Mehr ganz unten → „Nach Updates suchen“. Die Versionsnummer lautet Jahr.Monat.Tag.Nummer.',
+      'Als App auf dem Startbildschirm startet BuchZeit schneller und läuft auch offline: Mehr → Hilfe → Als App auf den Startbildschirm. Symbol gedrückt halten: Kurzbefehle zu Plan, Merkliste und Statistik.'
     ]
   },
   {
@@ -155,7 +155,7 @@ export const GUIDE = [
     go: {tab: 'set', el: '#uibox'},
     s: [
       'Neu eingerichtet startet BuchZeit „Einfach“: Plan, Merkliste 🔖 und Statistik. Wer schon Bücher hatte, sieht weiter alle Funktionen.',
-      'Umschalten: ⚙ → Ansicht → „Einfach“, „Benutzerdefiniert“ oder „Alle Funktionen“. Bei „Benutzerdefiniert“ schaltest du neun Gruppen einzeln dazu: Reihen, Erfolge und Spiel, Wünsche und Geschenke, ausführliche Statistik, Abos und Guthaben, Buch-Details, Entdecken, Profi-Planung, Erinnerungen.',
+      'Umschalten: Mehr → Für dich → Ansicht → „Einfach“, „Benutzerdefiniert“ oder „Alle Funktionen“. Bei „Benutzerdefiniert“ schaltest du neun Gruppen einzeln dazu: Reihen, Erfolge und Spiel, Wünsche und Geschenke, ausführliche Statistik, Abos und Guthaben, Buch-Details, Entdecken, Profi-Planung, Erinnerungen.',
       'Einfach heißt: Im Buch stehen Titel, Autor, Länge, Monat, Status und Bewertung; der Rest liegt unter „Mehr“. Die Statistik zeigt Überblick und Highlights, „Mehr Auswertungen“ den Rest. Seltene Einstellungen liegen unter „Weitere Einstellungen“.'
     ],
     tip: [
@@ -179,11 +179,11 @@ export const GUIDE = [
       'Comic-Hefte haben oft einen UPC-Code statt einer ISBN. Dann sucht die App nach dem Titel weiter und zeigt „Bei Metron ansehen“ und „Bei Comic Geeks ansehen“. Findet sie nichts, Titel und Heftnummer eintippen (z. B. „Batman 125“).',
       'Die Buchsuche fragt Open Library bzw. Google Books – nur mit der ISBN oder deinem Suchwort. Das Kamerabild bleibt auf dem Gerät.',
       'Mehrere Screenshots auf einmal sind kein Problem: Jeder wird einzeln ausgewertet, auch wenn Listen und Detailseiten gemischt sind.',
-      'Klappt die Erkennung nicht: in ⚙ → Importieren „Text einfügen“ nutzen, etwa mit Text aus Google Lens.',
+      'Klappt die Erkennung nicht: in Mehr → Bücher holen „Text einfügen“ nutzen, etwa mit Text aus Google Lens.',
       'Cover: Beim Screenshot einer Detailseite schneidet die App das Cover aus (in der Vorschau „Ausschnitt anpassen“). Im Buch geht es auch nachträglich mit „Cover aus Screenshot“. Cover werden über Google Drive abgeglichen; in die Sicherung nur mit „Mit Covern“. Eine reine Cover-Datei lädst du über „Sicherung laden“ – sie ergänzt nur fehlende Cover.',
       'Bücher bearbeiten: auf ein Buch tippen. Dort gibt es auch Reihe, Genre, Sprecher, Bewertung (zweimal auf denselben Stern tippen: halber Stern), Eindrücke zum Antippen, Gedanken mit einer Leitfrage, eigene Tags, Lieblingszitate (abtippen oder Buchseite fotografieren, als Zitat-Karte teilen), Notiz, „Englische Ausgabe“ und unter „Ausgabe“ ISBN, Plattform bzw. Einband und Besonderheiten.',
       'Spotify-Bücher: im Buch „Hörbuch+“, „Album“ oder „Gekauft“ wählen. Nur Hörbuch+ zählt ins monatliche Kontingent. Steht auf dem Screenshot „Album“, wählt der Import das schon vor.',
-      'Viele Bücher auf einmal ändern: ⚙ → Ausgeben → als Tabelle, in Excel bearbeiten und mit ⚙ → Importieren → „Tabelle laden“ zurückholen.'
+      'Viele Bücher auf einmal ändern: Mehr → Daten & Sicherung → Ausgeben → als Tabelle, in Excel bearbeiten und mit Mehr → Bücher holen → „Tabelle laden“ zurückholen.'
     ]
   },
   {
@@ -216,9 +216,9 @@ export const GUIDE = [
       'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan filtert „Alle / Hören / Lesen“.',
       'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.',
       'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln (mit Hören und Lesen startet sie auf „Beides“, deine Wahl wird gemerkt). „Beides“ rechnet Seiten über dein Lesetempo (Lese-Timer, sonst ca. 30 Seiten pro Stunde) in Lesezeit um: Hörzeit + Lesezeit = BuchZeit – mit Buchkalender und gestapelten Monats-Säulen. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge). Unter Erfolge → Übersicht setzt du dir ein Jahresziel in Büchern (Challenge) oder startest eine Stapel-Quest mit eigenen, noch nicht begonnenen Büchern. In der Statistik gibt es beim Monat eine Monats-Collage.',
-      'Monatsaufgaben für Hören, Lesen oder beides: ⚙ → Mein Profil → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
+      'Monatsaufgaben für Hören, Lesen oder beides: Mehr → Erinnerungen & Extras → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
       'Lese-Timer: In „Heute gelesen“ auf „⏱ Lese-Timer starten“ tippen. Unten läuft die Zeit mit; „Stopp“ fragt nach der Seite. Aus deinen Sitzungen misst die App dein Lesetempo in Seiten pro Stunde.',
-      'Erinnerungen: ⚙ → Erinnerungen einschalten – für Leihfrist, Spotify vor der Erneuerung, Audible-Guthaben und neue Bände gefolgter Reihen. Auf Android als installierte App auch bei geschlossener App, sonst beim Öffnen.',
+      'Erinnerungen: Mehr → Erinnerungen & Extras → Erinnerungen einschalten – für Leihfrist, Spotify vor der Erneuerung, Audible-Guthaben und neue Bände gefolgter Reihen. Auf Android als installierte App auch bei geschlossener App, sonst beim Öffnen.',
       'Bücherei oder geliehen: Unter „Mehr“ erscheint „Rückgabe am“. „📅 In den Kalender“ speichert eine Kalender-Datei mit Erinnerung 2 Tage vorher. „Umplanen“ nimmt Leihbücher nach vorn, und im Plan steht ab 3 Tagen vorher ein Hinweis.',
       '„Habe ich das schon?“: Ab drei Buchstaben in der Suche zeigt ein Kasten, ob du den Titel schon gehört oder gelesen hast, ob er im Plan steht oder auf einer Liste.',
       'Reihen-Merker: Eine Notiz bei Band 1 („Wer war wer?“) erscheint oben, wenn du Band 2 öffnest.'
@@ -237,9 +237,9 @@ export const GUIDE = [
       'Bücher mit „Fest in diesem Monat“ bleiben beim Umplanen, wo sie sind.',
       'In der Vorschau kannst du einen Abstand zwischen Bänden einer Reihe verlangen (1 oder 2 andere Bücher dazwischen) und Lücken aus der Merkliste füllen lassen.',
       'Mit ⋮⋮ ziehst du ein Buch an eine andere Stelle; mit ‹ › blätterst du durch die Monate.',
-      '„AUD ✓“ bzw. „SPO ✓“ heißt: Das Buch ist schon vorhanden. Links steht das Cover (ausschaltbar unter ⚙ → Darstellung).',
+      '„AUD ✓“ bzw. „SPO ✓“ heißt: Das Buch ist schon vorhanden. Links steht das Cover (ausschaltbar unter Mehr → Erinnerungen & Extras → Darstellung).',
       'Ein Sammelband mit mehreren Büchern? Beim Import „Sammelband – aufteilen“ anhaken oder im Buch „Aufteilen“ tippen. Die Liste der Bücher mit Längen kannst du per Screenshot oder als Text übernehmen (z. B. von einer Webseite). Jedes Buch wird einzeln geplant, die Restzeit aus Audible verteilt die App automatisch.',
-      'Hörgeschwindigkeit, Audible-Guthaben (auch eine Abo-Pause), Spotify-Stunden und den Tag, an dem sie sich erneuern, stellst du in ⚙ ein.',
+      'Hörgeschwindigkeit, Audible-Guthaben (auch eine Abo-Pause), Spotify-Stunden und den Tag, an dem sie sich erneuern, stellst du unter Mehr → Für dich bzw. Mehr → Abos ein.',
       '↶ oben macht die letzte Änderung rückgängig.'
     ]
   },
@@ -248,19 +248,19 @@ export const GUIDE = [
     k: 'Bücher für irgendwann – ohne festen Monat.',
     go: {tab: 'wish'},
     s: [
-      'Im Reiter 🔖 sammelst du Bücher, die du irgendwann hören möchtest.',
+      'Im Reiter 📋 Listen sammelst du in der 🔖 Merkliste Bücher, die du irgendwann hören möchtest.',
       'Die Reihenfolge änderst du mit ⋮⋮: Oben steht, was du am liebsten als Nächstes hörst.',
       '„Einplanen …“ holt ein Buch in einen Monat; im Buch selbst gibt es „Auf die Merkliste“. Unentschlossen? „🎲 Zufallsbuch“ würfelt ein offenes Buch aus.'
     ],
     tip: [
-      'Suchen: Das Feld über der Liste findet Titel, Autor, Sprecher, Reihe und Genre – unter 🔖 in Merkliste, Wünschen und Bekommen (dort auch, von wem). Der Suchbegriff bleibt beim Wechseln stehen.',
+      'Suchen: Das Feld über der Liste findet Titel, Autor, Sprecher, Reihe und Genre – unter 📋 Listen in Merkliste, Wünschen und Bekommen (dort auch, von wem). Der Suchbegriff bleibt beim Wechseln stehen.',
       'Filter der Merkliste: Alle, 🎁 Wunsch, Gekauft, Noch nicht gekauft. Beim Suchen oder Filtern zeigt die Nummer weiter den echten Platz; Verschieben geht dann nicht.',
       'Findet die Suche im Plan nur etwas auf der Merkliste, steht oben „… Treffer auf der Merkliste ›“ – antippen springt dorthin.',
       'Merkliste-Bücher zählen nicht im Plan, in der Statistik, bei Guthaben und Kontingent und nicht bei den Erfolgen. In den Reihen zählen sie mit.',
       'Beim Import: unter „Neue Bücher einplanen“ „🔖 auf die Merkliste“ wählen.',
       'Viele Bücher auf einmal: unten in der Merkliste „Bücher aus dem Plan hierher verschieben“ – etwa alles ab einem bestimmten Monat.',
       'Beim Umplanen füllt „Lücken aus der Merkliste füllen“ freie Zeit ab 3 Stunden mit dem obersten passenden Buch.',
-      'Zum Ausdrucken oder für Excel: ⚙ → Ausgeben → „Merkliste“. Die Liste ist nach Reihen geordnet.'
+      'Zum Ausdrucken oder für Excel: Mehr → Daten & Sicherung → Ausgeben → „Merkliste“. Die Liste ist nach Reihen geordnet.'
     ]
   },
   {
@@ -269,25 +269,25 @@ export const GUIDE = [
     go: {tab: 'wish', wm: 'gift'},
     s: [
       'Im Buch „🎁 Auf meiner Wunschliste“ anhaken – das geht bei jedem Buch, das du noch nicht hast, im Plan oder auf der Merkliste.',
-      'Unter 🔖 → „🎁 Wünsche“ siehst du alle Wünsche.',
+      'Unter 📋 Listen → „🎁 Wünsche“ siehst du alle Wünsche.',
       '„Wunschliste teilen“: Beim ersten Mal fragt die App „Für wen ist die Liste?“. Jede Liste ist für eine Person oder Runde – auf ihr steht nur, was du einhakst. Die Reihenfolge änderst du mit ↑ ↓, „Teilen“ öffnet z. B. WhatsApp.',
       'Nach dem Teilen fragt die App „Liste verschickt?“. Mit „Ja“ merkt sie sich das Datum. Steht ein Buch schon auf einer verschickten Liste, zeigt sie ⚠ und fragt vor dem Teilen „Herausnehmen“ oder „Trotzdem teilen“ – so wird nichts doppelt geschenkt.',
       'Bekommen? Im Buch „🎁 Geschenkt bekommen“ tippen und auf Wunsch eintragen, von wem und wann. Das Buch gilt dann als vorhanden.',
-      'Unter 🔖 → „💝 Bekommen“ siehst du alle Geschenke nach Personen – auf Wunsch nur ein Jahr – und mit „💝 Danke“ ein Dankeschön als Bild und Text zum Teilen.',
+      'Unter 📋 Listen → „💝 Bekommen“ siehst du alle Geschenke nach Personen – auf Wunsch nur ein Jahr – und mit „💝 Danke“ ein Dankeschön als Bild und Text zum Teilen.',
       'Geschenktes Buch fertig gehört? Nach dem Abhaken fragt die App „Erzählen, wie es war?“. „Nachricht schreiben“ öffnet ein Bild mit Cover und Sternen und einen Text, den du noch ändern kannst – „Mir hat besonders gefallen“ kommt aus deinem Gedanken zum Buch.'
     ],
     tip: [
       'Im Danke-Fenster wählst du, wofür du dich bedankst: „Noch ohne Danke“, ein bestimmter Geschenktag oder einzelne Bücher per Häkchen. Die Anrede merkt sich die App je Person.',
       'Nach dem Teilen fragt die App „Danke gesagt?“ – mit „Ja“ merkt sie sich die Bücher, und beim nächsten Danke sind sie nicht mehr vorgewählt. Im Buch lässt sich „bedankt“ auch von Hand setzen oder zurücknehmen.',
-      'Im Erzählen-Fenster ist nur das gerade gehörte Buch gewählt; weitere gehörte Geschenke derselben Person, die du noch nicht erzählt hast, nimmst du per Häkchen dazu. „Sterne zeigen“ nimmt die Sterne aus Bild und Text. Danach fragt die App „Erzählt?“ und merkt sich das Datum – unter Bekommen steht dann „💬 erzählt“. Die eigene Ansicht 🔖 → „💬 Erzählen“ zeigt alle gehörten Geschenke je Person – Offenes zuerst, darunter „erzählt am …“. Die Erinnerung lässt sich unter ⚙ → Darstellung abschalten.',
+      'Im Erzählen-Fenster ist nur das gerade gehörte Buch gewählt; weitere gehörte Geschenke derselben Person, die du noch nicht erzählt hast, nimmst du per Häkchen dazu. „Sterne zeigen“ nimmt die Sterne aus Bild und Text. Danach fragt die App „Erzählt?“ und merkt sich das Datum – unter Bekommen steht dann „💬 erzählt“. Die eigene Ansicht 🔖 → „💬 Erzählen“ zeigt alle gehörten Geschenke je Person – Offenes zuerst, darunter „erzählt am …“. Die Erinnerung lässt sich unter Mehr → Erinnerungen & Extras → Darstellung abschalten.',
       'Beim Eintragen schlägt die App schon verwendete Namen vor; „christina“ wird so automatisch zu „Christina“. Name oder Datum später ändern: im Buch auf „ändern“ neben dem Geschenk tippen.',
-      'Im Plan findet die Suche auch, wer dir ein Buch geschenkt hat. In der Tabelle (⚙ → Ausgeben) stehen die Spalten „Geschenk von“ und „Geschenkt am“.',
+      'Im Plan findet die Suche auch, wer dir ein Buch geschenkt hat. In der Tabelle (Mehr → Daten & Sicherung → Ausgeben) stehen die Spalten „Geschenk von“ und „Geschenkt am“.',
       '„Deine Listen“ zeigt alle Wunschlisten mit der Zahl der Wünsche, wann sie verschickt wurden und ob Bücher doppelt sind – antippen öffnet die Liste zum Ansehen und Teilen.',
       'Fehlen bei einem Wunsch Sprecher·in oder Länge, zeigt die App das beim Teilen an; antippen öffnet das Buch zum Ergänzen.',
       'Im Text stehen Sprecher·in, Länge und ein Suchlink zu Audible bzw. Spotify – so findet man genau deine Ausgabe. Der Hinweis „Bitte genau diese Ausgabe“ lässt sich abschalten.',
       'Die Reihenfolge fürs Teilen merkt sich die App; „Automatisch ordnen“ stellt die Grundordnung wieder her (erst Merkliste, dann nach Monat).',
       'Weitere Listen: beim Teilen oben „＋ Neue Liste …“ wählen. Neue Wünsche kommen auf keine Liste – im Teilen-Fenster stehen sie unter „Neu – noch auf keiner Liste“, „alle einhaken“ übernimmt sie auf einen Schlag.',
-      'Zum Ausdrucken oder als Tabelle: ⚙ → Ausgeben → „🎁 Wünsche“ und „Alle Wünsche“ oder eine Liste wählen – in ihrer Reihenfolge, auf Wunsch mit Covern.'
+      'Zum Ausdrucken oder als Tabelle: Mehr → Daten & Sicherung → Ausgeben → „🎁 Wünsche“ und „Alle Wünsche“ oder eine Liste wählen – in ihrer Reihenfolge, auf Wunsch mit Covern.'
     ]
   },
   {
@@ -305,7 +305,7 @@ export const GUIDE = [
     tip: [
       'Zum Monatsanfang gibt es einen Rückblick auf den Vormonat – auch als Bild zum Teilen.',
       '„Mit vorherigem Zeitraum vergleichen“ zeigt, ob du mehr oder weniger gehört hast.',
-      'Ausgaben: Trägst du im Buch unter „Mehr“ einen Preis ein oder unter ⚙ → Audible und Spotify die Abo-Kosten, zeigt der Überblick „💶 Ausgaben“ für den Zeitraum – mit Durchschnitt pro fertigem Buch. Abos zählen nur bis zum aktuellen Monat, pausierte Audible-Monate nicht.'
+      'Ausgaben: Trägst du im Buch unter „Mehr“ einen Preis ein oder unter Mehr → Abos die Abo-Kosten, zeigt der Überblick „💶 Ausgaben“ für den Zeitraum – mit Durchschnitt pro fertigem Buch. Abos zählen nur bis zum aktuellen Monat, pausierte Audible-Monate nicht.'
     ]
   },
   {
@@ -336,7 +336,7 @@ export const GUIDE = [
     ],
     tip: [
       'ⓘ an den Monats-Aufgaben zeigt die Spielregeln mit deinem persönlichen Stand.',
-      'Keine Lust auf Aufgaben? In ⚙ → Mein Profil → Erfolge pausieren oder ganz ausschalten.'
+      'Keine Lust auf Aufgaben? In Mehr → Erinnerungen & Extras → Erfolge pausieren oder ganz ausschalten.'
     ]
   },
   {
@@ -344,7 +344,7 @@ export const GUIDE = [
     k: 'Plan, Merkliste und Wünsche als Liste oder Tabelle.',
     go: {tab: 'set', open: 'Ausgeben'},
     s: [
-      '⚙ → Ausgeben: oben wählen, was ausgegeben wird – Plan, Merkliste, 🎁 Wünsche (bei mehreren Listen darunter die Liste) oder Alles.',
+      'Mehr → Daten & Sicherung → Ausgeben: oben wählen, was ausgegeben wird – Plan, Merkliste, 🎁 Wünsche (bei mehreren Listen darunter die Liste) oder Alles.',
       '„Als Liste (Druck)“ speichert eine Seite zum Ausdrucken: im Browser öffnen, dann drucken oder als PDF speichern. Mit „Mit Covern“ stehen kleine Cover dabei.',
       '„Als Tabelle (Excel)“ speichert eine CSV-Datei. Die Spalte „Bereich“ sagt, ob ein Buch im Plan, auf der Merkliste oder auf einer Wunschliste steht; „Liste“ nennt die Wunschliste.',
       'In Excel bearbeiten, als CSV speichern und mit „Tabelle laden“ zurückholen.',
@@ -365,18 +365,18 @@ export const GUIDE = [
     go: {tab: 'set', open: 'Speichern'},
     s: [
       'Ohne alles Weitere bleiben deine Daten nur auf diesem Gerät.',
-      'Für Handy und Computer: ⚙ → Speichern → „Mit Google Drive verbinden“, auf jedem Gerät einmal.',
-      'Ab und zu ⚙ → Sicherung → „Sicherung speichern“.',
-      'Google gibt der App die Anmeldung nur für etwa eine Stunde. Danach fragt die App nicht von selbst nach, sondern sammelt deine Änderungen auf dem Gerät. Abgleichen: ⚙ → Speichern → „Bei Google anmelden“ bzw. „Jetzt abgleichen“.',
+      'Für Handy und Computer: Mehr → Daten & Sicherung → Speichern → „Mit Google Drive verbinden“, auf jedem Gerät einmal.',
+      'Ab und zu Mehr → Daten & Sicherung → Sicherung → „Sicherung speichern“.',
+      'Google gibt der App die Anmeldung nur für etwa eine Stunde. Danach fragt die App nicht von selbst nach, sondern sammelt deine Änderungen auf dem Gerät. Abgleichen: Mehr → Daten & Sicherung → Speichern → „Bei Google anmelden“ bzw. „Jetzt abgleichen“.',
       'Nach 48 Stunden oder 20 Änderungen ohne Sicherung erinnert ein Hinweis unten: „Jetzt abgleichen“ (mit Drive) oder „Sicherung speichern“. Ein Drive-Abgleich zählt als Sicherung. „Später“ erinnert erst nach 24 Stunden wieder.'
     ],
     tip: [
       'Die App sieht in deinem Drive nur ihren eigenen, versteckten Ordner. Ist Drive kurz gestört, versucht sie es später selbst noch einmal.',
       'Cover werden über Google Drive mit abgeglichen. In die Sicherung kommen sie nur mit dem Häkchen „Mit Covern“; eine reine Cover-Datei lädst du über „Sicherung laden“.',
-      'Neu anfangen: ⚙ → ganz unten „Zurücksetzen“ (Erfolge, Plan oder alles).',
-      'Einstellungen finden: ⚙ ist in Gruppen geordnet (Mein Profil, Abos, Erinnerungen, Meine Daten, Darstellung, Hilfe). Oben das Suchfeld, z. B. „Spotify“, öffnet direkt die passende Stelle.',
-      'Plan, Merkliste oder Wünsche zum Ausdrucken oder für Excel: ⚙ → Ausgeben.',
-      'Sprache: ⚙ → unter „Mein Profil“ → Deutsch, English oder Русский. Beim ersten Start nimmt die App die Sprache deines Browsers. Tabellen aus „Ausgeben“ lassen sich in jeder dieser Sprachen wieder laden.'
+      'Neu anfangen: Mehr → ganz unten „Zurücksetzen“ (Erfolge, Plan oder alles).',
+      'Einstellungen finden: Mehr ist in sechs Bereiche geordnet (Für dich, Bücher holen, Daten & Sicherung, Abos, Erinnerungen & Extras, Hilfe); jeder zeigt eingeklappt den aktuellen Stand. Das Suchfeld oben, z. B. „Spotify“ oder „Backup“, öffnet direkt die passende Stelle.',
+      'Plan, Merkliste oder Wünsche zum Ausdrucken oder für Excel: Mehr → Daten & Sicherung → Ausgeben.',
+      'Sprache: Mehr → ganz oben → Deutsch, English oder Русский. Beim ersten Start nimmt die App die Sprache deines Browsers. Tabellen aus „Ausgeben“ lassen sich in jeder dieser Sprachen wieder laden.'
     ]
   }
 ];
@@ -418,6 +418,13 @@ export function guideGo(go: any) {
       });
       if (el) el.open = true;
     } else if (go.el) el = $(go.el);
+    /* .38: Einstellungen liegen in Bereichen – die umgebenden Bereiche mit aufklappen */
+    for (
+      let p = el && el.parentElement && el.parentElement.closest('details');
+      p;
+      p = p.parentElement && p.parentElement.closest('details')
+    )
+      (p as HTMLDetailsElement).open = true;
     if (!el || el.classList.contains('hide')) {
       window.scrollTo({
         top: go.el && /standb|replanb/.test(go.el) ? 0 : document.querySelector('nav.tabs').offsetTop,

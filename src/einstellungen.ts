@@ -1,6 +1,7 @@
 /* BuchZeit – einstellungen: Einstellungen aufgeräumt (Etappe 19).
    Profil mit Live-Vorschau, Hören/Lesen/beides, Ausblenden statt Löschen, Suchfeld, „Einrichtung wiederholen“. */
 import type {Schluessel} from './lang/de.js';
+import {de} from './lang/de.js';
 import {$, S, hrs, persist} from './grundlagen.js';
 import {openOnboard} from './einfach.js';
 import {lesePace} from './tempo.js';
@@ -32,8 +33,22 @@ export function profilText() {
   const pt = ' ' + t('e.proTag');
   if (m !== 'lese') teile.push(pv.includes(pt) ? pv.replace(pt, '/' + t('e.tag')) : hrs(S.perDay) + '/' + t('e.tag'));
   if (m !== 'hoer') teile.push(Math.round(lesePace().d) + ' ' + t('e.s') + '/' + t('e.tag'));
-  if (S.gam) teile.push(t('pr.aufgaben', {x: t(m === 'hoer' ? 'pr.hoeren' : QM[S.qMed || 'hoer'] || 'pr.hoeren')}));
-  else teile.push(t('pr.erfolgeAus'));
+  /* .38: Ansicht vorn, Sprache hinten – die Erfolge stehen jetzt unter „Erinnerungen & Extras“ */
+  teile.unshift(t(S.ui === 'custom' ? 'ui.custom' : S.simple() ? 'h.einfach' : 'h.alle_funktionen'));
+  teile.push(SPRACHNAME[sprache()]);
+  return teile.join(' · ');
+}
+/** .38: Zusammenfassung „Erinnerungen & Extras“ – nur, was in der Ansicht eingeschaltet ist */
+export function extraText() {
+  const an = (b: boolean) => t(b ? 'allg.an' : 'allg.aus'),
+    teile: string[] = [];
+  if (S.hat('erinnerung')) teile.push(t('sv.erin', {x: an(!!(S.erin && S.erin.an))}));
+  if (S.hat('erfolge'))
+    teile.push(
+      S.gam !== false
+        ? t('pr.aufgaben', {x: t(profilMedium() === 'hoer' ? 'pr.hoeren' : QM[S.qMed || 'hoer'] || 'pr.hoeren')})
+        : t('pr.erfolgeAus')
+    );
   return teile.join(' · ');
 }
 /** Sprachschalter aus der zentralen Liste SPRACHEN */
@@ -59,34 +74,33 @@ export function einstellungenZeigen() {
   for (const x of document.querySelectorAll('#vset .hoeronly')) x.classList.toggle('hide', nurLesen);
   sucheAnwenden();
 }
-/** Suchfeld: passende Einträge zeigen und aufklappen, Gruppen ohne Treffer ausblenden */
+/** Suchfeld: passende Einträge zeigen und aufklappen, Bereiche ohne Treffer ausblenden.
+    .38: Jeder Bereich kennt Suchwörter (data-sq, z. B. „Backup“) – ein Treffer darüber zeigt den ganzen Bereich. */
 export function sucheAnwenden() {
   const q = (($('#setq') as HTMLInputElement) || {value: ''}).value.trim().toLowerCase();
   const vset = document.getElementById('vset');
   if (!vset) return;
   vset.classList.toggle('sucht', !!q);
   let n = 0;
+  const wort = (d: Element) => {
+    const sq = d.querySelector(':scope > .sdb[data-sq]') as HTMLElement | null;
+    if (!sq) return '';
+    const k = sq.dataset.sq as Schluessel;
+    return (t(k) + ' ' + (de[k] || '')).toLowerCase();
+  };
   for (const d of vset.querySelectorAll('details.setd') as NodeListOf<HTMLDetailsElement>) {
-    const hit = !q || d.textContent.toLowerCase().includes(q);
+    const bereich = d.parentElement && (d.parentElement.closest('details.setd') as HTMLElement | null);
+    const ganz = (x: Element | null) => !!x && !!q && wort(x).includes(q);
+    const hit = !q || d.textContent.toLowerCase().includes(q) || ganz(d) || ganz(bereich);
     d.classList.toggle('qaus', !hit);
     if (q && hit) {
       if (!d.dataset.qo) d.dataset.qo = d.open ? '1' : '0';
       d.open = true;
-      n++;
+      if (!bereich) n++;
     } else if (!q && d.dataset.qo) {
       d.open = d.dataset.qo === '1';
       delete d.dataset.qo;
     }
-  }
-  /* Gruppen-Überschriften: nur, wenn darunter (bis zur nächsten) etwas sichtbar ist */
-  for (const h of vset.querySelectorAll('h3.sgrp') as NodeListOf<HTMLElement>) {
-    let el = h.nextElementSibling,
-      vis = false;
-    while (el && !el.matches('h3.sgrp')) {
-      if (el.matches('details.setd') && !el.classList.contains('qaus')) vis = true;
-      el = el.nextElementSibling;
-    }
-    h.classList.toggle('qaus', !!q && !vis);
   }
   const nn = document.getElementById('setqn');
   if (nn) nn.classList.toggle('hide', !q || n > 0);
@@ -122,4 +136,19 @@ export function init() {
   document.addEventListener('input', (e: Event) => {
     if ((e.target as HTMLElement).id === 'setq') sucheAnwenden();
   });
+  /* .38: Wird ein Eintrag in einem Bereich geöffnet (Anleitung „Zeigen“, Was ist neu), öffnet sich der Bereich mit */
+  document.addEventListener(
+    'toggle',
+    (e: Event) => {
+      const d = e.target as HTMLDetailsElement;
+      if (!d.open || !d.matches || !d.matches('#vset details.setd')) return;
+      for (
+        let p = d.parentElement && d.parentElement.closest('details');
+        p;
+        p = p.parentElement && p.parentElement.closest('details')
+      )
+        (p as HTMLDetailsElement).open = true;
+    },
+    true
+  );
 }

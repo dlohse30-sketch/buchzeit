@@ -69,10 +69,10 @@ def test_reihen_merker(app):
 def test_einrichtung_nur_lesen(app):
     pg = app()
     pg.ev("bz.openOnboard()")
+    pg.click('#obnext')                                          # .38: Willkommen
     pg.click('#obmed [data-obm=lese]')
     assert not pg.ev("!!document.getElementById('obsrc')")
-    pg.click('#obnext')
-    assert pg.ev("!!document.getElementById('obsp') && !document.getElementById('obt')")
+    assert pg.ev("!!document.getElementById('obsp') && !document.getElementById('obt')")   # Tempo auf derselben Seite
     pg.ev("bz.closeSheet2()")
 
 

@@ -226,7 +226,7 @@ export function renderSeries() {
     L.length
       ? `<div class="asub" role="tablist">${names.map((nm, i) => (i === 2 && !G[2].length && serSub !== 2 ? '' : `<button role="tab" aria-selected="${serSub === i}" class="${serSub === i ? 'on' : ''}" data-rsub="${i}">${nm} ${G[i].length}</button>`)).join('')}</div>
   ${G[serSub].length ? G[serSub].map(serRow).join('') : `<p class="meta">${t('rh.keineGruppe')}</p>`}`
-      : `<p class="meta">${t('rh.keine')}</p>`
+      : `<div class="leer"><span class="leeri" aria-hidden="true">📚</span><p class="meta">${t('rh.keine')}</p><p class="meta">${t('leer.seriesBsp')}</p></div>`
   }`;
 }
 

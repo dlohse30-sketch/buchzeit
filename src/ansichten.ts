@@ -7,7 +7,7 @@ import {Book, sterne} from './modell.js';
 import {covSrc} from './cover.js';
 import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
 import {MerklisteAnsicht} from './merkliste.js';
-import {expFrac, isWish, qHit, wishList} from './grundlagen.js';
+import {DEMO, expFrac, isWish, qHit, wishList} from './grundlagen.js';
 import {V} from './zustand.js';
 import {ANSICHTEN, FunktionsAnsicht, aktiveAnsicht, anmelden} from './ansicht.js';
 import {
@@ -43,7 +43,7 @@ import {
   view,
   ymi
 } from './grundlagen.js';
-import {migrateSrc, saveLocal} from './speichern.js';
+import {SP, migrateSrc, saveLocal} from './speichern.js';
 import {setTab} from './bearbeiten.js';
 import {fertigAm, paceDay, renderHint, renderSetPace} from './tempo.js';
 import {achHTML, maybeRecap, serStats, weekInfo} from './erfolge.js';
@@ -57,7 +57,7 @@ import {beideUeberblick, beideVerlauf, beideVerteilung, lesetempo} from './beide
 import {alleTags} from './buchextras.js';
 import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
-import {einstellungenZeigen} from './einstellungen.js';
+import {einstellungenZeigen, extraText} from './einstellungen.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -556,7 +556,8 @@ export function formatZahlen(fertig: Buchartig[]) {
 export function renderStats() {
   const el = $('#vstats');
   if (!S.books.some(b => !isWish(b))) {
-    el.innerHTML = `<p class="meta" style="padding:24px 0">${t('stat.keine')}</p>`;
+    /* .38: leere Statistik erklärt, was hier entsteht, und bietet den ersten Schritt an */
+    el.innerHTML = `<div class="leer"><span class="leeri" aria-hidden="true">📊</span><h2>${t('leer.statsT')}</h2><p class="meta">${t('leer.stats')}</p><div class="acts"><button type="button" class="btn pri" data-leerneu>${t('leer.buchNeu')}</button>${DEMO ? '' : `<button type="button" class="btn" data-demo>${t('ob.demo')}</button>`}</div></div>`;
     return;
   }
   const tabs = [
@@ -816,9 +817,23 @@ export function renderSet() {
     sv('sv_gn', gm ? t('sv.ohneGenre', {n: gm}) : t('sv.vollstaendig'));
     sv('sv_stt', typeof driveLine === 'function' ? driveLine() : t('sv.nurGeraet'));
     sv('sv_gam', S.gam !== false ? t('allg.an') : t('allg.aus'));
+    /* .38: Zusammenfassungen der Bereiche – Speicherort und letzte Sicherung, eingeschaltete Extras */
+    const bk = SP.bk && SP.bk.at;
+    sv(
+      'sv_daten',
+      (typeof driveLine === 'function' ? driveLine() : t('sv.nurGeraet')) +
+        ' · ' +
+        (bk ? t('sv.gesichert', {d: fdate(lokalTag(bk))}) : t('sv.nieGesichert'))
+    );
+    sv('sv_extra', extraText());
   } catch (e) {}
 }
 
+/** Zeitstempel → lokales Datum „JJJJ-MM-TT“ */
+const lokalTag = (ms: number) => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 export let QPS = new Set();
 /* Reiter als Ansicht-Objekte (Etappe 8); einmal beim ersten Zeichnen angemeldet */
 export function ansichtenAnmelden() {

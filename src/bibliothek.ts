@@ -73,7 +73,7 @@ export class Bibliothek {
   uiT: number;
   uiAt: string;
   onbAt: string;
-  hint: {more: number; ser: number; drv: string; bk: number; vt?: string};
+  hint: {more: number; ser: number; drv: string; bk: number; vt?: string; fs?: number; tp?: string[]};
   thg: Record<string, string>;
   gl: Record<string, Wunschliste>;
   glCur: string;
@@ -408,7 +408,19 @@ export class Bibliothek {
           ? {vt: h.vt}
           : this.hint.vt
             ? {vt: this.hint.vt}
-            : {})
+            : {}),
+        /* .38: „Erste Schritte“ ausgeblendet, gesehene Reiter-Hinweise – beides geräteübergreifend vereinigt */
+        ...(h.fs || this.hint.fs ? {fs: 1} : {}),
+        ...(Array.isArray(h.tp) || Array.isArray(this.hint.tp)
+          ? {
+              tp: [
+                ...new Set([
+                  ...(this.hint.tp || []),
+                  ...(Array.isArray(h.tp) ? h.tp.filter((x: unknown): x is string => typeof x === 'string') : [])
+                ])
+              ]
+            }
+          : {})
       };
     }
     if (d.thg && typeof d.thg === 'object' && !Array.isArray(d.thg)) {
@@ -455,6 +467,13 @@ export class Bibliothek {
       this.logFix = o;
     }
     this.logFixApply();
+  }
+  /** .38: Hinweis beim ersten Besuch eines Reiters – einmal je Reiter, nur nach der neuen Einrichtung (tp ist dann eine Liste) */
+  tippZeigen(tab: string) {
+    return !!this.onb && Array.isArray(this.hint.tp) && !this.hint.tp.includes(tab);
+  }
+  tippGesehen(tab: string) {
+    this.hint.tp = [...new Set([...(this.hint.tp || []), tab])];
   }
   /** .37: Lücke vor heute – Tage ohne Hörzeit zwischen dem letzten Hörtag und heute (1–6 Tage), sonst null.
    * Nur wenn heute schon Hörzeit eingetragen ist und für diese Lücke noch nicht gefragt wurde. @param heute */

@@ -9,6 +9,34 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.38',
+    d: '2026-12-29',
+    p: [
+      {
+        t: 'Einstellungen übersichtlicher: sechs Bereiche – Für dich, Bücher holen, Daten & Sicherung, Abos, Erinnerungen & Extras und Hilfe. Jeder zeigt eingeklappt den aktuellen Stand, die Sprache steht ganz oben, und die Suche findet auch Wörter wie „Backup“.',
+        en: 'Clearer settings: six areas – For you, Add books, Data & backup, Subscriptions, Reminders & extras and Help. Each shows its current state when collapsed, the language is at the very top, and the search also finds words like “backup”.',
+        ru: 'Настройки стали нагляднее: шесть разделов – Для вас, Добавить книги, Данные и резервная копия, Подписки, Напоминания и дополнительно, Помощь. В свёрнутом виде каждый показывает текущее состояние, язык – в самом верху, а поиск находит и слова вроде «бэкап».',
+        go: {tab: 'set'}
+      },
+      {
+        t: 'Der Reiter heißt jetzt 📋 Listen – darin 🔖 Merkliste, 🎁 Wünsche, 💝 Bekommen und 💬 Erzählen. Ausgewählte Knöpfe sind hellblau mit ✓ statt schwarz.',
+        en: 'The tab is now called 📋 Lists – with 🔖 Wishlist, 🎁 Wishes, 💝 Received and 💬 Tell. Selected buttons are light blue with ✓ instead of black.',
+        ru: 'Вкладка теперь называется 📋 Списки – в ней 🔖 Отложенное, 🎁 Пожелания, 💝 Получено и 💬 Рассказать. Выбранные кнопки – светло-синие с ✓ вместо чёрных.',
+        go: {tab: 'wish'}
+      },
+      {
+        t: 'Leichterer Einstieg: eine Willkommensseite, eine kürzere Einrichtung mit dem ersten Buch (beim Lesen in Seiten), „Erste Schritte“ in jeder Ansicht zum Ausblenden, kurze Hinweise beim ersten Besuch eines Reiters und eine erklärende leere Statistik.',
+        en: 'An easier start: a welcome page, a shorter setup with your first book (in pages when reading), “First steps” in every view that you can hide, short hints on your first visit to a tab and an empty stats page that explains itself.',
+        ru: 'Проще начать: страница приветствия, более короткая настройка с первой книгой (для чтения – в страницах), «Первые шаги» в любом виде, которые можно скрыть, короткие подсказки при первом посещении вкладки и пустые итоги с пояснением.'
+      },
+      {
+        t: 'Im Einfach-Modus erscheint der Monatsrückblick nicht mehr von selbst – er gehört zu den Erfolgen.',
+        en: 'In simple mode the monthly recap no longer pops up by itself – it belongs to the rewards.',
+        ru: 'В простом режиме итоги месяца больше не появляются сами – они относятся к успехам.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.37',
     d: '2026-12-29',
     p: [
@@ -947,7 +975,7 @@ export const NEWS = [
       {t: 'Reihen lassen sich pausieren oder beenden – dann gibt es keine Hinweise mehr.', go: {tab: 'series'}},
       {
         t: 'Spotify: im Buch Hörbuch+, Album oder Gekauft wählen; nur Hörbuch+ zählt ins Kontingent. Dazu der Tag, an dem es sich erneuert, und eine Audible-Abo-Pause.',
-        go: {tab: 'set', open: 'Audible und Spotify'}
+        go: {tab: 'set', open: 'Abos'}
       },
       {
         t: 'Statistik: Hörtempo über 12 Monate, Wochentage und Highlights mit Bestenliste als Bild. Im Buch gibt es dafür das Feld „Gedanken / Lieblingsstelle“.',

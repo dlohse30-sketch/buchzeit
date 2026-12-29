@@ -49,7 +49,7 @@ export const RULES_EN = [
   {
     t: 'Pause',
     p: [
-      'In ⚙ → My profile → Achievements you can pause achievements. Paused months don’t count: no tasks, no draw, the streak neither grows nor breaks, jokers and the gold guarantee are kept. Pausing and resuming apply from the next month, and in the first {wahl} days of a month also to the current one.'
+      'In More → Reminders & extras → Rewards you can pause achievements. Paused months don’t count: no tasks, no draw, the streak neither grows nor breaks, jokers and the gold guarantee are kept. Pausing and resuming apply from the next month, and in the first {wahl} days of a month also to the current one.'
     ]
   }
 ];
@@ -59,15 +59,15 @@ export const GUIDE_EN = [
     t: 'First steps',
     k: 'Set up, or look around with sample data first.',
     s: [
-      'Tap “Set up now” on the empty start page. The setup asks step by step: where you listen (for Audible also your credits, for Spotify the hours), how much per day, your first books and whether you want to back up with Google Drive.',
+      'Tap “Set up now” on the empty start page. After the welcome, the setup asks on one page whether you listen, read or both, where you listen (Audible credits optional) and how much per day. Then you add your first book (in pages when reading) and decide whether to back up with Google Drive.',
       'Add books from screenshots or type them in directly during setup. A preview shows how “Reschedule” spreads them over the months.',
-      'Every step can be skipped, and the backup can be set to “Later”. At the top of the start page, “First steps” shows what’s still missing.'
+      'Every step can be skipped, and the backup can be set to “Later”. At the top of the start page, “First steps” shows what’s still missing (add a book, record progress, tick off, back up) – “Hide” removes the card. On your first visit to Lists, Stats, Series and Rewards a short hint explains what happens there.'
     ],
     tip: [
       'Already on another device? Tap “Connect Google Drive” during setup – your plan then comes from there.',
-      'To look around without your own data: ⚙ → Try it out. Your plan stays untouched.',
-      'After every update the app shows what’s new. To read it again: ⚙ → Guide → “What’s new?” (purely technical changes are collapsed there). Updates come by themselves; to check right away: bottom of ⚙ → “Check for updates”. The version number is year.month.day.number.',
-      'As an app on your home screen, BuchZeit starts faster and also works offline: ⚙ → Add to home screen. Press and hold the icon for shortcuts to plan, wishlist and stats.'
+      'To look around without your own data: More → Help → Try it out. Your plan stays untouched.',
+      'After every update the app shows what’s new. To read it again: More → Help → Guide → “What’s new?” (purely technical changes are collapsed there). Updates come by themselves; to check right away: bottom of More → “Check for updates”. The version number is year.month.day.number.',
+      'As an app on your home screen, BuchZeit starts faster and also works offline: More → Help → Add to home screen. Press and hold the icon for shortcuts to plan, wishlist and stats.'
     ]
   },
   {
@@ -75,7 +75,7 @@ export const GUIDE_EN = [
     k: 'Start with the essentials, switch on more any time.',
     s: [
       'After a fresh setup BuchZeit starts “Simple”: plan, wishlist 🔖 and stats. If you already had books, you keep seeing all features.',
-      'To switch: ⚙ → View → “Simple”, “Custom” or “All features”. With “Custom” you add nine groups one by one: series, achievements and game, wishes and gifts, detailed stats, subscriptions and credits, book details, discover, pro planning, reminders.',
+      'To switch: More → For you → View → “Simple”, “Custom” or “All features”. With “Custom” you add nine groups one by one: series, achievements and game, wishes and gifts, detailed stats, subscriptions and credits, book details, discover, pro planning, reminders.',
       'Simple means: a book shows title, author, length, month, status and rating; the rest is under “More”. Stats show the overview and highlights, “More stats” the rest. Rare settings are under “More settings”.'
     ],
     tip: [
@@ -98,11 +98,11 @@ export const GUIDE_EN = [
       'Comic issues often have a UPC code instead of an ISBN. The app then keeps searching by title and shows “View on Metron” and “View on Comic Geeks”. If it finds nothing, type in title and issue number (e.g. “Batman 125”).',
       'The book search asks Open Library or Google Books – only with the ISBN or your search term. The camera image stays on your device.',
       'Several screenshots at once are no problem: each is analysed on its own, even if lists and details pages are mixed.',
-      'If recognition doesn’t work: use “Paste text” in ⚙ → Import, for example with text from Google Lens.',
+      'If recognition doesn’t work: use “Paste text” in More → Add books, for example with text from Google Lens.',
       'Covers: from a details page screenshot the app cuts out the cover (“Adjust crop” in the preview). In the book you can also do it later with “Cover from screenshot”. Covers are synced via Google Drive; they go into the backup only with “With covers”. Load a covers-only file via “Load backup” – it only adds missing covers.',
       'Editing books: tap a book. There you also find series, genre, narrator, rating (tap the same star twice for a half star), impressions to tap, thoughts with a guiding question, your own tags, favourite quotes (type them or photograph a page, share as a quote card), note, “English edition” and under “Edition” the ISBN, platform or binding and special features.',
       'Spotify books: choose “Audiobooks+”, “Album” or “Purchased” in the book. Only Audiobooks+ counts toward the monthly allowance. If the screenshot says “Album”, the import preselects it.',
-      'Changing many books at once: ⚙ → Export → as a table, edit in Excel and bring it back with ⚙ → Import → “Load table”.'
+      'Changing many books at once: More → Data & backup → Export → as a table, edit in Excel and bring it back with More → Add books → “Load table”.'
     ]
   },
   {
@@ -133,9 +133,9 @@ export const GUIDE_EN = [
       'In the plan, each month shows its own “📖 Reading” line under the listening numbers. “Reschedule” spreads both tracks, each with its own pace – the app measures your reading pace from the reading log (at first the value you set). Above the plan, “All / Listen / Read” filters.',
       'Books in progress show “done approx. …” – estimated from your listening or reading pace.',
       'Stats: switch between “Listen”, “Read” and “Both” at the top (with both it starts on “Both”, your choice is remembered). “Both” turns pages into reading time using your pace (reading timer, otherwise about 30 pages per hour): listening + reading = BookTime – with a book calendar and stacked monthly columns. Achievements: separate reading levels by pages read and badges in the “Reading” group (pages, books, days in a row). Under Achievements → Overview you can set a yearly goal in books (Challenge) or start a stack quest with books you own but haven’t started. In stats, a month has a monthly collage.',
-      'Monthly tasks for listening, reading or both: ⚙ → My profile → Achievements → “Monthly tasks for”. A change applies from next month. Reading tasks are e.g. a pages goal, reading days or finishing a book.',
+      'Monthly tasks for listening, reading or both: More → Reminders & extras → Rewards → “Monthly tasks for”. A change applies from next month. Reading tasks are e.g. a pages goal, reading days or finishing a book.',
       'Reading timer: in “Read today” tap “⏱ Start reading timer”. The time runs at the bottom; “Stop” asks for the page. From your sessions the app measures your reading pace in pages per hour.',
-      'Reminders: switch on ⚙ → Reminders – for due dates, Spotify before renewal, Audible credits and new books of followed series. On Android as an installed app even when it’s closed, otherwise when you open it.',
+      'Reminders: switch on More → Reminders & extras → Reminders – for due dates, Spotify before renewal, Audible credits and new books of followed series. On Android as an installed app even when it’s closed, otherwise when you open it.',
       'Library or borrowed: “Due back on” appears under “More”. “📅 Add to calendar” saves a calendar file with a reminder 2 days before. “Reschedule” moves borrowed books forward, and from 3 days before a note appears in the plan.',
       '“Do I have this already?”: from three letters in the search, a box shows whether you’ve already listened to or read the title, whether it’s in the plan or on a list.',
       'Series notes: a note on book 1 (“Who was who?”) appears at the top when you open book 2.'
@@ -153,9 +153,9 @@ export const GUIDE_EN = [
       'Books marked “Fixed in this month” stay where they are when rescheduling.',
       'In the preview you can require a gap between books of a series (1 or 2 other books in between) and let gaps be filled from the wishlist.',
       'With ⋮⋮ you drag a book to another place; with ‹ › you move through the months.',
-      '“AUD ✓” or “SPO ✓” means: you already own the book. The cover is on the left (can be switched off under ⚙ → Display).',
+      '“AUD ✓” or “SPO ✓” means: you already own the book. The cover is on the left (can be switched off under More → Reminders & extras → Display).',
       'An omnibus with several books? Tick “Omnibus – split” when importing or tap “Split” in the book. You can take the list of books with lengths from a screenshot or as text (e.g. from a web page). Each book is planned on its own, and the app spreads the time left from Audible automatically.',
-      'Listening speed, Audible credits (also a membership pause), Spotify hours and the day they renew are set in ⚙.',
+      'Listening speed, Audible credits (also a membership pause), Spotify hours and the day they renew are set under More → For you and More → Subscriptions.',
       '↶ at the top undoes the last change.'
     ]
   },
@@ -163,19 +163,19 @@ export const GUIDE_EN = [
     t: 'Wishlist',
     k: 'Books for some day – without a fixed month.',
     s: [
-      'In the 🔖 tab you collect books you’d like to listen to some day.',
+      'In the 📋 Lists tab you collect books you’d like to listen to some day in the 🔖 wishlist.',
       'Change the order with ⋮⋮: the top is what you most want to listen to next.',
       '“Schedule …” brings a book into a month; in the book itself there’s “Move to wishlist”. Can’t decide? “🎲 Random book” rolls an open book for you.'
     ],
     tip: [
-      'Search: the field above the list finds title, author, narrator, series and genre – under 🔖 in wishlist, wishes and received (there also who gave it). The search term stays when you switch.',
+      'Search: the field above the list finds title, author, narrator, series and genre – under 📋 Lists in wishlist, wishes and received (there also who gave it). The search term stays when you switch.',
       'Wishlist filters: All, 🎁 Wish, Purchased, Not bought yet. When searching or filtering, the number still shows the real position; moving isn’t possible then.',
       'If the search in the plan only finds something on the wishlist, “… matches on the wishlist ›” appears at the top – tap it to jump there.',
       'Wishlist books don’t count in the plan, the stats, credits and allowance, or achievements. In series they do count.',
       'When importing: choose “🔖 on the wishlist” under “Schedule new books”.',
       'Many books at once: at the bottom of the wishlist, “Move books from the plan here” – e.g. everything from a certain month.',
       'When rescheduling, “Fill gaps from the wishlist” fills free time of 3 hours or more with the top matching book.',
-      'For printing or Excel: ⚙ → Export → “Wishlist”. The list is grouped by series.'
+      'For printing or Excel: More → Data & backup → Export → “Wishlist”. The list is grouped by series.'
     ]
   },
   {
@@ -183,25 +183,25 @@ export const GUIDE_EN = [
     k: 'Collect audiobook wishes, send them to your family and see who gave you what.',
     s: [
       'Tick “🎁 On my gift list” in a book – that works for any book you don’t own yet, in the plan or on the wishlist.',
-      'Under 🔖 → “🎁 Wishes” you see all wishes.',
+      'Under 📋 Lists → “🎁 Wishes” you see all wishes.',
       '“Share gift list”: the first time the app asks “Who is the list for?”. Each list is for one person or group – it only holds what you tick. Change the order with ↑ ↓; “Share” opens e.g. WhatsApp.',
       'After sharing, the app asks “List sent?”. With “Yes” it remembers the date. If a book is already on a list you sent, it shows ⚠ and asks before sharing: “Remove” or “Share anyway” – so nothing is given twice.',
       'Received one? Tap “🎁 Received as a gift” in the book and enter who it was from and when, if you like. The book then counts as owned.',
-      'Under 🔖 → “💝 Received” you see all gifts by person – optionally just one year – and with “💝 Thanks” a thank-you as image and text to share.',
+      'Under 📋 Lists → “💝 Received” you see all gifts by person – optionally just one year – and with “💝 Thanks” a thank-you as image and text to share.',
       'Finished a gifted book? After ticking it off, the app asks “Tell them how it was?”. “Write a message” opens an image with cover and stars and a text you can still change – “What I especially liked” comes from your thoughts on the book.'
     ],
     tip: [
       'In the thank-you window you choose what you’re thanking for: “Not thanked yet”, a specific gift date or single books by tick. The app remembers the greeting per person.',
       'After sharing, the app asks “Said thanks?” – with “Yes” it remembers the books, and next time they’re not preselected. In the book you can also set or undo “thanked” by hand.',
-      'In the tell window only the book you just finished is selected; add other finished gifts from the same person that you haven’t told about yet by tick. “Show stars” removes the stars from image and text. Afterwards the app asks “Told?” and remembers the date – under Received it then says “💬 told”. The own view 🔖 → “💬 Tell” shows all finished gifts per person – open ones first, below “told on …”. The reminder can be switched off under ⚙ → Display.',
+      'In the tell window only the book you just finished is selected; add other finished gifts from the same person that you haven’t told about yet by tick. “Show stars” removes the stars from image and text. Afterwards the app asks “Told?” and remembers the date – under Received it then says “💬 told”. The own view 🔖 → “💬 Tell” shows all finished gifts per person – open ones first, below “told on …”. The reminder can be switched off under More → Reminders & extras → Display.',
       'When entering a name, the app suggests names you’ve used before; “christina” automatically becomes “Christina”. To change name or date later: tap “change” next to the gift in the book.',
-      'In the plan, the search also finds who gave you a book. The table (⚙ → Export) has the columns “Gift from” and “Gifted on”.',
+      'In the plan, the search also finds who gave you a book. The table (More → Data & backup → Export) has the columns “Gift from” and “Gifted on”.',
       '“Your lists” shows all gift lists with the number of wishes, when they were sent and whether books are duplicated – tap to open the list to view and share.',
       'If a wish lacks narrator or length, the app shows this when sharing; tap to open the book and add it.',
       'The text includes narrator, length and a search link to Audible or Spotify – so people find exactly your edition. The note “Please exactly this edition” can be switched off.',
       'The app remembers the order for sharing; “Sort automatically” restores the basic order (wishlist first, then by month).',
       'More lists: choose “＋ New list …” at the top when sharing. New wishes go on no list – in the share window they appear under “New – not on any list yet”; “tick all” adds them in one go.',
-      'For printing or as a table: ⚙ → Export → “🎁 Wishes” and choose “All wishes” or a list – in their order, with covers if you like.'
+      'For printing or as a table: More → Data & backup → Export → “🎁 Wishes” and choose “All wishes” or a list – in their order, with covers if you like.'
     ]
   },
   {
@@ -218,7 +218,7 @@ export const GUIDE_EN = [
     tip: [
       'At the start of a month there’s a review of the previous month – also as an image to share.',
       '“Compare with previous period” shows whether you listened more or less.',
-      'Spending: if you enter a price under “More” in a book or the subscription costs under ⚙ → Audible and Spotify, the overview shows “💶 Spending” for the period – with the average per finished book. Subscriptions count only up to the current month, paused Audible months not at all.'
+      'Spending: if you enter a price under “More” in a book or the subscription costs under More → Subscriptions, the overview shows “💶 Spending” for the period – with the average per finished book. Subscriptions count only up to the current month, paused Audible months not at all.'
     ]
   },
   {
@@ -246,14 +246,14 @@ export const GUIDE_EN = [
     ],
     tip: [
       'ⓘ on the monthly tasks shows the rules with your personal status.',
-      'Not in the mood for tasks? Pause or switch them off completely in ⚙ → My profile → Achievements.'
+      'Not in the mood for tasks? Pause or switch them off completely in More → Reminders & extras → Rewards.'
     ]
   },
   {
     t: 'Export, print and Excel',
     k: 'Plan, wishlist and wishes as a list or table.',
     s: [
-      '⚙ → Export: choose at the top what to export – plan, wishlist, 🎁 wishes (with several lists, the list below) or everything.',
+      'More → Data & backup → Export: choose at the top what to export – plan, wishlist, 🎁 wishes (with several lists, the list below) or everything.',
       '“As list (print)” saves a page for printing: open it in the browser, then print or save as PDF. With “With covers” small covers are included.',
       '“As table (Excel)” saves a CSV file. The column “Area” says whether a book is in the plan, on the wishlist or on a gift list; “List” names the gift list.',
       'Edit in Excel, save as CSV and bring it back with “Load table”.',
@@ -273,18 +273,18 @@ export const GUIDE_EN = [
     k: 'On the device, in your Google Drive, as a backup.',
     s: [
       'Without anything else, your data stays only on this device.',
-      'For phone and computer: ⚙ → Save → “Connect Google Drive”, once on each device.',
-      'Now and then ⚙ → Backup → “Save backup”.',
-      'Google gives the app the sign-in for only about an hour. After that the app doesn’t ask by itself but collects your changes on the device. To sync: ⚙ → Save → “Sign in with Google” or “Sync now”.',
+      'For phone and computer: More → Data & backup → Saving → “Connect Google Drive”, once on each device.',
+      'Now and then More → Data & backup → Backup → “Save backup”.',
+      'Google gives the app the sign-in for only about an hour. After that the app doesn’t ask by itself but collects your changes on the device. To sync: More → Data & backup → Saving → “Sign in with Google” or “Sync now”.',
       'After 48 hours or 20 changes without a backup, a note at the bottom reminds you: “Sync now” (with Drive) or “Save backup”. A Drive sync counts as a backup. “Later” reminds you again only after 24 hours.'
     ],
     tip: [
       'The app only sees its own hidden folder in your Drive. If Drive has a short outage, it tries again later by itself.',
       'Covers are synced via Google Drive. They only go into the backup with the tick “With covers”; load a covers-only file via “Load backup”.',
-      'Start over: bottom of ⚙ → “Reset” (achievements, plan or everything).',
-      'Finding settings: ⚙ is grouped (My profile, Subscriptions, Reminders, My data, Display, Help). The search field at the top, e.g. “Spotify”, opens the right place directly.',
-      'Plan, wishlist or wishes for printing or Excel: ⚙ → Export.',
-      'Language: ⚙ → below “My profile” → Deutsch, English or Русский. On first start the app uses your browser’s language. Tables from “Export” can be loaded again in any of these languages.'
+      'Start over: bottom of More → “Reset” (achievements, plan or everything).',
+      'Finding settings: More is grouped into six areas (For you, Add books, Data & backup, Subscriptions, Reminders & extras, Help); each shows its current state when collapsed. The search field at the top, e.g. “Spotify” or “backup”, opens the right place directly.',
+      'Plan, wishlist or wishes for printing or Excel: More → Data & backup → Export.',
+      'Language: More → at the very top → Deutsch, English or Русский. On first start the app uses your browser’s language. Tables from “Export” can be loaded again in any of these languages.'
     ]
   }
 ];

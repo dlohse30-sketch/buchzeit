@@ -46,6 +46,9 @@ export function uiRender() {
   for (const g of GRUPPEN) document.body.classList.toggle('no-' + g, !S.hat(g));
   for (const el of document.querySelectorAll('[data-gruppe]'))
     el.classList.toggle('gon', S.hat((el as HTMLElement).dataset.gruppe as Gruppe));
+  /* .38: ein Bereich mit eingeschalteter Gruppe (z. B. Erinnerungen in „Erinnerungen & Extras“) bleibt sichtbar */
+  for (const b of document.querySelectorAll('#vset details.bereich:not([data-gruppe])'))
+    b.classList.toggle('gon', !!b.querySelector('[data-gruppe].gon'));
   if (!S.hat('erfolge')) $('#achb').classList.add('hide');
   const modus = S.ui === 'custom' ? 'custom' : si ? 'simple' : 'all';
   for (const b of document.querySelectorAll('#uiseg [data-ui]'))
@@ -73,6 +76,7 @@ export function uiRender() {
     ab.setAttribute('aria-expanded', on);
   }
   renderFirst();
+  tabTipp();
   if (!V.hintT) V.hintT = setTimeout(maybeHint, 1500);
 }
 
@@ -80,6 +84,12 @@ export function uiRender() {
 export function firstSteps() {
   return [
     ['book', t('fs.book'), S.books.some(b => !b.reOf)],
+    /* .38: Stand eintragen gehört zu den ersten Schritten */
+    [
+      'stand',
+      t('fs.stand'),
+      S.books.some(b => (b.stand || 0) > 0 || b.status === 'done') || Object.keys(S.log || {}).length > 0
+    ],
     ['done', t('fs.done'), S.books.some(b => b.status === 'done')],
     ['save', t('fs.save'), !!(DRV && DRV.on) || !!S.hint.bk]
   ];
@@ -89,13 +99,39 @@ function renderFirst() {
   if (!el) return;
   const F = firstSteps(),
     n = F.filter(x => x[2]).length;
-  if (S.ui !== 'simple' || !simple() || n === F.length) {
+  /* .38: in jeder Ansicht, bis alles erledigt oder ausgeblendet ist – nicht mit Beispieldaten */
+  if (DEMO || !S.onb || S.hint.fs || n === F.length) {
     el.classList.add('hide');
     return;
   }
   el.classList.remove('hide');
-  el.innerHTML = `<b>${t('fs.titel', {n, m: F.length})}</b><ul>${F.map(([k, ti, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? `<span aria-hidden="true">✓</span> ${ti}` : `<button type="button" class="lnk" data-fs="${k}">○ ${ti}</button>`}</li>`).join('')}</ul>`;
+  el.innerHTML = `<b>${t('fs.titel', {n, m: F.length})}</b><ul>${F.map(([k, ti, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? `<span aria-hidden="true">✓</span> ${ti}` : `<button type="button" class="lnk" data-fs="${k}">○ ${ti}</button>`}</li>`).join('')}</ul><button type="button" class="lnk fsweg" data-fs="weg">${t('fs.weg')}</button>`;
 }
+
+/* ---------- .38: Hinweis beim ersten Besuch eines Reiters ---------- */
+const TIPP: Record<string, string> = {wish: 'vwish', stats: 'vstats', series: 'vser', ach: 'vach'};
+function tabTipp() {
+  const tab = V.tab,
+    id = TIPP[tab];
+  if (!id || DEMO || !S.tippZeigen(tab)) return;
+  const v = document.getElementById(id);
+  if (!v || v.querySelector('.tabtip')) return;
+  const x =
+    tab === 'wish' ? t('tip.wish') + (S.hat('geschenke') ? ' ' + t('tip.wishG') : '') : t(('tip.' + tab) as Schluessel);
+  v.insertAdjacentHTML(
+    'afterbegin',
+    `<div class="box tabtip" role="note"><p>💡 ${x}</p><button type="button" class="btn" data-tipok="${tab}">${t('tip.ok')}</button></div>`
+  );
+}
+document.addEventListener('click', (e: MouseEvent) => {
+  if ((e.target as HTMLElement).closest('[data-leerneu]')) return openSheet(null);
+  const b = (e.target as HTMLElement).closest('[data-tipok]') as HTMLElement | null;
+  if (!b) return;
+  S.tippGesehen(b.dataset.tipok || '');
+  persist();
+  const box = b.closest('.tabtip');
+  if (box) box.remove();
+});
 
 /* ---------- Einmalige Hinweise ---------- */
 async function maybeHint() {
@@ -130,7 +166,8 @@ const OBSRC = [
   ['oth', 'src.oth']
 ];
 function obSteps() {
-  const s = ['src', 'day', 'books'];
+  /* .38: kürzer – eigener Willkommens-Schritt, Tempo auf derselben Seite wie Hören/Lesen */
+  const s = ['hi', 'src', 'books'];
   if (planBooks().some(b => b.status !== 'done')) s.push('prev');
   s.push('save');
   return s;
@@ -138,7 +175,7 @@ function obSteps() {
 export function openOnboard(st?: any) {
   sheetOnly('ob');
   V.ob = st || {
-    st: 'src',
+    st: 'hi',
     src: S.defSrc || 'aud',
     day: 60,
     cp: 1,
@@ -190,6 +227,8 @@ export function obFinish(drv?: boolean) {
   if (!V.ob) return;
   obApply();
   S.onb = true;
+  /* .38: ab jetzt einmalige Hinweise beim ersten Besuch der Reiter */
+  if (!Array.isArray(S.hint.tp)) S.hint.tp = [];
   if (!S.onbAt) S.onbAt = today();
   if (S.hint.drv !== 'done') S.hint.drv = 'later';
   persist();
@@ -227,12 +266,18 @@ function obShow() {
     nav = (lbl: string, pri = true) =>
       `<div class="acts obnav"><button type="button" class="btn${pri ? ' pri' : ''}" id="obnext">${lbl}</button>${back}</div>`;
   let h = '';
-  if (o.st === 'src') {
-    const A = o.src === 'aud' || o.src === 'both',
-      P = o.src === 'spo' || o.src === 'both';
+  if (o.st === 'hi') {
     h = `<h3>${t('ob.willkommen')}</h3>${dots}<p class="tagl">${t('ob.tagline')}</p>
+  <ul class="obhi"><li>${t('ob.hi1')}</li><li>${t('ob.hi2')}</li><li>${t('ob.hi3')}</li></ul>
   <details class="bcd tvd"><summary><span class="bcn">▶ ${t('ob.video')}</span><span class="meta">1:45</span></summary><video class="tvid" controls playsinline preload="none" poster="media/teaser.${sprache()}.jpg" src="media/teaser.${sprache()}.mp4" aria-label="${t('ob.videoAl')}"></video></details>
   <p class="meta">${t('ob.privat')}</p>
+  ${nav(t('ob.losGehts'))}
+  <div class="acts"><button type="button" class="btn" data-demo>${t('ob.demo')}</button></div>
+  <p class="meta"><a href="#" id="obdrv">${t('ob.schonGeraet')}</a> · <a href="#" data-guide>${t('h.anleitung')}</a></p>`;
+  } else if (o.st === 'src') {
+    const A = o.src === 'aud' || o.src === 'both',
+      P = o.src === 'spo' || o.src === 'both';
+    h = `<h3>${t('ob.duTitel')}</h3>${dots}
   <span class="lbl">${t('ob.medFrage')}</span>
   <div class="seg" id="obmed">${(
     [
@@ -252,13 +297,8 @@ function obShow() {
       : `<span class="lbl">${t('ob.woHoeren')}</span>
   <div class="seg" id="obsrc">${OBSRC.map(([k, l]) => `<button type="button" class="chip" data-obs="${k}" aria-pressed="${k === o.src}">${t(l as Schluessel)}</button>`).join('')}</div>`
   }
-  ${o.med !== 'lese' && A ? `<div class="g2"><div><label class="f" for="obcp">${t('ob.audPro')}</label><input type="number" id="obcp" min="0" max="12" inputmode="numeric" value="${o.cp}"></div><div><label class="f" for="obcn">${t('ob.audUebrig')}</label><input type="number" id="obcn" min="0" max="99" inputmode="numeric" value="${o.cn}"></div></div>` : ''}
+  ${o.med !== 'lese' && A ? `<details class="bcd obaud"${o.audOffen ? ' open' : ''}><summary><span class="bcn">${t('ob.audOpt')}</span></summary><div class="g2"><div><label class="f" for="obcp">${t('ob.audPro')}</label><input type="number" id="obcp" min="0" max="12" inputmode="numeric" value="${o.cp}"></div><div><label class="f" for="obcn">${t('ob.audUebrig')}</label><input type="number" id="obcn" min="0" max="99" inputmode="numeric" value="${o.cn}"></div></div></details>` : ''}
   ${o.med !== 'lese' && P ? `<label class="f" for="obspq">${t('ob.spoPro')}</label><input type="number" id="obspq" min="0" max="200" inputmode="numeric" value="${o.spq}">` : ''}
-  ${nav(t('allg.weiter'))}
-  <div class="acts"><button type="button" class="btn" data-demo>${t('ob.demo')}</button></div>
-  <p class="meta"><a href="#" id="obdrv">${t('ob.schonGeraet')}</a> · <a href="#" data-guide>${t('h.anleitung')}</a></p>`;
-  } else if (o.st === 'day') {
-    h = `<h3>${t(o.med === 'lese' ? 'ob.wievielL' : o.med === 'beide' ? 'ob.wievielB' : 'ob.wievielH')}</h3>${dots}
   ${
     o.med === 'lese'
       ? ''
@@ -274,16 +314,19 @@ function obShow() {
   <p class="meta">${t('ob.tagInfo')}</p>
   ${nav(t('allg.weiter'))}`;
   } else if (o.st === 'books') {
-    const B = S.books.filter(b => !b.reOf).slice(-6);
-    h = `<h3>${t('ob.ersteBuecher')}</h3>${dots}
-  <p class="meta">${t('ob.ersteInfo')}</p>
-  <div class="acts"><span class="btn filebtn pri" id="obimp">${t('ob.import')}<input type="file" id="obf" accept="image/*" multiple aria-label="${t('ob.importAl')}"></span><button type="button" class="btn" id="obadd">${t('fab.tippen')}</button></div>
+    const B = S.books.filter(b => !b.reOf).slice(-6),
+      LS = o.med === 'lese',
+      form = o.add || !nb;
+    h = `<h3>${t(nb ? 'ob.ersteBuecher' : 'ob.erstesBuch')}</h3>${dots}
+  <p class="meta">${t(LS ? 'ob.erstesInfoL' : 'ob.erstesInfo')}</p>
   ${
-    o.add
-      ? `<div class="box obform"><label class="f" for="obtt">${t('f.titel')}</label><input type="text" id="obtt" autocomplete="off"><div class="g2"><div><label class="f" for="obta">${t('f.autor')}</label><input type="text" id="obta" autocomplete="off"></div><div><label class="f" for="obth">${t('csv.h.laenge')}</label><input type="number" id="obth" min="0" max="200" step="0.5" inputmode="decimal"></div></div><div class="acts"><button type="button" class="btn pri" id="obtadd">${t('fab.titel')}</button></div></div>`
-      : ''
+    form
+      ? `<div class="box obform"><label class="f" for="obtt">${t('f.titel')}</label><input type="text" id="obtt" autocomplete="off"><div class="g2"><div><label class="f" for="obta">${t('f.autor')}</label><input type="text" id="obta" autocomplete="off"></div><div><label class="f" for="obth">${t(LS ? 'csv.h.seiten' : 'csv.h.laenge')}</label><input type="number" id="obth" min="0" max="${LS ? 20000 : 200}" step="${LS ? 1 : 0.5}" inputmode="decimal"></div></div><div class="acts"><button type="button" class="btn pri" id="obtadd">${t('fab.titel')}</button></div></div>`
+      : `<div class="acts"><button type="button" class="btn" id="obadd">${t('fab.tippen')}</button></div>`
   }
-  ${nb ? `<p><b>${tn('ob.imPlan', nb, {n: nb})}</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 ' + t('f.merkliste') : hrs(b.umfang)}</small></li>`).join('')}</ul>` : ''}
+  <span class="lbl">${t('ob.oderScreens')}</span>
+  <div class="acts"><span class="btn filebtn" id="obimp">${t('ob.import')}<input type="file" id="obf" accept="image/*" multiple aria-label="${t('ob.importAl')}"></span></div>
+  ${nb ? `<p><b>${tn('ob.imPlan', nb, {n: nb})}</b></p><ul class="dl obbl">${B.map(b => `<li><span>${esc(b.title)}</span><small>${isWish(b) ? '🔖 ' + t('f.merkliste') : b.medium === 'lese' ? b.umfang + ' ' + t('e.seiten') : hrs(b.umfang)}</small></li>`).join('')}</ul>` : ''}
   ${nav(t(nb ? 'allg.weiter' : 'allg.spaeter'), !!nb)}`;
   } else if (o.st === 'prev') {
     h = `<h3>${t('ob.soPlan')}</h3>${dots}${prevHTML()}
@@ -305,13 +348,26 @@ function obAddBook() {
     return;
   }
   const a = $('#obta').value.trim(),
-    min = Math.round((+String($('#obth').value).replace(',', '.') || 0) * 60),
+    L = S.defMed === 'lese',
+    x = +String($('#obth').value).replace(',', '.') || 0,
+    umfang = L ? Math.round(x) : Math.round(x * 60),
     k = curK();
   change(
-    () => S.books.push(mk({title: ti, author: a, min, year: Math.floor(k / 12), month: (k % 12) + 1, src: S.defSrc})),
+    () =>
+      S.books.push(
+        mk({
+          title: ti,
+          author: a,
+          umfang,
+          year: Math.floor(k / 12),
+          month: (k % 12) + 1,
+          ...(L ? {medium: 'lese'} : {src: S.defSrc})
+        })
+      ),
     ''
   );
   toast(t('m.hinzu', {t: ti}));
+  V.ob.add = true; /* Eingabe bleibt offen für das nächste Buch */
   obShow();
   setTimeout(() => $('#obtt') && $('#obtt').focus(), 60);
 }
@@ -439,7 +495,12 @@ export function init() {
     const k = b.dataset.fs;
     if (k === 'book') openSheet(null);
     else if (k === 'done') toast(t('fs.doneTipp'));
-    else {
+    else if (k === 'stand') toast(t('fs.standTipp'));
+    else if (k === 'weg') {
+      S.hint.fs = 1;
+      persist();
+      renderFirst();
+    } else {
       V.tab = 'set';
       setTab();
       guideGo({tab: 'set', open: 'Speichern'});

@@ -36,7 +36,7 @@
 
 <nav class="tabs"><div class="wrap" role="tablist">
   <button role="tab" id="tab-plan" aria-controls="vplan" data-tab="plan" aria-selected="true"><span class="ti" aria-hidden="true">🗓️</span><span class="tl" data-i18n="h.tab_plan">Plan</span></button>
-  <button role="tab" id="tab-wish" aria-controls="vwish" data-tab="wish" aria-selected="false" title="Merkliste" data-i18n-ti="h.tab_wish_al"><span class="ti" aria-hidden="true">🔖</span><span class="tl" data-i18n="h.tab_wish">Merken</span></button>
+  <button role="tab" id="tab-wish" aria-controls="vwish" data-tab="wish" aria-selected="false" title="Listen: Merkliste, Wünsche, Bekommen, Erzählen" data-i18n-ti="h.tab_wish_al"><span class="ti" aria-hidden="true">📋</span><span class="tl" data-i18n="h.tab_wish">Listen</span></button>
   <button role="tab" id="tab-stats" aria-controls="vstats" data-tab="stats" aria-selected="false"><span class="ti" aria-hidden="true">📊</span><span class="tl" data-i18n="h.tab_stats">Statistik</span></button>
   <button role="tab" id="tab-series" aria-controls="vser" data-tab="series" aria-selected="false"><span class="ti" aria-hidden="true">📚</span><span class="tl" data-i18n="h.tab_series">Reihen</span></button>
   <button role="tab" id="tab-ach" aria-controls="vach" data-tab="ach" aria-selected="false"><span class="ti" aria-hidden="true">🏆</span><span class="tl" data-i18n="h.tab_ach">Erfolge</span></button>
@@ -64,44 +64,33 @@
     <h2 data-i18n="h.einstellungen">Einstellungen</h2>
     <input type="search" id="setq" class="setq" placeholder="Einstellung suchen, z. B. Spotify" aria-label="Einstellungen durchsuchen" autocomplete="off" data-i18n-ph="h.setq_ph" data-i18n-al="h.setq_al">
     <p class="meta hide" id="setqn" data-i18n="h.setqn">Nichts gefunden.</p>
-    <details class="setd" id="profd"><summary><span class="st" data-i18n="h.mein_profil">Mein Profil</span><span class="sv" id="sv_prof"></span></summary><div class="sdb">
+    <div class="box langbox" id="langbox"><b data-i18n="set.sprache">Sprache</b><div class="seg" id="langseg" role="group" aria-label="Sprache"></div><p class="meta" data-i18n="set.spracheInfo">Die App erkennt beim ersten Start die Sprache deines Browsers.</p></div>
+    <details class="setd bereich" id="profd"><summary><span class="bi" aria-hidden="true">👤</span><span class="st" data-i18n="be.dich">Für dich</span><span class="sv" id="sv_prof"></span></summary><div class="sdb" data-sq="sq.profd">
     <div class="box uibox" id="uibox"><b data-i18n="h.ansicht">Ansicht</b><div class="seg" id="uiseg" role="group" aria-label="Ansicht" data-i18n-al="h.uiseg_al"><button type="button" class="chip" data-ui="simple" aria-pressed="false" data-i18n="h.einfach">Einfach</button><button type="button" class="chip" data-ui="custom" aria-pressed="false" data-i18n="ui.custom">Benutzerdefiniert</button><button type="button" class="chip" data-ui="all" aria-pressed="false" data-i18n="h.alle_funktionen">Alle Funktionen</button></div><p class="meta" id="uix"></p><div id="uigr" class="hide"></div></div>
     <div class="box" id="medbox"><b data-i18n="h.ich_hoere_und">Ich höre und lese</b><div class="seg" id="defmed" role="group" aria-label="Hören, Lesen oder beides" data-i18n-al="h.defmed_al"><button type="button" class="chip" data-defmed="hoer" aria-pressed="false" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-defmed="lese" aria-pressed="false" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-defmed="beide" aria-pressed="false" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.bestimmt_was_neue">Bestimmt, was neue Bücher sind und welche Einstellungen du siehst. Nichts wird gelöscht.</p></div>
     <h4 class="sh" id="sh_tempo"><span data-i18n="h.st_tempo">Tempo und Umplanen</span> <span class="sv" id="sv_pace"></span></h4>
     <div class="box"><b id="pacev">…</b><p class="meta" id="pacex"></p></div>
     <div class="acts"><button class="btn pri" id="replan" data-i18n="h.replan">Tempo einstellen und umplanen</button></div>
     <p class="meta" data-i18n="h.waehle_gemessenes_tempo">Wähle gemessenes Tempo (mit Korrektur), einen eigenen Wert pro Tag oder ein Zieldatum, dazu Monatsfaktoren für Ferien. Offene Bücher werden in ihrer Reihenfolge ab heute neu auf die Monate verteilt. Gehörte und als „fest“ markierte Bücher bleiben, wo sie sind. Du siehst vorher eine Vorschau.</p>
-
     <h4 class="sh hoeronly"><span data-i18n="h.st_spd">Hörgeschwindigkeit</span> <span class="sv" id="sv_spd"></span></h4>
     <div class="hoeronly">
     <div class="spd"><input type="range" id="spd" min="0.8" max="2.5" step="0.05" aria-label="Hörgeschwindigkeit" data-i18n-al="h.spd_al"><b id="spdv">1,0×</b></div>
     <p class="meta" data-i18n="h.alle_restzeiten_und">Alle Restzeiten und das Tagespensum werden durch diesen Wert geteilt. Die Buchlängen in der Liste bleiben die Originallängen.</p>
 
     </div>
-    <h4 class="sh"><span data-i18n="h.st_erfolge">Erfolge</span> <span class="sv" id="sv_gam"></span></h4>
-    <label class="chk"><input type="checkbox" id="gamon" checked> <span data-i18n="h.gamon">Erfolge aktiv (Feiern, Monats-Aufgaben und Joker)</span></label>
-    <p class="meta" id="gpzst"></p>
-    <div id="qmedw" class="hide"><span class="lbl" data-i18n="h.monatsaufgaben_fuer">Monatsaufgaben für</span><div class="seg" id="qmed" role="group" aria-label="Monatsaufgaben für" data-i18n-al="h.qmed_al"><button type="button" class="chip" data-qmed="hoer" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-qmed="lese" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-qmed="beide" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.eine_aenderung_gilt">Eine Änderung gilt ab dem nächsten Monat – die Aufgaben des laufenden Monats bleiben, wie sie sind.</p></div>
-    <p class="meta" data-i18n="h.ausschalten_pausiert_die">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
+    </div></details>
+    <details class="setd bereich" id="impd"><summary><span class="bi" aria-hidden="true">📥</span><span class="st" data-i18n="be.holen">Bücher holen</span><span class="sv" data-i18n="h.screenshot_text_tabelle">Screenshot, Text, Tabelle, andere Apps</span></summary><div class="sdb" data-sq="sq.impd">
+    <p class="meta" id="impinfo" data-i18n="h.impinfo">Screenshots aus deiner Hörbuch-App (Bibliothek, Merkzettel, Detailseite, Player) werden direkt auf deinem Gerät gelesen (Texterkennung). Danach siehst du eine Vorschau und entscheidest, was übernommen wird. Beim ersten Mal lädt die Texterkennung einmalig ihre Sprachdaten.</p>
+    <div class="acts"><span class="btn filebtn" id="impb2"><span data-i18n="h.impf2">Screenshots auswählen</span><input type="file" id="impf2" accept="image/*" multiple aria-label="Screenshots auswählen" data-i18n-al="h.impf2_al"></span><button class="btn" id="pasteb" data-i18n="h.pasteb">Text einfügen</button></div>
+    <p class="meta" data-i18n="h.text_einfuegen_auf">„Text einfügen“: Auf Android kannst du in einem Screenshot oder mit Google Lens Text markieren und kopieren und ihn hier einfügen.</p>
 
+    <div class="acts"><span class="btn filebtn"><span data-i18n="h.spoexp">Spotify-Datenexport laden</span><input type="file" id="spoexp" accept=".json,.zip,application/json,application/zip" multiple aria-label="Spotify-Datenexport laden" data-i18n-al="h.spoexp"></span></div>
+    <p class="meta" data-i18n="h.spoexpInfo">Spotify → Konto → Datenschutz → „Daten herunterladen“: Die ZIP-Datei (oder YourLibrary.json und die Dateien mit dem Hörverlauf) hier auswählen. Gespeicherte Hörbücher kommen auf die Merkliste, gehörte in den Plan, die Hörtage in den Hörkalender. Musik und Podcasts werden übersprungen.</p>
+    <div class="acts"><span class="btn filebtn"><span data-i18n="h.inc">Tabelle laden</span><input type="file" id="inc" accept=".csv,text/csv,text/plain" aria-label="Tabelle laden" data-i18n-al="h.inc_al"></span></div>
+    <p class="meta" data-i18n="h.tabelle_laden_uebernimmt">„Tabelle laden“ übernimmt Änderungen aus einer zuvor ausgegebenen und in Excel bearbeiteten Tabelle (als CSV gespeichert). Bücher werden über den Titel zugeordnet, neue Zeilen werden als neue Bücher angelegt, Bücher ohne Zeile bleiben unverändert. Die Spalte „Bereich“ entscheidet: „Merkliste“ legt ein Buch auf die Merkliste, „Wunsch“ setzt Reihenfolge und Auswahl der Wunschliste aus der Spalte „Liste“ – Wünsche ohne Zeile sind in dieser Liste dann nicht mehr dabei.</p>
+    <p class="meta" data-i18n-html="h.auch_aus_anderen">Auch aus anderen Apps: Die Export-Datei (CSV) aus <b data-i18n="h.goodreads">Goodreads</b>, <b data-i18n="h.storygraph">StoryGraph</b> oder <b data-i18n="h.league_of_comic">League of Comic Geeks</b> erkennt die App von selbst. Vorher zeigt sie „schon vorhanden · neu · geändert“; doppelte Bücher legt sie nicht an und überschreibt nichts, was du selbst eingetragen hast.</p>
     </div></details>
-    <div class="box langbox" id="langbox"><b data-i18n="set.sprache">Sprache</b><div class="seg" id="langseg" role="group" aria-label="Sprache"></div><p class="meta" data-i18n="set.spracheInfo">Die App erkennt beim ersten Start die Sprache deines Browsers.</p></div>
-    <h3 class="sgrp hoeronly adv" data-gruppe="abos" data-i18n="h.abos_amp_kontingente">Abos &amp; Kontingente</h3>
-    <details class="setd hoeronly adv" data-gruppe="abos" id="srcd"><summary><span class="st" data-i18n="h.audible_und_spotify">Audible und Spotify</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
-    <div id="srcset"></div>
-    </div></details>
-    <h3 class="sgrp adv" data-gruppe="erinnerung" data-i18n="h.erinnerungen_amp_extras">Erinnerungen &amp; Extras</h3>
-    <details class="setd adv" data-gruppe="erinnerung" id="erinw"><summary><span class="st" data-i18n="h.erinnerungen">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
-      <label class="chk"><input type="checkbox" id="erinan"> <span data-i18n="h.erinan">Erinnerungen aufs Handy</span></label>
-      <div class="erinl">
-        <label class="chk"><input type="checkbox" id="erin_rueck" checked> <span data-i18n="h.erin_rueck">Leihfrist (2 Tage vorher und am Tag)</span></label>
-        <label class="chk"><input type="checkbox" id="erin_spo" checked> <span data-i18n="h.erin_spo">Spotify: 3 Tage vor der Erneuerung, wenn noch Stunden offen sind</span></label>
-        <label class="chk"><input type="checkbox" id="erin_aud" checked> <span data-i18n="h.erin_aud">Audible: neues Guthaben und übriges Guthaben zum Monatsende</span></label>
-        <label class="chk"><input type="checkbox" id="erin_abo" checked> <span data-i18n="h.erin_abo">Neue Bände von Reihen, denen du folgst (am Erscheinungstag)</span></label>
-      </div>
-      <p class="meta" id="erininfo">Ohne Server: Die App prüft beim Öffnen. Als installierte App in Chrome auf Android kommen die Mitteilungen auch, wenn die App zu ist (etwa einmal am Tag). Auf dem iPhone erinnert die App beim Öffnen – für feste Termine nimm „In den Kalender“ bei der Leihfrist.</p>
-    </div></details>
-    <h3 class="sgrp" data-i18n="h.meine_daten">Meine Daten</h3>
+    <details class="setd bereich" id="datd"><summary><span class="bi" aria-hidden="true">💾</span><span class="st" data-i18n="be.daten">Daten &amp; Sicherung</span><span class="sv" id="sv_daten"></span></summary><div class="sdb" data-sq="sq.datd">
     <details class="setd"><summary><span class="st" data-i18n="h.speichern">Speichern</span><span class="sv" id="sv_stt"></span></summary><div class="sdb">
     <div class="box"><b id="stt">…</b><p class="meta" id="sttx"></p></div>
     <div id="drvbox"></div>
@@ -116,17 +105,6 @@
     </div>
     <textarea id="tx" class="hide" aria-label="Sicherung als Text" placeholder="Sicherungstext hier einfügen" data-i18n-ph="h.tx_ph" data-i18n-al="h.tx_al"></textarea>
     <div class="acts"><button class="btn" id="txload" data-i18n="h.txload">Sicherung aus Text laden</button></div>
-    </div></details>
-    <details class="setd" id="impd"><summary><span class="st" data-i18n="h.importieren">Importieren</span><span class="sv" data-i18n="h.screenshot_text_tabelle">Screenshot, Text, Tabelle, andere Apps</span></summary><div class="sdb">
-    <p class="meta" id="impinfo" data-i18n="h.impinfo">Screenshots aus deiner Hörbuch-App (Bibliothek, Merkzettel, Detailseite, Player) werden direkt auf deinem Gerät gelesen (Texterkennung). Danach siehst du eine Vorschau und entscheidest, was übernommen wird. Beim ersten Mal lädt die Texterkennung einmalig ihre Sprachdaten.</p>
-    <div class="acts"><span class="btn filebtn" id="impb2"><span data-i18n="h.impf2">Screenshots auswählen</span><input type="file" id="impf2" accept="image/*" multiple aria-label="Screenshots auswählen" data-i18n-al="h.impf2_al"></span><button class="btn" id="pasteb" data-i18n="h.pasteb">Text einfügen</button></div>
-    <p class="meta" data-i18n="h.text_einfuegen_auf">„Text einfügen“: Auf Android kannst du in einem Screenshot oder mit Google Lens Text markieren und kopieren und ihn hier einfügen.</p>
-
-    <div class="acts"><span class="btn filebtn"><span data-i18n="h.spoexp">Spotify-Datenexport laden</span><input type="file" id="spoexp" accept=".json,.zip,application/json,application/zip" multiple aria-label="Spotify-Datenexport laden" data-i18n-al="h.spoexp"></span></div>
-    <p class="meta" data-i18n="h.spoexpInfo">Spotify → Konto → Datenschutz → „Daten herunterladen“: Die ZIP-Datei (oder YourLibrary.json und die Dateien mit dem Hörverlauf) hier auswählen. Gespeicherte Hörbücher kommen auf die Merkliste, gehörte in den Plan, die Hörtage in den Hörkalender. Musik und Podcasts werden übersprungen.</p>
-    <div class="acts"><span class="btn filebtn"><span data-i18n="h.inc">Tabelle laden</span><input type="file" id="inc" accept=".csv,text/csv,text/plain" aria-label="Tabelle laden" data-i18n-al="h.inc_al"></span></div>
-    <p class="meta" data-i18n="h.tabelle_laden_uebernimmt">„Tabelle laden“ übernimmt Änderungen aus einer zuvor ausgegebenen und in Excel bearbeiteten Tabelle (als CSV gespeichert). Bücher werden über den Titel zugeordnet, neue Zeilen werden als neue Bücher angelegt, Bücher ohne Zeile bleiben unverändert. Die Spalte „Bereich“ entscheidet: „Merkliste“ legt ein Buch auf die Merkliste, „Wunsch“ setzt Reihenfolge und Auswahl der Wunschliste aus der Spalte „Liste“ – Wünsche ohne Zeile sind in dieser Liste dann nicht mehr dabei.</p>
-    <p class="meta" data-i18n-html="h.auch_aus_anderen">Auch aus anderen Apps: Die Export-Datei (CSV) aus <b data-i18n="h.goodreads">Goodreads</b>, <b data-i18n="h.storygraph">StoryGraph</b> oder <b data-i18n="h.league_of_comic">League of Comic Geeks</b> erkennt die App von selbst. Vorher zeigt sie „schon vorhanden · neu · geändert“; doppelte Bücher legt sie nicht an und überschreibt nichts, was du selbst eingetragen hast.</p>
     </div></details>
     <details class="setd" id="outd"><summary><span class="st" data-i18n="h.ausgeben">Ausgeben</span><span class="sv" data-i18n="h.plan_merkliste_wuensche">Plan, Merkliste, Wünsche</span></summary><div class="sdb">
     <p class="meta" data-i18n="h.als_liste_zum">Als Liste zum Ausdrucken (im Browser öffnen, dann drucken oder als PDF speichern) oder als Tabelle für Excel. Wähle zuerst, was ausgegeben wird.</p>
@@ -143,7 +121,27 @@
 
 
     </div></details>
-    <h3 class="sgrp adv" data-i18n="h.darstellung">Darstellung</h3>
+    </div></details>
+    <details class="setd bereich hoeronly adv" data-gruppe="abos" id="srcd"><summary><span class="bi" aria-hidden="true">💳</span><span class="st" data-i18n="be.abos">Abos</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
+    <div id="srcset"></div>
+    </div></details>
+    <details class="setd bereich adv" id="extd"><summary><span class="bi" aria-hidden="true">🔔</span><span class="st" data-i18n="be.extra">Erinnerungen &amp; Extras</span><span class="sv" id="sv_extra"></span></summary><div class="sdb" data-sq="sq.extd">
+    <details class="setd adv" data-gruppe="erinnerung" id="erinw"><summary><span class="st" data-i18n="h.erinnerungen">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
+      <label class="chk"><input type="checkbox" id="erinan"> <span data-i18n="h.erinan">Erinnerungen aufs Handy</span></label>
+      <div class="erinl">
+        <label class="chk"><input type="checkbox" id="erin_rueck" checked> <span data-i18n="h.erin_rueck">Leihfrist (2 Tage vorher und am Tag)</span></label>
+        <label class="chk"><input type="checkbox" id="erin_spo" checked> <span data-i18n="h.erin_spo">Spotify: 3 Tage vor der Erneuerung, wenn noch Stunden offen sind</span></label>
+        <label class="chk"><input type="checkbox" id="erin_aud" checked> <span data-i18n="h.erin_aud">Audible: neues Guthaben und übriges Guthaben zum Monatsende</span></label>
+        <label class="chk"><input type="checkbox" id="erin_abo" checked> <span data-i18n="h.erin_abo">Neue Bände von Reihen, denen du folgst (am Erscheinungstag)</span></label>
+      </div>
+      <p class="meta" id="erininfo">Ohne Server: Die App prüft beim Öffnen. Als installierte App in Chrome auf Android kommen die Mitteilungen auch, wenn die App zu ist (etwa einmal am Tag). Auf dem iPhone erinnert die App beim Öffnen – für feste Termine nimm „In den Kalender“ bei der Leihfrist.</p>
+    </div></details>
+    <details class="setd adv" data-gruppe="erfolge" id="gamd"><summary><span class="st" data-i18n="h.st_erfolge">Erfolge</span><span class="sv" id="sv_gam"></span></summary><div class="sdb">
+    <label class="chk"><input type="checkbox" id="gamon" checked> <span data-i18n="h.gamon">Erfolge aktiv (Feiern, Monats-Aufgaben und Joker)</span></label>
+    <p class="meta" id="gpzst"></p>
+    <div id="qmedw" class="hide"><span class="lbl" data-i18n="h.monatsaufgaben_fuer">Monatsaufgaben für</span><div class="seg" id="qmed" role="group" aria-label="Monatsaufgaben für" data-i18n-al="h.qmed_al"><button type="button" class="chip" data-qmed="hoer" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-qmed="lese" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-qmed="beide" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.eine_aenderung_gilt">Eine Änderung gilt ab dem nächsten Monat – die Aufgaben des laufenden Monats bleiben, wie sie sind.</p></div>
+    <p class="meta" data-i18n="h.ausschalten_pausiert_die">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
+    </div></details>
     <details class="setd adv"><summary><span class="st" data-i18n="h.darstellung">Darstellung</span><span class="sv" data-i18n="h.cover_erzaehlen_genres">Cover, Erzählen, Genres</span></summary><div class="sdb">
     <label class="chk"><input type="checkbox" id="pcov"> <span data-i18n="h.pcov">Cover im Plan zeigen</span></label>
     <label class="chk"><input type="checkbox" id="tellask"> <span data-i18n="h.tellask">Nach einem geschenkten Buch ans Erzählen erinnern</span></label>
@@ -155,18 +153,19 @@
     <p class="meta" id="gninfo" data-i18n="h.gninfo">Das Genre trägst du beim Bearbeiten eines Buchs ein. Oben siehst du, ob noch Genres fehlen.</p>
 
     </div></details>
-    <h3 class="sgrp adv" data-i18n="h.hilfe">Hilfe</h3>
-    <details class="setd adv" id="setguide"><summary><span class="st" data-i18n="h.anleitung">Anleitung</span><span class="sv" data-i18n="h.alle_funktionen2">alle Funktionen</span></summary><div class="sdb">
+    </div></details>
+    <details class="setd bereich" id="hilfd"><summary><span class="bi" aria-hidden="true">❓</span><span class="st" data-i18n="be.hilfe">Hilfe</span><span class="sv" data-i18n="be.hilfeSv">Anleitung, Video, Ausprobieren</span></summary><div class="sdb" data-sq="sq.hilfd">
+    <details class="setd" id="setguide"><summary><span class="st" data-i18n="h.anleitung">Anleitung</span><span class="sv" data-i18n="h.alle_funktionen2">alle Funktionen</span></summary><div class="sdb">
     <p class="meta" data-i18n="h.was_buchzeit_kann">Was BuchZeit kann und wie es geht. Tippe auf einen Bereich für die Schritte, „Zeigen“ führt direkt an die Stelle.</p>
     
     <div id="guide"></div>
     </div></details>
-    <details class="setd adv" id="setvid"><summary><span class="st" data-i18n="h.was_kann_buchzeit">Was kann BuchZeit?</span><span class="sv" data-i18n="h.video_145">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" data-vid poster="media/teaser.de.jpg" src="media/teaser.de.mp4" aria-label="Video: Was kann der Hörplan?" data-i18n-al="h.video_was_kann_al"></video><p class="meta" data-i18n-html="h.ein_kurzer_rundgang">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide data-i18n="h.anleitung">Anleitung</a>.</p></div></details>
-    <details class="setd adv"><summary><span class="st" data-i18n="h.ausprobieren">Ausprobieren</span><span class="sv" data-i18n="h.mit_beispieldaten">mit Beispieldaten</span></summary><div class="sdb">
+    <details class="setd" id="setvid"><summary><span class="st" data-i18n="h.was_kann_buchzeit">Was kann BuchZeit?</span><span class="sv" data-i18n="h.video_145">Video · 1:45</span></summary><div class="sdb"><video class="tvid" controls playsinline preload="none" data-vid poster="media/teaser.de.jpg" src="media/teaser.de.mp4" aria-label="Video: Was kann der Hörplan?" data-i18n-al="h.video_was_kann_al"></video><p class="meta" data-i18n-html="h.ein_kurzer_rundgang">Ein kurzer Rundgang durch alle Funktionen. Das Video lädt erst, wenn du es startest. Zum Nachschlagen: <a href="#" data-guide data-i18n="h.anleitung">Anleitung</a>.</p></div></details>
+    <details class="setd"><summary><span class="st" data-i18n="h.ausprobieren">Ausprobieren</span><span class="sv" data-i18n="h.mit_beispieldaten">mit Beispieldaten</span></summary><div class="sdb">
     <p class="meta" data-i18n="h.die_app_mit">Die App mit Beispieldaten ansehen: 26 Hörbücher und 6 Bücher zum Lesen, Reihen, Hörkalender, Lesetagebuch und Erfolge. Dein eigener Plan bleibt dabei unberührt, nichts wird mit Google Drive abgeglichen. „Beenden“ im orangen Band oben bringt deinen Plan zurück.</p>
     <div class="acts"><button class="btn pri" data-demo data-i18n="h.mit_beispieldaten_ausprobier">Mit Beispieldaten ausprobieren</button></div>
     </div></details>
-    <details class="setd adv"><summary><span class="st" data-i18n="h.als_app_auf">Als App auf den Startbildschirm</span></summary><div class="sdb">
+    <details class="setd"><summary><span class="st" data-i18n="h.als_app_auf">Als App auf den Startbildschirm</span></summary><div class="sdb">
     <ol class="howto">
       <li data-i18n-html="h.buchzeit_in_chrome">BuchZeit in <b data-i18n="h.chrome">Chrome</b> öffnen.</li>
       <li data-i18n-html="h.oben_rechts_auf">Oben rechts auf <b>⋮</b> tippen.</li>
@@ -174,7 +173,8 @@
     </ol>
     <p class="meta" data-i18n="h.danach_startet_buchzeit">Danach startet BuchZeit wie eine App, ohne Adresszeile, und funktioniert auch offline. Auf dem iPhone: in Safari auf „Teilen“ und „Zum Home-Bildschirm“.</p>
     </div></details>
-    <div class="acts adv"><button type="button" class="btn" id="obagain" data-i18n="h.obagain">Einrichtung wiederholen</button></div>
+    <div class="acts"><button type="button" class="btn" id="obagain" data-i18n="h.obagain">Einrichtung wiederholen</button></div>
+    </div></details>
     <div class="acts advw"><button type="button" class="btn" id="advb" aria-expanded="false">Weitere Einstellungen</button></div>
     <details class="setd gefahr adv" id="rsd"><summary><span class="st" data-i18n="h.zuruecksetzen">Zurücksetzen</span><span class="sv" data-i18n="h.erfolge_plan_alles">Erfolge, Plan, alles</span></summary><div class="sdb">
     <div class="box" id="rsbox"><b data-i18n="h.zuruecksetzen">Zurücksetzen</b><p class="meta" data-i18n="h.vorher_wird_automatisch">Vorher wird automatisch eine Sicherungsdatei gespeichert.</p>
