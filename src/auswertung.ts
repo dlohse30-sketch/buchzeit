@@ -4,7 +4,6 @@ import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – auswertung */
-import {logFixApply} from './grundlagen.js';
 import {okLogDay} from './erfolge.js';
 import {persist} from './grundlagen.js';
 import {TeilenFenster, closeSheet2} from './fenster.js';
@@ -57,6 +56,12 @@ export function dayFixSheet(d: number) {
   openSheet2(`<h3>${t('au.korrT', {d: esc(dnLabel(d))})}</h3>
   <p class="meta">${t('au.korrInfo')}</p>
   <div class="hm"><input type="number" id="dfh" min="0" max="24" inputmode="numeric" value="${Math.floor(v / 60)}" aria-label="${t('hs.stunden')}"> ${t('e.std')} <input type="number" id="dfm" min="0" max="59" inputmode="numeric" value="${v % 60}" aria-label="${t('hs.minuten')}"> ${t('e.minP')}</div>
+  ${(() => {
+    const n = S.naechsterHoertag(k, today());
+    return n
+      ? `<label class="chk"><input type="checkbox" id="dfnext" checked> ${t('au.korrNehmen', {d: esc(dnLabel(dayNum(n))), x: hm(S.log[n]) + ' ' + t('e.std')})}</label>`
+      : '';
+  })()}
   <div class="acts"><button class="btn pri" id="dfok">${t('allg.speichern')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
 }
 export function dayMap() {
@@ -446,8 +451,7 @@ export function init() {
       k = dnKey(d),
       v = Math.max(0, (Math.floor(+$('#dfh').value) || 0) * 60 + (Math.floor(+$('#dfm').value) || 0));
     V.dayFix = null;
-    S.logFix[k] = {v, t: Date.now()};
-    logFixApply();
+    S.tagKorrigieren(k, v, !!($('#dfnext') as HTMLInputElement | null)?.checked, today());
     persist();
     closeSheet2();
     render();

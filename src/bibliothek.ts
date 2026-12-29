@@ -73,7 +73,7 @@ export class Bibliothek {
   uiT: number;
   uiAt: string;
   onbAt: string;
-  hint: {more: number; ser: number; drv: string; bk: number};
+  hint: {more: number; ser: number; drv: string; bk: number; vt?: string};
   thg: Record<string, string>;
   gl: Record<string, Wunschliste>;
   glCur: string;
@@ -82,6 +82,7 @@ export class Bibliothek {
   /** Jahresziele (Etappe 22): Jahr → Anzahl Bücher */ ziel: Record<string, number>;
   /** Erinnerung an alte Gedanken: an/aus und Tag, an dem sie zuletzt weggeklickt wurde */ gedAn: boolean;
   gedT: string;
+  /** .37: zuletzt gewählte Statistik-Ansicht (hoer/lese/beide) */ statMed: string;
   /** Stapel-Quest (.34) */ stq: {ids: string[]; n: number; von: string; bis: string} | null;
   logFix: Record<string, {v: number; t: number}>;
   /** Lese-Timer-Sitzungen (Etappe 17): Tag, Seiten, Minuten */ leseSitz: {d: string; s: number; m: number}[];
@@ -157,6 +158,7 @@ export class Bibliothek {
     this.ziel = {};
     this.gedAn = true;
     this.gedT = '';
+    this.statMed = '';
     this.stq = null;
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = {} as Record<string, {v: number; t: number}>;
@@ -369,6 +371,7 @@ export class Bibliothek {
     if (d.ziel && typeof d.ziel === 'object' && !Array.isArray(d.ziel))
       for (const y in d.ziel) if (/^\d{4}$/.test(y)) this.ziel[y] = int(d.ziel[y], 1, 500, 12);
     if (typeof d.gedAn === 'boolean') this.gedAn = d.gedAn;
+    if (['hoer', 'lese', 'beide'].includes(d.statMed)) this.statMed = d.statMed;
     if (d.stq === null) this.stq = null;
     else if (
       d.stq &&
@@ -400,7 +403,12 @@ export class Bibliothek {
         more: h.more || this.hint.more ? 1 : 0,
         ser: h.ser || this.hint.ser ? 1 : 0,
         bk: h.bk || this.hint.bk ? 1 : 0,
-        drv: rk(h.drv) > rk(this.hint.drv) ? h.drv : this.hint.drv
+        drv: rk(h.drv) > rk(this.hint.drv) ? h.drv : this.hint.drv,
+        ...(typeof h.vt === 'string' && h.vt > (this.hint.vt || '')
+          ? {vt: h.vt}
+          : this.hint.vt
+            ? {vt: this.hint.vt}
+            : {})
       };
     }
     if (d.thg && typeof d.thg === 'object' && !Array.isArray(d.thg)) {
@@ -447,6 +455,55 @@ export class Bibliothek {
       this.logFix = o;
     }
     this.logFixApply();
+  }
+  /** .37: Lücke vor heute – Tage ohne Hörzeit zwischen dem letzten Hörtag und heute (1–6 Tage), sonst null.
+   * Nur wenn heute schon Hörzeit eingetragen ist und für diese Lücke noch nicht gefragt wurde. @param heute */
+  hoerLuecke(heute: string) {
+    if (!(this.log[heute] > 0)) return null;
+    const vor = Object.keys(this.log)
+      .filter(x => x < heute && this.log[x] > 0)
+      .sort()
+      .pop();
+    if (!vor) return null;
+    const tage: string[] = [];
+    for (let d = new Date(vor + 'T12:00:00Z'); ;) {
+      d.setUTCDate(d.getUTCDate() + 1);
+      const k = d.toISOString().slice(0, 10);
+      if (k >= heute) break;
+      tage.push(k);
+    }
+    if (!tage.length || tage.length > 6 || this.hint.vt === vor + '|' + heute) return null;
+    return {vor, tage};
+  }
+  /** .37: Hörzeit von heute gleichmäßig auf die Lücke und heute verteilen (als Korrektur, damit Drive sie übernimmt)
+   * @param heute @param tage Tage der Lücke @param jetzt Zeitstempel */
+  hoerzeitVerteilen(heute: string, tage: string[], jetzt = Date.now()) {
+    const alle = [...tage, heute],
+      sum = this.log[heute] || 0,
+      je = Math.floor(sum / alle.length);
+    alle.forEach((k, i) => {
+      this.logFix[k] = {v: i === alle.length - 1 ? sum - je * (alle.length - 1) : je, t: jetzt};
+    });
+    this.logFixApply();
+  }
+  /** .37: nächster Tag nach k mit Hörzeit (bis heute) @param k JJJJ-MM-TT @param heute */
+  naechsterHoertag(k: string, heute: string) {
+    return (
+      Object.keys(this.log)
+        .filter(x => x > k && x <= heute && this.log[x] > 0)
+        .sort()[0] || null
+    );
+  }
+  /** .37: einen Tag im Hörkalender korrigieren; mit nehmen wird ein Mehr vom nächsten Hörtag abgezogen
+   * (Hörzeit, die erst beim nächsten Stand eingetragen wurde, wandert so an den richtigen Tag)
+   * @param k Tag @param v neue Minuten @param nehmen vom nächsten Hörtag nehmen @param heute @param jetzt Zeitstempel */
+  tagKorrigieren(k: string, v: number, nehmen: boolean, heute: string, jetzt = Date.now()) {
+    const alt = this.log[k] || 0,
+      n = nehmen ? this.naechsterHoertag(k, heute) : null;
+    this.logFix[k] = {v, t: jetzt};
+    if (n && v > alt) this.logFix[n] = {v: Math.max(0, (this.log[n] || 0) - (v - alt)), t: jetzt};
+    this.logFixApply();
+    return n;
   }
   logFixApply() {
     for (const k in this.logFix) {
@@ -531,6 +588,7 @@ export class Bibliothek {
       ...(Object.keys(this.ziel).length ? {ziel: this.ziel} : {}),
       ...(this.gedAn ? {} : {gedAn: false}),
       ...(this.gedT ? {gedT: this.gedT} : {}),
+      ...(this.statMed ? {statMed: this.statMed} : {}),
       ...(this.stq ? {stq: this.stq} : {}),
       logFix: this.logFix,
       leseTempo: this.leseTempo

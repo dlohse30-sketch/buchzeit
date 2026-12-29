@@ -12,6 +12,7 @@ import {V} from './zustand.js';
 import {ANSICHTEN, FunktionsAnsicht, aktiveAnsicht, anmelden} from './ansicht.js';
 import {
   $,
+  persist,
   FI,
   MN,
   MS,
@@ -516,8 +517,8 @@ export let statSub = 'ov';
 export const setStatSub = (k: string) => (statSub = k);
 /* Statistik: welches Medium (nur wählbar, wenn es Bücher zum Lesen gibt) */
 export function statMedium(): 'hoer' | 'lese' | 'beide' {
-  if (!S.books.some(b => b.medium === 'lese')) return 'hoer';
-  return V.statMed === 'lese' || V.statMed === 'beide' ? V.statMed : 'hoer';
+  /* .37: Wahl am Schalter wird gemerkt; sonst „Beides“, wenn es Hören und Lesen gibt */
+  return new Statistik(S.books).startMedium(V.statMed || S.statMed || '');
 }
 function medStatHTML(sm: string) {
   if (!S.books.some(b => b.medium === 'lese')) return '';
@@ -928,6 +929,8 @@ export function init() {
     const smd = e.target.closest('[data-smed]');
     if (smd) {
       V.statMed = smd.dataset.smed;
+      S.statMed = smd.dataset.smed;
+      persist();
       renderStats();
       return;
     }

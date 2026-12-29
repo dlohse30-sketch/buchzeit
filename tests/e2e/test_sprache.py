@@ -19,16 +19,16 @@ def test_umschalten_und_zurueck(app):
     pg.ev("bz.showTab('set')")
     pg.click('#langseg [data-lang=en]'); pg.wait_for_timeout(150)
     assert pg.ev("document.documentElement.lang") == 'en'
-    assert pg.ev("document.getElementById('tab-stats').textContent") == 'Stats'
+    assert pg.ev("document.querySelector('#tab-stats .tl').textContent") == 'Stats'
     assert pg.ev("document.getElementById('standb').textContent") == 'Progress'
     assert pg.ev("document.getElementById('q').placeholder") == 'Search title, author, narrator'
     assert pg.ev("bz.fmt(90)") == '1 h 30 min'
     assert 'January' in pg.ev("bz.MN.join(' ')")
     pg.reload(); pg.wait_for_function('window.bz && bz.S')
     assert pg.ev("bz.sprache()") == 'en'                         # gemerkt
-    assert pg.ev("document.getElementById('tab-stats').textContent") == 'Stats'
+    assert pg.ev("document.querySelector('#tab-stats .tl').textContent") == 'Stats'
     pg.ev("bz.setzeSprache('de')")
-    assert pg.ev("document.getElementById('tab-stats').textContent") == 'Statistik'
+    assert pg.ev("document.querySelector('#tab-stats .tl').textContent") == 'Statistik'
     assert pg.ev("bz.fmt(90)") == '1 Std. 30 Min.'
     assert pg.ev("bz.MN[2]") == 'März'
     assert not pg.errors

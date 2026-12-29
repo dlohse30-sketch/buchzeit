@@ -1864,6 +1864,19 @@ export const de = {
   "gr.profiInfo": "Saisonfaktoren, Lücken füllen, Prüfen- und weitere Filter",
   "gr.erinnerung": "🔔 Erinnerungen",
   "gr.erinnerungInfo": "Leihfrist, Spotify, Audible, neue Bände",
+  "qe.seit": "seit {d}",
+  "qa.welcheTage": "Welche Tage? ({n})",
+  "qa.tageInfo": "Gezählt wird ab dem Tag, an dem die Aufgaben gezogen wurden. Fehlt ein Tag, kannst du ihn im Kalender (Statistik) mit „Korrigieren“ nachtragen.",
+  "qe.keinTag": "nichts eingetragen",
+  "qe.seitenTag": "{n} S.",
+  "au.korrNehmen": "Mehr vom nächsten Hörtag nehmen ({d}: {x}) – dort wurde die Zeit vermutlich mitgezählt",
+  "vt.frage": "Hörzeit verteilen?",
+  "vt.text": "Seit dem {d} stand kein Hörstand im Kalender. Die {x} von heute auf diese {n} Tage gleichmäßig verteilen? So zählen auch Tage, an denen du gehört, aber keinen Stand eingetragen hast.",
+  "vt.ja": "Verteilen",
+  "vt.nein": "Alles heute",
+  "vt.ok": "Auf {n} Tage verteilt – im Hörkalender kannst du jeden Tag noch korrigieren.",
+  "h.tab_wish": "Merken",
+  "h.tab_set": "Mehr",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

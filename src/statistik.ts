@@ -252,6 +252,15 @@ export class Statistik<B extends StBuch = StBuch> {
     }
     return [...o.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }
+  /** .37: Start-Ansicht der Statistik – gemerkte Wahl, sonst „Beides“ bei Hören und Lesen, sonst das vorhandene Medium
+   * @param gemerkt zuletzt am Schalter gewählt ('' = nie) */
+  startMedium(gemerkt = ''): 'hoer' | 'lese' | 'beide' {
+    const h = this.books.some(b => istMedium(b, 'hoer')),
+      l = this.books.some(b => istMedium(b, 'lese'));
+    if (!l) return 'hoer';
+    if (!h) return 'lese';
+    return gemerkt === 'hoer' || gemerkt === 'lese' || gemerkt === 'beide' ? gemerkt : 'beide';
+  }
   /** Lesetempo aus dem Lesetagebuch */
   static leseTempo(log: Record<string, number>, heute: string, monate = 6, minTage = 14) {
     return leseTempoAus(log, heute, monate, minTage);

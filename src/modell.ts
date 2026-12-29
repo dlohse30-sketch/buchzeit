@@ -221,6 +221,7 @@ export class Book {
   toldAt: string;
   note: string;
   done: string;
+  /** .37: Fertig-Datum vor dem Zurücksetzen – kommt beim erneuten Abhaken zurück */ doneVor?: string;
   upd: string;
   start: string;
   reOf: string;
@@ -285,6 +286,7 @@ export class Book {
       rating: Math.round(Math.min(5, Math.max(0, +o.rating || 0)) * 2) / 2 /* Etappe 22: halbe Sterne */,
       note: str(o.note),
       done: /^\d{4}-\d\d-\d\d$/.test(o.done || '') ? o.done : '',
+      ...(o.status !== 'done' && /^\d{4}-\d\d-\d\d$/.test(o.doneVor || '') ? {doneVor: o.doneVor} : {}),
       upd: /^\d{4}-\d\d-\d\d$/.test(o.upd || '') ? o.upd : '',
       start: /^\d{4}-\d\d-\d\d$/.test(o.start || '') ? o.start : '',
       reOf: /^[A-Za-z0-9_\-]{1,60}$/.test(o.reOf || '') ? o.reOf : '',
@@ -400,9 +402,28 @@ export class Book {
   /** Als fertig abhaken. Ein schon fertiges Buch behält sein Fertig-Datum (erneutes Abhaken,
    * z. B. durch einen weiteren Screenshot, überschreibt es nicht). @param tag JJJJ-MM-TT */
   fertigAm(tag: string) {
-    if (!(this.status === 'done' && this.done)) this.done = tag;
+    if (!(this.status === 'done' && this.done)) this.done = this.doneVor || tag;
+    delete this.doneVor;
     this.status = 'done';
     this.stand = this.umfang;
+  }
+  /** .37: Regel für den Hörkalender beim Speichern einer Änderung. Ein Buch, das an einem früheren Tag fertig wurde
+   * und zurückgesetzt wird, nimmt dem Kalender keine Hörzeit weg (gehört ist gehört) und merkt sich sein Fertig-Datum;
+   * beim erneuten Abhaken bekommt es das Datum zurück und zählt nicht doppelt. Nur ein heute abgehaktes Buch nimmt
+   * beim Zurücksetzen seine Minuten von heute wieder mit.
+   * @param vorher das Buch vor der Änderung @param nachher danach (wird ggf. angepasst) @param heute JJJJ-MM-TT
+   * @returns true, wenn die Änderung der Hörmenge NICHT in den Kalender soll */
+  static kalenderUnveraendert(vorher: Partial<Book>, nachher: Partial<Book>, heute: string, dh: number) {
+    if (vorher.status === 'done' && vorher.done && nachher.status !== 'done') {
+      nachher.doneVor = vorher.done;
+      return dh < 0 && vorher.done < heute;
+    }
+    if (nachher.status === 'done' && vorher.status !== 'done' && vorher.doneVor) {
+      nachher.done = vorher.doneVor;
+      delete nachher.doneVor;
+      return dh > 0;
+    }
+    return false;
   }
 }
 

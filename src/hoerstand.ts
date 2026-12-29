@@ -3,7 +3,7 @@ import type {Buchartig} from './typen.js';
 /* BuchZeit – hoerstand */
 import {umschalterHTML} from './stand.js';
 import {Book, str} from './modell.js';
-import {isOpenW, isWish} from './grundlagen.js';
+import {fdate, isOpenW, isWish, persist} from './grundlagen.js';
 import {V} from './zustand.js';
 import {ocrStand} from './ocr.js';
 import {
@@ -26,7 +26,7 @@ import {
   sum,
   today
 } from './grundlagen.js';
-import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
+import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
@@ -216,6 +216,29 @@ export function standSave(done: boolean) {
   );
   closeSheet2();
   V.stand = null;
+  luckeFragen();
+}
+/** .37: Lagen zwischen dem letzten und diesem Stand Tage ohne Hörzeit, einmal fragen, ob verteilt werden soll */
+export async function luckeFragen() {
+  const h = today(),
+    l = S.hoerLuecke(h);
+  if (!l) return;
+  S.hint.vt = l.vor + '|' + h;
+  persist();
+  const n = l.tage.length + 1;
+  if (
+    await ask(
+      t('vt.frage'),
+      t('vt.text', {d: fdate(l.tage[0]), x: hm(S.log[h]) + ' ' + t('e.std'), n}),
+      t('vt.ja'),
+      t('vt.nein')
+    )
+  ) {
+    S.hoerzeitVerteilen(h, l.tage);
+    persist();
+    render();
+    toast(t('vt.ok', {n}));
+  }
 }
 export async function standShot(file: File) {
   const msg = $('#hsmsg');

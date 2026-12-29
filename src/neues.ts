@@ -9,6 +9,40 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.37',
+    d: '2026-12-29',
+    p: [
+      {
+        t: 'Behoben: Wurde ein fertiges Buch zurückgesetzt und wieder abgehakt, verschwand seine Hörzeit von dem Tag, an dem du gehört hast, und tauchte am Tag des erneuten Abhakens wieder auf. Jetzt bleibt der Hörkalender unverändert und das Buch behält sein ursprüngliches Fertig-Datum. Tipp: Fehlt dir ein Tag, kannst du ihn im Hörkalender mit „Korrigieren“ nachtragen.',
+        en: 'Fixed: when a finished book was reset and ticked off again, its listening time vanished from the day you listened and reappeared on the day you ticked it again. Now the listening calendar stays unchanged and the book keeps its original finish date. Tip: if a day is missing, add it with “Correct” in the listening calendar.',
+        ru: 'Исправлено: если завершённую книгу сбрасывали и снова отмечали, время прослушивания исчезало из дня, когда вы слушали, и появлялось в день повторной отметки. Теперь календарь прослушивания не меняется, а книга сохраняет исходную дату завершения. Совет: если день пропал, добавьте его в календаре через «Исправить».',
+        go: {tab: 'stats'}
+      },
+      {
+        t: 'Tage-Aufgaben zeigen jetzt, ab wann gezählt wird („seit 14.12.“), und unter „Welche Tage?“ jeden Tag – auch die, an denen nichts eingetragen ist.',
+        en: 'Day tasks now show from when they count (“since 14 Dec”) and list every day under “Which days?” – including days with nothing recorded.',
+        ru: 'Задания на дни теперь показывают, с какого дня идёт счёт («с 14.12»), а в «Какие дни?» – каждый день, в том числе пустые.',
+        go: {tab: 'ach'}
+      },
+      {
+        t: 'Hörzeit an den richtigen Tag: Beim Korrigieren eines Tages kann das Mehr vom nächsten Hörtag genommen werden. Und lagen seit dem letzten Stand Tage ohne Hörzeit dazwischen, bietet die App an, die neue Hörzeit auf diese Tage zu verteilen.',
+        en: 'Listening time on the right day: when correcting a day, the extra can be taken from the next listening day. And if there were days without listening time since the last progress, the app offers to spread the new time over them.',
+        ru: 'Время прослушивания – в нужный день: при исправлении дня разницу можно взять из следующего дня. А если с прошлого прогресса были дни без времени, приложение предложит распределить новое время на них.'
+      },
+      {
+        t: 'Statistik: Mit Büchern zum Hören und Lesen startet sie auf „Beides“ mit dem Buchkalender – deine Wahl am Schalter wird gemerkt.',
+        en: 'Stats: with audiobooks and books it starts on “Both” with the book calendar – your choice at the switch is remembered.',
+        ru: 'Итоги: если есть аудио- и обычные книги, открываются «Оба» с книжным календарём – ваш выбор запоминается.',
+        go: {tab: 'stats'}
+      },
+      {
+        t: 'Die Reiter unten zeigen jetzt alle ein Symbol und ein Wort: Plan, Merken, Statistik, Reihen, Erfolge und Mehr (statt nur ⚙️).',
+        en: 'The tabs at the bottom now all show an icon and a word: Plan, Saved, Stats, Series, Rewards and More (instead of just ⚙️).',
+        ru: 'Вкладки внизу теперь показывают значок и слово: План, Списки, Итоги, Серии, Успехи и Ещё (вместо одного ⚙️).'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.36',
     d: '2026-12-29',
     p: [

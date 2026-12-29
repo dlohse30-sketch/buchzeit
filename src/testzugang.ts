@@ -50,8 +50,9 @@ import {Karte} from './karte.js';
 import {Bibliothek} from './bibliothek.js';
 import {Statistik} from './statistik.js';
 import {seitText} from './entdecken.js';
+import {dAdd} from './aufgaben.js';
 import {dayMap} from './auswertung.js';
-import {setStatSub} from './ansichten.js';
+import {setStatSub, statMedium} from './ansichten.js';
 import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
@@ -206,8 +207,10 @@ export function init() {
     Bibliothek,
     Statistik,
     seitText,
+    dAdd,
     dayMap,
     setStatSub,
+    statMedium,
     StapelQuest,
     collageFenster,
     sterne,

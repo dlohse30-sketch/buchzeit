@@ -188,7 +188,8 @@ export class Speicher {
         b.pausedAt = '';
       }
       {
-        const dh = V.nolog && V.nolog.has(b.id) ? 0 : heardOf(b) - heardOf(ob);
+        let dh = V.nolog && V.nolog.has(b.id) ? 0 : heardOf(b) - heardOf(ob);
+        if (Book.kalenderUnveraendert(ob, b, td, dh)) dh = 0;
         if (dh) {
           let k = null;
           if (b.status === 'done' && b.done && (ob.status !== 'done' || b.done !== ob.done)) k = b.done;

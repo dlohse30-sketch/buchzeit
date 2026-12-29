@@ -4,7 +4,7 @@ import type {Buchartig} from './typen.js';
 /* BuchZeit – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
 import type {AufgabenWahl, AufgabenStand} from './typen.js';
 import {Book, MEDIEN} from './modell.js';
-import {isWish} from './grundlagen.js';
+import {fdate, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {
   $,
@@ -418,7 +418,7 @@ export function qEval(q: any, k: number, x: any) {
     const d = r().days;
     ok = d >= T;
     v = d / T;
-    txt = t('qe.tage', {a: d, b: T});
+    txt = t('qe.tage', {a: d, b: T}) + ' · ' + t('qe.seit', {d: fdate(a)});
   } else if (x.t === 'long') {
     const m = r().max;
     ok = m >= T;
@@ -447,7 +447,7 @@ export function qEval(q: any, k: number, x: any) {
       x.t === 'lpg'
         ? t('qe.seiten', {a: m, b: T})
         : x.t === 'ldays'
-          ? t('qe.tage', {a: m, b: T})
+          ? t('qe.tage', {a: m, b: T}) + ' · ' + t('qe.seit', {d: fdate(a)})
           : t('qe.besterS', {n: m});
   } else if (x.t === 'learly') {
     const m = logRange(a, dAdd(kStart(k), 14), S.leseLog).sum;
@@ -922,6 +922,21 @@ export const qPlanSet = () => {
     return new Set();
   }
 };
+/** .37: aufklappbare Liste der gezählten Tage („Welche Tage?“) für Tage-Aufgaben – zeigt auch Lücken
+ * @param a erster Tag (Ziehung) @param b letzter Tag des Monats @param lese Lesetage statt Hörtage */
+export function qTageList(a: string, b: string, lese = false) {
+  const log = lese ? S.leseLog : S.log,
+    bis = today() < b ? today() : b,
+    L: string[] = [];
+  for (let d = a; d <= bis; d = dAdd(d, 1)) {
+    const v = log[d] || 0;
+    L.push(
+      `<li${v ? ' class="ok"' : ' class="gone"'}><span aria-hidden="true">${v ? '✓' : '–'}</span> ${esc(fdate(d))} <span class="meta">${v ? (lese ? t('qe.seitenTag', {n: v}) : hm(v) + ' ' + t('e.std')) : t('qe.keinTag')}</span></li>`
+    );
+  }
+  const n = Object.keys(log).filter(d => d >= a && d <= b && log[d] > 0).length;
+  return `<details class="qpl"><summary>${t('qa.welcheTage', {n})}</summary><ul>${L.join('')}</ul><p class="meta">${t('qa.tageInfo')}</p></details>`;
+}
 export function qPlanList(q: any, k: number) {
   const L = qPlanBooks(q, k);
   if (!L.length) return '';
@@ -947,7 +962,7 @@ export function questHTML() {
   const rows = T.map((x: any, p: any) => {
     const e = x.bewerten(k);
     const sw = q.v && q.ch != null && !e.ok && x.t !== 'plan' && st.inv.b > 0 && m.st !== 'gem';
-    return `<div class="qrow${e.ok ? ' ok' : ''}"><b aria-hidden="true">${e.ok ? '✓' : '○'}</b><div><div class="qt">${esc(x.text())}${q.v ? ` <span class="qlv l${x.l}">${LVN[x.l - 1]}</span>` : ''}</div><div class="meta">${['hrs', 'days', 'lpg', 'ldays'].includes(x.t) ? '' : esc(x.art.x) + ' · '}${esc(e.txt)}</div><i class="bp"><i style="width:${Math.round(e.v * 100)}%"></i></i>${x.t === 'plan' ? qPlanList(q, k) : ''}${sw ? `<button class="lnk" data-qswo="${p}">${t('qa.mitBronze')}</button>` : ''}</div></div>`;
+    return `<div class="qrow${e.ok ? ' ok' : ''}"><b aria-hidden="true">${e.ok ? '✓' : '○'}</b><div><div class="qt">${esc(x.text())}${q.v ? ` <span class="qlv l${x.l}">${LVN[x.l - 1]}</span>` : ''}</div><div class="meta">${['hrs', 'days', 'lpg', 'ldays'].includes(x.t) ? '' : esc(x.art.x) + ' · '}${esc(e.txt)}</div><i class="bp"><i style="width:${Math.round(e.v * 100)}%"></i></i>${x.t === 'plan' ? qPlanList(q, k) : x.t === 'days' ? qTageList(q.c, kEnd(k)) : x.t === 'ldays' ? qTageList(q.c, kEnd(k), true) : ''}${sw ? `<button class="lnk" data-qswo="${p}">${t('qa.mitBronze')}</button>` : ''}</div></div>`;
   }).join('');
   const choose =
     q.v && q.ch == null && T.length < 3
