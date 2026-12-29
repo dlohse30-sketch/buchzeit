@@ -73,7 +73,7 @@ export class Bibliothek {
   uiT: number;
   uiAt: string;
   onbAt: string;
-  hint: {more: number; ser: number; drv: string; bk: number; vt?: string; fs?: number; tp?: string[]};
+  hint: {more: number; ser: number; drv: string; bk: number; vt?: string; fs?: number; tp?: string[]; tour?: number};
   thg: Record<string, string>;
   gl: Record<string, Wunschliste>;
   glCur: string;
@@ -411,6 +411,7 @@ export class Bibliothek {
             : {}),
         /* .38: „Erste Schritte“ ausgeblendet, gesehene Reiter-Hinweise – beides geräteübergreifend vereinigt */
         ...(h.fs || this.hint.fs ? {fs: 1} : {}),
+        ...(h.tour || this.hint.tour ? {tour: 1} : {}),
         ...(Array.isArray(h.tp) || Array.isArray(this.hint.tp)
           ? {
               tp: [
@@ -471,6 +472,10 @@ export class Bibliothek {
   /** .38: Hinweis beim ersten Besuch eines Reiters – einmal je Reiter, nur nach der neuen Einrichtung (tp ist dann eine Liste) */
   tippZeigen(tab: string) {
     return !!this.onb && Array.isArray(this.hint.tp) && !this.hint.tp.includes(tab);
+  }
+  /** .39: Die Tour startet einmal von selbst – nach der Einrichtung bzw. für alle, die schon Bücher haben */
+  tourFaellig() {
+    return !this.hint.tour && (this.onb || this.books.some(b => !b.reOf));
   }
   tippGesehen(tab: string) {
     this.hint.tp = [...new Set([...(this.hint.tp || []), tab])];

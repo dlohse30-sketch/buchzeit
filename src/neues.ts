@@ -9,6 +9,17 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.39',
+    d: '2026-12-29',
+    p: [
+      {
+        t: 'Neu: eine kurze Tour durch die App. Sie startet gleich einmal von selbst und zeigt nur, was in deiner Ansicht eingeschaltet ist. „Überspringen“ geht jederzeit, wiederholen unter Mehr → Hilfe → „Tour starten“.',
+        en: 'New: a short tour of the app. It starts once by itself in a moment and only shows what is switched on in your view. “Skip” works at any time; take it again under More → Help → “Start tour”.',
+        ru: 'Новое: короткий тур по приложению. Он сейчас один раз запустится сам и покажет только то, что включено в вашем виде. «Пропустить» можно в любой момент, повторить – Ещё → Помощь → «Начать тур».'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.38',
     d: '2026-12-29',
     p: [

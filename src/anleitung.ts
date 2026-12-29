@@ -140,6 +140,7 @@ export const GUIDE = [
     s: [
       'Auf der leeren Startseite „Jetzt einrichten“ tippen. Nach dem Willkommen fragt die Einrichtung auf einer Seite, ob du hörst, liest oder beides, wo du hörst (das Audible-Guthaben freiwillig) und wie viel pro Tag. Dann trägst du dein erstes Buch ein (beim Lesen mit Seiten) und entscheidest, ob du mit Google Drive sichern willst.',
       'Bücher per Screenshot holen oder direkt in der Einrichtung eintippen. Eine Vorschau zeigt, wie „Umplanen“ sie auf die Monate verteilt.',
+      'Nach der Einrichtung zeigt eine kurze Tour einmal die wichtigsten Stellen; wiederholen: Mehr → Hilfe → „Tour starten“.',
       'Jeder Schritt lässt sich überspringen, die Sicherung auch auf „Später“ legen. Oben auf der Startseite zeigt „Erste Schritte“, was noch fehlt (Buch eintragen, Stand eintragen, abhaken, sichern) – mit „Ausblenden“ verschwindet die Karte. Beim ersten Besuch von Listen, Statistik, Reihen und Erfolge erklärt ein kurzer Hinweis, was dort passiert.'
     ],
     tip: [

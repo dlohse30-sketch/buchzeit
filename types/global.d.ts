@@ -16,6 +16,7 @@ declare global {
     lastOcrText?: string;
     bz?: any;
     __bzNoBk?: boolean;
+    __bzNoTour?: boolean;
     __bzNoFrage?: boolean;
   }
   const google: any;

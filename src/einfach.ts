@@ -13,6 +13,7 @@ import {runImport} from './import.js';
 import {computePlan} from './tempo.js';
 import {DRV, driveOn} from './drive.js';
 import {guideGo} from './anleitung.js';
+import {tourAuto} from './tour.js';
 
 const planBooks = () => S.books.filter(b => !isWish(b) && !b.reOf);
 /* Reihen mit mindestens zwei Büchern im Plan */
@@ -235,6 +236,7 @@ export function obFinish(drv?: boolean) {
   closeSheet2();
   render();
   if (drv) driveOn();
+  else setTimeout(tourAuto, 800); /* .39: danach einmal die Tour */
 }
 function prevHTML() {
   const p = computePlan(S.perDay),

@@ -64,6 +64,7 @@ import {buildImport} from './import.js';
 import {logDelta} from './erfolge.js';
 import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
+import {tourAuto, tourSchritte, tourStart} from './tour.js';
 import {openStand} from './hoerstand.js';
 import {
   QT,
@@ -132,6 +133,9 @@ export function init() {
     openSheet,
     openStand,
     openOnboard,
+    tourAuto,
+    tourSchritte,
+    tourStart,
     firstSteps,
     serCount,
     setMode,
