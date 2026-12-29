@@ -1,6 +1,7 @@
 /* BuchZeit – stand: ein Knopf „Stand“ in der Kopfzeile (Etappe 19).
    Nur Hörbücher → Hörstand, nur Bücher zum Lesen → „Heute gelesen“, beides → Umschalter oben im Fenster,
    geöffnet wird das zuletzt benutzte Medium. */
+import {GERAET} from './ablage.js';
 import {t} from './sprache.js';
 import {S, isOpen} from './grundlagen.js';
 import {openStand} from './hoerstand.js';
@@ -11,14 +12,14 @@ export const hatHoer = () => S.books.some(b => b.medium !== 'lese' && isOpen(b) 
 export const hatLese = () => leseBuecher().length > 0;
 export function zuletzt(): 'hoer' | 'lese' {
   try {
-    return localStorage.getItem(KEY) === 'lese' ? 'lese' : 'hoer';
+    return GERAET.text(KEY) === 'lese' ? 'lese' : 'hoer';
   } catch (e) {
     return 'hoer';
   }
 }
 const merken = (m: 'hoer' | 'lese') => {
   try {
-    localStorage.setItem(KEY, m);
+    GERAET.textSetzen(KEY, m);
   } catch (e) {}
 };
 /** Umschalter „🎧 Hören | 📖 Lesen“ – nur, wenn es beides gibt @param aktiv */

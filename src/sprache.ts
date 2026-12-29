@@ -1,5 +1,6 @@
 /* BuchZeit – sprache: Sprachen, Übersetzen, Zahlen und Datum (Etappe 20).
    Neue Sprache: Datei src/lang/xx.ts (Typ Sprachdatei – die Typprüfung verlangt alle Schlüssel) und Eintrag in SPRACHEN. */
+import {GERAET} from './ablage.js';
 import {de} from './lang/de.js';
 import type {Mehrzahl, Schluessel, Sprachdatei} from './lang/de.js';
 import {en} from './lang/en.js';
@@ -32,7 +33,7 @@ export function sprache(): Sprache {
   if (aktiv) return aktiv;
   let s: string | null = null;
   try {
-    s = localStorage.getItem(KEY);
+    s = GERAET.text(KEY);
   } catch (e) {}
   aktiv = (SPRACHEN as readonly string[]).includes(s || '') ? (s as Sprache) : erkennen();
   return aktiv;
@@ -79,7 +80,7 @@ export const beiWechsel = (f: () => void) => hoerer.push(f);
 export function setzeSprache(s: Sprache) {
   aktiv = s;
   try {
-    localStorage.setItem(KEY, s);
+    GERAET.textSetzen(KEY, s);
   } catch (e) {}
   if (typeof document !== 'undefined') {
     document.documentElement.lang = s;

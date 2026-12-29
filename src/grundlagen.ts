@@ -1,4 +1,5 @@
 /* BuchZeit – grundlagen */
+import {ABGLEICH, GERAET} from './ablage.js';
 import type {Buchartig} from './typen.js';
 import {V} from './zustand.js';
 import {inAllenSprachen, locale, t, tn, zahl} from './sprache.js';
@@ -44,8 +45,8 @@ export const FI = [
 /* Probemodus: Beispieldaten unter eigenem Schlüssel, nur für diese Sitzung – der eigene Plan bleibt unberührt */
 export const DEMO = (() => {
   try {
-    if (sessionStorage.getItem('bzDemo') === '1' && localStorage.getItem('buchzeit.demo')) return true;
-    localStorage.removeItem('buchzeit.demo');
+    if (sessionStorage.getItem('bzDemo') === '1' && GERAET.text('buchzeit.demo')) return true;
+    GERAET.entfernen('buchzeit.demo');
     sessionStorage.removeItem('bzDemo');
   } catch (e) {}
   return false;
@@ -98,7 +99,6 @@ export const paceOut = () => S.tempo();
 export const T = new Date();
 export const view = {y: T.getFullYear(), m: T.getMonth() + 1};
 
-export const undoStack: string[] = []; /* Schnappschüsse (JSON) für „Rückgängig“ */
 export const store = {mode: 'loading'};
 export const pending = new Map();
 export const pf = new Map();
@@ -184,7 +184,7 @@ export const spoNeed = (k: number) =>
 export const audBuy = (b: Buchartig) =>
   b.src === 'aud' && !b.owned && isOpen(b) && (!b.cid || typeof colBuyer !== 'function' || colBuyer(b.cid) === b);
 export const persist = () => {
-  V.setDirty = true;
+  ABGLEICH.offen = true;
   saveLocal();
   schedule();
 };

@@ -1,5 +1,6 @@
 /* BuchZeit – datenaustausch (.46): Importe und Exporte gebündelt (Druckliste, Tabelle/Excel, Screenshots,
    Goodreads/StoryGraph/ComicGeeks, Spotify-Datenexport). Früher lag das mitten in bearbeiten.ts. */
+import {ABGLEICH} from './ablage.js';
 import type {Schluessel} from './lang/de.js';
 import {datum, inAllenSprachen, sprache, t, tn} from './sprache.js';
 import {fremdImport, quelleErkennen} from './fremdimport.js';
@@ -11,7 +12,7 @@ import {genreName} from './grundlagen.js';
 import {giftDetails, giftList, glGet, glLists, glNone} from './wunsch.js';
 import {toWish, wishEnd} from './merkliste.js';
 import {isWish, wishList} from './grundlagen.js';
-import {V} from './zustand.js';
+
 import {PF} from './plattform.js';
 import {$, MN, S, esc, hm, mk, persist, today} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
@@ -566,7 +567,7 @@ export async function importCsv(txt: string | string[]) {
   }, t('m.tabOk'));
   if (JSON.stringify(S.log) !== L0) {
     S.log = JSON.parse(L0);
-    V.setDirty = true;
+    ABGLEICH.offen = true;
     try {
       saveLocal();
     } catch (e) {}

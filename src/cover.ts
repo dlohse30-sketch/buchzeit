@@ -4,6 +4,7 @@
 import {t} from './sprache.js';
 import {DEMO, S} from './grundlagen.js';
 import {V} from './zustand.js';
+import {BildAblage} from './ablage.js';
 
 export const CSIZE = 160,
   CQ = 0.78;
@@ -14,60 +15,21 @@ export const covUrlOk = (d: string) =>
     d
   );
 export const COV = new Map(); /* id → {d: Daten-URL ('' = gelöscht), t: Zeit} */
-let dbP: Promise<IDBDatabase> = null;
-export function covDb() {
-  if (!dbP)
-    dbP = new Promise<IDBDatabase>((ok, no) => {
-      try {
-        /* Probemodus: eigener Bildspeicher, damit Beispiel-Cover nie zu deinen echten kommen */
-        const r = indexedDB.open(DEMO ? 'buchzeit-cover-demo' : 'buchzeit-cover', 1);
-        r.onupgradeneeded = () => r.result.createObjectStore('c');
-        r.onsuccess = () => {
-          /* alten Bildspeicher vom Namen „Hörplan“ entfernen (der neue ist jetzt offen) */
-          if (!DEMO)
-            try {
-              indexedDB.deleteDatabase('hoerplan-cover');
-            } catch (e) {}
-          ok(r.result);
-        };
-        r.onerror = () => no(r.error);
-      } catch (e) {
-        no(e);
-      }
-    }).catch(e => {
-      dbP = null;
-      throw e;
-    });
-  return dbP;
-}
+/* .46: der Bildspeicher selbst liegt in ablage.ts (BildAblage); hier bleibt, was mit Covern passiert.
+   Probemodus: eigener Bildspeicher, damit Beispiel-Cover nie zu deinen echten kommen;
+   der alte Bildspeicher vom Namen „Hörplan“ wird nach dem Öffnen entfernt. */
+export const BILDER = new BildAblage(DEMO ? 'buchzeit-cover-demo' : 'buchzeit-cover', DEMO ? '' : 'hoerplan-cover');
 export async function covLoad() {
   try {
-    const db = await covDb();
-    await new Promise<void>((ok, no) => {
-      const tx = db.transaction('c', 'readonly'),
-        st = tx.objectStore('c'),
-        rq = st.openCursor();
-      rq.onsuccess = () => {
-        const c = rq.result;
-        if (!c) return ok();
-        const v = c.value;
-        if (v && typeof v.d === 'string') COV.set(String(c.key), {d: v.d, t: +v.t || 0});
-        c.continue();
-      };
-      rq.onerror = () => no(rq.error);
+    await BILDER.alle((k, v: any) => {
+      if (v && typeof v.d === 'string') COV.set(k, {d: v.d, t: +v.t || 0});
     });
   } catch (e) {}
 }
 export async function covPut(id: string, v: any) {
   COV.set(id, v);
   try {
-    const db = await covDb();
-    await new Promise<void>((ok, no) => {
-      const tx = db.transaction('c', 'readwrite');
-      tx.objectStore('c').put(v, id);
-      tx.oncomplete = () => ok();
-      tx.onerror = () => no(tx.error);
-    });
+    await BILDER.setzen(id, v);
   } catch (e) {}
 }
 export let covDirty = false;

@@ -1,9 +1,10 @@
 /* BuchZeit – probe: Probemodus mit Beispieldaten und Zurücksetzen */
+import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import type {Schluessel} from './lang/de.js';
 import {inAllenSprachen, sprache, t} from './sprache.js';
-import {V} from './zustand.js';
+
 import {PF} from './plattform.js';
-import {$, DEMO, LS, S, markDel, today, undoStack} from './grundlagen.js';
+import {$, DEMO, LS, S, markDel, today} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {saveLocal} from './speichern.js';
@@ -24,7 +25,7 @@ export async function demoStart() {
     demoShift(d);
     if (d.covers && typeof d.covers === 'object') await demoCovers(d.covers);
     const p = {...(d.set || {}), books: d.books, speed: +d.speed || 1, onb: true, ui: 'all', uiT: 1};
-    localStorage.setItem('buchzeit.demo', JSON.stringify(p));
+    GERAET.textSetzen('buchzeit.demo', JSON.stringify(p));
     sessionStorage.setItem('bzDemo', '1');
     location.reload();
   } catch (e) {
@@ -93,7 +94,7 @@ export function demoShift(d: any) {
 }
 export function demoEnd() {
   try {
-    localStorage.removeItem('buchzeit.demo');
+    GERAET.entfernen('buchzeit.demo');
     sessionStorage.removeItem('bzDemo');
   } catch (e) {}
   location.reload();
@@ -170,8 +171,8 @@ export async function doReset(lv: string, withDrive: boolean) {
     S.ach = null;
     S.qst = {};
   }
-  undoStack.length = 0;
-  V.setDirty = true;
+  VERLAUF.leeren();
+  ABGLEICH.offen = true;
   saveLocal();
   /* 3. Google Drive */
   if (DRV.on) {
@@ -207,8 +208,8 @@ export async function doReset(lv: string, withDrive: boolean) {
       dropToken();
     }
     try {
-      localStorage.removeItem(LS);
-      localStorage.removeItem('buchzeit.det');
+      GERAET.entfernen(LS);
+      GERAET.entfernen('buchzeit.det');
     } catch (e) {}
     location.reload();
     return;

@@ -2,6 +2,7 @@
    Leihfrist, Spotify-Kontingent vor der Erneuerung, Audible-Guthaben. Die Liste der nächsten Wochen liegt im Cache
    „bz-erinnern“; Android-Chrome weckt den Service Worker (periodicsync, nur als installierte App). Beim Öffnen der App
    prüft sie selbst noch einmal – das klappt überall, auch auf dem iPhone. */
+import {GERAET} from './ablage.js';
 import {locale, t} from './sprache.js';
 import {$, S, fdate, persist, rem, spoPlus, today} from './grundlagen.js';
 import {toast} from './fenster.js';
@@ -136,14 +137,14 @@ export function faellig(gezeigt: string[], heute = today()) {
 /* ---------- gezeigt-Liste und Spiegel für den Service Worker ---------- */
 function gezeigtLesen(): string[] {
   try {
-    return JSON.parse(localStorage.getItem('buchzeit.erin') || '[]');
+    return JSON.parse(GERAET.text('buchzeit.erin') || '[]');
   } catch (e) {
     return [];
   }
 }
 function gezeigtMerken(k: string[]) {
   try {
-    localStorage.setItem('buchzeit.erin', JSON.stringify([...gezeigtLesen(), ...k].slice(-200)));
+    GERAET.textSetzen('buchzeit.erin', JSON.stringify([...gezeigtLesen(), ...k].slice(-200)));
   } catch (e) {}
 }
 let spiegelT: ReturnType<typeof setTimeout> | null = null;

@@ -1,4 +1,5 @@
 /* BuchZeit – ansichten */
+import {VERLAUF} from './ablage.js';
 import {leseKnopf} from './lesetagebuch.js';
 import {locale, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
@@ -30,7 +31,6 @@ import {
   store,
   sum,
   today,
-  undoStack,
   view,
   ymi
 } from './grundlagen.js';
@@ -285,7 +285,7 @@ export function render() {
     spiegeln();
     einstellungenZeigen();
   } catch (e) {}
-  $('#undo').disabled = !undoStack.length;
+  $('#undo').disabled = !VERLAUF.anzahl;
   try {
     maybeRecap();
   } catch (e) {}

@@ -1,3 +1,4 @@
+import {ABGLEICH, GERAET} from './ablage.js';
 import type {Schluessel} from './lang/de.js';
 import {locale, t, tn, zahl} from './sprache.js';
 import {leseBuecher, leseSheet} from './lesetagebuch.js';
@@ -613,14 +614,14 @@ export async function importText(txt: string) {
       loadPace(set);
       loadExtra(set);
       if (set.col && typeof set.col === 'object') S.col = set.col;
-      V.setDirty = true;
+      ABGLEICH.offen = true;
     }
   }, t('m.sichOk'));
   if (set) {
     const L = S.log;
     loadExtra({log: set.log});
     if (!set.log || typeof set.log !== 'object') S.log = L;
-    V.setDirty = true;
+    ABGLEICH.offen = true;
     try {
       saveLocal();
     } catch (e) {}
@@ -978,7 +979,7 @@ export function init() {
   /* Etappe 19: „Details“ startet immer zugeklappt (weniger Scrollen) */
   $('#hdet').addEventListener('toggle', () => {
     try {
-      localStorage.setItem('buchzeit.det', $('#hdet').open ? '1' : '0');
+      GERAET.textSetzen('buchzeit.det', $('#hdet').open ? '1' : '0');
     } catch (e) {}
   });
   $('#pace').addEventListener('click', (e: any) => {

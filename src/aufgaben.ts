@@ -1,3 +1,4 @@
+import {ABGLEICH, GERAET} from './ablage.js';
 import type {Schluessel} from './lang/de.js';
 import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
@@ -5,7 +6,7 @@ import type {Buchartig} from './typen.js';
 import type {AufgabenWahl, AufgabenStand} from './typen.js';
 import {Book, MEDIEN} from './modell.js';
 import {fdate, isWish} from './grundlagen.js';
-import {V} from './zustand.js';
+
 import {
   $,
   LS,
@@ -628,7 +629,7 @@ export function questEnsure() {
   return S.qst[k];
 }
 export function qSave() {
-  V.setDirty = true;
+  ABGLEICH.offen = true;
   saveLocal();
   schedule();
 }
@@ -1174,7 +1175,7 @@ export function init() {
     }
   }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['class']});
   try {
-    const d = JSON.parse(localStorage.getItem(LS) || 'null');
+    const d = JSON.parse(GERAET.text(LS) || 'null');
     if (d && d.qst) qMerge(d.qst);
   } catch (e) {}
   document.addEventListener('click', e => {

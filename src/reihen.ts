@@ -1,6 +1,7 @@
 import {t, tn, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – reihen */
+import {ABGLEICH} from './ablage.js';
 import {aboHTML, baldHTML} from './pullliste.js';
 import {serState} from './grundlagen.js';
 import {closeSheet2, openSheet2} from './fenster.js';
@@ -255,7 +256,7 @@ export function serSet(k: any, st: string, what: string) {
   change(
     () => {
       S.serSt[k] = {...(S.serSt[k] || {}), st: st || '', t: Date.now()};
-      V.setDirty = true;
+      ABGLEICH.offen = true;
       if (st && what === 'wish') for (const b of P) toWish(b);
       if (st && what === 'del') {
         const ids = new Set(P.map(b => b.id));

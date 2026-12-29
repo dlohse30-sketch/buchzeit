@@ -1,6 +1,7 @@
 /* BuchZeit – neues: „Neu in dieser Version“ nach einem Update und „Was ist neu“ zum Nachlesen.
    Bei jedem Update oben einen Eintrag ergänzen (v = BZ_VERSION). Ohne Punkte (p: []) erscheint kein Fenster.
    intern: true = rein technisch: kein Fenster nach dem Update, nur unter „Was ist neu“ → Technische Änderungen. */
+import {GERAET} from './ablage.js';
 import {sprache, t} from './sprache.js';
 import {$, DEMO, S, esc} from './grundlagen.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
@@ -1130,14 +1131,14 @@ export const SEEN = 'buchzeit.seen',
   BASE = '2026-12-23-9'; /* wer vor dem Hinweisfenster schon Daten hatte, sieht alles danach */
 export const seenGet = () => {
   try {
-    return localStorage.getItem(SEEN);
+    return GERAET.text(SEEN);
   } catch (e) {
     return null;
   }
 };
 export const seenSet = (v: string) => {
   try {
-    localStorage.setItem(SEEN, v);
+    GERAET.textSetzen(SEEN, v);
   } catch (e) {}
 };
 /* Einträge zum Nachlesen: die letzten 3 Monate, höchstens 10 */

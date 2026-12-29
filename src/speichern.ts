@@ -1,4 +1,6 @@
 /* BuchZeit – speichern */
+import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
+import {buchAenderungen, nachAenderungMeldung} from './aenderung.js';
 import {t, tn} from './sprache.js';
 import {speedLog} from './verlauf.js';
 import {DEMO, curK, isWish} from './grundlagen.js';
@@ -8,7 +10,6 @@ import {
   $,
   LS,
   S,
-  dayNum,
   extraOut,
   heardOf,
   loadExtra,
@@ -20,16 +21,13 @@ import {
   paceOut,
   pendOut,
   store,
-  sum,
-  today,
-  undoStack
+  sum
 } from './grundlagen.js';
 import {ask, toast} from './fenster.js';
 import {vName} from './neues.js';
 import {render} from './ansichten.js';
-import {afterDone, logDelta, okLogDay} from './erfolge.js';
-import {achEvents} from './spiel.js';
-import {drawSheet} from './aufgaben.js';
+import {logDelta} from './erfolge.js';
+
 import {DRV, driveSchedule, driveSync} from './drive.js';
 import {bkDownload} from './bearbeiten.js';
 /* ---------- Speichern ---------- */
@@ -42,7 +40,7 @@ export function migrateSrc() {
       markUpd(b.id, ['src']);
     }
   S.srcMig = true;
-  V.setDirty = true;
+  ABGLEICH.offen = true;
   saveLocal();
   schedule();
 }
@@ -82,6 +80,10 @@ const BK = 'bzBk'; /* Sicherungsstand dieses Geräts (wird nicht abgeglichen) */
 export const BK_H = 48,
   BK_N = 20; /* Warnung: 48 Stunden oder 20 Änderungen ohne Sicherung */
 export class Speicher {
+  /** .46: Datenhaltung – Gerätespeicher, Rückgängig-Verlauf, „noch nicht abgeglichen“ (ablage.ts) */
+  geraet = GERAET;
+  verlauf = VERLAUF;
+  abgleich = ABGLEICH;
   ev: Record<string, ((x: any) => void)[]>;
   bk: {at: number; n: number; first: number; later: number};
   constructor() {
@@ -102,15 +104,13 @@ export class Speicher {
   /* ---------- Sicherungsstand ---------- */
   bkLoad() {
     try {
-      const o = JSON.parse(localStorage.getItem(BK) || 'null');
+      const o = GERAET.lesen<Record<string, unknown>>(BK);
       if (o && typeof o === 'object')
         this.bk = {at: +o.at || 0, n: +o.n || 0, first: +o.first || 0, later: +o.later || 0};
     } catch (e) {}
   }
   bkSave() {
-    try {
-      localStorage.setItem(BK, JSON.stringify(this.bk));
-    } catch (e) {}
+    GERAET.schreiben(BK, this.bk);
   }
   /* eine Änderung, die noch nicht gesichert ist */
   bkMerk() {
@@ -137,19 +137,16 @@ export class Speicher {
   /* ---------- Speichern und Ändern ---------- */
   saveLocal() {
     try {
-      localStorage.setItem(
-        LS,
-        JSON.stringify({
-          books: S.books,
-          speed: S.speed,
-          col: S.col,
-          ...paceOut(),
-          ...extraOut(),
-          dismissed: S.dismissed,
-          pend: pendOut(),
-          dirty: V.setDirty
-        })
-      );
+      GERAET.schreibenOderFehler(LS, {
+        books: S.books,
+        speed: S.speed,
+        col: S.col,
+        ...paceOut(),
+        ...extraOut(),
+        dismissed: S.dismissed,
+        pend: pendOut(),
+        dirty: ABGLEICH.offen
+      });
       if (V.full) {
         V.full = false;
         toast(t('sp2.wieder'));
@@ -167,73 +164,15 @@ export class Speicher {
   /** Änderung mit Rückgängig, Hörprotokoll, Erfolgen und Abgleich
    * @param fn @param msg */
   change(fn: () => void, msg?: string | (() => string)) {
-    undoStack.push(JSON.stringify({b: S.books, p: paceOut(), l: S.log, s: S.serSt}));
-    if (undoStack.length > 40) undoStack.shift();
+    this.verlauf.merken({b: S.books, p: paceOut(), l: S.log, s: S.serSt});
     const before = new Map(S.books.map(b => [b.id, JSON.stringify(b)]));
     fn();
     for (const b of S.books) Book.adopt(b); /* neu angelegte einfache Objekte zur Klasse machen */
     wishFix();
-    const td = today(),
-      newIds = [];
-    let dl = 0;
-    const dlx: Record<string, any> = {};
-    for (const b of S.books) {
-      const o = before.get(b.id),
-        ob = o ? JSON.parse(o) : null;
-      if (!ob || o === JSON.stringify(b)) continue;
-      if (!b.start && b.status !== 'done' && heardOf(b) > 0) b.start = heardOf(ob) > 0 ? ob.upd || td : td;
-      if (b.status === 'pause' && ob.status !== 'pause') b.pausedAt = td;
-      if (ob.status === 'pause' && b.status !== 'pause') {
-        if (b.pausedAt) b.pauseDays = (b.pauseDays || 0) + Math.max(0, dayNum(td) - dayNum(b.pausedAt));
-        b.pausedAt = '';
-      }
-      {
-        let dh = V.nolog && V.nolog.has(b.id) ? 0 : heardOf(b) - heardOf(ob);
-        if (Book.kalenderUnveraendert(ob, b, td, dh)) dh = 0;
-        if (dh) {
-          let k = null;
-          if (b.status === 'done' && b.done && (ob.status !== 'done' || b.done !== ob.done)) k = b.done;
-          else if (b.upd) k = b.upd;
-          else k = td;
-          if (k && b.medium === 'lese') {
-            /* Lesen: Seiten ins Lesetagebuch (nie ins Hörprotokoll) */
-            const v = Math.max(0, (S.leseLog[k] || 0) + dh);
-            if (v) S.leseLog[k] = v;
-            else delete S.leseLog[k];
-          } else if (k && okLogDay(k)) {
-            if (k === td) dl += dh;
-            else dlx[k] = (dlx[k] || 0) + dh;
-          }
-        }
-      }
-      if (b.status === 'done' && ob.status !== 'done') newIds.push(b.id);
-    }
-    if (dl) logDelta(dl);
-    for (const k in dlx) logDelta(dlx[k], k);
+    const newIds = buchAenderungen(before);
     this.diffWrite(before);
     render();
-    let extra = '';
-    if (newIds.length) {
-      try {
-        extra = afterDone(
-          [...before.values()].map(x => JSON.parse(x)),
-          newIds
-        );
-      } catch (e) {}
-    } else {
-      try {
-        const q = achEvents();
-        if (q.length)
-          extra = q
-            .map(e => (e.q ? t('sp2.aufgabe') + ' ' + e.x : e.draw != null ? e.t : e.t + ': ' + e.x))
-            .join(' · ');
-        const d = q.find(e => e.draw != null);
-        if (d)
-          setTimeout(() => {
-            if ($('#ov2').classList.contains('hide')) drawSheet(d.draw);
-          }, 500);
-      } catch (e) {}
-    }
+    const extra = nachAenderungMeldung(before, newIds);
     if (newIds.length) this.emit('fertig', newIds);
     if (typeof msg === 'function') msg = msg(); /* Meldung, die erst nach der Änderung feststeht */
     if (msg) toast(msg + (extra ? ' · ' + extra : ''), true);
@@ -269,17 +208,16 @@ export class Speicher {
     this.schedule();
   }
   undo() {
-    const s = undoStack.pop();
-    if (!s) return;
+    const o = this.verlauf.zurueck<any>();
+    if (!o) return;
     const before = new Map(S.books.map(b => [b.id, JSON.stringify(b)]));
     const h0 = sum(S.books, heardOf);
-    const o = JSON.parse(s);
     if (Array.isArray(o)) S.books = o.map(mk);
     else {
       S.books = o.b.map(mk);
       const p0 = JSON.stringify(paceOut());
       loadPace(o.p);
-      if (JSON.stringify(paceOut()) !== p0) V.setDirty = true;
+      if (JSON.stringify(paceOut()) !== p0) ABGLEICH.offen = true;
     }
     if (o && o.s && typeof o.s === 'object' && !Array.isArray(o)) {
       if (JSON.stringify(o.s) !== JSON.stringify(S.serSt)) {
@@ -289,13 +227,13 @@ export class Speicher {
         for (const k of new Set([...Object.keys(o.s), ...Object.keys(S.serSt)]))
           n[k] = {st: (o.s[k] && o.s[k].st) || '', t, ...(o.s[k] && o.s[k].abo ? {abo: o.s[k].abo} : {})};
         S.serSt = n;
-        V.setDirty = true;
+        ABGLEICH.offen = true;
       }
     }
     if (o && o.l && typeof o.l === 'object' && !Array.isArray(o)) {
       if (JSON.stringify(o.l) !== JSON.stringify(S.log)) {
         S.log = o.l;
-        V.setDirty = true;
+        ABGLEICH.offen = true;
       }
     } else {
       const dl = sum(S.books, heardOf) - h0;
@@ -379,7 +317,7 @@ export function init() {
     if (!document.hidden) bkCheck();
   });
   try {
-    const d = JSON.parse(localStorage.getItem(LS) || 'null');
+    const d = JSON.parse(GERAET.text(LS) || 'null');
     if (d && Array.isArray(d.books)) {
       S.books = d.books.map(mk);
       S.speed = +d.speed || 1;
@@ -398,7 +336,7 @@ export function init() {
               fs.filter(f => typeof f === 'string').map(f => ({min: 'umfang', heard: 'stand'})[f] || f)
             );
         }
-      if (d.dirty === true) V.setDirty = true;
+      if (d.dirty === true) ABGLEICH.offen = true;
     }
   } catch (e) {}
 }

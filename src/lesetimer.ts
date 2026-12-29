@@ -1,6 +1,7 @@
 /* BuchZeit – lesetimer: Lese-Timer Start/Stopp → Seiten pro Stunde (Etappe 17).
    Der laufende Timer liegt nur auf dem Gerät (localStorage), die Sitzungen (Tag, Seiten, Minuten) in der Bibliothek
    und gehen mit Sicherung und Drive mit. Aus den letzten Sitzungen misst die App das Lesetempo (S.leseTempo.sph). */
+import {GERAET} from './ablage.js';
 import {t, tn} from './sprache.js';
 import {S, esc, find, persist, today} from './grundlagen.js';
 import {toast} from './fenster.js';
@@ -11,7 +12,7 @@ const KEY = 'buchzeit.timer';
 
 export function laufend(): Lauf | null {
   try {
-    const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const o = JSON.parse(GERAET.text(KEY) || 'null');
     return o && typeof o.start === 'number' && find(o.id) ? o : null;
   } catch (e) {
     return null;
@@ -19,8 +20,8 @@ export function laufend(): Lauf | null {
 }
 const setzen = (o: Lauf | null) => {
   try {
-    if (o) localStorage.setItem(KEY, JSON.stringify(o));
-    else localStorage.removeItem(KEY);
+    if (o) GERAET.textSetzen(KEY, JSON.stringify(o));
+    else GERAET.entfernen(KEY);
   } catch (e) {}
 };
 /** Minuten seit dem Start @param o @param jetzt */

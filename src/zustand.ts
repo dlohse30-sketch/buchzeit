@@ -47,8 +47,6 @@ export const V: GemeinsamerZustand = {
   stand: null,
   imp: null,
   rp: null,
-  /** Einstellungen geändert, noch nicht mit Drive abgeglichen (zieht mit .46 in den Speicher) */
-  setDirty: false,
   pdCache: null,
   tab: 'plan',
   ftimer: 0,

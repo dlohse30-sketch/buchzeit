@@ -1,6 +1,7 @@
 import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – erfolge */
+import {ABGLEICH} from './ablage.js';
 import {Book} from './modell.js';
 import {isWish} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -68,7 +69,7 @@ export function logDelta(d: number, k?: string) {
   if (!S.log[k]) delete S.log[k];
   const ks = Object.keys(S.log).sort();
   while (ks.length > 420) delete S.log[ks.shift()];
-  V.setDirty = true;
+  ABGLEICH.offen = true;
 }
 export const monday = (dt: Date) => {
   const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());

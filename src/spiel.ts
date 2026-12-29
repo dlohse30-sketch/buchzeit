@@ -3,6 +3,7 @@ import type {Buchartig} from './typen.js';
 import {datum, locale, t, tn} from './sprache.js';
 import type {Book} from './modell.js';
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
+import {ABGLEICH} from './ablage.js';
 import {isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {Ansicht} from './ansicht.js';
@@ -408,7 +409,7 @@ export function achSync(silent: boolean) {
     }
   }
   if (neu.length) {
-    V.setDirty = true;
+    ABGLEICH.offen = true;
     saveLocal();
     schedule();
   }

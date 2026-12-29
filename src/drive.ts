@@ -1,3 +1,4 @@
+import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {t} from './sprache.js';
 import {tagesWerte} from './bibliothek.js';
 import type {Buchartig} from './typen.js';
@@ -7,10 +8,10 @@ import type {Buchartig} from './typen.js';
 import {Book} from './modell.js';
 import {logFixMerge} from './grundlagen.js';
 import {covClean, covCount, covDirty, covMerge, covOut} from './cover.js';
-import {V} from './zustand.js';
+
 import {PF} from './plattform.js';
 import {TierListe} from './tierliste.js';
-import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf, undoStack} from './grundlagen.js';
+import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
 import {SP, bkCheck, logMax, saveLocal} from './speichern.js';
 import {render} from './ansichten.js';
@@ -24,14 +25,14 @@ export const DFILE = 'buchzeit.json',
 export const ALT_FILES = ['hoerplan.json', 'hoerplan-cover.json'];
 export const dget = (k: string) => {
   try {
-    return localStorage.getItem(k);
+    return GERAET.text(k);
   } catch (e) {
     return null;
   }
 };
 export const dset = (k: string, v: string) => {
   try {
-    v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+    v == null ? GERAET.entfernen(k) : GERAET.textSetzen(k, v);
   } catch (e) {}
 };
 export let DRV: any;
@@ -210,7 +211,7 @@ export function driveMerge(rem: any) {
   const st = rem.settings && typeof rem.settings === 'object' ? rem.settings : {};
   const L = S.log,
     LL = S.leseLog;
-  if (!V.setDirty || !DRV.init) {
+  if (!ABGLEICH.offen || !DRV.init) {
     const sp = +st.speed;
     if (sp >= 0.5 && sp <= 4) S.speed = sp;
     loadPace(st);
@@ -259,8 +260,8 @@ export function driveAdopt(rem: any) {
   if (Number.isFinite(+st.dismissed)) S.dismissed = +st.dismissed;
   pending.clear();
   pf.clear();
-  V.setDirty = false;
-  undoStack.length = 0;
+  ABGLEICH.offen = false;
+  VERLAUF.leeren();
 }
 
 /* ---------- Abgleich ---------- */
@@ -298,7 +299,7 @@ export async function driveSync(interactive: boolean) {
         dset('bzDriveId', meta.id);
       }
     }
-    const localDirty = pending.size > 0 || V.setDirty;
+    const localDirty = pending.size > 0 || ABGLEICH.offen;
     let changed = false,
       write = localDirty;
     let adopted = false;
@@ -335,7 +336,7 @@ export async function driveSync(interactive: boolean) {
     if ((DRV.gen || 0) === g0) {
       pending.clear();
       pf.clear();
-      V.setDirty = false;
+      ABGLEICH.offen = false;
     } else DRV.again = true;
     if (!DRV.init) {
       DRV.init = true;

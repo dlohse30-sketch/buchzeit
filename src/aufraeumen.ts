@@ -2,6 +2,7 @@
    Läuft als allererstes Modul (siehe main.js) und hängt von nichts ab.
    Gelöscht wird nur, wenn der neue Stand da ist. Die alten Drive-Dateien entfernt drive.js nach einem
    erfolgreichen Abgleich, den alten Cover-Speicher cover.js. Alte Sicherungsdateien lassen sich weiter laden. */
+import {GERAET} from './ablage.js';
 export const ALT = [
   'hoerplan.v1',
   'hoerplan.demo',
@@ -22,11 +23,11 @@ export const ALT = [
 export function aufraeumen() {
   try {
     /* nur wenn der neue Stand gespeichert ist (oder es gar keinen alten gibt) */
-    if (localStorage.getItem('buchzeit.v1') == null && localStorage.getItem('hoerplan.v1') != null) return 0;
+    if (GERAET.text('buchzeit.v1') == null && GERAET.text('hoerplan.v1') != null) return 0;
     let n = 0;
     for (const k of ALT)
-      if (localStorage.getItem(k) != null) {
-        localStorage.removeItem(k);
+      if (GERAET.text(k) != null) {
+        GERAET.entfernen(k);
         n++;
       }
     return n;
