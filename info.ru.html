@@ -60,9 +60,31 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
 footer{text-align:center;font-size:14px;color:var(--mute);padding:20px}
 footer a{color:inherit}
 .lang{font-size:14px;text-align:center;padding:10px 12px 0}.lang a,.lang b{color:inherit}.lang a{opacity:.85}
+/* .40 */
+.hero .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn2{display:inline-block;color:#fff;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:99px;font-size:17px;border:2px solid rgba(255,255,255,.7)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+details.k{background:var(--soft);border-radius:16px;padding:0 16px}
+details.k>summary{list-style:none;cursor:pointer;padding:14px 0;display:flex;gap:12px;align-items:flex-start}
+details.k>summary::-webkit-details-marker{display:none}
+details.k>summary::after{content:'›';margin-left:auto;color:var(--mute);font-size:22px;line-height:1;transition:transform .2s}
+details.k[open]>summary::after{transform:rotate(90deg)}
+details.k .ic{font-size:26px;line-height:1.2;flex:none}
+details.k b{display:block;font-size:17px}
+details.k summary span.s{display:block;color:var(--mute);font-size:15px;line-height:1.45}
+details.k .body{padding:0 0 14px;font-size:16px}
+details.k .body p{margin:0 0 8px}
+details.k .body ul{margin:0;padding-left:18px}details.k .body li{margin:0 0 8px}details.k .body li b{display:inline;font-size:16px}
+.list{display:grid;gap:10px}
+details.vd{max-width:420px;margin:14px auto 0}details.vd video{width:100%;border-radius:16px;display:block;background:#000;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){details.k>summary::after{transition:none}}
+@media (max-width:360px){main{padding:8px 14px 32px}h1{font-size:30px}.btn{padding:12px 20px;font-size:17px}}
 </style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "WebApplication", "name": "BuchZeit – ваш план чтения и прослушивания", "alternateName": "BuchZeit", "url": "https://dlohse30-sketch.github.io/buchzeit/", "description": "Бесплатный план чтения и прослушивания: книги и аудиокниги по месяцам, прогресс, отложенное, списки подарков, статистика и успехи.", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Windows, macOS, Linux (в браузере)", "inLanguage": ["de", "en", "ru"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "screenshot": "https://dlohse30-sketch.github.io/buchzeit/media/info/ru/plan.jpg"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ru", "mainEntity": [{"@type": "Question", "name": "Сколько стоит BuchZeit?", "acceptedAnswer": {"@type": "Answer", "text": "Нисколько. BuchZeit – частный бесплатный проект: без рекламы, без подписки и без покупок в приложении."}}, {"@type": "Question", "name": "Нужна ли учётная запись?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Откройте страницу и начинайте. Аккаунт Google нужен, только если вы хотите сохранять план в Google Диске и пользоваться им на нескольких устройствах."}}, {"@type": "Question", "name": "Кто видит мои книги?", "acceptedAnswer": {"@type": "Answer", "text": "Никто, кроме вас. План хранится на вашем устройстве и – если вы это включите – в скрытой папке приложения вашего Google Диска. Скриншоты распознаются на устройстве и никуда не загружаются."}}, {"@type": "Question", "name": "Работает ли BuchZeit без интернета и на iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "Да. После первого открытия BuchZeit работает и без интернета. На iPhone – в Safari; напоминания там появляются при открытии приложения."}}, {"@type": "Question", "name": "Как добавить книги из Audible или Spotify?", "acceptedAnswer": {"@type": "Answer", "text": "Быстрее всего скриншотом библиотеки или списка – BuchZeit распознает название, автора и длину. Для Spotify подходит и экспорт данных, для Goodreads и StoryGraph – их таблица экспорта."}}, {"@type": "Question", "name": "Можно ли пользоваться на нескольких устройствах?", "acceptedAnswer": {"@type": "Answer", "text": "Да, через Google Диск: подключите его один раз на каждом устройстве – и план везде одинаковый. Без Диска можно в любой момент сохранить файл копии и загрузить его на другом устройстве."}}, {"@type": "Question", "name": "Подходит ли для печатных и электронных книг?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Книги для чтения планируются в страницах (электронные – и в процентах), со своим темпом чтения – отдельно или вместе с аудиокнигами."}}, {"@type": "Question", "name": "Что, если я отстаю от плана?", "acceptedAnswer": {"@type": "Answer", "text": "Ничего страшного. BuchZeit покажет, сколько не хватает, и предложит перепланировать. Тогда незавершённые книги заново распределятся по месяцам начиная с сегодняшнего дня."}}, {"@type": "Question", "name": "Что такое простой режим?", "acceptedAnswer": {"@type": "Answer", "text": "После настройки BuchZeit показывает только план, списки и итоги. В Ещё → Для вас → Вид можно включить «Все функции» или добавить отдельные разделы в режиме «Свой выбор»."}}, {"@type": "Question", "name": "Как удалить свои данные?", "acceptedAnswer": {"@type": "Answer", "text": "В приложении: Ещё, в самом низу «Сброс» → «Сбросить всё». С Google Диском можно удалить и данные там."}}]}
 </script>
 </head>
 <body>
@@ -71,41 +93,54 @@ footer a{color:inherit}
 <img src="icons/icon-192.png" alt="">
 <h1>BuchZeit</h1>
 <p class="tag">Ваш план чтения и прослушивания · Планировать – продолжать – отмечать</p>
-<p class="lead">Планируйте книги и аудиокниги по месяцам, следите, сколько успеваете, и отмечайте прочитанное и прослушанное. Бесплатно, без рекламы, без аккаунта – и без интернета.</p>
-<a class="btn" href="./">Открыть приложение</a>
+<p class="lead">Планируйте книги и аудиокниги по месяцам, следите, сколько успеваете, и отмечайте прочитанное и прослушанное. Бесплатно, без рекламы, без учётной записи – и без интернета тоже.</p>
+<div class="acts"><a class="btn" href="./">Открыть приложение</a><a class="btn2" href="./?probe=1">Посмотреть на примере</a></div>
 </header>
 <main>
-<h2>BuchZeit за две минуты</h2>
-<div class="vid"><video controls playsinline preload="none" poster="media/teaser.ru.jpg" src="media/teaser.ru.mp4" aria-label="Видео: что умеет BuchZeit?"></video></div>
+<h2>Как это работает</h2>
+<div class="steps">
+<details class="k"><summary><span class="ic" aria-hidden="true">🗓️</span><span><b>Планировать</b><span class="s">Книги распределяются по месяцам – BuchZeit считает, сколько нужно в день.</span></span></summary><div class="body"><p>Добавляйте книги и аудиокниги по скриншоту, штрихкоду, через поиск или вручную. BuchZeit распределит их по месяцам в вашем темпе и при необходимости перепланирует.</p></div></details>
+<details class="k"><summary><span class="ic" aria-hidden="true">📊</span><span><b>Не сбавлять темп</b><span class="s">Каждый день видно, идёте ли вы по плану.</span></span></summary><div class="body"><p>Время от времени отмечайте прогресс – в том числе скриншотом из Audible или Spotify. Итоги, календарь прослушивания и по желанию задания месяца с уровнями и значками показывают, как идут дела.</p></div></details>
+<details class="k"><summary><span class="ic" aria-hidden="true">✓</span><span><b>Отмечать</b><span class="s">Завершённые книги вы отмечаете – и у вас остаётся история чтения.</span></span></summary><div class="body"><p>Отмеченные книги сохраняются с датой, звёздами и мыслями. Из них получаются итоги года, лучшие моменты и картинки, которыми можно поделиться.</p></div></details>
+</div>
 <h2>Как выглядит BuchZeit</h2>
 <div class="shots">
-<figure><img src="media/info/ru/plan.jpg" width="390" height="780" loading="lazy" alt="План месяца: осталось прослушать, темп в день, следующая книга"><figcaption>План месяца с темпом</figcaption></figure>
-<figure><img src="media/info/ru/merkliste.jpg" width="390" height="780" loading="lazy" alt="Отложенное с поиском, пожеланиями и подарками"><figcaption>Отложенное и подарки</figcaption></figure>
-<figure><img src="media/info/ru/statistik.jpg" width="390" height="780" loading="lazy" alt="Статистика: часы, завершённые книги, оценка"><figcaption>Статистика</figcaption></figure>
+<figure><img src="media/info/ru/plan.jpg" width="390" height="780" loading="lazy" alt="План на месяц: осталось послушать, темп в день, следующая книга"><figcaption>План на месяц с темпом</figcaption></figure>
+<figure><img src="media/info/ru/merkliste.jpg" width="390" height="780" loading="lazy" alt="Отложенное с поиском, пожеланиями и подарками"><figcaption>Списки: отложенное и пожелания</figcaption></figure>
+<figure><img src="media/info/ru/statistik.jpg" width="390" height="780" loading="lazy" alt="Итоги: часы прослушивания, завершённые книги, оценки"><figcaption>Итоги</figcaption></figure>
 <figure><img src="media/info/ru/erfolge.jpg" width="390" height="780" loading="lazy" alt="Успехи с уровнями и заданиями месяца"><figcaption>Успехи и задания месяца</figcaption></figure>
 </div>
-<p style="color:var(--mute);font-size:14px">Изображения из режима примера с примерными данными.</p>
-
+<p style="color:var(--mute);font-size:14px">Снимки из пробного режима с примером данных.</p>
+<details class="k vd"><summary><span class="ic" aria-hidden="true">▶</span><span><b>Видео: BuchZeit за две минуты</b></span></summary><div class="body"><video controls playsinline preload="none" poster="media/teaser.ru.jpg" src="media/teaser.ru.mp4" aria-label="Видео: что умеет BuchZeit?"></video></div></details>
 <h2>Что умеет BuchZeit</h2>
-<ul class="grid">
-<li><b>Чтение и прослушивание</b><span>Аудиокниги, печатные и электронные книги в одном плане – в часах или страницах, у каждого свой темп и фильтр «Слушать / Читать».</span></li>
-<li><b>План по месяцам</b><span>BuchZeit распределяет книги по месяцам, считает, сколько нужно в день, и при необходимости перепланирует.</span></li>
-<li><b>Прогресс по скриншоту</b><span>Скриншот из Audible или Spotify – в том числе на русском и английском. Распознавание текста идёт прямо на устройстве.</span></li>
-<li><b>Сканер ISBN и поиск книг</b><span>Отсканируйте штрихкод или найдите название и запланируйте книгу одним нажатием; выпуски комиксов с кодом UPC тоже.</span></li>
-<li><b>Таймер и журнал чтения</b><span>Засекайте время чтения, вносите страницы – BuchZeit измеряет ваш темп в страницах в час.</span></li>
-<li><b>Библиотека и срок возврата</b><span>Дата возврата с записью в календарь; взятые книги при перепланировании переходят вперёд.</span></li>
-<li><b>Серии и подписки</b><span>Следите за сериями, ставьте на паузу или завершайте – и подписывайтесь: новые тома в день выхода попадают в отложенное или в список подарков.</span></li>
-<li><b>Напоминания</b><span>Срок возврата, лимит Spotify перед продлением, новый кредит Audible и новые тома – без сервера, на Android даже при закрытом приложении.</span></li>
-<li><b>Импорт</b><span>Экспорт данных Spotify (ZIP), таблицы из Goodreads, StoryGraph и League of Comic Geeks и свои таблицы Excel – с предпросмотром «уже есть · новое · изменено».</span></li>
-<li><b>Отложенное, списки подарков и подарки</b><span>Собирайте книги на когда-нибудь, делитесь пожеланиями картинкой и текстом, запоминайте, кто подарил книгу, благодарите и рассказывайте.</span></li>
-<li><b>Статистика и успехи</b><span>Темп, календарь прослушивания, лучшее и итоги года, чтобы поделиться; уровни, значки и задания месяца помогают не сбавлять темп.</span></li>
-<li><b>Ваши данные остаются у вас</b><span>Хранятся на устройстве, по желанию – в скрытой папке приложения на вашем Google Диске.</span></li>
-<li><b>Русский, немецкий, английский</b><span>Всё приложение, включая руководство, таблицы и даты, на вашем языке.</span></li>
-</ul>
-
-<h2>Установка</h2>
-<p>BuchZeit работает в браузере, и его можно добавить на главный экран как приложение: в Chrome через ⋮ → «Установить приложение», на iPhone в Safari через «Поделиться» → «На экран «Домой»».</p>
-
+<div class="list">
+<details class="k"><summary><span><b>Планирование</b><span class="s">Месяцы, темп, серии</span></span></summary><div class="body"><ul><li><b>Читать и слушать:</b> Аудиокниги, печатные и электронные книги в одном плане – в часах или страницах, у каждого свой темп.</li><li><b>План по месяцам:</b> BuchZeit распределяет книги по месяцам, считает дневную норму и при необходимости перепланирует.</li><li><b>Серии и пулл-лист:</b> Порядок под контролем, серии можно приостановить или завершить – и следить за сериями: новые тома в день выхода попадают в список.</li></ul></div></details>
+<details class="k"><summary><span><b>Добавление книг</b><span class="s">Скриншот, штрихкод, импорт</span></span></summary><div class="body"><ul><li><b>Прогресс по скриншоту:</b> Скриншот из Audible или Spotify – на немецком, английском или русском. Распознавание текста работает прямо на устройстве.</li><li><b>Сканер ISBN и поиск книг:</b> Отсканируйте штрихкод или найдите название и запланируйте одним нажатием; выпуски комиксов с кодом UPC тоже.</li><li><b>Импорт:</b> Экспорт данных Spotify, таблицы из Goodreads, StoryGraph и League of Comic Geeks, а также свои таблицы Excel – с предпросмотром.</li></ul></div></details>
+<details class="k"><summary><span><b>Списки и подарки</b><span class="s">Отложенное, пожелания, полученное</span></span></summary><div class="body"><ul><li><b>Отложенное:</b> Собирайте книги «на потом», без определённого месяца – в своём порядке и со случайным выбором.</li><li><b>Пожелания и подарки:</b> Делитесь списками пожеланий картинкой и текстом, помните, кто подарил книгу, благодарите и потом рассказывайте.</li></ul></div></details>
+<details class="k"><summary><span><b>Итоги и успехи</b><span class="s">Темп, календарь, задания</span></span></summary><div class="body"><ul><li><b>Итоги:</b> Темп, календарь прослушивания и книг, лучшие моменты, цель на год и итоги года – для прослушивания, чтения или обоих.</li><li><b>Успехи:</b> Уровни, значки и три задания в месяц помогают не сбавлять темп; приостановить можно в любой момент.</li><li><b>Таймер и дневник чтения:</b> Засекайте время, указывайте страницы – BuchZeit измерит ваш темп чтения.</li></ul></div></details>
+<details class="k"><summary><span><b>Напоминания</b><span class="s">Сроки, подписки, новые тома</span></span></summary><div class="body"><ul><li><b>Библиотека и срок возврата:</b> Дата возврата с записью в календаре; взятые книги при перепланировании сдвигаются вперёд.</li><li><b>Напоминания без сервера:</b> Срок возврата, часы Spotify перед продлением, новые кредиты Audible и новые тома – на Android даже при закрытом приложении.</li></ul></div></details>
+<details class="k"><summary><span><b>Данные и язык</b><span class="s">Приватно, копия, три языка</span></span></summary><div class="body"><ul><li><b>Ваши данные остаются у вас:</b> Хранятся на устройстве и по желанию в скрытой папке приложения вашего Google Диска.</li><li><b>Простой, свой выбор, все функции:</b> Сначала только главное – остальные функции включаются, когда понадобятся.</li><li><b>Немецкий, английский, русский:</b> Всё приложение вместе с инструкцией, таблицами и датами на вашем языке.</li></ul></div></details>
+</div>
+<h2 id="faq">Частые вопросы</h2>
+<div class="list">
+<details class="k"><summary><span><b>Сколько стоит BuchZeit?</b></span></summary><div class="body"><p>Нисколько. BuchZeit – частный бесплатный проект: без рекламы, без подписки и без покупок в приложении.</p></div></details>
+<details class="k"><summary><span><b>Нужна ли учётная запись?</b></span></summary><div class="body"><p>Нет. Откройте страницу и начинайте. Аккаунт Google нужен, только если вы хотите сохранять план в Google Диске и пользоваться им на нескольких устройствах.</p></div></details>
+<details class="k"><summary><span><b>Кто видит мои книги?</b></span></summary><div class="body"><p>Никто, кроме вас. План хранится на вашем устройстве и – если вы это включите – в скрытой папке приложения вашего Google Диска. Скриншоты распознаются на устройстве и никуда не загружаются.</p></div></details>
+<details class="k"><summary><span><b>Работает ли BuchZeit без интернета и на iPhone?</b></span></summary><div class="body"><p>Да. После первого открытия BuchZeit работает и без интернета. На iPhone – в Safari; напоминания там появляются при открытии приложения.</p></div></details>
+<details class="k"><summary><span><b>Как добавить книги из Audible или Spotify?</b></span></summary><div class="body"><p>Быстрее всего скриншотом библиотеки или списка – BuchZeit распознает название, автора и длину. Для Spotify подходит и экспорт данных, для Goodreads и StoryGraph – их таблица экспорта.</p></div></details>
+<details class="k"><summary><span><b>Можно ли пользоваться на нескольких устройствах?</b></span></summary><div class="body"><p>Да, через Google Диск: подключите его один раз на каждом устройстве – и план везде одинаковый. Без Диска можно в любой момент сохранить файл копии и загрузить его на другом устройстве.</p></div></details>
+<details class="k"><summary><span><b>Подходит ли для печатных и электронных книг?</b></span></summary><div class="body"><p>Да. Книги для чтения планируются в страницах (электронные – и в процентах), со своим темпом чтения – отдельно или вместе с аудиокнигами.</p></div></details>
+<details class="k"><summary><span><b>Что, если я отстаю от плана?</b></span></summary><div class="body"><p>Ничего страшного. BuchZeit покажет, сколько не хватает, и предложит перепланировать. Тогда незавершённые книги заново распределятся по месяцам начиная с сегодняшнего дня.</p></div></details>
+<details class="k"><summary><span><b>Что такое простой режим?</b></span></summary><div class="body"><p>После настройки BuchZeit показывает только план, списки и итоги. В Ещё → Для вас → Вид можно включить «Все функции» или добавить отдельные разделы в режиме «Свой выбор».</p></div></details>
+<details class="k"><summary><span><b>Как удалить свои данные?</b></span></summary><div class="body"><p>В приложении: Ещё, в самом низу «Сброс» → «Сбросить всё». С Google Диском можно удалить и данные там.</p></div></details>
+</div>
+<h2 id="installieren">Установка</h2>
+<p>BuchZeit работает в браузере и добавляется на главный экран как приложение – тогда он запускается быстрее и работает без интернета.</p>
+<div class="list">
+<details class="k"><summary><span><b>Android (Chrome)</b></span></summary><div class="body"><p>Откройте BuchZeit в Chrome, нажмите ⋮ вверху справа и выберите «Установить приложение» или «Добавить на главный экран».</p></div></details>
+<details class="k"><summary><span><b>iPhone и iPad (Safari)</b></span></summary><div class="body"><p>Откройте BuchZeit в Safari, нажмите «Поделиться» и выберите «На экран „Домой“».</p></div></details>
+<details class="k"><summary><span><b>Компьютер</b></span></summary><div class="body"><p>В Chrome или Edge нажмите значок «Установить приложение» справа в адресной строке – или просто пользуйтесь BuchZeit в браузере.</p></div></details>
+</div>
 <p class="cta"><a class="btn" href="./">Открыть приложение</a></p>
 </main>
 <footer><a href="./">Открыть BuchZeit</a> · <a href="datenschutz.ru.html">Конфиденциальность</a> · Частный бесплатный проект</footer>

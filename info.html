@@ -60,9 +60,31 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
 footer{text-align:center;font-size:14px;color:var(--mute);padding:20px}
 footer a{color:inherit}
 .lang{font-size:14px;text-align:center;padding:10px 12px 0}.lang a,.lang b{color:inherit}.lang a{opacity:.85}
+/* .40 */
+.hero .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn2{display:inline-block;color:#fff;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:99px;font-size:17px;border:2px solid rgba(255,255,255,.7)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+details.k{background:var(--soft);border-radius:16px;padding:0 16px}
+details.k>summary{list-style:none;cursor:pointer;padding:14px 0;display:flex;gap:12px;align-items:flex-start}
+details.k>summary::-webkit-details-marker{display:none}
+details.k>summary::after{content:'›';margin-left:auto;color:var(--mute);font-size:22px;line-height:1;transition:transform .2s}
+details.k[open]>summary::after{transform:rotate(90deg)}
+details.k .ic{font-size:26px;line-height:1.2;flex:none}
+details.k b{display:block;font-size:17px}
+details.k summary span.s{display:block;color:var(--mute);font-size:15px;line-height:1.45}
+details.k .body{padding:0 0 14px;font-size:16px}
+details.k .body p{margin:0 0 8px}
+details.k .body ul{margin:0;padding-left:18px}details.k .body li{margin:0 0 8px}details.k .body li b{display:inline;font-size:16px}
+.list{display:grid;gap:10px}
+details.vd{max-width:420px;margin:14px auto 0}details.vd video{width:100%;border-radius:16px;display:block;background:#000;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){details.k>summary::after{transition:none}}
+@media (max-width:360px){main{padding:8px 14px 32px}h1{font-size:30px}.btn{padding:12px 20px;font-size:17px}}
 </style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "WebApplication", "name": "BuchZeit – Dein Lese- und Hörplan", "alternateName": "BuchZeit", "url": "https://dlohse30-sketch.github.io/buchzeit/", "description": "Kostenloser Lese- und Hörplan: Bücher und Hörbücher nach Monaten planen, Stand erfassen, Merkliste, Wunschliste, Statistik und Erfolge.", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Windows, macOS, Linux (im Browser)", "inLanguage": ["de", "en", "ru"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "screenshot": "https://dlohse30-sketch.github.io/buchzeit/media/info/de/plan.jpg"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "de", "mainEntity": [{"@type": "Question", "name": "Kostet BuchZeit etwas?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. BuchZeit ist ein privates, kostenloses Projekt – ohne Werbung, ohne Abo und ohne Käufe in der App."}}, {"@type": "Question", "name": "Brauche ich ein Konto?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Du öffnest die Seite und legst los. Ein Google-Konto brauchst du nur, wenn du deinen Plan über Google Drive sichern und auf mehreren Geräten nutzen möchtest."}}, {"@type": "Question", "name": "Wer sieht meine Bücher?", "acceptedAnswer": {"@type": "Answer", "text": "Niemand außer dir. Dein Plan liegt auf deinem Gerät und – falls du es einschaltest – in einem versteckten App-Ordner deines eigenen Google Drive. Screenshots werden auf dem Gerät gelesen und nicht hochgeladen."}}, {"@type": "Question", "name": "Funktioniert BuchZeit offline und auf dem iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Nach dem ersten Öffnen läuft BuchZeit auch ohne Internet. Auf dem iPhone funktioniert es in Safari; Erinnerungen kommen dort beim Öffnen der App."}}, {"@type": "Question", "name": "Wie kommen meine Audible- oder Spotify-Bücher hinein?", "acceptedAnswer": {"@type": "Answer", "text": "Am schnellsten per Screenshot deiner Bibliothek oder Merkliste – BuchZeit liest Titel, Autor und Länge. Bei Spotify geht auch der Datenexport, bei Goodreads und StoryGraph deren Export-Tabelle."}}, {"@type": "Question", "name": "Kann ich BuchZeit auf mehreren Geräten nutzen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, mit Google Drive: auf jedem Gerät einmal verbinden, dann ist der Plan überall gleich. Ohne Drive kannst du jederzeit eine Sicherungsdatei speichern und auf einem anderen Gerät laden."}}, {"@type": "Question", "name": "Geht es auch für gedruckte Bücher und E-Books?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Bücher zum Lesen planst du in Seiten (E-Books auch in Prozent), mit eigenem Lesetempo – allein oder zusammen mit Hörbüchern."}}, {"@type": "Question", "name": "Was passiert, wenn ich hinter dem Plan bin?", "acceptedAnswer": {"@type": "Answer", "text": "Nichts Schlimmes. BuchZeit zeigt, wie viel fehlt, und schlägt vor, neu zu planen. Offene Bücher werden dann ab heute neu auf die Monate verteilt."}}, {"@type": "Question", "name": "Was ist der Einfach-Modus?", "acceptedAnswer": {"@type": "Answer", "text": "Neu eingerichtet zeigt BuchZeit nur Plan, Listen und Statistik. Unter Mehr → Für dich → Ansicht schaltest du „Alle Funktionen“ ein oder wählst bei „Benutzerdefiniert“ einzelne Bereiche dazu."}}, {"@type": "Question", "name": "Wie lösche ich meine Daten?", "acceptedAnswer": {"@type": "Answer", "text": "In der App unter Mehr ganz unten „Zurücksetzen“ → „Alles zurücksetzen“. Mit Google Drive kannst du dabei auch die Daten dort löschen."}}]}
 </script>
 </head>
 <body>
@@ -72,40 +94,53 @@ footer a{color:inherit}
 <h1>BuchZeit</h1>
 <p class="tag">Dein Lese- und Hörplan · Planen – Dranbleiben – Abhaken</p>
 <p class="lead">Plane deine Bücher und Hörbücher nach Monaten, behalte im Blick, wie viel du schaffst, und hake ab, was gelesen und gehört ist. Kostenlos, ohne Werbung, ohne Konto – und auch offline.</p>
-<a class="btn" href="./">App öffnen</a>
+<div class="acts"><a class="btn" href="./">App öffnen</a><a class="btn2" href="./?probe=1">Mit Beispieldaten ansehen</a></div>
 </header>
 <main>
-<h2>BuchZeit in zwei Minuten</h2>
-<div class="vid"><video controls playsinline preload="none" poster="media/teaser.de.jpg" src="media/teaser.de.mp4" aria-label="Video: Was kann BuchZeit?"></video></div>
+<h2>So funktioniert’s</h2>
+<div class="steps">
+<details class="k"><summary><span class="ic" aria-hidden="true">🗓️</span><span><b>Planen</b><span class="s">Deine Bücher landen in Monaten – BuchZeit rechnet aus, wie viel pro Tag dran ist.</span></span></summary><div class="body"><p>Du trägst Bücher und Hörbücher ein, per Screenshot, Strichcode, Suche oder von Hand. BuchZeit verteilt sie nach deinem Tempo auf die Monate und plant auf Wunsch neu, wenn sich etwas ändert.</p></div></details>
+<details class="k"><summary><span class="ic" aria-hidden="true">📊</span><span><b>Dranbleiben</b><span class="s">Du siehst jeden Tag, ob du im Plan bist.</span></span></summary><div class="body"><p>Trag ab und zu deinen Stand ein – auch per Screenshot aus Audible oder Spotify. Statistik, Hörkalender und auf Wunsch Monats-Aufgaben mit Stufen und Abzeichen zeigen, wie es läuft.</p></div></details>
+<details class="k"><summary><span class="ic" aria-hidden="true">✓</span><span><b>Abhaken</b><span class="s">Fertige Bücher hakst du ab – und hast deine Lese-Geschichte.</span></span></summary><div class="body"><p>Abgehakte Bücher bleiben mit Datum, Sternen und Gedanken erhalten. Daraus entstehen Jahresrückblick, Highlights und Bilder zum Teilen.</p></div></details>
+</div>
 <h2>So sieht BuchZeit aus</h2>
 <div class="shots">
 <figure><img src="media/info/de/plan.jpg" width="390" height="780" loading="lazy" alt="Monatsplan: noch zu hören, Tempo pro Tag, nächstes Buch"><figcaption>Monatsplan mit Tempo</figcaption></figure>
-<figure><img src="media/info/de/merkliste.jpg" width="390" height="780" loading="lazy" alt="Merkliste mit Suche, Wünschen und Geschenken"><figcaption>Merkliste und Wünsche</figcaption></figure>
+<figure><img src="media/info/de/merkliste.jpg" width="390" height="780" loading="lazy" alt="Merkliste mit Suche, Wünschen und Geschenken"><figcaption>Listen: Merkliste und Wünsche</figcaption></figure>
 <figure><img src="media/info/de/statistik.jpg" width="390" height="780" loading="lazy" alt="Statistik: Stunden gehört, Bücher fertig, Bewertung"><figcaption>Statistik</figcaption></figure>
 <figure><img src="media/info/de/erfolge.jpg" width="390" height="780" loading="lazy" alt="Erfolge mit Stufen und Monats-Aufgaben"><figcaption>Erfolge und Monats-Aufgaben</figcaption></figure>
 </div>
 <p style="color:var(--mute);font-size:14px">Bilder aus dem Probemodus mit Beispieldaten.</p>
-
+<details class="k vd"><summary><span class="ic" aria-hidden="true">▶</span><span><b>Video: BuchZeit in zwei Minuten</b></span></summary><div class="body"><video controls playsinline preload="none" poster="media/teaser.de.jpg" src="media/teaser.de.mp4" aria-label="Video: Was kann BuchZeit?"></video></div></details>
 <h2>Was BuchZeit kann</h2>
-<ul class="grid">
-<li><b>Lesen und Hören</b><span>Hörbücher, gedruckte Bücher und E-Books in einem Plan – mit Stunden oder Seiten, je eigenem Tempo und Filter „Hören / Lesen“.</span></li>
-<li><b>Nach Monaten planen</b><span>BuchZeit verteilt deine Bücher auf die Monate, rechnet aus, wie viel du pro Tag schaffen musst, und plant bei Bedarf neu.</span></li>
-<li><b>Stand per Screenshot</b><span>Bildschirmfoto aus Audible oder Spotify – auch englisch oder russisch. Die Texterkennung läuft direkt auf dem Gerät.</span></li>
-<li><b>ISBN-Scanner und Buchsuche</b><span>Strichcode scannen oder Titel suchen und das Buch mit einem Tippen einplanen; Comic-Hefte mit UPC-Code inklusive.</span></li>
-<li><b>Lese-Timer und Lesetagebuch</b><span>Lesezeit stoppen, Seiten eintragen – BuchZeit misst dein Lesetempo in Seiten pro Stunde.</span></li>
-<li><b>Bücherei und Leihfrist</b><span>Rückgabedatum mit Kalendereintrag; geliehene Bücher rutschen beim Umplanen nach vorn.</span></li>
-<li><b>Reihen und Pull-List</b><span>Reihen im Blick behalten, pausieren oder beenden – und Reihen folgen: Neue Bände landen am Erscheinungstag auf der Merkliste oder Wunschliste.</span></li>
-<li><b>Erinnerungen</b><span>Leihfrist, Spotify-Kontingent vor der Erneuerung, neues Audible-Guthaben und neue Bände – ohne Server, auf Android auch bei geschlossener App.</span></li>
-<li><b>Importe</b><span>Spotify-Datenexport (ZIP), Tabellen aus Goodreads, StoryGraph und League of Comic Geeks sowie eigene Excel-Tabellen – mit Vorschau „schon da · neu · geändert“.</span></li>
-<li><b>Merkliste, Wunschlisten und Geschenke</b><span>Bücher für irgendwann sammeln, Wünsche als Bild und Text teilen, merken, von wem ein Buch ist, Danke sagen und später erzählen.</span></li>
-<li><b>Statistik und Erfolge</b><span>Tempo, Hörkalender, Highlights und Jahresrückblick zum Teilen; Stufen, Abzeichen und Monats-Aufgaben helfen beim Dranbleiben.</span></li>
-<li><b>Deine Daten bleiben bei dir</b><span>Gespeichert auf deinem Gerät, auf Wunsch im versteckten App-Ordner deines Google Drive.</span></li>
-<li><b>Deutsch, Englisch, Russisch</b><span>Die ganze App samt Anleitung, Tabellen und Datumsangaben in deiner Sprache.</span></li>
-</ul>
-
-<h2>Installieren</h2>
-<p>BuchZeit läuft im Browser und lässt sich wie eine App auf den Startbildschirm legen: in Chrome über ⋮ → „App installieren“, auf dem iPhone in Safari über „Teilen“ → „Zum Home-Bildschirm“.</p>
-
+<div class="list">
+<details class="k"><summary><span><b>Planen</b><span class="s">Monate, Tempo, Reihen</span></span></summary><div class="body"><ul><li><b>Lesen und Hören:</b> Hörbücher, gedruckte Bücher und E-Books in einem Plan – mit Stunden oder Seiten und je eigenem Tempo.</li><li><b>Nach Monaten planen:</b> BuchZeit verteilt deine Bücher auf die Monate, rechnet das Tagespensum aus und plant bei Bedarf neu.</li><li><b>Reihen und Pull-List:</b> Reihenfolge im Blick, Reihen pausieren oder beenden – und Reihen folgen: neue Bände kommen am Erscheinungstag auf die Liste.</li></ul></div></details>
+<details class="k"><summary><span><b>Bücher erfassen</b><span class="s">Screenshot, Strichcode, Importe</span></span></summary><div class="body"><ul><li><b>Stand per Screenshot:</b> Bildschirmfoto aus Audible oder Spotify – auch englisch oder russisch. Die Texterkennung läuft direkt auf dem Gerät.</li><li><b>ISBN-Scanner und Buchsuche:</b> Strichcode scannen oder Titel suchen und mit einem Tippen einplanen; Comic-Hefte mit UPC-Code inklusive.</li><li><b>Importe:</b> Spotify-Datenexport, Tabellen aus Goodreads, StoryGraph und League of Comic Geeks sowie eigene Excel-Tabellen – mit Vorschau.</li></ul></div></details>
+<details class="k"><summary><span><b>Listen und Geschenke</b><span class="s">Merkliste, Wünsche, Bekommen</span></span></summary><div class="body"><ul><li><b>Merkliste:</b> Bücher für irgendwann sammeln, ohne festen Monat – mit eigener Reihenfolge und Zufallsbuch.</li><li><b>Wünsche und Geschenke:</b> Wunschlisten als Bild und Text teilen, merken, von wem ein Buch ist, Danke sagen und später erzählen.</li></ul></div></details>
+<details class="k"><summary><span><b>Statistik und Erfolge</b><span class="s">Tempo, Kalender, Aufgaben</span></span></summary><div class="body"><ul><li><b>Statistik:</b> Tempo, Hör- und Buchkalender, Highlights, Jahresziel und Jahresrückblick zum Teilen – für Hören, Lesen oder beides.</li><li><b>Erfolge:</b> Stufen, Abzeichen und drei Monats-Aufgaben helfen beim Dranbleiben; jederzeit pausierbar.</li><li><b>Lese-Timer und Lesetagebuch:</b> Lesezeit stoppen, Seiten eintragen – BuchZeit misst dein Lesetempo.</li></ul></div></details>
+<details class="k"><summary><span><b>Erinnerungen</b><span class="s">Leihfrist, Abos, neue Bände</span></span></summary><div class="body"><ul><li><b>Bücherei und Leihfrist:</b> Rückgabedatum mit Kalendereintrag; geliehene Bücher rutschen beim Umplanen nach vorn.</li><li><b>Erinnerungen ohne Server:</b> Leihfrist, Spotify-Stunden vor der Erneuerung, neues Audible-Guthaben und neue Bände – auf Android auch bei geschlossener App.</li></ul></div></details>
+<details class="k"><summary><span><b>Daten und Sprache</b><span class="s">Privat, Sicherung, drei Sprachen</span></span></summary><div class="body"><ul><li><b>Deine Daten bleiben bei dir:</b> Gespeichert auf deinem Gerät, auf Wunsch im versteckten App-Ordner deines Google Drive.</li><li><b>Einfach, Benutzerdefiniert, Alle Funktionen:</b> Am Anfang nur das Wichtigste – weitere Funktionen schaltest du dazu, wenn du sie brauchst.</li><li><b>Deutsch, Englisch, Russisch:</b> Die ganze App samt Anleitung, Tabellen und Datumsangaben in deiner Sprache.</li></ul></div></details>
+</div>
+<h2 id="faq">Häufige Fragen</h2>
+<div class="list">
+<details class="k"><summary><span><b>Kostet BuchZeit etwas?</b></span></summary><div class="body"><p>Nein. BuchZeit ist ein privates, kostenloses Projekt – ohne Werbung, ohne Abo und ohne Käufe in der App.</p></div></details>
+<details class="k"><summary><span><b>Brauche ich ein Konto?</b></span></summary><div class="body"><p>Nein. Du öffnest die Seite und legst los. Ein Google-Konto brauchst du nur, wenn du deinen Plan über Google Drive sichern und auf mehreren Geräten nutzen möchtest.</p></div></details>
+<details class="k"><summary><span><b>Wer sieht meine Bücher?</b></span></summary><div class="body"><p>Niemand außer dir. Dein Plan liegt auf deinem Gerät und – falls du es einschaltest – in einem versteckten App-Ordner deines eigenen Google Drive. Screenshots werden auf dem Gerät gelesen und nicht hochgeladen.</p></div></details>
+<details class="k"><summary><span><b>Funktioniert BuchZeit offline und auf dem iPhone?</b></span></summary><div class="body"><p>Ja. Nach dem ersten Öffnen läuft BuchZeit auch ohne Internet. Auf dem iPhone funktioniert es in Safari; Erinnerungen kommen dort beim Öffnen der App.</p></div></details>
+<details class="k"><summary><span><b>Wie kommen meine Audible- oder Spotify-Bücher hinein?</b></span></summary><div class="body"><p>Am schnellsten per Screenshot deiner Bibliothek oder Merkliste – BuchZeit liest Titel, Autor und Länge. Bei Spotify geht auch der Datenexport, bei Goodreads und StoryGraph deren Export-Tabelle.</p></div></details>
+<details class="k"><summary><span><b>Kann ich BuchZeit auf mehreren Geräten nutzen?</b></span></summary><div class="body"><p>Ja, mit Google Drive: auf jedem Gerät einmal verbinden, dann ist der Plan überall gleich. Ohne Drive kannst du jederzeit eine Sicherungsdatei speichern und auf einem anderen Gerät laden.</p></div></details>
+<details class="k"><summary><span><b>Geht es auch für gedruckte Bücher und E-Books?</b></span></summary><div class="body"><p>Ja. Bücher zum Lesen planst du in Seiten (E-Books auch in Prozent), mit eigenem Lesetempo – allein oder zusammen mit Hörbüchern.</p></div></details>
+<details class="k"><summary><span><b>Was passiert, wenn ich hinter dem Plan bin?</b></span></summary><div class="body"><p>Nichts Schlimmes. BuchZeit zeigt, wie viel fehlt, und schlägt vor, neu zu planen. Offene Bücher werden dann ab heute neu auf die Monate verteilt.</p></div></details>
+<details class="k"><summary><span><b>Was ist der Einfach-Modus?</b></span></summary><div class="body"><p>Neu eingerichtet zeigt BuchZeit nur Plan, Listen und Statistik. Unter Mehr → Für dich → Ansicht schaltest du „Alle Funktionen“ ein oder wählst bei „Benutzerdefiniert“ einzelne Bereiche dazu.</p></div></details>
+<details class="k"><summary><span><b>Wie lösche ich meine Daten?</b></span></summary><div class="body"><p>In der App unter Mehr ganz unten „Zurücksetzen“ → „Alles zurücksetzen“. Mit Google Drive kannst du dabei auch die Daten dort löschen.</p></div></details>
+</div>
+<h2 id="installieren">Installieren</h2>
+<p>BuchZeit läuft im Browser und lässt sich wie eine App auf den Startbildschirm legen – dann startet es schneller und auch offline.</p>
+<div class="list">
+<details class="k"><summary><span><b>Android (Chrome)</b></span></summary><div class="body"><p>BuchZeit in Chrome öffnen, oben rechts auf ⋮ tippen und „App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen.</p></div></details>
+<details class="k"><summary><span><b>iPhone und iPad (Safari)</b></span></summary><div class="body"><p>BuchZeit in Safari öffnen, auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.</p></div></details>
+<details class="k"><summary><span><b>Computer</b></span></summary><div class="body"><p>In Chrome oder Edge rechts in der Adresszeile auf das Symbol „App installieren“ klicken – oder BuchZeit einfach im Browser nutzen.</p></div></details>
+</div>
 <p class="cta"><a class="btn" href="./">App öffnen</a></p>
 </main>
 <footer><a href="./">BuchZeit öffnen</a> · <a href="datenschutz.html">Datenschutz</a> · Ein privates, kostenloses Projekt</footer>

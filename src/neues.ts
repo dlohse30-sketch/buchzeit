@@ -9,6 +9,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.40',
+    d: '2026-12-29',
+    intern: true,
+    p: [
+      {
+        t: 'Infoseite „Über BuchZeit“ übersichtlicher: Kacheln und Funktionen zum Aufklappen, häufige Fragen, Installieren nach Gerät; neuer Link „Mit Beispieldaten ansehen“.',
+        en: 'Clearer “About BuchZeit” page: tiles and features that expand, frequently asked questions, install by device; new link “Look around with sample data”.',
+        ru: 'Страница «О BuchZeit» стала нагляднее: раскрывающиеся плитки и функции, частые вопросы, установка по устройствам; новая ссылка «Посмотреть на примере».'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.39',
     d: '2026-12-29',
     p: [
