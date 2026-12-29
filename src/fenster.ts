@@ -5,7 +5,7 @@ import {t} from './sprache.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {$} from './grundlagen.js';
-import {renderHero} from './ansichten.js';
+
 export function openSheet2(html: string) {
   $('#sh2').innerHTML =
     `<div class="shxw"><button type="button" class="shx" data-close aria-label="${t('allg.schliessen')}">✕</button></div>` +
@@ -18,18 +18,9 @@ export function sheetOnly(k: string) {
   const v = V as Record<string, any>;
   for (const x of Object.keys(v)) if (x !== k && v[x] instanceof Fenster) v[x].aufraeumen();
   if (k !== 'cal' && typeof V.calOpen !== 'undefined') V.calOpen = false;
-  if (k !== 'imp') V.imp = null;
+  /* .46: Stand, Import und Umplanen sind Fenster-Objekte (oben aufgeräumt); diese beiden noch nicht */
   if (k !== 'again') V.again = null;
   if (k !== 'ob') V.ob = null;
-  if (k !== 'stand') V.stand = null;
-  if (k !== 'rp' && V.rp) {
-    V.rp = false;
-    V.rpD = null;
-    V.pdCache = null;
-    try {
-      renderHero();
-    } catch (e) {}
-  }
 }
 export const close2Hooks: (() => void)[] = [];
 export function closeSheet2() {

@@ -59,7 +59,7 @@ import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, t
 import {closeSheet2} from './fenster.js';
 import {SP, bkCheck, change, undo} from './speichern.js';
 import {render} from './ansichten.js';
-import {closeSheet, draft, exportText, importText, openSheet, setTab, vorigerBand} from './bearbeiten.js';
+import {BUCH, closeSheet, exportText, importText, openSheet, setTab, vorigerBand} from './bearbeiten.js';
 import {buildImport} from './import.js';
 import {logDelta} from './erfolge.js';
 import {credPlan} from './quellen.js';
@@ -321,7 +321,7 @@ export function init() {
     leseSheet,
     neuerStand,
     get draft() {
-      return draft;
+      return BUCH.entwurf;
     }
   };
 }

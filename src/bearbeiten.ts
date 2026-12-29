@@ -58,7 +58,7 @@ import {
   view,
   ymi
 } from './grundlagen.js';
-import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
+import {Fenster, ask, closeSheet2, toast} from './fenster.js';
 import {SP, bkCheck, change, saveLocal, schedule, undo} from './speichern.js';
 import {buchTierZeile} from './tiers.js';
 import {EREIGNISSE} from './ereignisse.js';
@@ -71,8 +71,6 @@ import {genreList} from './auswertung.js';
 import {openStand, standShot} from './hoerstand.js';
 import {colJoin, colKnown, colOwned, openSplit} from './sammelband.js';
 /* ---------- Bearbeiten ---------- */
-export let draft: any = null;
-export let ins: any = null;
 export function yearRange(y: any) {
   const t = new Date().getFullYear(),
     ys = S.books.filter(b => !isWish(b)).map(b => b.year);
@@ -105,8 +103,8 @@ export const readHM = (a: any, b: any) =>
   Math.max(0, (Math.floor(+$(a).value) || 0) * 60 + (Math.floor(+$(b).value) || 0));
 export function paint() {
   for (const c of document.querySelectorAll('#f_st [data-st]'))
-    c.setAttribute('aria-pressed', String(c.dataset.st === draft.status));
-  const r = draft.rating || 0;
+    c.setAttribute('aria-pressed', String(c.dataset.st === BUCH.entwurf.status));
+  const r = BUCH.entwurf.rating || 0;
   document.querySelectorAll('#f_r button').forEach((b, i) => {
     b.classList.toggle('on', i + 1 <= r);
     b.classList.toggle('half', i + 0.5 === r);
@@ -115,27 +113,27 @@ export function paint() {
   const rv = $('#f_rv');
   if (rv) rv.textContent = r ? t('f.sterneHalbAl', {i: r.toLocaleString(locale())}) : '';
   for (const c of document.querySelectorAll('#f_ei [data-ei]'))
-    c.setAttribute('aria-pressed', String((draft.eindr || []).includes((c as HTMLElement).dataset.ei)));
+    c.setAttribute('aria-pressed', String((BUCH.entwurf.eindr || []).includes((c as HTMLElement).dataset.ei)));
 }
 /** Tags, Zitate und Ausgabe im Buch-Fenster neu zeichnen (Etappe 22, .34) */
 export function extrasNeu() {
-  if (!draft) return;
+  if (!BUCH.entwurf) return;
   const offen = !!($('#f_ausg') as HTMLDetailsElement | null)?.open,
     tg = $('#f_tagw'),
     zt = $('#f_ztw'),
     au = $('#f_ausw');
   if (au) {
     const isbn = ($('#f_isbn') as HTMLInputElement | null)?.value;
-    if (isbn !== undefined) draft.isbn = isbn;
+    if (isbn !== undefined) BUCH.entwurf.isbn = isbn;
   }
-  if (tg) tg.innerHTML = tagsHTML(draft);
-  if (zt) zt.innerHTML = zitateHTML(draft);
-  if (au) au.innerHTML = ausgabeHTML(draft);
+  if (tg) tg.innerHTML = tagsHTML(BUCH.entwurf);
+  if (zt) zt.innerHTML = zitateHTML(BUCH.entwurf);
+  if (au) au.innerHTML = ausgabeHTML(BUCH.entwurf);
   const det = $('#f_ausg') as HTMLDetailsElement | null;
   if (det && offen) det.open = true;
 }
 export function syncProg(src?: string) {
-  const d = draft,
+  const d = BUCH.entwurf,
     L = d.medium === 'lese',
     num = (s: string) => Math.max(0, Math.floor(+$(s).value) || 0);
   d.umfang = L ? num('#f_dp') : readHM('#f_dh', '#f_dm');
@@ -176,14 +174,56 @@ export function syncProg(src?: string) {
     `${d.umfang ? Math.round((d.stand / d.umfang) * 100) : 0} % · ${L ? t('f.ptL', {a: d.stand, b: d.umfang}) : t('f.ptH', {a: fmt(d.stand), b: fmt(d.umfang)})}`;
   paint();
 }
+/** .46: das Fenster „＋ Hinzufügen“ – zuerst die Wege, die immer gehen; Audible ehrlich benannt; darunter „Fortschritt“ */
+export class HinzufuegenFenster extends Fenster {
+  constructor() {
+    super('fab');
+  }
+  html() {
+    return `<h3>${t('fab.titel')}</h3>
+  <div class="fabm">
+    <button type="button" class="btn pri" id="fabsuch">${sym('suche')}<span>${t('fab.suche')}</span></button>
+    <button type="button" class="btn" id="fabnew">${sym('stift')}<span>${t('fab.tippen')}</span></button>
+    <label class="btn filebtn fab-audible">${sym('kopfhoerer')}<span>${t('fab.shot')}<small>${t('fab.shotU')}</small></span><input type="file" id="fabimp" accept="image/*" multiple aria-label="${t('fab.shotAl')}"></label>
+  </div>
+  <h4 class="sh fab-trenn">${t('fab.fortschritt')}</h4>
+  <div class="fabm">
+    <label class="btn filebtn">${sym('stoppuhr')}<span>${t('fab.stand')}<small>${t('fab.standU')}</small></span><input type="file" id="fabst" accept="image/*" aria-label="${t('fab.standAl')}"></label>
+    ${leseBuecher().length ? `<button type="button" class="btn" id="fablese">${sym('buch')}<span>${t('fab.heute')}</span></button>` : ''}
+  </div>`;
+  }
+  zeigen() {
+    return this.oeffnen(this.html());
+  }
+}
+export const HINZU = new HinzufuegenFenster();
+/** .46: das Fenster „Buch“ (Anlegen/Bearbeiten) – der Entwurf und wohin ein neues Buch kommt.
+ * Liegt im großen Fenster (#ov), nicht im Zusatzfenster; Schließen verwirft den Entwurf. */
+export class BuchFenster {
+  /** Kopie der Felder des Buchs, die bearbeitet wird (null = zu); Methoden hat nur ein neues Buch */
+  entwurf: Book | null = null;
+  /** neues Buch neben einem anderen einfügen */ einfuegen: {ref: string; after: boolean} | null = null;
+  get offen() {
+    return !!this.entwurf;
+  }
+  /** Entwurf anlegen @param b vorhandenes Buch oder null @param preset Vorgaben für ein neues Buch */
+  beginnen(b: Book | null, preset?: any) {
+    V.fcov = null;
+    V.fcovD = null;
+    this.entwurf = b ? ({...b} as Book) : mk({year: view.y, month: view.m, src: S.defSrc, ...(preset || {})});
+    this.einfuegen = preset && preset.ref ? {ref: preset.ref, after: preset.after} : null;
+  }
+  verwerfen() {
+    this.entwurf = null;
+    this.einfuegen = null;
+  }
+}
+export const BUCH = new BuchFenster();
 export function openSheet(id: string, preset?: any) {
-  V.fcov = null;
-  V.fcovD = null;
   const b = id ? find(id) : null;
-  draft = b ? {...b} : mk({year: view.y, month: view.m, src: S.defSrc, ...(preset || {})});
-  ins = preset && preset.ref ? {ref: preset.ref, after: preset.after} : null;
-  if (!b && !(preset && preset.medium) && S.defMed === 'lese') draft.medium = 'lese';
-  if (draft.medium === 'lese' && !b && !(preset && preset.src)) draft.src = '';
+  BUCH.beginnen(b, preset);
+  if (!b && !(preset && preset.medium) && S.defMed === 'lese') BUCH.entwurf.medium = 'lese';
+  if (BUCH.entwurf.medium === 'lese' && !b && !(preset && preset.src)) BUCH.entwurf.src = '';
   sheetZeichnen(b);
   $('#ov').classList.remove('hide');
   document.body.style.overflow = 'hidden';
@@ -213,11 +253,11 @@ export function reihenMerkerHTML(b: Buchartig) {
 }
 /* Bearbeiten-Fenster zeichnen (auch nach dem Umschalten Hören/Lesen) */
 export function sheetZeichnen(b: Book | null) {
-  const d = draft,
+  const d = BUCH.entwurf,
     L = d.medium === 'lese',
     qn = Math.ceil(d.month / 3);
   $('#shc').innerHTML =
-    `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="${t('allg.schliessen')}">✕</button></div><h3>${t(b ? 'f.bearbeiten' : ins ? (ins.after ? 'f.neuDanach' : 'f.neuDavor') : 'f.neu')}</h3>
+    `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="${t('allg.schliessen')}">✕</button></div><h3>${t(b ? 'f.bearbeiten' : BUCH.einfuegen ? (BUCH.einfuegen.after ? 'f.neuDanach' : 'f.neuDavor') : 'f.neu')}</h3>
   <div class="fcov">${d.id && covSrc(d.id) ? `<img src="${covSrc(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">${t('f.covShot')}<input type="file" id="f_covf" accept="image/*" aria-label="${t('f.covWahl')}"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">' + t('f.covDel') + '</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">${t('f.covAdj')}</button></span></div><span class="covs hide" data-covsl="f"></span>
   <div class="seg" id="f_med" role="group" aria-label="${t('f.medium')}"><button type="button" class="chip" data-med="hoer" aria-pressed="${!L}">${t('h.hoeren')}</button><button type="button" class="chip" data-med="lese" aria-pressed="${L}">${t('h.lesen')}</button></div>
   ${reihenMerkerHTML(d)}
@@ -302,12 +342,11 @@ export function sheetZeichnen(b: Book | null) {
 export function closeSheet() {
   $('#ov').classList.add('hide');
   document.body.style.overflow = '';
-  draft = null;
-  ins = null;
+  BUCH.verwerfen();
 }
 /* Eingaben ins Bearbeiten-Fenster übernehmen (ohne zu prüfen) – beim Speichern und beim Umschalten Hören/Lesen */
 export function formNachEntwurf() {
-  const d = draft,
+  const d = BUCH.entwurf,
     L = d.medium === 'lese';
   d.title = $('#f_t').value.trim();
   d.author = $('#f_a').value.trim();
@@ -321,7 +360,7 @@ export function formNachEntwurf() {
 }
 /* Hören ↔ Lesen: Länge und Stand passen nicht zueinander (Minuten/Seiten) und werden geleert */
 export function mediumWechseln(m: 'hoer' | 'lese') {
-  const d = draft;
+  const d = BUCH.entwurf;
   if (!d || d.medium === m) return;
   formNachEntwurf();
   d.series = $('#f_s') ? $('#f_s').value.trim() : d.series;
@@ -338,7 +377,7 @@ export function mediumWechseln(m: 'hoer' | 'lese') {
   sheetZeichnen(find(d.id) || null);
 }
 export async function saveSheet() {
-  const d = draft;
+  const d = BUCH.entwurf;
   d.title = $('#f_t').value.trim();
   if (!d.title) {
     $('#f_t').setAttribute('aria-invalid', 'true');
@@ -376,8 +415,8 @@ export async function saveSheet() {
   if (d.status === 'done') d.stand = d.umfang;
   if (!find(d.id) || find(d.id).stand !== d.stand) d.upd = today();
   const ex = find(d.id),
-    c = {...d},
-    ii = ins;
+    c = {...d} as Book,
+    ii = BUCH.einfuegen;
   if (!ex) {
     const dup = findDup(c);
     if (dup && !(await ask(t('m.doppelt'), `${dupText(dup)}. ${t('m.doppeltText')}`, t('m.doppeltOk')))) return;
@@ -1173,10 +1212,10 @@ export async function bkDownload() {
 }
 export function init() {
   $('#shc').addEventListener('click', (e: any) => {
-    if (draft && extrasKlick(e.target, draft, extrasNeu)) return;
-    if (e.target.closest('#f_ztneu')) return zitatFenster(draft, extrasNeu);
+    if (BUCH.entwurf && extrasKlick(e.target, BUCH.entwurf, extrasNeu)) return;
+    if (e.target.closest('#f_ztneu')) return zitatFenster(BUCH.entwurf, extrasNeu);
     const zk = e.target.closest('[data-ztkarte]');
-    if (zk) return zitatKarteTeilen(draft, +zk.dataset.ztkarte);
+    if (zk) return zitatKarteTeilen(BUCH.entwurf, +zk.dataset.ztkarte);
     if (e.target.id === 'f_ics') {
       const dt = $('#f_rk') && $('#f_rk').value,
         ti = $('#f_t').value.trim() || t('allg.buch');
@@ -1188,9 +1227,9 @@ export function init() {
       icsSpeichern(`rueckgabe-${ti}`, {
         titel: `📚 ${t('m.rueckTitel', {t: ti})}`,
         datum: dt,
-        text: t('m.rueckText', {t: ti, q: t(draft.src === 'bib' ? 'src.bib' : 'src.leih')}),
+        text: t('m.rueckText', {t: ti, q: t(BUCH.entwurf.src === 'bib' ? 'src.bib' : 'src.leih')}),
         vorher: 2,
-        uid: 'bz-rueck-' + draft.id
+        uid: 'bz-rueck-' + BUCH.entwurf.id
       });
       return;
     }
@@ -1201,40 +1240,41 @@ export function init() {
     }
     const sr = e.target.closest('[data-src]');
     if (sr) {
-      draft.src = draft.src === sr.dataset.src ? '' : sr.dataset.src;
+      BUCH.entwurf.src = BUCH.entwurf.src === sr.dataset.src ? '' : sr.dataset.src;
       for (const c of document.querySelectorAll('#f_src [data-src]'))
-        c.setAttribute('aria-pressed', String(c.dataset.src === draft.src));
-      $('#f_spw').classList.toggle('hide', draft.src !== 'spo');
-      $('#f_ow').classList.toggle('hide', draft.src === 'spo' || draft.medium === 'lese');
+        c.setAttribute('aria-pressed', String(c.dataset.src === BUCH.entwurf.src));
+      $('#f_spw').classList.toggle('hide', BUCH.entwurf.src !== 'spo');
+      $('#f_ow').classList.toggle('hide', BUCH.entwurf.src === 'spo' || BUCH.entwurf.medium === 'lese');
       /* Lesen: „gekauft“ heißt vorhanden; Bücherei/geliehen: Rückgabedatum */
-      if (draft.medium === 'lese') {
-        draft.owned = draft.src === 'kauf';
-        if ($('#f_rw')) $('#f_rw').classList.toggle('hide', !(draft.src === 'bib' || draft.src === 'leih'));
+      if (BUCH.entwurf.medium === 'lese') {
+        BUCH.entwurf.owned = BUCH.entwurf.src === 'kauf';
+        if ($('#f_rw'))
+          $('#f_rw').classList.toggle('hide', !(BUCH.entwurf.src === 'bib' || BUCH.entwurf.src === 'leih'));
       }
       return;
     }
     if (e.target.id === 'f_covdel') {
       V.fcovD = '';
       $('[data-covimg="f"]').outerHTML =
-        `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${draft.medium === 'lese' ? '📖' : '🎧'}</span>`;
+        `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${BUCH.entwurf.medium === 'lese' ? '📖' : '🎧'}</span>`;
       e.target.remove();
       return;
     }
     const spt = e.target.closest('[data-spt]');
     if (spt) {
-      draft.owned = spt.dataset.spt === 'own';
-      draft.spoT = spt.dataset.spt === 'album' ? 'album' : '';
-      $('#f_o').checked = draft.owned;
-      $('#f_gw').classList.toggle('hide', draft.owned);
+      BUCH.entwurf.owned = spt.dataset.spt === 'own';
+      BUCH.entwurf.spoT = spt.dataset.spt === 'album' ? 'album' : '';
+      $('#f_o').checked = BUCH.entwurf.owned;
+      $('#f_gw').classList.toggle('hide', BUCH.entwurf.owned);
       for (const c of document.querySelectorAll('#f_spt [data-spt]'))
-        c.setAttribute('aria-pressed', String(c.dataset.spt === sptOf(draft)));
+        c.setAttribute('aria-pressed', String(c.dataset.spt === sptOf(BUCH.entwurf)));
       return;
     }
     const st = e.target.closest('[data-st]');
     if (st) {
-      draft.status = st.dataset.st;
-      if (draft.status === 'done') {
-        draft.stand = readHM('#f_dh', '#f_dm');
+      BUCH.entwurf.status = st.dataset.st;
+      if (BUCH.entwurf.status === 'done') {
+        BUCH.entwurf.stand = readHM('#f_dh', '#f_dm');
         if (!$('#f_d').value) $('#f_d').value = today();
       }
       syncProg();
@@ -1244,17 +1284,17 @@ export function init() {
     if (r) {
       const i = [...r.parentNode.children].indexOf(r) + 1;
       /* Etappe 22: tippen = ganzer Stern, nochmal = halber, nochmal = keiner */
-      draft.rating = draft.rating === i ? i - 0.5 : draft.rating === i - 0.5 ? 0 : i;
+      BUCH.entwurf.rating = BUCH.entwurf.rating === i ? i - 0.5 : BUCH.entwurf.rating === i - 0.5 ? 0 : i;
       paint();
       return;
     }
     const ei = e.target.closest('#f_ei [data-ei]');
     if (ei) {
       const k = ei.dataset.ei,
-        a = new Set(draft.eindr || []);
+        a = new Set(BUCH.entwurf.eindr || []);
       if (a.has(k)) a.delete(k);
       else a.add(k);
-      draft.eindr = EINDRUECKE.filter(x => a.has(x));
+      BUCH.entwurf.eindr = EINDRUECKE.filter(x => a.has(x));
       paint();
       return;
     }
@@ -1262,7 +1302,7 @@ export function init() {
     if (e.target.id === 'f_cancel' || e.target.id === 'f_close') return closeSheet();
     const a = e.target.closest('[data-a]');
     if (!a) return;
-    const b = find(draft.id);
+    const b = find(BUCH.entwurf.id);
     if (!b) return;
     const act = a.dataset.a;
     closeSheet();
@@ -1313,7 +1353,7 @@ export function init() {
   $('#shc').addEventListener('keydown', (e: KeyboardEvent) => {
     if ((e.target as HTMLElement).id === 'f_tagi' && (e.key === 'Enter' || e.key === ',')) {
       e.preventDefault();
-      tagAusFeld(draft);
+      tagAusFeld(BUCH.entwurf);
       extrasNeu();
       ($('#f_tagi') as HTMLInputElement | null)?.focus();
     }
@@ -1325,21 +1365,21 @@ export function init() {
       return;
     }
     if (e.target.id === 'f_eb') {
-      if (draft) draft.fmt = e.target.checked ? 'ebook' : '';
+      if (BUCH.entwurf) BUCH.entwurf.fmt = e.target.checked ? 'ebook' : '';
       $('#f_platw')?.classList.toggle('hide', !e.target.checked);
       $('#f_druckw')?.classList.toggle('hide', e.target.checked);
       $('#f_pcw').classList.toggle('hide', !e.target.checked);
       if (!e.target.checked && $('#f_pc').checked) {
         $('#f_pc').checked = false;
-        draft.pct = false;
+        BUCH.entwurf.pct = false;
         syncProg();
       }
     }
     if (e.target.id === 'f_pc') {
-      draft.pct = e.target.checked;
+      BUCH.entwurf.pct = e.target.checked;
       const l = $('#f_sp').parentNode.previousElementSibling;
-      if (l) l.textContent = t(draft.pct ? 'f.gelProz' : 'f.gelSeite');
-      $('#f_sp').setAttribute('aria-label', t(draft.pct ? 'f.gelProzAl' : 'f.gelSeite'));
+      if (l) l.textContent = t(BUCH.entwurf.pct ? 'f.gelProz' : 'f.gelSeite');
+      $('#f_sp').setAttribute('aria-label', t(BUCH.entwurf.pct ? 'f.gelProzAl' : 'f.gelSeite'));
       syncProg();
     }
     if (e.target.id === 'f_q') fillMonths(+e.target.value, 0);
@@ -1506,21 +1546,7 @@ export function init() {
     $('#toast').classList.add('hide');
     undo();
   });
-  $('#fab').addEventListener('click', () => {
-    sheetOnly('fab');
-    /* .46: zuerst die Wege, die immer gehen; Audible ehrlich benannt; darunter „Fortschritt“ */
-    openSheet2(`<h3>${t('fab.titel')}</h3>
-  <div class="fabm">
-    <button type="button" class="btn pri" id="fabsuch">${sym('suche')}<span>${t('fab.suche')}</span></button>
-    <button type="button" class="btn" id="fabnew">${sym('stift')}<span>${t('fab.tippen')}</span></button>
-    <label class="btn filebtn fab-audible">${sym('kopfhoerer')}<span>${t('fab.shot')}<small>${t('fab.shotU')}</small></span><input type="file" id="fabimp" accept="image/*" multiple aria-label="${t('fab.shotAl')}"></label>
-  </div>
-  <h4 class="sh fab-trenn">${t('fab.fortschritt')}</h4>
-  <div class="fabm">
-    <label class="btn filebtn">${sym('stoppuhr')}<span>${t('fab.stand')}<small>${t('fab.standU')}</small></span><input type="file" id="fabst" accept="image/*" aria-label="${t('fab.standAl')}"></label>
-    ${leseBuecher().length ? `<button type="button" class="btn" id="fablese">${sym('buch')}<span>${t('fab.heute')}</span></button>` : ''}
-  </div>`);
-  });
+  $('#fab').addEventListener('click', () => HINZU.zeigen());
   document.addEventListener('change', e => {
     if (e.target.id === 'fabimp') {
       const f = [...e.target.files];

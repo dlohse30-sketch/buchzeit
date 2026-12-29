@@ -31,9 +31,9 @@ import {
   today,
   ymi
 } from './grundlagen.js';
-import {ask, closeSheet2, openSheet2, sheetOnly} from './fenster.js';
+import {Fenster, ask, closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {change} from './speichern.js';
-import {render} from './ansichten.js';
+import {render, renderHero} from './ansichten.js';
 import {mLabel, mShort} from './statistikansicht.js';
 import {doneByMonth, leseTempoAus} from './statistik.js';
 import {Planer, nachMedium} from './planer.js';
@@ -90,9 +90,9 @@ export function requiredD(G: number) {
   return hi;
 }
 export function paceDay(): any {
-  if (!V.rpD && V.pdCache) return V.pdCache;
+  if (!V.rp && V.pdCache) return V.pdCache;
   const r: any = paceDay0();
-  if (!V.rpD) V.pdCache = r;
+  if (!V.rp) V.pdCache = r;
   return r;
 }
 export function paceDay0(): any {
@@ -287,22 +287,47 @@ export function renderHint0() {
   $('#hintx').textContent = msg + ' ' + t('tp.anpassen');
   el.classList.remove('hide');
 }
-export const rpChanged = () => V.rp && V.rpD && JSON.stringify(V.rpD) !== V.rp0;
+export const rpChanged = () => !!V.rp && V.rp.geaendert();
 
+/** .46: das Fenster „Umplanen“ – Entwurf der Tempo-Einstellungen, ausgelassene Bücher, Ausgangsstand */
+export class UmplanenFenster extends Fenster {
+  d: UmplanEntwurf;
+  /** Bücher, die beim Auffüllen nicht nachrücken sollen */ x = new Set<string>();
+  /** Entwurf beim Öffnen (zum Erkennen von Änderungen) */ start: string;
+  /** @param d Entwurf (eine Kopie der Tempo-Einstellungen) */
+  constructor(d: UmplanEntwurf) {
+    super('rp');
+    this.d = d;
+    this.start = JSON.stringify(d);
+  }
+  merkeStart() {
+    this.start = JSON.stringify(this.d);
+  }
+  geaendert() {
+    return JSON.stringify(this.d) !== this.start;
+  }
+  /** beim Schließen: Vorschau verwerfen, Kopf wieder mit den gespeicherten Werten */
+  aufraeumen() {
+    super.aufraeumen();
+    V.pdCache = null;
+    try {
+      renderHero();
+    } catch (e) {}
+  }
+}
+export type UmplanEntwurf = ReturnType<typeof paceOut> & {gap: number; fill: boolean};
 export const FACS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 export const fx = (v: number) => '×' + zahl(v);
 export function previewReplan() {
   sheetOnly('rp');
   const cur = curK();
-  V.rpD = JSON.parse(
-    JSON.stringify({...paceOut(), gap: S.hat('reihen') ? S.gap : 0, fill: S.hat('profi') ? S.fill : false})
+  const F = new UmplanenFenster(
+    JSON.parse(JSON.stringify({...paceOut(), gap: S.hat('reihen') ? S.gap : 0, fill: S.hat('profi') ? S.fill : false}))
   );
-  V.rpX = new Set();
-  V.rp0 = JSON.stringify(V.rpD);
-  V.rp = true;
-  if (!(V.rpD.goal > cur)) {
-    V.rpD.goal = Math.max(cur + 1, computePlan(measurePace().d).endOld);
-    V.rp0 = JSON.stringify(V.rpD);
+  V.rp = F;
+  if (!(F.d.goal > cur)) {
+    F.d.goal = Math.max(cur + 1, computePlan(measurePace().d).endOld);
+    F.merkeStart();
   }
   const gv = `${Math.floor(C().goal / 12)}-${String((C().goal % 12) + 1).padStart(2, '0')}`,
     gmin = `${Math.floor((cur + 1) / 12)}-${String(((cur + 1) % 12) + 1).padStart(2, '0')}`;
@@ -359,7 +384,7 @@ export function rpUpdate() {
   const ns = Object.values(C().seas).filter(v => +v !== 1).length;
   if ($('#rpsn')) $('#rpsn').textContent = ns ? t('tp.gesetzt', {n: ns}) : '';
   const pd = paceDay(),
-    p = computePlan(pd.d, {fill: !!C().fill && wishList().length > 0, skip: V.rpX});
+    p = computePlan(pd.d, {fill: !!C().fill && wishList().length > 0, skip: V.rp.x});
   let head = `<p class="meta">${t('tp.head', {a: hm(pd.d / S.speed), b: hrs(pd.d * 30.44)})} · ${esc(pd.label)}</p>`;
   if (C().pm === 'meas' && mp.measured && C().corr)
     head += `<p class="meta">${t('tp.ohneKorr', {x: hm(mp.d / S.speed)})}</p>`;
@@ -371,9 +396,9 @@ export function rpUpdate() {
   const gapNote = p.gapMiss ? `<p class="meta w1">${tn('tp.gapMiss', p.gapMiss, {n: p.gapMiss})}</p>` : '';
   const fillHTML =
     C().fill && wishList().length
-      ? p.fill.length || V.rpX.size
+      ? p.fill.length || V.rp.x.size
         ? `<h4>${t('tp.ausMerk')}</h4><ul class="chg fill">${p.fill.map((f: any) => `<li><label class="chk"><input type="checkbox" checked data-rpx="${esc(f.b.id)}"> <span><b>${esc(f.b.title)}</b><span class="meta">${t('f.merkliste')} → ${mShort(f.k)}</span></span></label></li>`).join('')}${[
-            ...V.rpX
+            ...V.rp.x
           ]
             .map(id => find(id))
             .filter(Boolean)
@@ -441,11 +466,10 @@ export function init() {
       return;
     }
     if (e.target.id === 'rpgo') {
-      const q = computePlan(undefined, {fill: !!C().fill && wishList().length > 0, skip: V.rpX}),
-        nd = JSON.parse(JSON.stringify(V.rpD));
+      const q = computePlan(undefined, {fill: !!C().fill && wishList().length > 0, skip: V.rp.x}),
+        nd = JSON.parse(JSON.stringify(V.rp.d));
       if (!q.moved.length && !rpChanged() && !q.res.some((x: any, i: number) => x.b.order !== (i + 1) * 10)) return;
-      V.rp = false;
-      V.rpD = null;
+      V.rp = null; /* Fenster schließt gleich; der Entwurf wird jetzt übernommen */
       change(
         () => {
           Object.assign(S, nd);
@@ -498,8 +522,8 @@ export function init() {
       rpSave();
     }
     if (e.target.dataset.rpx) {
-      if (e.target.checked) V.rpX.delete(e.target.dataset.rpx);
-      else V.rpX.add(e.target.dataset.rpx);
+      if (e.target.checked) V.rp.x.delete(e.target.dataset.rpx);
+      else V.rp.x.add(e.target.dataset.rpx);
       rpSave();
     }
     if (id === 'rpw') {

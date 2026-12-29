@@ -91,7 +91,7 @@ export const serState = (k: string) => S.serState(k);
 export const extraOut = () => S.extras();
 export const loadPace = (d: Record<string, any>) => d && S.ladeTempo(d);
 
-export const C = () => V.rpD || S;
+export const C = () => (V.rp ? V.rp.d : S);
 export const dimK = (k: number) => new Date(Math.floor(k / 12), (k % 12) + 1, 0).getDate();
 export const facK = (k: number) => +C().seas[(k % 12) + 1] || 1;
 export const paceOut = () => S.tempo();

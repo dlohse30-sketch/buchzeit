@@ -25,7 +25,7 @@ import {
   srcName,
   today
 } from './grundlagen.js';
-import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
+import {Fenster, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {colApply, colByTitle, colIdOf, colKids, colNext, colOwned, colPos, colTot, colWhere} from './sammelband.js';
 /* ---------- Import per Screenshot ---------- */
@@ -57,6 +57,15 @@ export async function runImport(files: string | any[]) {
     return;
   }
   buildImport(items);
+}
+/** .46: das Fenster „Import-Vorschau“ – erkannte Zeilen (schon da · neu · geändert …) */
+export class ImportFenster extends Fenster {
+  rows: any[];
+  /** @param rows Vorschau-Zeilen */
+  constructor(rows: any[]) {
+    super('imp');
+    this.rows = rows;
+  }
 }
 export function buildImport(items: any) {
   const rows: any[] = [],
@@ -220,7 +229,7 @@ export function buildImport(items: any) {
     }
   }
   sheetOnly('imp');
-  V.imp = {rows};
+  V.imp = new ImportFenster(rows);
   const act = rows.filter(r => r.kind !== 'same'),
     same = rows.length - act.length;
   if (!rows.length) {

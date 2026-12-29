@@ -26,7 +26,7 @@ import {
   sum,
   today
 } from './grundlagen.js';
-import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
+import {Fenster, ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
@@ -48,12 +48,27 @@ export function standCands() {
     .sort((a, b) => a.title.localeCompare(b.title, 'de'));
   return {run, now, rest};
 }
+/** aus dem Screenshot erkanntes, noch unbekanntes Buch (ggf. Teil eines Sammelbands: cid) */
+export type StandNeu = Buchartig & {cid?: string};
+/** .46: das Fenster „Hörstand“ – gewähltes Buch, Eingabeart, ggf. neues Buch aus dem Screenshot, Tag */
+export class StandFenster extends Fenster {
+  id: string;
+  /** rem = Restzeit, heard = gehört, pct = Prozent, crem = Rest im Sammelband */ mode = 'rem';
+  /** aus dem Screenshot erkanntes Buch, das es noch nicht gibt */ neu: StandNeu | null = null;
+  /** Tag, für den der Stand gilt */ day: string;
+  /** @param id Buch */
+  constructor(id: string) {
+    super('stand');
+    this.id = id;
+    this.day = today();
+  }
+}
 export function openStand(id?: string) {
   const c = standCands(),
     cur = curK();
   const first = id || (c.run.find(b => kOf(b) <= cur) || c.run[0] || c.now[0] || c.rest[0] || {}).id;
   sheetOnly('stand');
-  V.stand = {id: first, mode: 'rem', neu: null, day: today()};
+  V.stand = new StandFenster(first);
   const og = (l: string, a: any) =>
     a.length
       ? `<optgroup label="${l}">${a.map((b: Buchartig) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('')}</optgroup>`
@@ -198,7 +213,7 @@ export function standSave(done: boolean) {
   }
   change(
     () => {
-      let x = b;
+      let x = b as Book; /* neu: wird gleich durch das angelegte Buch ersetzt */
       const dy = okLogDay(V.stand.day) ? V.stand.day : today();
       if (neu) {
         const jetzt = new Date(),
