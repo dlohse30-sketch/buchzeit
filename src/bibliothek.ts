@@ -87,6 +87,7 @@ export class Bibliothek {
     mt?: number;
     mtT?: number;
     trT?: number;
+    fh?: Record<string, number>;
   };
   thg: Record<string, string>;
   gl: Record<string, Wunschliste>;
@@ -521,12 +522,36 @@ export class Bibliothek {
     this.hint.tour = 0;
     this.hint.tp = [];
     this.hint.tb = '-';
+    this.hint.fh = {};
     this.hint.trT = Date.now();
+  }
+  /** .43: mit einem Update alle Touren einmal als „nicht gesehen“ setzen (fester Zeitpunkt, gleich auf allen Geräten) */
+  tourenZwang(zeitpunkt: number) {
+    if ((this.hint.trT || 0) >= zeitpunkt) return false;
+    this.tourenZuruecksetzen();
+    this.hint.trT = zeitpunkt;
+    return true;
+  }
+  /** .43: Hinweis „Zeig mir, wie es geht“ in einem Fenster – höchstens dreimal, bis er angetippt oder weggeklickt ist */
+  fensterHinweis(id: string) {
+    const tp = this.hint.tp;
+    return this.minisAn && Array.isArray(tp) && !tp.includes(id) && ((this.hint.fh || {})[id] || 0) < 3;
+  }
+  fensterHinweisGezeigt(id: string) {
+    this.hint.fh = {...(this.hint.fh || {}), [id]: ((this.hint.fh || {})[id] || 0) + 1};
   }
   /** Touren-Stand zweier Geräte zusammenführen: Wurde irgendwo später zurückgesetzt, gilt dieser Stand;
    * sonst höchste Tour-Fassung, alle gesehenen Mini-Touren, kleinster Stichtag; beim Schalter die neuere Wahl.
    * @param h Stand von außen (Drive) */
-  tourenZusammen(h: {tour?: unknown; tp?: unknown; tb?: unknown; trT?: unknown; mt?: unknown; mtT?: unknown}) {
+  tourenZusammen(h: {
+    tour?: unknown;
+    tp?: unknown;
+    tb?: unknown;
+    trT?: unknown;
+    mt?: unknown;
+    mtT?: unknown;
+    fh?: unknown;
+  }) {
     const a = this.hint,
       ra = a.trT || 0,
       rb = +h.trT || 0,
@@ -550,6 +575,12 @@ export class Bibliothek {
         if (tb) o.tb = tb;
       }
     }
+    const fhB = h.fh && typeof h.fh === 'object' ? (h.fh as Record<string, unknown>) : {},
+      fh: Record<string, number> = rb > ra ? {} : {...(a.fh || {})};
+    if (rb >= ra)
+      for (const [k, v] of Object.entries(fhB))
+        if (typeof v === 'number' && k.length < 40) fh[k] = Math.max(fh[k] || 0, Math.min(9, Math.round(v)));
+    if (Object.keys(fh).length) o.fh = fh;
     if ((+h.mtT || 0) > (a.mtT || 0)) {
       o.mt = h.mt ? 1 : 0;
       o.mtT = +h.mtT;

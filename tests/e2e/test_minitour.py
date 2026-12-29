@@ -15,7 +15,7 @@ def bereit(pg, neu=True):
     """neuer Nutzer (nach der Einrichtung): Touren an, große Tour schon gesehen"""
     pg.ev("bz.S.gam=false;bz.setMode('all')")
     add_books(pg, BUCH)
-    pg.ev(f"window.__bzNoTour=false;bz.S.onb=true;bz.S.hint.tour=bz.TOUR_FASSUNG;{'bz.S.hint.tp=[];' if neu else ''}bz.change(()=>{{}},'')")
+    pg.ev(f"window.__bzNoTour=false;bz.S.onb=true;bz.S.hint.trT=Date.UTC(2026,11,29,10,30);bz.S.hint.tour=bz.TOUR_FASSUNG;{'bz.S.hint.tp=[];' if neu else ''}bz.change(()=>{{}},'')")
     pg.wait_for_timeout(1300); pg.ev("bz.closeSheet2()")
 
 
@@ -41,18 +41,81 @@ def test_beim_ersten_oeffnen_einmal(app):
     assert not pg.errors
 
 
-def test_bestehende_nur_neues_und_umstellen(app):
+def test_erst_grosse_tour_dann_alle_minis(app):
+    """.43: Mini-Touren erst nach der großen Tour – dann alle, auch für bestehende Nutzer (Stichtag aufgehoben)."""
     pg = app(); bereit(pg, neu=False)
+    pg.ev("bz.S.hint.tour=0;bz.S.hint.tp=[];bz.S.hint.tb='2026.12.29.40';bz.S.hint.trT=Date.now()")
     pg.ev("bz.showTab('stats')"); pg.wait_for_timeout(1000)
-    assert offen(pg) == '' and pg.ev("bz.S.hint.tb") == '2026.12.29.40'      # bestehend: alte Bereiche nicht
-    pg.ev("document.querySelector('[data-ssub=tier]').click()"); pg.wait_for_timeout(1000)
-    assert offen(pg) == '🏅 Tier-Listen'                                       # neu seit .41: ja
-    pg.keyboard.press('Escape')
-    # von Einfach auf alle umgestellt: alle Bereiche frei
-    pg.ev("bz.setMode('simple')"); pg.ev("bz.setMode('all')"); pg.wait_for_timeout(100)
+    assert offen(pg) == ''                                                     # große Tour noch offen: keine Minis
+    pg.ev("bz.tourStart()"); pg.wait_for_timeout(150)
     assert pg.ev("bz.S.hint.tb") == '-'
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.ev("bz.showTab('ach')"); pg.wait_for_timeout(1000)
     assert offen(pg) == '🏆 Erfolge'
+    pg.keyboard.press('Escape')
+    # von Einfach auf alle umgestellt: alle Bereiche frei
+    pg.ev("bz.S.hint.tb='2026.12.29.40';bz.setMode('simple')"); pg.ev("bz.setMode('all')"); pg.wait_for_timeout(100)
+    assert pg.ev("bz.S.hint.tb") == '-'
+    assert not pg.errors
+
+
+def test_zwang_einmal_fuer_alle(app):
+    """.43: mit dem Update einmal alle Touren als „nicht gesehen“ – danach nicht noch einmal; Drive bringt Altes nicht zurück."""
+    pg = app()
+    add_books(pg, BUCH)
+    r = pg.ev("""(() => {const S = bz.S; S.hint.tour = 2; S.hint.tp = ['stats', 'wish']; S.hint.trT = 0;
+        const z = Date.UTC(2026, 11, 29, 10, 30), a = S.tourenZwang(z), b = S.tourenZwang(z);
+        const alt = S.tourenZusammen({tour: 2, tp: ['stats'], trT: 0});
+        return {a, b, tour: S.hint.tour, tp: S.hint.tp, alt}})()""")
+    assert r['a'] is True and r['b'] is False and r['tour'] == 0 and r['tp'] == []
+    assert r['alt']['tp'] == [] and 'tour' not in r['alt']
+
+
+def test_grosse_tour_endet_mit_touren_steuern(app):
+    pg = app(); bereit(pg)
+    pg.ev("bz.tourStart()"); pg.wait_for_timeout(150)
+    for _ in range(12):
+        if pg.ev("document.getElementById('tourt').textContent").startswith('🔁'):
+            break
+        pg.click('#tourw'); pg.wait_for_timeout(250)
+    pg.wait_for_timeout(200)
+    assert pg.ev("bz.tab") == 'set' and pg.ev("document.getElementById('hilfd').open")
+    assert pg.ev("(() => {const h = document.getElementById('tourhl').getBoundingClientRect(), b = document.querySelector('#vset .tourbox').getBoundingClientRect(); return Math.abs(h.top + 6 - b.top) < 2})()")
+    pg.click('#tourw'); pg.wait_for_timeout(250)
+    assert pg.ev("bz.tab") == 'plan' and pg.ev("!document.getElementById('tourb')")
+    assert not pg.errors
+
+
+def test_hinweis_in_fenstern(app):
+    pg = app(); bereit(pg)
+    # Stand: Hinweis höchstens dreimal, Antippen startet die Mini-Tour im Fenster
+    for i in range(3):
+        pg.ev("bz.openStand()"); pg.wait_for_timeout(200)
+        assert pg.ev("!!document.querySelector('#sh2 .fhint')"), i
+        pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
+    pg.ev("bz.openStand()"); pg.wait_for_timeout(200)
+    assert pg.ev("!document.querySelector('#sh2 .fhint')")                     # viertes Mal: nicht mehr
+    pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
+    # ＋: antippen → Tour im Fenster, endet beim Schließen
+    pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)
+    pg.ev("document.querySelector('[data-fhgo]').click()"); pg.wait_for_timeout(200)
+    assert offen(pg) == 'Per Screenshot' and pg.ev("!document.getElementById('tourb').classList.contains('hide')")
+    pg.click('#tourw'); pg.wait_for_timeout(150)
+    assert offen(pg) == 'Suchen oder scannen'
+    pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(200)
+    assert offen(pg) == ''
+    pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)
+    assert pg.ev("!document.querySelector('#sh2 .fhint')")                     # gesehen
+    pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
+    # Buch-Fenster: ✕ blendet aus
+    pg.ev("bz.openSheet('b')"); pg.wait_for_timeout(200)
+    pg.ev("document.querySelector('#shc [data-fhx]').click()"); pg.wait_for_timeout(100)
+    assert pg.ev("!document.querySelector('#shc .fhint')") and 'f:buch' in pg.ev("bz.S.hint.tp")
+    pg.ev("bz.closeSheet()"); pg.wait_for_timeout(150)
+    # Umplanen
+    pg.ev("document.getElementById('replanb') ? document.getElementById('replanb').click() : 0"); pg.wait_for_timeout(250)
+    if pg.ev("!!document.querySelector('#sh2 #rpmode')"):
+        assert pg.ev("!!document.querySelector('#sh2 .fhint')")
     assert not pg.errors
 
 
@@ -111,6 +174,14 @@ def test_mit_beispieldaten_tour_und_minis(app, base_url):
 def test_minitour_320px_drei_sprachen(app):
     for lang in ('de', 'en', 'ru'):
         pg = app(width=320, height=640); pg.ev(f"bz.setzeSprache('{lang}')"); bereit(pg)
+        pg.ev("bz.openStand()"); pg.wait_for_timeout(200)
+        pg.ev("document.querySelector('[data-fhgo]').click()"); pg.wait_for_timeout(200)
+        while pg.ev("!!document.getElementById('tourb')"):
+            r = pg.ev("""(() => {const b = document.getElementById('tourb').getBoundingClientRect();
+                return [b.left >= 0, b.right <= innerWidth + .5, b.top >= 0, b.bottom <= innerHeight + .5]})()""")
+            assert all(r), (lang, 'stand', r)
+            pg.click('#tourw'); pg.wait_for_timeout(250)
+        pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
         for tab in ('wish', 'set'):
             pg.ev(f"bz.showTab('{tab}')"); pg.wait_for_timeout(1000)
             while pg.ev("!!document.getElementById('tourb')"):

@@ -61,7 +61,7 @@ export const GUIDE_EN = [
     s: [
       'Tap “Set up now” on the empty start page. After the welcome, the setup asks on one page whether you listen, read or both, where you listen (Audible credits optional) and how much per day. Then you add your first book (in pages when reading) and decide whether to back up with Google Drive.',
       'Add books from screenshots or type them in directly during setup. A preview shows how “Reschedule” spreads them over the months.',
-      'After the setup a tour shows the most important places once. When you then open an area for the first time or a new feature arrives, a quick tour of one to three steps explains how it works. Under More → Help → Tours you start the big tour, switch quick tours off or reset all tours.',
+      'After the setup a tour shows the most important places once. When you then open an area for the first time or a new feature arrives, a quick tour of one to three steps explains how it works. The first few times, the ＋, book, progress, reschedule and import windows show “💡 Show me how it works” for a short tour inside the window. Under More → Help → Tours you start the big tour, switch quick tours off or reset all tours – the last step of the big tour shows this too.',
       'Every step can be skipped, and the backup can be set to “Later”. At the top of the start page, “First steps” shows what’s still missing (add a book, record progress, tick off, back up) – “Hide” removes the card. On your first visit to Lists, Stats, Series and Rewards a short hint explains what happens there.'
     ],
     tip: [

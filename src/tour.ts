@@ -13,7 +13,9 @@ import {ask, toast} from './fenster.js';
 export const TOUR_FASSUNG = 2;
 /** Stichtag für bestehende Nutzer: Mini-Touren nur für Funktionen, die danach dazukamen */
 const STICHTAG = '2026.12.29.40';
-type Schritt = {id: string; el: string; k?: string};
+/** .43: einmal alle Touren als „nicht gesehen“ (mit dem Update auf .43; fester Zeitpunkt für alle Geräte) */
+const TOUR_ZWANG = Date.UTC(2026, 11, 29, 10, 30);
+type Schritt = {id: string; el: string; k?: string; tab?: string; auf?: string};
 /** Mini-Touren: Reiter (und Unterpunkt), Schritte, neu seit Version. Neue Funktionen bekommen hier einen Eintrag. */
 export const MINIS: {id: string; tab: string; sub?: string; seit: string; s: Schritt[]}[] = [
   {
@@ -62,19 +64,110 @@ export const MINIS: {id: string; tab: string; sub?: string; seit: string; s: Sch
 /** Schritte je Ansicht: im Einfach-Modus vier, sonst kommen die eingeschalteten Bereiche dazu */
 export function tourSchritte(): Schritt[] {
   const L: Schritt[] = [
-    {id: 'rem', el: '#rem'},
-    {id: 'stand', el: '#standb'}
+    {id: 'rem', el: '#rem', tab: 'plan'},
+    {id: 'stand', el: '#standb', tab: 'plan'}
   ];
-  if (!simple() || S.ui === 'custom') L.push({id: 'fab', el: '#fab'});
+  if (!simple() || S.ui === 'custom') L.push({id: 'fab', el: '#fab', tab: 'plan'});
   L.push({id: 'wish', el: '#tab-wish'}, {id: 'stats', el: '#tab-stats'});
   if (!simple() || S.ui === 'custom') {
     if (S.hat('reihen')) L.push({id: 'series', el: '#tab-series'});
     if (S.hat('erfolge')) L.push({id: 'ach', el: '#tab-ach'});
     L.push({id: 'set', el: '#tab-set'});
   }
+  /* .43: zum Schluss zeigen, wo man Touren an- und ausschaltet und wiederholt */
+  L.push({id: 'touren', el: '#vset .tourbox', tab: 'set', auf: '#hilfd'});
   return L;
 }
-let T: {L: Schritt[]; i: number; vorher: HTMLElement | null; mini?: string} | null = null;
+/** .43: Hinweise „Zeig mir, wie es geht“ in Fenstern: woran das Fenster zu erkennen ist, wohin der Hinweis kommt, Schritte */
+export const FENSTER: {id: string; da: string; in: string; s: Schritt[]}[] = [
+  {
+    id: 'f:fab',
+    da: '#sh2 .fabm',
+    in: '#sh2',
+    s: [
+      {id: 'ffab1', el: '#sh2 .fabm .filebtn', k: 'ffab1'},
+      {id: 'ffab2', el: '#fabsuch', k: 'ffab2'},
+      {id: 'ffab3', el: '#fabnew', k: 'ffab3'}
+    ]
+  },
+  {
+    id: 'f:buch',
+    da: '#shc #f_t',
+    in: '#shc',
+    s: [
+      {id: 'fbuch1', el: '#f_t', k: 'fbuch1'},
+      {id: 'fbuch2', el: '#shc .fmore', k: 'fbuch2'},
+      {id: 'fbuch3', el: '#f_save', k: 'fbuch3'}
+    ]
+  },
+  {
+    id: 'f:stand',
+    da: '#sh2 #hsb',
+    in: '#sh2',
+    s: [
+      {id: 'fstand1', el: '#hsb', k: 'fstand1'},
+      {id: 'fstand2', el: '#hsimg', k: 'fstand2'},
+      {id: 'fstand3', el: '#hsmode', k: 'fstand3'},
+      {id: 'fstand4', el: '#hsdone', k: 'fstand4'}
+    ]
+  },
+  {
+    id: 'f:umplanen',
+    da: '#sh2 #rpmode',
+    in: '#sh2',
+    s: [
+      {id: 'fplan1', el: '#rpmode', k: 'fplan1'},
+      {id: 'fplan2', el: '#rpgo', k: 'fplan2'}
+    ]
+  },
+  {
+    id: 'f:import',
+    da: '#sh2 #impgo',
+    in: '#sh2',
+    s: [
+      {id: 'fimp1', el: '#sh2 .chg', k: 'fimp1'},
+      {id: 'fimp2', el: '#impgo', k: 'fimp2'}
+    ]
+  }
+];
+/** Hinweis in ein gerade geöffnetes Fenster setzen (einmal je Öffnen gezählt) */
+function fensterPruefen() {
+  if (window.__bzNoTour || T) return;
+  const sichtbar = (sel: string) => {
+    const e = document.querySelector(sel),
+      ov = e && e.closest('.ov');
+    return !!e && !!ov && !ov.classList.contains('hide');
+  };
+  const F = FENSTER.find(f => sichtbar(f.da));
+  if (!F) return;
+  const box = document.querySelector(F.in) as HTMLElement | null;
+  if (!box || box.querySelector('.fhint')) return;
+  if (V.fhAuf !== F.id) {
+    V.fhAuf = F.id;
+    V.fhZeig = S.fensterHinweis(F.id);
+    if (!V.fhZeig) return;
+    S.fensterHinweisGezeigt(F.id);
+    persist();
+  } else if (!V.fhZeig || !S.minisAn || (S.hint.tp || []).includes(F.id)) return;
+  const h = `<div class="fhint" role="note"><span aria-hidden="true">💡</span><button type="button" class="lnk" data-fhgo="${F.id}">${t('fh.zeig')}</button><button type="button" class="ib2" data-fhx="${F.id}" aria-label="${t('fh.weg')}">✕</button></div>`;
+  /* unter die Überschrift (oben rechts sitzt das ✕ des Fensters) */
+  const nach = box.querySelector('h3');
+  if (nach) nach.insertAdjacentHTML('afterend', h);
+  else box.insertAdjacentHTML('afterbegin', h);
+}
+/** Mini-Tour im Fenster starten */
+export function fensterTour(id: string) {
+  const F = FENSTER.find(f => f.id === id);
+  if (!F) return;
+  tourEnde(false);
+  S.miniGesehen(id);
+  persist();
+  for (const e of document.querySelectorAll('.fhint')) e.remove();
+  T = {L: F.s.map(x => ({...x})), i: 0, vorher: document.activeElement as HTMLElement | null, mini: id, fenster: id};
+  blase();
+}
+let T: {L: Schritt[]; i: number; vorher: HTMLElement | null; mini?: string; fenster?: string; weg?: boolean} | null =
+  null;
 const offen = () => !!T;
 export {offen as tourOffen};
 
@@ -86,6 +179,8 @@ export function tourStart() {
     render();
   }
   S.hint.tour = TOUR_FASSUNG;
+  /* .43: nach der großen Tour stellen sich alle Bereiche beim ersten Öffnen kurz vor */
+  S.minisAlleFrei();
   persist();
   T = {L: tourSchritte(), i: 0, vorher: document.activeElement as HTMLElement | null};
   blase();
@@ -113,14 +208,40 @@ export function tourEnde(fokus = true) {
     const e = document.getElementById(id);
     if (e) e.remove();
   }
-  const v = T && T.vorher;
+  const v = T && T.vorher,
+    weg = T && T.weg;
   T = null;
+  /* hat die Tour den Reiter gewechselt (Schritt „Touren“), zurück zum Plan */
+  if (weg) {
+    V.tab = 'plan';
+    setTab();
+    render();
+    window.scrollTo({top: 0});
+    return;
+  }
   if (fokus && v && document.contains(v)) v.focus();
 }
 function zeigen() {
   if (!T) return;
-  const s = T.L[T.i],
-    el = document.querySelector(s.el) as HTMLElement | null;
+  const s = T.L[T.i];
+  /* .43: Schritt in einem anderen Reiter (z. B. Mehr → Hilfe → Touren): erst hinwechseln und aufklappen */
+  if (s.tab && V.tab !== s.tab) {
+    V.tab = s.tab;
+    if (s.tab !== 'plan') T.weg = true;
+    setTab();
+    render();
+    if (s.auf) {
+      const d = document.querySelector(s.auf) as HTMLDetailsElement | null;
+      if (d) d.open = true;
+    }
+    setTimeout(zeigen, 120);
+    return;
+  }
+  if (s.auf) {
+    const d = document.querySelector(s.auf) as HTMLDetailsElement | null;
+    if (d && !d.open) d.open = true;
+  }
+  const el = document.querySelector(s.el) as HTMLElement | null;
   /* sichtbar? (offsetParent ist bei festen Elementen wie ＋ immer null) */
   if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') {
     /* Ziel gerade nicht sichtbar: überspringen */
@@ -144,7 +265,7 @@ function zeigen() {
     height: r.height + pad * 2 + 'px'
   });
   const kb = s.k ? 'mt.' + s.k : 'tour.' + s.id;
-  b.innerHTML = `<p class="tourn">${n > 1 ? t('tour.schritt', {i: T.i + 1, n}) : t('mt.kurz')}</p><h3 id="tourt">${t((kb + 'T') as Schluessel)}</h3><p>${t(kb as Schluessel)}${!T.mini && s.id === 'stats' && S.hat('entdecken') ? ' ' + t('tour.statsTier') : ''}</p>${letzter ? `<p class="meta">${t(T.mini ? 'mt.wieder' : 'tour.wieder')}</p>` : ''}
+  b.innerHTML = `<p class="tourn">${n > 1 ? t('tour.schritt', {i: T.i + 1, n}) : t('mt.kurz')}</p><h3 id="tourt">${t((kb + 'T') as Schluessel)}</h3><p>${t(kb as Schluessel)}${!T.mini && s.id === 'stats' && S.hat('entdecken') ? ' ' + t('tour.statsTier') : ''}</p>${letzter && T.mini ? `<p class="meta">${t('mt.wieder')}</p>` : ''}
   <div class="acts"><button type="button" class="btn pri" id="tourw">${t(letzter ? 'tour.fertig' : 'allg.weiter')}</button>${T.i ? `<button type="button" class="btn" id="tourz">${t('allg.zurueck')}</button>` : ''}${letzter ? '' : `<button type="button" class="lnk" id="tourx">${t('tour.ueberspringen')}</button>`}</div>`;
   platzieren(b, r, pad);
   (($('#tourw') as HTMLElement) || b).focus();
@@ -194,7 +315,13 @@ function weiter(d: number) {
 /** einmal von selbst: wartet, bis kein Fenster offen ist (z. B. „Was ist neu“ oder die Einrichtung) */
 export function tourAuto() {
   /* .41: auch mit Beispieldaten (eigener Speicher, nichts geht nach Drive) */
-  if (window.__bzNoTour || T || !S.tourFaellig(TOUR_FASSUNG)) return;
+  if (window.__bzNoTour || T) return;
+  if (store.mode === 'loading') {
+    V.tourT = setTimeout(tourAuto, 1500);
+    return;
+  }
+  if (S.tourenZwang(TOUR_ZWANG)) persist();
+  if (!S.tourFaellig(TOUR_FASSUNG)) return;
   if (fensterOffen()) {
     V.tourT = setTimeout(tourAuto, 1500);
     return;
@@ -206,6 +333,11 @@ export function tourAuto() {
 const fensterOffen = () => ['#ov', '#ov2', '#cf'].some(x => $(x) && !$(x).classList.contains('hide'));
 function pauseCheck() {
   if (!T) return;
+  /* .43: Mini-Tour in einem Fenster: endet, wenn das Fenster zugeht; sonst nie pausieren */
+  if (T.fenster) {
+    if (!fensterOffen()) tourEnde(false);
+    return;
+  }
   const p = fensterOffen();
   for (const id of ['tourhl', 'tourb']) {
     const e = document.getElementById(id);
@@ -221,7 +353,7 @@ export function miniVielleicht() {
 }
 function miniPruefen() {
   if (window.__bzNoTour || T || store.mode === 'loading' || fensterOffen()) return;
-  if (S.minisVorbereiten(STICHTAG, DEMO)) persist();
+  if (S.minisVorbereiten(STICHTAG, DEMO) || S.tourenZwang(TOUR_ZWANG)) persist();
   /* erst die große Tour, dann die kleinen */
   if (S.tourFaellig(TOUR_FASSUNG) || !S.minisAn) return;
   const wo = V.tab + (V.tab === 'stats' ? ':' + statSub : '');
@@ -239,10 +371,21 @@ export function minisNachUmstellen() {
   if (S.minisAn) setTimeout(() => toast(t('mt.neuBereiche')), 2600);
 }
 export function init() {
-  const mo = new MutationObserver(pauseCheck);
+  const mo = new MutationObserver(() => {
+    pauseCheck();
+    /* Fenster zu: beim nächsten Öffnen zählt der Hinweis neu */
+    if (!fensterOffen()) V.fhAuf = '';
+    else setTimeout(fensterPruefen, 30);
+  });
   for (const id of ['ov', 'ov2', 'cf']) {
     const e = document.getElementById(id);
     if (e) mo.observe(e, {attributes: true, attributeFilter: ['class']});
+  }
+  /* .43: Inhalt der Fenster beobachten (Hinweis „Zeig mir, wie es geht“) */
+  const mf = new MutationObserver(() => fensterPruefen());
+  for (const id of ['sh2', 'shc']) {
+    const e = document.getElementById(id);
+    if (e) mf.observe(e, {childList: true});
   }
   document.addEventListener('click', (e: MouseEvent) => {
     const x = e.target as HTMLElement;
@@ -251,7 +394,13 @@ export function init() {
     else if (x.closest('#tourx')) tourEnde();
     else if (x.closest('[data-tour]')) tourStart();
     else if (x.closest('[data-tourreset]')) tourenReset();
-    else if (x.id === 'mtan') {
+    else if (x.closest('[data-fhgo]')) fensterTour((x.closest('[data-fhgo]') as HTMLElement).dataset.fhgo as string);
+    else if (x.closest('[data-fhx]')) {
+      S.miniGesehen((x.closest('[data-fhx]') as HTMLElement).dataset.fhx as string);
+      persist();
+      const h = x.closest('.fhint');
+      if (h) h.remove();
+    } else if (x.id === 'mtan') {
       S.minisSchalten((x as HTMLInputElement).checked);
       persist();
     }
@@ -278,6 +427,8 @@ export function init() {
   };
   window.addEventListener('resize', neu);
   window.addEventListener('scroll', neu, {passive: true});
+  /* auch Scrollen in einem Fenster (Mini-Tour im Fenster) */
+  document.addEventListener('scroll', neu, {passive: true, capture: true});
   setTimeout(tourAuto, 3000);
 }
 

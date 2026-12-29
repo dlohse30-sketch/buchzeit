@@ -9,11 +9,11 @@ def ids(pg):
 def test_schritte_je_ansicht(app):
     pg = app()
     pg.ev("bz.setMode('simple')")
-    assert ids(pg) == ['rem', 'stand', 'wish', 'stats']                    # Einfach: vier kurze Schritte
+    assert ids(pg) == ['rem', 'stand', 'wish', 'stats', 'touren']          # Einfach: vier kurze Schritte + Touren steuern
     pg.ev("bz.setMode('all')")
-    assert ids(pg) == ['rem', 'stand', 'fab', 'wish', 'stats', 'series', 'ach', 'set']
+    assert ids(pg) == ['rem', 'stand', 'fab', 'wish', 'stats', 'series', 'ach', 'set', 'touren']
     pg.ev("bz.setMode('custom');bz.S.uiF=['erfolge'];bz.render()")
-    assert ids(pg) == ['rem', 'stand', 'fab', 'wish', 'stats', 'ach', 'set']
+    assert ids(pg) == ['rem', 'stand', 'fab', 'wish', 'stats', 'ach', 'set', 'touren']
 
 
 def test_weiter_zurueck_ueberspringen(app):
@@ -21,16 +21,18 @@ def test_weiter_zurueck_ueberspringen(app):
     pg.ev("bz.setMode('simple');bz.showTab('wish')")
     pg.ev("bz.tourStart()"); pg.wait_for_timeout(150)
     assert pg.ev("bz.tab") == 'plan' and pg.ev("document.activeElement.id") == 'tourw'
-    assert pg.ev("document.querySelector('#tourb .tourn').textContent") == '1 von 4'
+    assert pg.ev("document.querySelector('#tourb .tourn').textContent") == '1 von 5'
     assert pg.ev("bz.S.hint.tour") == pg.ev("bz.TOUR_FASSUNG") == 2
     pg.click('#tourw'); pg.wait_for_timeout(100)
     assert pg.ev("document.getElementById('tourt').textContent") == 'Stand eintragen'
     pg.click('#tourz'); pg.wait_for_timeout(100)
-    assert pg.ev("document.querySelector('#tourb .tourn').textContent") == '1 von 4'
+    assert pg.ev("document.querySelector('#tourb .tourn').textContent") == '1 von 5'
     pg.click('#tourw'); pg.click('#tourw'); pg.click('#tourw'); pg.wait_for_timeout(100)
-    assert 'Tour starten' in pg.ev("document.getElementById('tourb').textContent") and pg.ev("!document.getElementById('tourx')")
-    pg.click('#tourw'); pg.wait_for_timeout(100)
-    assert pg.ev("!document.getElementById('tourb') && !document.getElementById('tourhl')")
+    pg.click('#tourw'); pg.wait_for_timeout(300)                          # .43: letzter Schritt in Mehr → Hilfe
+    assert pg.ev("document.getElementById('tourt').textContent").startswith('🔁') and pg.ev("!document.getElementById('tourx')")
+    assert pg.ev("bz.tab") == 'set'
+    pg.click('#tourw'); pg.wait_for_timeout(200)
+    assert pg.ev("!document.getElementById('tourb') && !document.getElementById('tourhl')") and pg.ev("bz.tab") == 'plan'
     pg.ev("bz.tourStart()"); pg.wait_for_timeout(100)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     assert pg.ev("!document.getElementById('tourb')")
@@ -75,5 +77,5 @@ def test_tour_auf_320px_drei_sprachen(app):
                         !(b.top < h.bottom - 8 && b.bottom > h.top + 8), document.documentElement.scrollWidth <= 320]})()""")
             assert all(r), (lang, pg.ev("document.getElementById('tourt').textContent"), r)
             pg.click('#tourw'); pg.wait_for_timeout(350)
-        assert n == len(ids(pg)) == 8, (lang, n)                       # kein Schritt verschluckt (auch nicht ＋)
+        assert n == len(ids(pg)) == 9, (lang, n)                       # kein Schritt verschluckt (auch nicht ＋)
         assert not pg.errors

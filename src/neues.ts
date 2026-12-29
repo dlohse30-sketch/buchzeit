@@ -9,6 +9,22 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.43',
+    d: '2026-12-29',
+    p: [
+      {
+        t: 'Touren noch einmal von vorn: Gleich startet die große Tour – am Ende zeigt sie, wo du Touren an- und ausschaltest und wiederholst. Danach stellt sich jeder Bereich beim ersten Öffnen kurz vor.',
+        en: 'Tours from the start once more: the big tour starts in a moment – at the end it shows where to switch tours on or off and repeat them. After that, each area introduces itself the first time you open it.',
+        ru: 'Туры ещё раз с начала: сейчас запустится большой тур – в конце он покажет, где включать, выключать и повторять туры. Затем каждый раздел коротко представится при первом открытии.'
+      },
+      {
+        t: 'In den Fenstern ＋, Buch, Stand, Umplanen und Import steht die ersten Male „💡 Zeig mir, wie es geht“ – antippen für eine kurze Tour im Fenster.',
+        en: 'The first few times, the ＋, book, progress, reschedule and import windows show “💡 Show me how it works” – tap it for a short tour inside the window.',
+        ru: 'В окнах ＋, «Книга», «Прогресс», «Перепланировать» и «Импорт» первые разы есть «💡 Покажите, как это работает» – нажмите для короткого тура прямо в окне.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.42',
     d: '2026-12-29',
     p: [

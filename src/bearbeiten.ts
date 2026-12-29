@@ -1624,7 +1624,12 @@ export function init() {
   (() => {
     const ovs = [...document.querySelectorAll('.ov')],
       /* alles außer den Fenstern und der Meldungszeile (Probemodus-Leiste, Hinweisbanner …) */
-      bg = () => [...document.body.children].filter(el => !el.classList.contains('ov') && el.id !== 'toast');
+      bg = () =>
+        [...document.body.children].filter(
+          el =>
+            !el.classList.contains('ov') &&
+            !['toast', 'tourb', 'tourhl'].includes(el.id) /* .43: Tour im Fenster bleibt bedienbar */
+        );
     const back = new Map();
     let lastOpen = new Set<Element>();
     const sync = () => {
