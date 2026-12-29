@@ -36,7 +36,7 @@ import {fromWish, toWish} from './merkliste.js';
 import {MN, WK, fmt, isWish, spoNeed, view, wishList} from './grundlagen.js';
 import {serSet, seriesList} from './reihen.js';
 import {pauseText, qState, setPause} from './aufgaben.js';
-import {importCsv, outCsv, outList} from './bearbeiten.js';
+import {DATEN, importCsv, outCsv, outList} from './datenaustausch.js';
 import {weekInfo} from './erfolge.js';
 import {previewReplan} from './tempo.js';
 import {PLAN_Z, STAT_Z, V} from './zustand.js';
@@ -148,6 +148,7 @@ export function init() {
     TierListe,
     Hinweise,
     EREIGNISSE,
+    DATEN,
     PLAN_Z,
     STAT_Z,
     PLAN,

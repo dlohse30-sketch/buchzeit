@@ -1,3 +1,4 @@
+import {DATEN} from './datenaustausch.js';
 import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – hoerstand */
@@ -31,7 +32,7 @@ import {change} from './speichern.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
 import {previewReplan} from './tempo.js';
-import {norm, runImport} from './import.js';
+import {norm} from './import.js';
 import {okLogDay} from './erfolge.js';
 import {colApply, colByTitle, colIdOf, colKids, colStart, colTot, colWhere} from './sammelband.js';
 /* ---------- Hörstand ---------- */
@@ -415,7 +416,7 @@ export function init() {
     $(id).addEventListener('change', (e: any) => {
       const f = [...e.target.files];
       e.target.value = '';
-      runImport(f);
+      DATEN.importieren('screenshot', f);
     });
   setTab();
   render();

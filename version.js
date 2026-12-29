@@ -55,6 +55,7 @@ self.BZ_FILES = [
   'js/statistikansicht.js',
   'js/mehransicht.js',
   'js/symbole.js',
+  'js/datenaustausch.js',
   'js/sprache.js',
   'js/lang/de.js',
   'js/lang/en.js',

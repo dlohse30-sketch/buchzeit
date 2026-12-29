@@ -9,11 +9,12 @@ import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fen
 import {change} from './speichern.js';
 import {render} from './ansichten.js';
 import {openSheet, setTab} from './bearbeiten.js';
-import {runImport} from './import.js';
+
 import {computePlan} from './tempo.js';
 import {DRV, driveOn} from './drive.js';
 import {guideGo} from './anleitung.js';
 import {EREIGNISSE} from './ereignisse.js';
+import {DATEN} from './datenaustausch.js';
 
 const planBooks = () => S.books.filter(b => !isWish(b) && !b.reOf);
 /* Reihen mit mindestens zwei Büchern im Plan */
@@ -441,7 +442,7 @@ export function init() {
       obApply();
       V.obRes = {...V.ob, st: 'books', add: false};
       V.ob = null;
-      runImport(f);
+      DATEN.importieren('screenshot', f);
     }
   });
   $('#list').addEventListener('click', (e: any) => {
