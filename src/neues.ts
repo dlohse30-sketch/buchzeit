@@ -9,6 +9,23 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.42',
+    d: '2026-12-29',
+    p: [
+      {
+        t: 'Kurze Touren: Öffnest du einen Bereich zum ersten Mal – oder kommt eine neue Funktion dazu –, zeigt dir eine Mini-Tour in ein bis drei Schritten, wie er geht. Gleich startet außerdem die große Tour noch einmal, jetzt mit den Tier-Listen.',
+        en: 'Quick tours: when you open an area for the first time – or a new feature arrives – a mini tour of one to three steps shows how it works. The big tour also runs once more in a moment, now with the tier lists.',
+        ru: 'Короткие туры: когда вы впервые открываете раздел – или появляется новая функция, – мини-тур из одного–трёх шагов покажет, как им пользоваться. А ещё сейчас снова запустится большой тур, теперь с тир-листами.'
+      },
+      {
+        t: 'Unter Mehr → Hilfe → Touren: große Tour starten, kurze Touren an- oder ausschalten und alle Touren zurücksetzen.',
+        en: 'Under More → Help → Tours: start the big tour, switch quick tours on or off and reset all tours.',
+        ru: 'В Ещё → Помощь → Туры: начать большой тур, включить или выключить короткие туры и сбросить все туры.',
+        go: {tab: 'set', open: 'Hilfe'}
+      }
+    ]
+  },
+  {
     v: '2026.12.29.41',
     d: '2026-12-29',
     p: [

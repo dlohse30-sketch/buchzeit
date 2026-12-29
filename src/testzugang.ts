@@ -64,7 +64,7 @@ import {buildImport} from './import.js';
 import {logDelta} from './erfolge.js';
 import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
-import {tourAuto, tourSchritte, tourStart} from './tour.js';
+import {MINIS, TOUR_FASSUNG, miniStart, tourAuto, tourSchritte, tourStart} from './tour.js';
 import {TierListe} from './tierliste.js';
 import {einordnen, neueListe, tierBild} from './tiers.js';
 import {openStand} from './hoerstand.js';
@@ -136,6 +136,9 @@ export function init() {
     openStand,
     openOnboard,
     tourAuto,
+    MINIS,
+    TOUR_FASSUNG,
+    miniStart,
     TierListe,
     neueListe,
     einordnen,

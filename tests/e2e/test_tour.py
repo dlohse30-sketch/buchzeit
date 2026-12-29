@@ -22,7 +22,7 @@ def test_weiter_zurueck_ueberspringen(app):
     pg.ev("bz.tourStart()"); pg.wait_for_timeout(150)
     assert pg.ev("bz.tab") == 'plan' and pg.ev("document.activeElement.id") == 'tourw'
     assert pg.ev("document.querySelector('#tourb .tourn').textContent") == '1 von 4'
-    assert pg.ev("bz.S.hint.tour") == 1
+    assert pg.ev("bz.S.hint.tour") == pg.ev("bz.TOUR_FASSUNG") == 2
     pg.click('#tourw'); pg.wait_for_timeout(100)
     assert pg.ev("document.getElementById('tourt').textContent") == 'Stand eintragen'
     pg.click('#tourz'); pg.wait_for_timeout(100)

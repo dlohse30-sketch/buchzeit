@@ -72,6 +72,8 @@ export function einstellungenZeigen() {
   /* Ausblenden statt Löschen: wer nur liest, sieht keine Hör-Einstellungen */
   const nurLesen = m === 'lese';
   for (const x of document.querySelectorAll('#vset .hoeronly')) x.classList.toggle('hide', nurLesen);
+  const mt = document.getElementById('mtan') as HTMLInputElement | null;
+  if (mt) mt.checked = S.minisAn;
   sucheAnwenden();
 }
 /** Suchfeld: passende Einträge zeigen und aufklappen, Bereiche ohne Treffer ausblenden.

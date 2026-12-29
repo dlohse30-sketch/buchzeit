@@ -70,8 +70,8 @@ def test_erstes_buch_beim_lesen_in_seiten(app):
     assert b == {'m': 'lese', 'u': 412}
 
 
-def test_erste_schritte_und_reiter_hinweise(app):
-    """.38: „Erste Schritte“ in jeder Ansicht und ausblendbar; Hinweis beim ersten Besuch eines Reiters, einmal."""
+def test_erste_schritte_in_jeder_ansicht(app):
+    """.38: „Erste Schritte“ in jeder Ansicht und ausblendbar (die Hinweise je Reiter sind seit .42 Mini-Touren)."""
     pg = app()
     pg.ev("bz.S.onb=true;bz.S.hint.tp=[];bz.setMode('all')")
     add_books(pg, [{'id': 'a', 'title': 'A', 'umfang': 600, 'year': 2027, 'month': 1}])
@@ -79,17 +79,6 @@ def test_erste_schritte_und_reiter_hinweise(app):
     assert pg.ev(f"{VIS}('#fsb')") and '1 von 4' in pg.ev("document.querySelector('#fsb').textContent")
     pg.ev("document.querySelector('[data-fs=weg]').click()"); pg.wait_for_timeout(100)
     assert not pg.ev(f"{VIS}('#fsb')") and pg.ev('bz.S.hint.fs') == 1
-    pg.ev("bz.showTab('stats')"); pg.wait_for_timeout(150)
-    assert pg.ev("!!document.querySelector('#vstats .tabtip')")
-    pg.ev("document.querySelector('[data-tipok]').click()"); pg.wait_for_timeout(100)
-    assert pg.ev("bz.S.hint.tp") == ['stats']
-    pg.ev("bz.showTab('plan')"); pg.ev("bz.showTab('stats')"); pg.wait_for_timeout(150)
-    assert not pg.ev("!!document.querySelector('#vstats .tabtip')")
-    pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
-    assert 'Merkliste' in pg.ev("document.querySelector('#vwish .tabtip').textContent")
-    # bestehende Nutzer (ohne neue Einrichtung) sehen keine Reiter-Hinweise
-    pg.ev("delete bz.S.hint.tp;bz.showTab('ach')"); pg.wait_for_timeout(150)
-    assert not pg.ev("!!document.querySelector('#vach .tabtip')")
     assert not pg.errors
 
 

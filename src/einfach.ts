@@ -13,7 +13,7 @@ import {runImport} from './import.js';
 import {computePlan} from './tempo.js';
 import {DRV, driveOn} from './drive.js';
 import {guideGo} from './anleitung.js';
-import {tourAuto} from './tour.js';
+import {miniVielleicht, minisNachUmstellen, tourAuto} from './tour.js';
 
 const planBooks = () => S.books.filter(b => !isWish(b) && !b.reOf);
 /* Reihen mit mindestens zwei Büchern im Plan */
@@ -28,12 +28,15 @@ export function serCount() {
 export function setMode(m: string) {
   /* .36: „Benutzerdefiniert“ startet mit dem, was gerade zu sehen ist */
   if (m === 'custom' && S.ui !== 'custom') S.uiF = GRUPPEN.filter(g => S.hat(g));
+  /* .42: von Einfach auf mehr – die neuen Bereiche stellen sich beim ersten Öffnen kurz vor */
+  const vonEinfach = simple() && m !== 'simple';
   S.ui = m;
   S.uiT = Date.now();
   if (m === 'simple' && !S.uiAt) S.uiAt = today();
   if (m === 'all') S.hint.more = 1;
   persist();
   render();
+  if (vonEinfach) minisNachUmstellen();
 }
 
 /* ---------- Anzeige je nach Modus (nach jedem render) ---------- */
@@ -77,7 +80,7 @@ export function uiRender() {
     ab.setAttribute('aria-expanded', on);
   }
   renderFirst();
-  tabTipp();
+  miniVielleicht();
   if (!V.hintT) V.hintT = setTimeout(maybeHint, 1500);
 }
 
@@ -109,29 +112,8 @@ function renderFirst() {
   el.innerHTML = `<b>${t('fs.titel', {n, m: F.length})}</b><ul>${F.map(([k, ti, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? `<span aria-hidden="true">✓</span> ${ti}` : `<button type="button" class="lnk" data-fs="${k}">○ ${ti}</button>`}</li>`).join('')}</ul><button type="button" class="lnk fsweg" data-fs="weg">${t('fs.weg')}</button>`;
 }
 
-/* ---------- .38: Hinweis beim ersten Besuch eines Reiters ---------- */
-const TIPP: Record<string, string> = {wish: 'vwish', stats: 'vstats', series: 'vser', ach: 'vach'};
-function tabTipp() {
-  const tab = V.tab,
-    id = TIPP[tab];
-  if (!id || DEMO || !S.tippZeigen(tab)) return;
-  const v = document.getElementById(id);
-  if (!v || v.querySelector('.tabtip')) return;
-  const x =
-    tab === 'wish' ? t('tip.wish') + (S.hat('geschenke') ? ' ' + t('tip.wishG') : '') : t(('tip.' + tab) as Schluessel);
-  v.insertAdjacentHTML(
-    'afterbegin',
-    `<div class="box tabtip" role="note"><p>💡 ${x}</p><button type="button" class="btn" data-tipok="${tab}">${t('tip.ok')}</button></div>`
-  );
-}
 document.addEventListener('click', (e: MouseEvent) => {
-  if ((e.target as HTMLElement).closest('[data-leerneu]')) return openSheet(null);
-  const b = (e.target as HTMLElement).closest('[data-tipok]') as HTMLElement | null;
-  if (!b) return;
-  S.tippGesehen(b.dataset.tipok || '');
-  persist();
-  const box = b.closest('.tabtip');
-  if (box) box.remove();
+  if ((e.target as HTMLElement).closest('[data-leerneu]')) openSheet(null);
 });
 
 /* ---------- Einmalige Hinweise ---------- */
@@ -480,6 +462,7 @@ export function init() {
     if (gr) {
       const g = gr.dataset.gr as Gruppe;
       S.uiF = GRUPPEN.filter(x => (x === g ? gr.checked : S.uiF.includes(x)));
+      if (gr.checked) minisNachUmstellen();
       S.uiT = Date.now();
       persist();
       render();

@@ -59,6 +59,7 @@ import {erinZeigen, spiegeln} from './erinnerung.js';
 import {ausgabenHTML} from './ausgaben.js';
 import {einstellungenZeigen, extraText} from './einstellungen.js';
 import {setzeZeigeTiers, tierHTML} from './tiers.js';
+import {miniVielleicht} from './tour.js';
 import {uiRender} from './einfach.js';
 import {pauseText, qPlanSet} from './aufgaben.js';
 import {DRV, driveLine} from './drive.js';
@@ -1019,6 +1020,7 @@ export function init() {
     if (t) {
       statSub = t.dataset.ssub;
       renderStats();
+      miniVielleicht(); /* .42: Unterpunkt zum ersten Mal geöffnet */
       const n = document.querySelector('nav.tabs');
       if ($('#vstats').getBoundingClientRect().top < 0) window.scrollTo({top: n.offsetTop});
       return;

@@ -74,7 +74,20 @@ export class Bibliothek {
   uiT: number;
   uiAt: string;
   onbAt: string;
-  hint: {more: number; ser: number; drv: string; bk: number; vt?: string; fs?: number; tp?: string[]; tour?: number};
+  hint: {
+    more: number;
+    ser: number;
+    drv: string;
+    bk: number;
+    vt?: string;
+    fs?: number;
+    tp?: string[];
+    tour?: number;
+    tb?: string;
+    mt?: number;
+    mtT?: number;
+    trT?: number;
+  };
   thg: Record<string, string>;
   gl: Record<string, Wunschliste>;
   glCur: string;
@@ -420,17 +433,7 @@ export class Bibliothek {
             : {}),
         /* .38: „Erste Schritte“ ausgeblendet, gesehene Reiter-Hinweise – beides geräteübergreifend vereinigt */
         ...(h.fs || this.hint.fs ? {fs: 1} : {}),
-        ...(h.tour || this.hint.tour ? {tour: 1} : {}),
-        ...(Array.isArray(h.tp) || Array.isArray(this.hint.tp)
-          ? {
-              tp: [
-                ...new Set([
-                  ...(this.hint.tp || []),
-                  ...(Array.isArray(h.tp) ? h.tp.filter((x: unknown): x is string => typeof x === 'string') : [])
-                ])
-              ]
-            }
-          : {})
+        ...this.tourenZusammen(h)
       };
     }
     if (d.thg && typeof d.thg === 'object' && !Array.isArray(d.thg)) {
@@ -478,16 +481,83 @@ export class Bibliothek {
     }
     this.logFixApply();
   }
-  /** .38: Hinweis beim ersten Besuch eines Reiters – einmal je Reiter, nur nach der neuen Einrichtung (tp ist dann eine Liste) */
-  tippZeigen(tab: string) {
-    return !!this.onb && Array.isArray(this.hint.tp) && !this.hint.tp.includes(tab);
+  /** .39/.42: Die große Tour startet einmal je Fassung von selbst – nach der Einrichtung bzw. für alle mit Büchern */
+  tourFaellig(fassung = 1) {
+    return (+(this.hint.tour || 0) || 0) < fassung && (this.onb || this.books.some(b => !b.reOf));
   }
-  /** .39: Die Tour startet einmal von selbst – nach der Einrichtung bzw. für alle, die schon Bücher haben */
-  tourFaellig() {
-    return !this.hint.tour && (this.onb || this.books.some(b => !b.reOf));
+  /** .42: Mini-Touren vorbereiten (einmal): Wer schon Bücher hat, bekommt nur Neues ab dem Stichtag;
+   * neue Nutzer und Beispieldaten bekommen alle. Wer die Tier-Listen schon nutzt, kennt sie. @param stichtag @param alle */
+  minisVorbereiten(stichtag: string, alle: boolean) {
+    if (Array.isArray(this.hint.tp)) return false;
+    this.hint.tp = this.tiers.some(x => !x.weg) ? ['tier'] : [];
+    if (!alle && (this.onb || this.books.some(b => !b.reOf))) this.hint.tb = stichtag;
+    return true;
   }
-  tippGesehen(tab: string) {
-    this.hint.tp = [...new Set([...(this.hint.tp || []), tab])];
+  /** Darf die Mini-Tour id (neu seit Version seit) kommen? */
+  miniErlaubt(id: string, seit: string) {
+    if (this.hint.mt === 0 && this.hint.mtT) return false;
+    const tp = this.hint.tp;
+    if (!Array.isArray(tp) || tp.includes(id)) return false;
+    const tb = this.hint.tb;
+    return !tb || tb === '-' || seit > tb;
+  }
+  miniGesehen(id: string) {
+    this.hint.tp = [...new Set([...(this.hint.tp || []), id])];
+  }
+  /** Von Einfach auf mehr umgestellt: alle Bereiche sind neu, also alle Mini-Touren freigeben */
+  minisAlleFrei() {
+    if (this.hint.tb && this.hint.tb !== '-') this.hint.tb = '-';
+  }
+  /** Mini-Touren an/aus */
+  minisSchalten(an: boolean) {
+    this.hint.mt = an ? 1 : 0;
+    this.hint.mtT = Date.now();
+  }
+  get minisAn() {
+    return !(this.hint.mt === 0 && this.hint.mtT);
+  }
+  /** Alle Touren zurücksetzen: große Tour und alle Mini-Touren kommen wieder (Zeitpunkt gilt auch für Drive) */
+  tourenZuruecksetzen() {
+    this.hint.tour = 0;
+    this.hint.tp = [];
+    this.hint.tb = '-';
+    this.hint.trT = Date.now();
+  }
+  /** Touren-Stand zweier Geräte zusammenführen: Wurde irgendwo später zurückgesetzt, gilt dieser Stand;
+   * sonst höchste Tour-Fassung, alle gesehenen Mini-Touren, kleinster Stichtag; beim Schalter die neuere Wahl.
+   * @param h Stand von außen (Drive) */
+  tourenZusammen(h: {tour?: unknown; tp?: unknown; tb?: unknown; trT?: unknown; mt?: unknown; mtT?: unknown}) {
+    const a = this.hint,
+      ra = a.trT || 0,
+      rb = +h.trT || 0,
+      tpB = Array.isArray(h.tp) ? h.tp.filter((x: unknown): x is string => typeof x === 'string') : null;
+    const o: Partial<Bibliothek['hint']> = {};
+    if (rb > ra) {
+      o.trT = rb;
+      if (+h.tour) o.tour = +h.tour;
+      o.tp = tpB || [];
+      if (typeof h.tb === 'string') o.tb = h.tb;
+    } else {
+      if (ra) o.trT = ra;
+      const tour = rb < ra ? +(a.tour || 0) : Math.max(+h.tour || 0, +(a.tour || 0));
+      if (tour) o.tour = tour;
+      if (rb < ra) {
+        if (a.tp) o.tp = a.tp;
+        if (a.tb) o.tb = a.tb;
+      } else {
+        if (Array.isArray(a.tp) || tpB) o.tp = [...new Set([...(a.tp || []), ...(tpB || [])])];
+        const tb = [h.tb, a.tb].filter((x): x is string => typeof x === 'string').sort()[0];
+        if (tb) o.tb = tb;
+      }
+    }
+    if ((+h.mtT || 0) > (a.mtT || 0)) {
+      o.mt = h.mt ? 1 : 0;
+      o.mtT = +h.mtT;
+    } else if (a.mtT) {
+      o.mt = a.mt ? 1 : 0;
+      o.mtT = a.mtT;
+    }
+    return o;
   }
   /** .37: Lücke vor heute – Tage ohne Hörzeit zwischen dem letzten Hörtag und heute (1–6 Tage), sonst null.
    * Nur wenn heute schon Hörzeit eingetragen ist und für diese Lücke noch nicht gefragt wurde. @param heute */
