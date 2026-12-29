@@ -89,11 +89,11 @@ export const GUIDE_EN = [
     t: 'Adding books',
     k: 'From screenshots, pasted text, typed in or from Excel.',
     s: [
-      'In Audible or Spotify, take screenshots of your library, wishlist or a details page.',
-      'Tap “Import screenshot” and choose the images – text recognition runs on your device.',
+      'In Audible, take screenshots of your library, wishlist or a book page.',
+      'Tap ＋ at the bottom right, then “Import from Audible”, and choose the images – text recognition runs on your device.',
       'Check in the preview what will be applied, and confirm.',
-      'The ＋ at the bottom right has everything in one place: books from screenshots, progress from a screenshot, scan an ISBN or search for a book, or type in a book.',
-      '＋ → “Scan ISBN or search for a book”: scan (or photograph) the barcode on the back of the book, or type in the ISBN, title or author. For a hit, choose “Read” or “Audiobook” and put it into the month, on the wishlist or on a gift list with one tap.'
+      'The ＋ at the bottom right has everything in one place: search for a book or scan an ISBN, type in a book, import from Audible – and below, under “Progress”, progress from a screenshot.',
+      '＋ → “Search for a book or scan ISBN”: scan (or photograph) the barcode on the back of the book, or type in the ISBN, title or author. For a hit, choose “Read” or “Audiobook” and put it into the month, on the wishlist or on a gift list with one tap.'
     ],
     tip: [
       'Comic issues often have a UPC code instead of an ISBN. The app then keeps searching by title and shows “View on Metron” and “View on Comic Geeks”. If it finds nothing, type in title and issue number (e.g. “Batman 125”).',

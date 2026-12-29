@@ -99,9 +99,9 @@ def test_hinweis_in_fenstern(app):
     # ＋: antippen → Tour im Fenster, endet beim Schließen
     pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)
     pg.ev("document.querySelector('[data-fhgo]').click()"); pg.wait_for_timeout(200)
-    assert offen(pg) == 'Per Screenshot' and pg.ev("!document.getElementById('tourb').classList.contains('hide')")
+    assert offen(pg) == 'Suchen oder scannen' and pg.ev("!document.getElementById('tourb').classList.contains('hide')")
     pg.click('#tourw'); pg.wait_for_timeout(150)
-    assert offen(pg) == 'Suchen oder scannen'
+    assert offen(pg) == 'Eintippen'
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(200)
     assert offen(pg) == ''
     pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)

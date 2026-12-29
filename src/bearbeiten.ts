@@ -62,6 +62,7 @@ import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {SP, bkCheck, change, saveLocal, schedule, undo} from './speichern.js';
 import {buchTierZeile} from './tiers.js';
 import {EREIGNISSE} from './ereignisse.js';
+import {sym} from './symbole.js';
 import {ansichtenAnmelden, goMonth, placeNear, render, renderHero, showMonth} from './ansichten.js';
 import {renderList} from './planansicht.js';
 import {runImport} from './import.js';
@@ -1507,14 +1508,18 @@ export function init() {
   });
   $('#fab').addEventListener('click', () => {
     sheetOnly('fab');
+    /* .46: zuerst die Wege, die immer gehen; Audible ehrlich benannt; darunter „Fortschritt“ */
     openSheet2(`<h3>${t('fab.titel')}</h3>
   <div class="fabm">
-    <label class="btn pri filebtn">📷 ${t('fab.shot')}<input type="file" id="fabimp" accept="image/*" multiple aria-label="${t('fab.shotAl')}"></label>
-    <label class="btn filebtn">⏱ ${t('fab.stand')}<input type="file" id="fabst" accept="image/*" aria-label="${t('fab.standAl')}"></label>
-    <button type="button" class="btn" id="fabsuch">🔍 ${t('fab.suche')}</button>
-    <button type="button" class="btn" id="fabnew">✎ ${t('fab.tippen')}</button>
-    ${leseBuecher().length ? `<button type="button" class="btn" id="fablese">📖 ${t('fab.heute')}</button>` : ''}
-  </div><p class="meta">${t('fab.info')}</p>`);
+    <button type="button" class="btn pri" id="fabsuch">${sym('suche')}<span>${t('fab.suche')}</span></button>
+    <button type="button" class="btn" id="fabnew">${sym('stift')}<span>${t('fab.tippen')}</span></button>
+    <label class="btn filebtn fab-audible">${sym('kopfhoerer')}<span>${t('fab.shot')}<small>${t('fab.shotU')}</small></span><input type="file" id="fabimp" accept="image/*" multiple aria-label="${t('fab.shotAl')}"></label>
+  </div>
+  <h4 class="sh fab-trenn">${t('fab.fortschritt')}</h4>
+  <div class="fabm">
+    <label class="btn filebtn">${sym('stoppuhr')}<span>${t('fab.stand')}<small>${t('fab.standU')}</small></span><input type="file" id="fabst" accept="image/*" aria-label="${t('fab.standAl')}"></label>
+    ${leseBuecher().length ? `<button type="button" class="btn" id="fablese">${sym('buch')}<span>${t('fab.heute')}</span></button>` : ''}
+  </div>`);
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'fabimp') {

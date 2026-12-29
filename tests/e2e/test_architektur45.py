@@ -66,3 +66,25 @@ def test_320px_plan_statistik_mehr(app, lang):
               .map(e => e.textContent.trim()).slice(0, 5)}))()""")
         assert r == {'breit': 320, 'ueber': []}, (lang, tab, r)
     assert not pg.errors
+
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_hinzufuegen_aufgeraeumt_ohne_kamera_an_der_suche(app, lang):
+    """.46: Suche/ISBN zuerst (Hauptknopf), Eintippen, Audible ehrlich benannt; darunter „Fortschritt“ mit
+    Hörstand; einheitliche Liniensymbole; kein 📷 mehr neben der Suche; 320 px in DE/EN/RU"""
+    pg = app(width=320, height=640); pg.ev(f"bz.setzeSprache('{lang}')")
+    pg.ev("bz.S.gam=false;bz.setMode('all')")
+    assert pg.ev("!document.getElementById('impb') && !document.getElementById('impf')")
+    assert pg.ev("document.querySelectorAll('.trow > *').length") == 2          # Suche + Filter
+    pg.click('#fab'); pg.wait_for_timeout(200)
+    r = pg.ev("""(() => {
+        const k = [...document.querySelectorAll('#sh2 .fabm > .btn')];
+        return {ids: k.map(b => b.id || b.querySelector('input').id), pri: k[0].classList.contains('pri'),
+            sym: k.every(b => b.querySelector('svg.sym')), emoji: k.some(b => /[📷⏱✎🔍]/u.test(b.textContent)),
+            trenn: !!document.querySelector('#sh2 .fab-trenn'),
+            ueber: k.filter(b => b.getBoundingClientRect().right > innerWidth + .5 || b.scrollWidth > b.clientWidth + 1).length,
+            breit: document.documentElement.scrollWidth}; })()""")
+    assert r == {'ids': ['fabsuch', 'fabnew', 'fabimp', 'fabst'], 'pri': True, 'sym': True, 'emoji': False,
+                 'trenn': True, 'ueber': 0, 'breit': 320}, (lang, r)
+    assert 'Audible' in pg.ev("document.querySelector('#sh2 .fab-audible').textContent")
+    assert not pg.errors

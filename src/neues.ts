@@ -9,6 +9,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.46',
+    d: '2026-12-29',
+    p: [
+      {
+        t: '＋ Hinzufügen aufgeräumt: zuerst „Buch suchen oder ISBN scannen“ und „Buch eintippen“, dann „Aus Audible übernehmen“; darunter unter „Fortschritt“ der Hörstand per Screenshot. Der 📷-Knopf neben der Suche ist weg – Screenshots gehen jetzt über ＋.',
+        en: '＋ Add is tidier: first “Search for a book or scan ISBN” and “Type in a book”, then “Import from Audible”; below, under “Progress”, progress from a screenshot. The 📷 button next to the search is gone – screenshots now go through ＋.',
+        ru: '＋ «Добавить» стало аккуратнее: сначала «Найти книгу или сканировать ISBN» и «Ввести книгу вручную», затем «Перенести из Audible»; ниже, в разделе «Прогресс», – прогресс со скриншота. Кнопки 📷 рядом с поиском больше нет – скриншоты теперь через ＋.',
+        go: {tab: 'plan', el: '#fab'}
+      }
+    ]
+  },
+  {
     v: '2026.12.29.45',
     d: '2026-12-29',
     intern: true,
@@ -952,7 +964,7 @@ export const NEWS = [
     p: [
       {
         t: 'Ist der Titel in der Player-Leiste nicht lesbar, fragt die Vorschau, zu welchem laufenden Buch die Restzeit gehört – oder zu keinem.',
-        go: {tab: 'plan', el: '#impb'}
+        go: {tab: 'plan', el: '#fab'}
       }
     ]
   },
@@ -981,7 +993,7 @@ export const NEWS = [
     p: [
       {
         t: 'Import: Neue Bücher lassen sich jetzt direkt „auf die Merkliste“ legen (Auswahl unter „Neue Bücher einplanen“). Begonnene oder gehörte Bücher kommen trotzdem in den Plan.',
-        go: {tab: 'plan', el: '#impb'}
+        go: {tab: 'plan', el: '#fab'}
       }
     ]
   },
@@ -991,7 +1003,7 @@ export const NEWS = [
     p: [
       {
         t: 'Mehrere Screenshots auf einmal: Jetzt wird jeder einzeln ausgewertet. Eine Detailseite darunter verdrängt die Bücher der anderen nicht mehr.',
-        go: {tab: 'plan', el: '#impb'}
+        go: {tab: 'plan', el: '#fab'}
       },
       {
         t: 'Eigene Wunschlisten, z. B. „Für Christina“: Beim Teilen eine Liste wählen oder anlegen, Bücher abwählen und die Reihenfolge ändern – jede Liste merkt sich das. Neue Wünsche sind in allen Listen dabei.',
@@ -1005,7 +1017,7 @@ export const NEWS = [
     p: [
       {
         t: 'Cover: Beim Import einer Detailseite schneidet die App das Cover aus – du siehst es in der Vorschau und kannst den Ausschnitt anpassen.',
-        go: {tab: 'plan', el: '#impb'}
+        go: {tab: 'plan', el: '#fab'}
       },
       {
         t: 'Cover erscheinen in Merkliste, Wunschliste (auch im Bild für WhatsApp) und bei den Highlights. Im Buch: „Cover aus Screenshot“ zum Nachholen.',

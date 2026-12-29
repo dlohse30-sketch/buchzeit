@@ -168,13 +168,13 @@ export const GUIDE = [
   {
     t: 'Bücher erfassen',
     k: 'Per Screenshot, als eingefügter Text, getippt oder aus Excel.',
-    go: {tab: 'plan', el: '#impb'},
+    go: {tab: 'plan', el: '#fab'},
     s: [
-      'In Audible oder Spotify Screenshots der Bibliothek, des Merkzettels oder einer Detailseite machen.',
-      '„Screenshot importieren“ tippen und die Bilder wählen – die Texterkennung läuft auf deinem Gerät.',
+      'In Audible Screenshots der Bibliothek, des Merkzettels oder einer Buchseite machen.',
+      'Unten rechts ＋ und dann „Aus Audible übernehmen“ tippen und die Bilder wählen – die Texterkennung läuft auf deinem Gerät.',
       'In der Vorschau prüfen, was übernommen wird, und bestätigen.',
-      'Mit ＋ unten rechts geht alles an einer Stelle: Bücher per Screenshot, Hörstand per Screenshot, ISBN scannen bzw. Buch suchen oder ein Buch eintippen.',
-      '＋ → „ISBN scannen oder Buch suchen“: den Strichcode hinten auf dem Buch scannen (oder fotografieren) bzw. ISBN, Titel oder Autor eintippen. Beim Treffer „Lesen“ oder „Hörbuch“ wählen und mit einem Tippen in den Monat, auf die Merkliste oder eine Wunschliste legen.'
+      'Mit ＋ unten rechts geht alles an einer Stelle: Buch suchen oder ISBN scannen, Buch eintippen, aus Audible übernehmen – und darunter unter „Fortschritt“ der Hörstand per Screenshot.',
+      '＋ → „Buch suchen oder ISBN scannen“: den Strichcode hinten auf dem Buch scannen (oder fotografieren) bzw. ISBN, Titel oder Autor eintippen. Beim Treffer „Lesen“ oder „Hörbuch“ wählen und mit einem Tippen in den Monat, auf die Merkliste oder eine Wunschliste legen.'
     ],
     tip: [
       'Comic-Hefte haben oft einen UPC-Code statt einer ISBN. Dann sucht die App nach dem Titel weiter und zeigt „Bei Metron ansehen“ und „Bei Comic Geeks ansehen“. Findet sie nichts, Titel und Heftnummer eintippen (z. B. „Batman 125“).',

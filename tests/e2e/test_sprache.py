@@ -123,7 +123,7 @@ def test_audible_guthaben_aus_wunschliste(app, tmp_path):
     pg.ev(f"window.__ocrStub=[{txt!r}]; bz.S.cred.n=3")
     from PIL import Image
     f = tmp_path / 'w.png'; Image.new('RGB', (40, 80), 'white').save(f)
-    pg.set_input_files('#impf', str(f)); pg.wait_for_selector('#impgo', timeout=10000)
+    pg.click('#fab'); pg.set_input_files('#fabimp', str(f)); pg.wait_for_selector('#impgo', timeout=10000)
     h = pg.ev("document.querySelector('#sh2 .chg').textContent")
     assert 'Audible credits' in h and 'Das siebte Kreuz' in h
     pg.click('#impgo'); pg.wait_for_timeout(300)

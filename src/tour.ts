@@ -86,9 +86,9 @@ export const FENSTER: {id: string; da: string; in: string; s: Schritt[]}[] = [
     da: '#sh2 .fabm',
     in: '#sh2',
     s: [
-      {id: 'ffab1', el: '#sh2 .fabm .filebtn', k: 'ffab1'},
       {id: 'ffab2', el: '#fabsuch', k: 'ffab2'},
-      {id: 'ffab3', el: '#fabnew', k: 'ffab3'}
+      {id: 'ffab3', el: '#fabnew', k: 'ffab3'},
+      {id: 'ffab1', el: '#sh2 .fab-audible', k: 'ffab1'}
     ]
   },
   {

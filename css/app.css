@@ -386,7 +386,9 @@ nav.tabs button.tgear{flex:0 0 52px;font-size:20px}
 .qpl .lnk{font:inherit;padding:0;text-align:left}
 .qtag{background:#ffe4dc;color:#8a2a12}
 .rpl{margin:6px 0;padding-left:18px;font-size:14px}.rpl li{margin:3px 0}.colrp{margin:10px 0}
-.fabm{display:flex;flex-direction:column;gap:10px;margin:8px 0}.fabm .btn{width:100%;text-align:left;justify-content:flex-start}
+.fabm{display:flex;flex-direction:column;gap:10px;margin:8px 0}.fabm .btn{width:100%;text-align:left;justify-content:flex-start;gap:12px;height:auto;min-height:52px;padding-top:8px;padding-bottom:8px}
+.fabm .btn>span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.fabm .btn small{font-weight:500;font-size:13px;opacity:.8}.fabm .sym{flex:none}
+.fab-trenn{margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
 
 /* nur für Bildschirmleser */
 .sr{position:absolute;left:0;top:0;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
