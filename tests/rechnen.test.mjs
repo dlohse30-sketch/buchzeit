@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const js = f => import(path.join(here, '..', 'dist', 'js', f));
-const {Planer, nachMedium} = await js('planer.js');
+const {Planer, PlanRechner, FILL_MIN, nachMedium} = await js('planer.js');
 const ST = await js('statistik.js');
 
 let n = 0,
@@ -196,6 +196,129 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     '2027-01-05'
   );
   test('neueTage: nur größer und im Bereich', () => assert.ok(nt.length === 1 && nt[0][0] === '2027-01-01'));
+}
+
+/* ---------- .46: PlanRechner (ganzer Plan und Lücken-Füllen in der Fachklasse) ---------- */
+{
+  const R = new PlanRechner(regeln, {offen: b => b.status !== 'done', monat: b => b.k});
+  const B = [
+    bk('fest', 300, {k: 11, pinned: true}),
+    bk('neu', 600, {k: 12, order: 20}),
+    bk('lauf', 600, {k: 11, status: 'run', order: 30}),
+    bk('l2', 200, {k: 10, medium: 'lese', rueck: '2027-03-01'}),
+    bk('l1', 200, {k: 10, medium: 'lese', rueck: '2027-01-15'}),
+    bk('fertig', 600, {k: 9, status: 'done'})
+  ];
+  const p = R.plan(B, 10, m => (m === 'lese' ? 250 : 1000));
+  test('plan: laufendes Buch zuerst, Festgehaltenes bleibt und nimmt Platz weg', () => {
+    assert.deepEqual(
+      p.resM.hoer.map(x => [x.b.id, x.k]),
+      [
+        ['lauf', 10],
+        ['neu', 10]
+      ]
+    );
+    assert.equal(p.kapazitaet('hoer')(11), 700);
+  });
+  test('plan: Leihbücher mit früherer Rückgabe zuerst', () =>
+    assert.deepEqual(
+      p.resM.lese.map(x => x.b.id),
+      ['l1', 'l2']
+    ));
+  test('plan: Planende alt/neu und Verschiebungen', () => {
+    assert.equal(p.endOld, 12);
+    assert.equal(p.endNew, 11);
+    assert.deepEqual(p.moved.map(m => m.b.id).sort(), ['l2', 'lauf', 'neu']);
+  });
+  test('luecken: füllt ab FILL_MIN frei, Kandidaten von oben, Regel darf/gelegt', () => {
+    const W = [bk('w1', 400), bk('w2', 300), bk('w3', 100)],
+      gelegt = [];
+    const out = R.luecken([{b: B[1], k: 11}], k => (k === 11 ? 1000 : 500), 10, 12, {
+      imPlan: B,
+      kandidaten: W,
+      darf: x => x.id !== 'w2',
+      gelegt: (b, k) => gelegt.push(b.id + '@' + k)
+    });
+    assert.deepEqual(
+      out.map(x => [x.b.id, x.k]),
+      [
+        ['w1', 11],
+        ['w3', 12]
+      ]
+    );
+    assert.deepEqual(gelegt, ['w1@11', 'w3@12']);
+    assert.equal(FILL_MIN, 180);
+  });
+}
+
+/* ---------- .46: Statistik – Zeitraum, Prognose, Säulen, Kennzahlen (ohne Bildschirmtexte) ---------- */
+{
+  const S2 = ST.Statistik;
+  test('grenzen: Jahr, Quartal, Monat, alle, eigener Zeitraum (vertauscht)', () => {
+    const M = [24300, 24310, 24320];
+    assert.deepEqual(S2.grenzen({mode: 'year', k: 24310, from: null, to: null}, M), [24300, 24311]);
+    assert.deepEqual(S2.grenzen({mode: 'quarter', k: 24310, from: null, to: null}, M), [24309, 24311]);
+    assert.deepEqual(S2.grenzen({mode: 'month', k: 24310, from: null, to: null}, M), [24310, 24310]);
+    assert.deepEqual(S2.grenzen({mode: 'all', k: 0, from: null, to: null}, M), [24300, 24320]);
+    assert.deepEqual(S2.grenzen({mode: 'custom', k: 0, from: 24315, to: 24305}, M), [24305, 24315]);
+  });
+  test('prognose: alles, beginnt, vorbei, läuft mit Fertig-Datum', () => {
+    const a = new Date(2027, 0, 1),
+      e = new Date(2027, 0, 31);
+    assert.equal(S2.prognose(100, 100, a, e, new Date(2027, 0, 5)).art, 'alles');
+    const b = S2.prognose(310, 0, a, e, new Date(2026, 11, 1));
+    assert.equal(b.art, 'beginnt');
+    assert.equal(b.jeTag, 10);
+    assert.equal(S2.prognose(300, 100, a, e, new Date(2027, 1, 2)).offen, 200);
+    const l = S2.prognose(300, 100, a, e, new Date(2027, 0, 10));
+    assert.equal(l.art, 'laeuft');
+    assert.equal(l.tempo, 10);
+    assert.equal(l.fertig.getDate(), 30);
+  });
+  const L = [
+    {id: 'a', k: 1, p: 100, h: 100, status: 'done', r: 4, au: 'X'},
+    {id: 'b', k: 1, p: 50, h: 0, status: 'open', r: 0, au: 'Y'},
+    {id: 'c', k: 3, p: 200, h: 50, status: 'dnf', r: 0, au: 'X'},
+    {id: 'd', k: 3, p: 10, h: 10, status: 'done', r: 5, au: ''}
+  ];
+  const st2 = new S2(L);
+  test('saeulen: leere Monate fallen weg', () =>
+    assert.deepEqual(
+      st2.saeulen(
+        0,
+        5,
+        x => x.k,
+        x => x.p,
+        x => x.h
+      ),
+      {
+        step: 1,
+        cols: [
+          {k: 1, p: 150, h: 100},
+          {k: 3, p: 210, h: 60}
+        ]
+      }
+    ));
+  test('kennzahlen: Summen, fertig, abgebrochen, Schnitt', () => {
+    const z = st2.kennzahlen(
+      x => x.p,
+      x => x.h,
+      x => x.r
+    );
+    assert.deepEqual([z.P, z.H, z.R, z.fertig.length, z.abgebrochen, z.schnitt], [360, 160, 200, 2, 1, 4.5]);
+  });
+  test('spitze: nach Menge, leerer Name bleibt leer (Text macht die Ansicht)', () =>
+    assert.deepEqual(
+      st2.spitze(
+        x => x.au,
+        x => x.p
+      ),
+      [
+        ['X', 300],
+        ['Y', 50],
+        ['', 10]
+      ]
+    ));
 }
 
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);

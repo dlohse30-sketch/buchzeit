@@ -65,24 +65,16 @@ export const mLabel = (k: number) => MS[k % 12] + ' ' + Math.floor(k / 12);
 export const mShort = (k: number) => MS[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2);
 /** Zeitraum der Statistik als [erster Monat, letzter Monat, Beschriftung] */
 export function range(): [number, number, string] {
-  const ks = S.books.filter(b => !isWish(b)).map(b => kOf(b)),
-    mn = Math.min(...ks),
-    mx = Math.max(...ks),
-    k = STAT_Z.zeitraum.k;
-  if (STAT_Z.zeitraum.mode === 'month') return [k, k, MN[k % 12] + ' ' + Math.floor(k / 12)];
-  if (STAT_Z.zeitraum.mode === 'quarter') {
-    const a = k - (k % 3);
-    return [a, a + 2, `Q${(a % 12) / 3 + 1} ${Math.floor(a / 12)}`];
-  }
-  if (STAT_Z.zeitraum.mode === 'year') {
-    const a = k - (k % 12);
-    return [a, a + 11, String(Math.floor(a / 12))];
-  }
-  if (STAT_Z.zeitraum.mode === 'all') return [mn, mx, `${mLabel(mn)} – ${mLabel(mx)}`];
-  let a = STAT_Z.zeitraum.from ?? mn,
-    b = STAT_Z.zeitraum.to ?? mx;
-  if (a > b) [a, b] = [b, a];
-  return [a, b, a === b ? mLabel(a) : `${mLabel(a)} – ${mLabel(b)}`];
+  /* .46: die Grenzen rechnet die Fachklasse; hier kommt nur die Beschriftung dazu */
+  const z = STAT_Z.zeitraum,
+    [a, b] = Statistik.grenzen(
+      z,
+      S.books.filter(x => !isWish(x)).map(x => kOf(x))
+    );
+  if (z.mode === 'month') return [a, b, MN[a % 12] + ' ' + Math.floor(a / 12)];
+  if (z.mode === 'quarter') return [a, b, `Q${(a % 12) / 3 + 1} ${Math.floor(a / 12)}`];
+  if (z.mode === 'year') return [a, b, String(Math.floor(a / 12))];
+  return [a, b, a === b && z.mode !== 'all' ? mLabel(a) : `${mLabel(a)} – ${mLabel(b)}`];
 }
 export function cmpHTML(B: Book[] | Buchartig[], Bp: Book[] | Buchartig[], pa: number, pb: number) {
   const f = (X: Buchartig[]) => {
@@ -217,36 +209,30 @@ export function renderStats() {
     el.innerHTML = ctl + tabHTML + `<p class="meta" style="padding:20px 0">${t('stat.keineZeitraum')}</p>`;
     return;
   }
-  const P = sum(B, planOf),
-    H = sum(B, heardOf),
-    R = P - H,
-    done = B.filter(x => x.status === 'done'),
-    dnf = B.filter(x => x.status === 'dnf').length;
-  const rated = done.filter(x => x.rating),
-    avg = rated.length ? sum(rated, x => x.rating) / rated.length : 0;
+  const ST = new Statistik(B),
+    kz = ST.kennzahlen(planOf, heardOf, x => x.rating || 0),
+    {P, H, R} = kz,
+    done = kz.fertig,
+    dnf = kz.abgebrochen,
+    rated = kz.bewertet,
+    avg = kz.schnitt;
   const start = new Date(Math.floor(a / 12), a % 12, 1),
-    end = new Date(Math.floor(b / 12), (b % 12) + 1, 0),
-    jetzt = new Date();
-  const td = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate()),
-    day = 864e5;
-  let fc;
-  if (!R) fc = t(L ? 'fc.allesL' : 'fc.allesH');
-  else if (td < start) {
-    const days = Math.round((+end - +start) / day) + 1;
-    fc = t('fc.beginnt', {d: start.toLocaleDateString(locale()), x: ZF(P / spd / days)});
-  } else if (td > end) fc = t('fc.vorbei', {x: ZF(R / spd)});
+    end = new Date(Math.floor(b / 12), (b % 12) + 1, 0);
+  /* .46: Prognose rechnet die Fachklasse, hier nur der Text */
+  const pg = Statistik.prognose(P, H, start, end, new Date(), spd);
+  let fc: string;
+  if (pg.art === 'alles') fc = t(L ? 'fc.allesL' : 'fc.allesH');
+  else if (pg.art === 'beginnt') fc = t('fc.beginnt', {d: start.toLocaleDateString(locale()), x: ZF(pg.jeTag)});
+  else if (pg.art === 'vorbei') fc = t('fc.vorbei', {x: ZF(pg.offen)});
   else {
-    const gone = Math.round((+td - +start) / day) + 1,
-      left = Math.round((+end - +td) / day) + 1,
-      pace = H / gone,
-      need = R / spd / left;
-    let x = t('fc.bis', {d: end.toLocaleDateString(locale()), x: ZF(need)});
-    if (pace > 0) {
-      const fin = new Date(td.getTime() + (R / pace) * day);
-      x +=
-        ' ' + t(fin <= end ? 'fc.tempoOk' : 'fc.tempoSpaet', {x: ZF(pace / spd), d: fin.toLocaleDateString(locale())});
-    }
-    fc = x;
+    fc = t('fc.bis', {d: end.toLocaleDateString(locale()), x: ZF(pg.noetig)});
+    if (pg.fertig)
+      fc +=
+        ' ' +
+        t(pg.fertig <= end ? 'fc.tempoOk' : 'fc.tempoSpaet', {
+          x: ZF(pg.tempo),
+          d: pg.fertig.toLocaleDateString(locale())
+        });
   }
   const span = b - a + 1;
   let rows = '',
@@ -262,39 +248,21 @@ export function renderStats() {
       })
       .join('');
   } else {
-    const step = span <= 24 ? 1 : 3;
+    const sl = ST.saeulen(a, b, x => kOf(x), planOf, heardOf),
+      step = sl.step;
     rt = t(step === 1 ? 'stat.monate' : 'stat.quartale');
-    const cols = [];
-    for (let k = a - (step === 3 ? a % 3 : 0); k <= b; k += step) {
-      const qb = B.filter(x => {
-        const kk = kOf(x);
-        return kk >= k && kk < k + step;
-      });
-      if (!qb.length) continue;
-      const p = sum(qb, planOf),
-        h = sum(qb, heardOf);
-      cols.push({
-        k,
-        lab:
-          step === 1
-            ? MS[k % 12] + (k % 12 === 0 || !cols.length ? ' ' + String(Math.floor(k / 12)).slice(2) : '')
-            : `Q${(k % 12) / 3 + 1} ${String(Math.floor(k / 12)).slice(2)}`,
-        p,
-        h
-      });
-    }
+    const cols = sl.cols.map((c, i) => ({
+      ...c,
+      lab:
+        step === 1
+          ? MS[c.k % 12] + (c.k % 12 === 0 || !i ? ' ' + String(Math.floor(c.k / 12)).slice(2) : '')
+          : `Q${(c.k % 12) / 3 + 1} ${String(Math.floor(c.k / 12)).slice(2)}`
+    }));
     const mx = Math.max(1, ...cols.map(c => Math.max(c.p, c.h)));
     const sel = cols.find(c => c.k === STAT_Z.spalte);
     rows = `<div class="cols" style="--n:${cols.length}">${cols.map(c => `<button class="col${c.k === STAT_Z.spalte ? ' on' : ''}" data-colk="${c.k}" aria-pressed="${c.k === STAT_Z.spalte}" aria-label="${c.lab}: ${t('stat.von2', {a: Z(c.h), b: Z(c.p)})}"><em>${L ? Math.round(c.h) : Math.round(c.h / 60)}</em><span class="cb"><i class="cp" style="height:${(c.p / mx) * 100}%"></i><i class="ch" style="height:${(c.h / mx) * 100}%"></i></span><small>${c.lab}</small></button>`).join('')}</div><p class="colsel" aria-live="polite">${sel ? colInfo(sel, step) : t('stat.saeule')}</p><p class="meta">${t(L ? 'stat.legendeL' : 'stat.legendeH')}</p>`;
   }
-  const au: Record<string, any> = {};
-  for (const x of B) {
-    const n = (x.author || t('stat.unbekannt')).replace(/\s+/g, ' ');
-    au[n] = (au[n] || 0) + planOf(x);
-  }
-  const top = Object.entries(au)
-      .sort((x, y) => y[1] - x[1])
-      .slice(0, 7),
+  const top = ST.spitze(x => x.author || '', planOf).map(([n, v]) => [n || t('stat.unbekannt'), v] as [string, number]),
     mx = top.length ? top[0][1] : 1;
   const fin = done
     .filter(x => x.done)

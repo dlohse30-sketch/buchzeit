@@ -274,4 +274,87 @@ export class Statistik<B extends StBuch = StBuch> {
   static neueTage(tage: Record<string, number>, log: Record<string, number>, von: string, bis: string) {
     return Object.entries(tage).filter(([k, v]) => k >= von && k <= bis && v > (log[k] || 0));
   }
+  /* ---------- .46: Zeitraum, Prognose, Säulen und Kennzahlen (früher in der Statistik-Ansicht) ---------- */
+  /** Grenzen des Zeitraums als Monatsschlüssel [erster, letzter]
+   * @param z Art (month/quarter/year/all/custom), k = gewählter Monat, from/to bei „custom“ @param monate Monate aller Bücher */
+  static grenzen(
+    z: {mode: string; k: number; from: number | null; to: number | null},
+    monate: number[]
+  ): [number, number] {
+    const mn = Math.min(...monate),
+      mx = Math.max(...monate),
+      k = z.k;
+    if (z.mode === 'month') return [k, k];
+    if (z.mode === 'quarter') return [k - (k % 3), k - (k % 3) + 2];
+    if (z.mode === 'year') return [k - (k % 12), k - (k % 12) + 11];
+    if (z.mode === 'all') return [mn, mx];
+    let a = z.from ?? mn,
+      b = z.to ?? mx;
+    if (a > b) [a, b] = [b, a];
+    return [a, b];
+  }
+  /** Prognose für den Zeitraum: alles geschafft, beginnt noch, vorbei oder läuft (mit nötigem und eigenem Tempo).
+   * Mengen in Minuten bzw. Seiten; spd = Abspielgeschwindigkeit (Lesen: 1).
+   * @param plan geplant @param gehoert schon gehört/gelesen @param start erster Tag @param ende letzter Tag @param heute */
+  static prognose(plan: number, gehoert: number, start: Date, ende: Date, heute: Date, spd = 1) {
+    const rest = plan - gehoert,
+      tag = 864e5,
+      td = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate());
+    if (!rest) return {art: 'alles' as const};
+    if (td < start) {
+      const tage = Math.round((+ende - +start) / tag) + 1;
+      return {art: 'beginnt' as const, start, jeTag: plan / spd / tage};
+    }
+    if (td > ende) return {art: 'vorbei' as const, offen: rest / spd};
+    const weg = Math.round((+td - +start) / tag) + 1,
+      uebrig = Math.round((+ende - +td) / tag) + 1,
+      tempo = gehoert / weg;
+    return {
+      art: 'laeuft' as const,
+      ende,
+      noetig: rest / spd / uebrig,
+      tempo: tempo / spd,
+      fertig: tempo > 0 ? new Date(td.getTime() + (rest / tempo) * tag) : null
+    };
+  }
+  /** Säulen „geplant / gehört“ je Monat (step 1) oder Quartal (step 3) im Zeitraum a…b; leere fallen weg
+   * @param a @param b @param monat Monat eines Buchs @param plan @param gehoert */
+  saeulen(a: number, b: number, monat: (x: B) => number, plan: (x: B) => number, gehoert: (x: B) => number) {
+    const step = b - a + 1 <= 24 ? 1 : 3,
+      cols: {k: number; p: number; h: number}[] = [];
+    for (let k = a - (step === 3 ? a % 3 : 0); k <= b; k += step) {
+      const qb = this.books.filter(x => monat(x) >= k && monat(x) < k + step);
+      if (!qb.length) continue;
+      cols.push({k, p: qb.reduce((s, x) => s + plan(x), 0), h: qb.reduce((s, x) => s + gehoert(x), 0)});
+    }
+    return {step, cols};
+  }
+  /** Kennzahlen der Liste: geplant, gehört, Rest, fertige, abgebrochene, Durchschnitt der Bewertungen
+   * @param plan @param gehoert @param sterne */
+  kennzahlen(plan: (x: B) => number, gehoert: (x: B) => number, sterne: (x: B) => number) {
+    const P = this.books.reduce((s, x) => s + plan(x), 0),
+      H = this.books.reduce((s, x) => s + gehoert(x), 0),
+      fertig = this.books.filter(x => x.status === 'done'),
+      bewertet = fertig.filter(x => sterne(x));
+    return {
+      P,
+      H,
+      R: P - H,
+      fertig,
+      abgebrochen: this.books.filter(x => x.status === 'dnf').length,
+      bewertet,
+      schnitt: bewertet.length ? bewertet.reduce((s, x) => s + sterne(x), 0) / bewertet.length : 0
+    };
+  }
+  /** die häufigsten Namen (z. B. Autoren) nach Menge, höchstens n @param name '' = unbekannt @param menge @param n */
+  spitze(name: (x: B) => string, menge: (x: B) => number, n = 7) {
+    const o: Record<string, number> = {};
+    for (const x of this.books) {
+      const k = (name(x) || '').replace(/\s+/g, ' ');
+      o[k] = (o[k] || 0) + menge(x);
+    }
+    return Object.entries(o)
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, n);
+  }
 }

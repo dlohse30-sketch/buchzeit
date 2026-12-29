@@ -36,7 +36,8 @@ import {change} from './speichern.js';
 import {render, renderHero} from './ansichten.js';
 import {mLabel, mShort} from './statistikansicht.js';
 import {doneByMonth, leseTempoAus} from './statistik.js';
-import {Planer, nachMedium} from './planer.js';
+import {PlanRechner} from './planer.js';
+import type {PlanKern} from './planer.js';
 /* ---------- Tempo und Umplanen ---------- */
 export function measurePace() {
   const cur = curK(),
@@ -114,97 +115,78 @@ export function paceDay0(): any {
   };
 }
 /* Rechen-Baustein mit den Regeln dieser App */
-export const PLANER = new Planer({rest: b => rem(b), reihe: b => serKey(b), band: b => serNum(b)});
+export const PLANER = new PlanRechner<Book>(
+  {rest: b => rem(b), reihe: b => serKey(b), band: b => serNum(b)},
+  {offen: b => isOpen(b), monat: b => kOf(b)}
+);
 /* Reihen-Abstand: mindestens G andere Bücher zwischen zwei Bänden derselben Reihe (Reihenfolge bleibt) */
 /* Merkliste-Buch braucht ein Audible-Guthaben? (Sammelband nur, wenn noch kein Teil im Plan steht) */
 export const wishCred = (b: Book) =>
   b.src === 'aud' && !b.owned && !(b.cid && S.books.some(x => x.cid === b.cid && x !== b && !isWish(x)));
 
-export function computePlan(dIn?: number, opt?: any): any {
+/** Optionen fürs Umplanen: Lücken füllen, Bücher, die nicht nachrücken sollen */
+export interface PlanOptionen {
+  fill?: boolean;
+  skip?: Set<string>;
+}
+/** Ergebnis von computePlan (.46: getippt) */
+export interface PlanErgebnis extends Omit<PlanKern<Book>, 'kapazitaet' | 'resM'> {
+  /** Tempo pro Monat (Minuten) */ P: number;
+  /** Tempo pro Tag */ d: number;
+  /** offene Zeit vor dem laufenden Monat */ backlog: number;
+  cur: number;
+  fill: {b: Book; k: number}[];
+}
+/** Den Plan rechnen – die Rechnung macht PLANER (Fachklasse), hier kommen nur Tempo und Kalender dazu.
+ * @param dIn Tempo pro Tag (Standard: gemessen) @param opt */
+export function computePlan(dIn?: number, opt?: PlanOptionen): PlanErgebnis {
   const jt = new Date(),
     cur = curK(),
-    dim = dimK(cur),
-    left = dim - jt.getDate() + 1;
-  const d: any = dIn ?? paceDay().d,
-    pinRem: Record<string, any> = {},
-    pinM = {} as Record<string, Record<number, number>>,
-    queue = [];
-  for (const b of S.books) {
-    if (!isOpen(b)) continue;
-    const k = kOf(b);
-    if (b.pinned && k >= cur) {
-      pinRem[k] = (pinRem[k] || 0) + rem(b);
-      const pm = (pinM[b.medium === 'lese' ? 'lese' : 'hoer'] ||= {});
-      pm[k] = (pm[k] || 0) + rem(b);
-    } else queue.push(b);
-  }
-  queue.sort((a, b) => {
-    const ra = a.status === 'run' && kOf(a) <= cur,
-      rb = b.status === 'run' && kOf(b) <= cur;
-    return Number(rb) - Number(ra) || kOf(a) - kOf(b) || a.order - b.order;
-  });
-  /* je Medium eine Spur mit eigenem Tempo; Hören wie bisher, Lesen mit Seiten pro Tag */
-  const G = +C().gap || 0,
-    spuren = nachMedium(queue),
-    tag = {hoer: d, lese: lesePace().d} as Record<string, number>,
-    capVon = (m: string) => (k: number) => tag[m] * facK(k) * (k === cur ? left : dimK(k)) - ((pinM[m] || {})[k] || 0);
-  const cap = capVon('hoer');
-  const res = [],
-    resM = {} as Record<string, {b: any; k: number}[]>;
-  let gapMiss = 0;
-  /* Lese-Spur: geliehene Bücher mit Rückgabedatum zuerst (frühestes zuerst), sonst Reihenfolge wie bisher */
-  if (spuren.lese)
-    spuren.lese = spuren.lese
-      .map((b, i) => ({b, i}))
-      .sort((x, y) => (x.b.rueck || '9999').localeCompare(y.b.rueck || '9999') || x.i - y.i)
-      .map(x => x.b);
-  for (const m of Object.keys(spuren)) {
-    if (!spuren[m].length) continue;
-    const sp = PLANER.spur(spuren[m], capVon(m), cur, G);
-    resM[m] = sp.res;
-    res.push(...sp.res);
-    gapMiss += sp.miss;
-  }
-  queue.splice(0, queue.length, ...res.map(x => x.b));
-  let endOld = -1,
-    endNew = -1,
-    moved = [];
-  for (const b of S.books) if (isOpen(b)) endOld = Math.max(endOld, kOf(b));
-  for (const k2 in pinRem) endNew = Math.max(endNew, +k2);
-  let seqE = 0,
-    seqL = 0;
-  for (const x of res) {
-    endNew = Math.max(endNew, x.k);
-    const old = kOf(x.b);
-    if (x.k !== old) moved.push({b: x.b, from: old, to: x.k, o: x.k > old ? -1e6 + ++seqL * 10 : 1e6 + ++seqE * 10});
-  }
+    left = dimK(cur) - jt.getDate() + 1;
+  const d: number = dIn ?? paceDay().d,
+    tag: Record<string, number> = {hoer: d, lese: lesePace().d};
+  const kern = PLANER.plan(S.books, cur, (m, k) => tag[m] * facK(k) * (k === cur ? left : dimK(k)), +C().gap || 0);
   const backlog = sum(
     S.books.filter(b => isOpen(b) && kOf(b) < cur),
     rem
   );
   const fill =
     opt && opt.fill
-      ? fillGaps(resM.hoer || [], cap, cur, Math.max(endNew, endOld), (opt && opt.skip) || new Set())
+      ? fillGaps(
+          kern.resM.hoer || [],
+          kern.kapazitaet('hoer'),
+          cur,
+          Math.max(kern.endNew, kern.endOld),
+          opt.skip || new Set()
+        )
       : [];
+  const moved = [...kern.moved];
   for (const f of fill) moved.push({b: f.b, from: WK, to: f.k, fill: true});
-  return {P: d * 30.44, d, moved, endOld, endNew, backlog, cur, res, gapMiss, fill};
+  return {
+    P: d * 30.44,
+    d,
+    moved,
+    endOld: kern.endOld,
+    endNew: kern.endNew,
+    backlog,
+    cur,
+    res: kern.res,
+    gapMiss: kern.gapMiss,
+    fill
+  };
 }
-/* Lücken füllen: freie Zeit je Monat (ab nächstem Monat bis Planende) mit Büchern von oben aus der Merkliste */
-export const FILL_MIN = 180,
-  FILL_TOL = 1.1;
-export function fillGaps(res: any, cap: any, cur: number, last: number, skip: any) {
-  const used: Record<string, any> = {},
-    spo: Record<string, any> = {},
-    buy: Record<string, any> = {};
-  const at = new Map(); /* Buch → Monat nach dem Umplanen */
-  for (const x of res) at.set(x.b, x.k);
-  for (const b of S.books) if (!isWish(b) && !at.has(b)) at.set(b, kOf(b));
-  for (const x of res) used[x.k] = (used[x.k] || 0) + Math.max(rem(x.b), 1);
-  for (const [b, k] of at) {
-    if (b.status === 'dnf') continue;
-    if (spoPlus(b) && k >= cur) spo[k] = (spo[k] || 0) + planOf(b);
-    if (k >= cur && audBuy(b)) buy[k] = (buy[k] || 0) + 1;
-  }
+/* Lücken füllen: freie Zeit je Monat (ab nächstem Monat bis Planende) mit Büchern von oben aus der Merkliste.
+   Die Schleife macht PLANER.luecken; hier stehen die Regeln der App (Spotify-Kontingent, Guthaben, Reihen). */
+export function fillGaps(
+  res: {b: Book; k: number}[],
+  cap: (k: number) => number,
+  cur: number,
+  last: number,
+  skip: Set<string>
+) {
+  const spo: Record<number, number> = {},
+    buy: Record<number, number> = {};
+  let at = new Map<Book, number>();
   /* Guthaben-Stand je Monat nach dem neuen Plan */
   const credOk = (k: number) => {
     const c = S.cred,
@@ -218,7 +200,7 @@ export function fillGaps(res: any, cap: any, cur: number, last: number, skip: an
     return true;
   };
   /* Reihe: alle früheren Bände gehört oder spätestens in Monat k eingeplant */
-  const serOk = (b: Book | Buchartig, k: number) => {
+  const serOk = (b: Book, k: number) => {
     const n = serNum(b);
     if (!(n >= 1) || !b.series) return true;
     const s = serKey(b);
@@ -226,34 +208,28 @@ export function fillGaps(res: any, cap: any, cur: number, last: number, skip: an
       if (x === b || x.reOf || serKey(x) !== s) continue;
       const m = serNum(x);
       if (!(m >= 1 && m < n) || x.status === 'done' || x.status === 'dnf') continue;
-      if (!at.has(x) || at.get(x) > k) return false;
+      if (!at.has(x) || (at.get(x) as number) > k) return false;
     }
     return true;
   };
-  const out = [],
-    W = wishList().filter(b => !skip.has(b.id));
-  for (let k = cur + 1; k <= last; k++) {
-    let free = cap(k) - (used[k] || 0);
-    while (free >= FILL_MIN) {
-      const b = W.find(
-        x =>
-          !at.has(x) &&
-          x.umfang > 0 &&
-          x.umfang <= free * FILL_TOL &&
-          serOk(x, k) &&
-          (!spoPlus(x) || (spo[k] || 0) + x.umfang <= S.spoQ * 60) &&
-          (!wishCred(x) || credOk(k))
-      );
-      if (!b) break;
-      at.set(b, k);
-      out.push({b, k});
-      free -= b.umfang;
-      used[k] = (used[k] || 0) + b.umfang;
+  return PLANER.luecken(res, cap, cur, last, {
+    imPlan: S.books.filter(b => !isWish(b)),
+    kandidaten: wishList().filter(b => !skip.has(b.id)),
+    beginn: a => {
+      at = a;
+      for (const [b, k] of at) {
+        if (b.status === 'dnf') continue;
+        if (spoPlus(b) && k >= cur) spo[k] = (spo[k] || 0) + planOf(b);
+        if (k >= cur && audBuy(b)) buy[k] = (buy[k] || 0) + 1;
+      }
+    },
+    darf: (x, k) =>
+      serOk(x, k) && (!spoPlus(x) || (spo[k] || 0) + x.umfang <= S.spoQ * 60) && (!wishCred(x) || credOk(k)),
+    gelegt: (b, k) => {
       if (spoPlus(b)) spo[k] = (spo[k] || 0) + b.umfang;
       if (wishCred(b)) buy[k] = (buy[k] || 0) + 1;
     }
-  }
-  return out;
+  });
 }
 export function renderHint() {
   try {

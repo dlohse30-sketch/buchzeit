@@ -115,6 +115,135 @@ export class Planer {
     return {res: this.verteilen(queue, cap, start), miss};
   }
 }
+/* ---------- .46: der ganze Plan und das Lücken-Füllen als Methoden ---------- */
+/** Was der Planer von einem Buch braucht */
+export interface PlanBuch {
+  status: string;
+  order: number;
+  pinned?: boolean;
+  medium?: string;
+  /** Rückgabedatum (geliehen) */ rueck?: string;
+  umfang: number;
+}
+/** Regeln für den ganzen Plan: zusätzlich zu rest/reihe/band */
+export interface PlanRegeln<B> {
+  offen: (b: B) => boolean;
+  /** Monatsschlüssel (Jahr·12 + Monat−1) */ monat: (b: B) => number;
+}
+/** Ergebnis von plan(): Monat je Buch, verschobene Bücher, altes und neues Planende */
+export interface PlanKern<B> {
+  res: {b: B; k: number}[];
+  resM: Record<string, {b: B; k: number}[]>;
+  moved: {b: B; from: number; to: number; o?: number; fill?: boolean}[];
+  endOld: number;
+  endNew: number;
+  gapMiss: number;
+  /** freie Menge im Monat k je Medium (ohne die festgehaltenen Bücher) */ kapazitaet: (
+    m: string
+  ) => (k: number) => number;
+}
+/** Regeln fürs Lücken-Füllen (Abo-Kontingente, Guthaben, Reihen kommen von außen) */
+export interface LueckenRegeln<B> {
+  /** alle Bücher, die schon einen Monat haben (für „wo liegt was“) */ imPlan: B[];
+  /** Kandidaten in Reihenfolge (oben auf der Merkliste zuerst) */ kandidaten: B[];
+  /** darf b in Monat k? at: Monat je Buch nach dem neuen Plan */ darf: (
+    b: B,
+    k: number,
+    at: Map<B, number>
+  ) => boolean;
+  /** vor dem Füllen: eigene Zähler aus dem Plan aufbauen */ beginn?: (at: Map<B, number>) => void;
+  /** b wurde in Monat k gelegt (für eigene Zähler) */ gelegt?: (b: B, k: number) => void;
+}
+export const FILL_MIN = 180,
+  FILL_TOL = 1.1;
+
+/** Planer mit den Regeln fürs Ganze (offene Bücher, Monat) */
+export class PlanRechner<B extends PlanBuch> extends Planer {
+  p: PlanRegeln<B>;
+  constructor(regeln: Regeln, plan: PlanRegeln<B>) {
+    super(regeln);
+    this.p = plan;
+  }
+  /** Den ganzen Plan rechnen: festgehaltene Bücher bleiben, laufende zuerst, je Medium eine Spur;
+   * bei Leihbüchern das früheste Rückgabedatum zuerst.
+   * @param books alle Bücher @param cur laufender Monat
+   * @param basis Kapazität je Medium und Monat (ohne Abzug) @param G Reihen-Abstand */
+  plan(books: B[], cur: number, basis: (m: string, k: number) => number, G = 0): PlanKern<B> {
+    const {offen, monat} = this.p,
+      pinRem: Record<number, number> = {},
+      pinM: Record<string, Record<number, number>> = {},
+      queue: B[] = [];
+    for (const b of books) {
+      if (!offen(b)) continue;
+      const k = monat(b);
+      if (b.pinned && k >= cur) {
+        pinRem[k] = (pinRem[k] || 0) + this.r.rest(b);
+        const pm = (pinM[b.medium === 'lese' ? 'lese' : 'hoer'] ||= {});
+        pm[k] = (pm[k] || 0) + this.r.rest(b);
+      } else queue.push(b);
+    }
+    queue.sort((a, b) => {
+      const ra = a.status === 'run' && monat(a) <= cur,
+        rb = b.status === 'run' && monat(b) <= cur;
+      return Number(rb) - Number(ra) || monat(a) - monat(b) || a.order - b.order;
+    });
+    const spuren = nachMedium(queue) as Record<string, B[]>,
+      kapazitaet = (m: string) => (k: number) => basis(m, k) - ((pinM[m] || {})[k] || 0);
+    const res: {b: B; k: number}[] = [],
+      resM: Record<string, {b: B; k: number}[]> = {};
+    let gapMiss = 0;
+    if (spuren.lese)
+      spuren.lese = spuren.lese
+        .map((b, i) => ({b, i}))
+        .sort((x, y) => (x.b.rueck || '9999').localeCompare(y.b.rueck || '9999') || x.i - y.i)
+        .map(x => x.b);
+    for (const m of Object.keys(spuren)) {
+      if (!spuren[m].length) continue;
+      const sp = this.spur(spuren[m], kapazitaet(m), cur, G);
+      resM[m] = sp.res;
+      res.push(...sp.res);
+      gapMiss += sp.miss;
+    }
+    let endOld = -1,
+      endNew = -1,
+      seqE = 0,
+      seqL = 0;
+    const moved: PlanKern<B>['moved'] = [];
+    for (const b of books) if (offen(b)) endOld = Math.max(endOld, monat(b));
+    for (const k2 in pinRem) endNew = Math.max(endNew, +k2);
+    for (const x of res) {
+      endNew = Math.max(endNew, x.k);
+      const old = monat(x.b);
+      if (x.k !== old) moved.push({b: x.b, from: old, to: x.k, o: x.k > old ? -1e6 + ++seqL * 10 : 1e6 + ++seqE * 10});
+    }
+    return {res, resM, moved, endOld, endNew, gapMiss, kapazitaet};
+  }
+  /** Lücken füllen: freie Zeit je Monat (nach dem laufenden bis last) mit Kandidaten von oben füllen,
+   * solange mindestens FILL_MIN frei ist; ein Buch darf bis FILL_TOL-mal so lang sein wie die Lücke.
+   * @param res Ergebnis der Spur @param cap freie Menge je Monat @param cur @param last @param L Regeln */
+  luecken(res: {b: B; k: number}[], cap: (k: number) => number, cur: number, last: number, L: LueckenRegeln<B>) {
+    const used: Record<number, number> = {},
+      at = new Map<B, number>();
+    for (const x of res) at.set(x.b, x.k);
+    for (const b of L.imPlan) if (!at.has(b)) at.set(b, this.p.monat(b));
+    for (const x of res) used[x.k] = (used[x.k] || 0) + Math.max(this.r.rest(x.b), 1);
+    if (L.beginn) L.beginn(at);
+    const out: {b: B; k: number}[] = [];
+    for (let k = cur + 1; k <= last; k++) {
+      let free = cap(k) - (used[k] || 0);
+      while (free >= FILL_MIN) {
+        const b = L.kandidaten.find(x => !at.has(x) && x.umfang > 0 && x.umfang <= free * FILL_TOL && L.darf(x, k, at));
+        if (!b) break;
+        at.set(b, k);
+        out.push({b, k});
+        free -= b.umfang;
+        used[k] = (used[k] || 0) + b.umfang;
+        if (L.gelegt) L.gelegt(b, k);
+      }
+    }
+    return out;
+  }
+}
 /** Schlange nach Medium aufteilen (unbekannt: Hören) @param queue */
 export function nachMedium(queue: any[]) {
   const o = {hoer: []} as Record<string, any[]>;
