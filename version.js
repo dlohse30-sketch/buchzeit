@@ -63,6 +63,8 @@ self.BZ_FILES = [
   'js/erkennung.js',
   'js/tempostrategie.js',
   'js/vorschau.js',
+  'js/reihe.js',
+  'js/ausgabe.js',
   'js/sprache.js',
   'js/lang/de.js',
   'js/lang/en.js',

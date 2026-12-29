@@ -34,7 +34,7 @@ import {
   view,
   ymi
 } from './grundlagen.js';
-import {migrateSrc, saveLocal} from './speichern.js';
+import {SP, saveLocal} from './speichern.js';
 import {closeSheet, setTab} from './bearbeiten.js';
 import {paceDay, renderHint} from './tempo.js';
 import {maybeRecap, serStats, weekInfo} from './erfolge.js';
@@ -253,7 +253,7 @@ export function ansichtenAnmelden() {
   for (const x of ANSICHTEN.values()) x.binden();
 }
 export function render() {
-  migrateSrc();
+  SP.migrieren(); /* OOP 5: alle Migrationen an einer Stelle */
   V.pdCache = null;
   serStats.c = null;
   try {

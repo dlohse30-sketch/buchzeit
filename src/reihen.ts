@@ -11,6 +11,9 @@ import {isWish} from './grundlagen.js';
 import {renderStats, setColSel} from './statistikansicht.js';
 import {V, PLAN_Z} from './zustand.js';
 import {Ansicht} from './ansicht.js';
+import {Reihe} from './reihe.js';
+import type {ReihenRegeln} from './reihe.js';
+import {Book} from './modell.js';
 import {
   $,
   MN,
@@ -29,7 +32,6 @@ import {
   serKey,
   serNum,
   store,
-  sum,
   view
 } from './grundlagen.js';
 import {render, showMonth} from './ansichten.js';
@@ -106,72 +108,38 @@ export function goBook(id: string) {
 }
 
 /* ---------- Reihen ---------- */
+/** Regeln der App für das Aggregat Reihe (OOP 5) */
+export const REIHEN_REGELN: ReihenRegeln<Book> = {
+  schluessel: b => serKey(b),
+  band: b => serNum(b),
+  monat: b => kOf(b),
+  offen: b => isOpen(b),
+  merk: b => isWish(b),
+  rest: b => rem(b),
+  falscheFolge: b => issues(b).seq !== null,
+  stand: k => serState(k)
+};
+/** Reihen für die Ansicht (Zeilen wie bisher, gerechnet im Aggregat Reihe) */
 export function seriesList() {
-  const g: Record<string, any> = {};
-  for (const b of S.books) {
-    if (b.reOf || !b.series || !b.series.trim()) continue;
-    const k = serKey(b);
-    (g[k] = g[k] || []).push(b);
-  }
-  const out = [];
-  for (const k in g) {
-    const bs = g[k];
-    if (bs.length < 2) continue;
-    bs.sort(
-      (a: Buchartig, b: Buchartig) => (serNum(a) || 0) - (serNum(b) || 0) || kOf(a) - kOf(b) || a.order - b.order
-    );
-    const done = bs.filter((b: Buchartig) => b.status === 'done').length,
-      open = bs.filter(isOpen),
-      wish = bs.filter(isWish),
-      run = bs.filter((b: Buchartig) => (b.status === 'run' || b.status === 'pause') && !isWish(b)),
-      st = serState(k);
-    const nums = bs.map(serNum).filter((n: number) => n >= 1),
-      ints = new Set<number>(nums.map(Math.floor)),
-      gaps = [];
-    if (nums.length >= 2) {
-      for (let i = Math.min(...ints); i <= Math.max(...ints); i++) if (!ints.has(i)) gaps.push(i);
-    }
-    const nextB =
-      run[0] ||
-      open
-        .slice()
-        .sort(
-          (a: Buchartig, b: Buchartig) => (serNum(a) || 0) - (serNum(b) || 0) || kOf(a) - kOf(b) || a.order - b.order
-        )[0] ||
-      wish.slice().sort((a: Buchartig, b: Buchartig) => (serNum(a) || 0) - (serNum(b) || 0) || a.order - b.order)[0] ||
-      null;
-    const seq = open.filter((b: Buchartig) => issues(b).seq !== null).length;
-    const lastDone =
-      bs
-        .filter((b: Buchartig) => b.done)
-        .map((b: Buchartig) => b.done)
-        .sort()
-        .pop() || '';
-    out.push({
-      k,
-      bs,
-      total: bs.length,
-      done,
-      open: open.length,
-      rem: sum(open, rem),
-      owned: bs.filter((b: Buchartig) => b.owned).length,
-      wish: wish.length,
+  const out = Reihe.alle(S.books, REIHEN_REGELN).map(R => {
+    const st = R.stand;
+    return {
+      k: R.k,
+      bs: [...R.baende],
+      total: R.baende.length,
+      done: R.fertig.length,
+      open: R.offen.length,
+      rem: R.rest,
+      owned: R.baende.filter(b => b.owned).length,
+      wish: R.merk.length,
       st,
-      gaps: st ? [] : gaps,
-      nextB: st ? null : nextB,
-      seq: st ? 0 : seq,
-      lastDone,
-      /* 0 laufend · 1 geplant · 2 pausiert · 3 abgeschlossen (alles gehört oder beendet) */
-      grp:
-        st === 'end' || (open.length === 0 && wish.length === 0)
-          ? 3
-          : st === 'pause'
-            ? 2
-            : done > 0 || run.length
-              ? 0
-              : 1
-    });
-  }
+      gaps: R.luecken,
+      nextB: R.naechster,
+      seq: R.falscheFolge,
+      lastDone: R.zuletztFertig,
+      grp: R.gruppe
+    };
+  });
   return out.sort(
     (a, b) =>
       a.grp - b.grp ||
@@ -234,8 +202,17 @@ export function renderSeries() {
 /* ---------- Reihe pausieren / beenden ---------- */
 export let serPend: any = null;
 /* noch nicht begonnene, eingeplante Bände einer Reihe */
-export const serPlanned = (k: string) =>
-  S.books.filter(b => serKey(b) === k && b.status === 'open' && !isWish(b) && !b.reOf);
+/** geplante, noch nicht begonnene Bände einer Reihe (OOP 5: aus dem Aggregat) @param k */
+export const serPlanned = (k: string) => {
+  const G = new Set(
+    new Reihe(
+      k,
+      S.books.filter(b => !b.reOf && serKey(b) === k),
+      REIHEN_REGELN
+    ).geplant
+  );
+  return S.books.filter(b => G.has(b)); /* in der Reihenfolge des Plans */
+};
 export function serAsk(k: string, st: string) {
   const P = serPlanned(k);
   if (!st || !P.length) {

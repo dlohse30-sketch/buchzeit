@@ -11,6 +11,7 @@ const PR = await js('profil.js');
 const EV = await js('ereignisse.js');
 const TS = await js('tempostrategie.js');
 const VS = await js('vorschau.js');
+const RE = await js('reihe.js');
 
 let n = 0,
   fail = 0;
@@ -484,6 +485,47 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     ]);
     assert.deepEqual([z.schonDa, z.neu, z.geaendert], [1, 1, 2]);
     assert.ok(Object.isFrozen(z) && !new VS.ImportVorschau(3, 0, 0).etwasNeu);
+  });
+}
+
+/* ---------- OOP 5: Aggregat Reihe ---------- */
+{
+  const R = {
+    schluessel: b => b.series.replace(/\s*\d+$/, ''),
+    band: b => +((b.series.match(/(\d+)$/) || [])[1] || NaN),
+    monat: b => b.k || 0,
+    offen: b => b.status === 'open' || b.status === 'run',
+    merk: b => !!b.wish,
+    rest: b => (b.umfang || 0) - (b.stand || 0),
+    falscheFolge: () => false,
+    stand: k => (k === 'Pause' ? 'pause' : '')
+  };
+  const B = [
+    bk('s3', 300, {series: 'Saga 3'}),
+    bk('s1', 300, {series: 'Saga 1', status: 'done', done: '2026-11-01', stand: 300}),
+    bk('s5', 300, {series: 'Saga 5', wish: true, status: 'open'}),
+    bk('x', 300, {series: 'Allein 1'}),
+    bk('p1', 300, {series: 'Pause 1'}),
+    bk('p2', 300, {series: 'Pause 2'})
+  ];
+  const L = RE.Reihe.alle(B, R),
+    saga = L.find(r => r.k === 'Saga');
+  test('Reihe: nur ab zwei Bänden, Bandfolge, Lücken, nächster Band, Gruppe', () => {
+    assert.deepEqual(L.map(r => r.k).sort(), ['Pause', 'Saga']);
+    assert.deepEqual(
+      saga.baende.map(b => b.id),
+      ['s1', 's3', 's5']
+    );
+    assert.deepEqual(saga.luecken, [2, 4]);
+    assert.equal(saga.naechster.id, 's3');
+    assert.equal(saga.gruppe, 0);
+    assert.equal(saga.zuletztFertig, '2026-11-01');
+    assert.deepEqual(saga.naechsterBand(), {series: 'Saga 6', author: undefined, medium: undefined});
+  });
+  test('Reihe: pausiert → keine Lücken, kein nächster Band, Gruppe 2; unveränderliche Bände', () => {
+    const p = L.find(r => r.k === 'Pause');
+    assert.deepEqual([p.luecken, p.naechster, p.gruppe], [[], null, 2]);
+    assert.ok(Object.isFrozen(p.baende));
   });
 }
 

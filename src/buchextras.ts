@@ -9,6 +9,7 @@ import type {Zitat} from './modell.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {codeAusFoto} from './scanner.js';
 import {ERKENNUNG} from './erkennung.js';
+import {Ausgabe} from './ausgabe.js';
 
 /** Entwurf, wie ihn das Buch-Fenster bearbeitet (Felder wie Book) */
 export type Entwurf = {
@@ -204,17 +205,7 @@ export async function isbnFoto(f: File) {
 }
 /** Felder passend zum Format aufräumen: Plattform nur bei E-Books, Einband/Besonderheiten nur gedruckt */
 export function extrasAufraeumen(d: Entwurf) {
-  if (d.medium !== 'lese') {
-    delete d.plat;
-    delete d.einb;
-    delete d.bes;
-  } else if (d.fmt === 'ebook') {
-    delete d.einb;
-    delete d.bes;
-  } else delete d.plat;
-  if (!d.plat) delete d.plat;
-  if (!d.einb) delete d.einb;
-  if (d.bes && !d.bes.length) delete d.bes;
+  Ausgabe.von(d).anwenden(d); /* OOP 5: die Regel steht in der Ausgabe */
   if (d.tags && !d.tags.length) delete d.tags;
   if (d.zitate && !d.zitate.length) delete d.zitate;
 }

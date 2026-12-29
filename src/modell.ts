@@ -5,6 +5,7 @@
    auch für einfache Objekte (z. B. eine Kopie {...b} im Bearbeiten-Fenster). */
 import {locale, t, tn} from './sprache.js';
 import {Fortschritt, GeldBetrag, Isbn} from './werte.js';
+import {Ausgabe} from './ausgabe.js';
 /** @returns */
 export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 500) : '');
@@ -175,6 +176,10 @@ export function zitateAus(v: unknown): Zitat[] {
 /** gültige ISBN-10 oder ISBN-13 (Prüfziffer)? @param s mit oder ohne Bindestriche (OOP 1: rechnet Isbn) */
 export const isbnOk = (s: string) => Isbn.gueltig(s);
 export class Book {
+  /** OOP 5: die Ausgabe (Hörbuch / E-Book mit Plattform / gedruckt mit Einband …) als eigener Teil */
+  get ausgabe() {
+    return Ausgabe.von(this);
+  }
   /** Stand */ status: 'open' | 'run' | 'pause' | 'done' | 'dnf';
   /** Quelle */ src: '' | 'aud' | 'spo' | 'oth' | 'bib' | 'kauf' | 'leih' | 'ku' | 'abo';
   /** eigene Tags/Regale (Etappe 22) */ tags?: string[];

@@ -34,8 +34,17 @@ import {DRV, driveSchedule, driveSync} from './drive.js';
 import {bkDownload} from './bearbeiten.js';
 /* ---------- Speichern ---------- */
 
+/* ---------- OOP 5: Migrationen an einer Stelle (jede prüft selbst, ob sie nötig ist, und läuft höchstens einmal) ---------- */
+export interface Migration {
+  name: string;
+  /** true, wenn etwas geändert wurde */ lauf: () => boolean;
+}
+export const MIGRATIONEN: Migration[] = [
+  /* Bücher ohne Quelle stammen aus der Zeit, als es nur Audible gab */
+  {name: 'quelle-audible', lauf: () => migrateSrc()}
+];
 export function migrateSrc() {
-  if (S.srcMig || !S.books.length || store.mode === 'loading') return;
+  if (S.srcMig || !S.books.length || store.mode === 'loading') return false;
   for (const b of S.books)
     if (!b.src) {
       b.src = 'aud';
@@ -45,6 +54,7 @@ export function migrateSrc() {
   ABGLEICH.offen = true;
   saveLocal();
   schedule();
+  return true;
 }
 /* Hörprotokoll geräteübergreifend zusammenführen: pro Tag gilt der höhere Wert, damit kein Gerät Einträge eines anderen überschreibt */
 export function logMax(a: Record<string, number>, b: Record<string, number>): [Record<string, number>, boolean] {
@@ -81,6 +91,20 @@ export function wishFix() {
 const BK = 'bzBk'; /* Sicherungsstand dieses Geräts (wird nicht abgeglichen) */
 export const BK_H = 48,
   BK_N = 20; /* Warnung: 48 Stunden oder 20 Änderungen ohne Sicherung */
+/** was auf dem Gerät liegt (Auszug) */
+export interface GeraeteStand {
+  books: unknown[];
+  speed?: number;
+  dirty?: boolean;
+  [k: string]: unknown;
+}
+/** Schnappschuss für Rückgängig */
+export interface Schnappschuss {
+  b: unknown[];
+  p: unknown;
+  l: Record<string, number>;
+  s: Record<string, unknown>;
+}
 export class Speicher {
   /** .46: Datenhaltung – Gerätespeicher, Rückgängig-Verlauf, „noch nicht abgeglichen“ (ablage.ts) */
   geraet = GERAET;
@@ -90,6 +114,24 @@ export class Speicher {
   constructor() {
     /** Sicherungsstand: at zuletzt gesichert, n Änderungen seitdem, first erste davon, later „Später“ bis */
     this.bk = {at: 0, n: 0, first: 0, later: 0};
+  }
+  /* ---------- OOP 5: Repository – Stand lesen, schreiben, Schnappschuss, Migrationen ---------- */
+  /** gespeicherten Stand dieses Geräts lesen (null: keiner oder kaputt) */
+  lesen() {
+    return this.geraet.lesen<GeraeteStand>(LS);
+  }
+  /** Schnappschuss für ↶: Bücher, Tempo, Hörprotokoll, Reihen-Stand */
+  schnappschuss(): Schnappschuss {
+    return {b: S.books, p: paceOut(), l: S.log, s: S.serSt};
+  }
+  /** alle Migrationen der Reihe nach; true, wenn eine etwas geändert hat */
+  migrieren() {
+    let n = false;
+    for (const m of MIGRATIONEN)
+      try {
+        if (m.lauf()) n = true;
+      } catch (e) {}
+    return n;
   }
   /* ---------- Sicherungsstand ---------- */
   bkLoad() {
@@ -154,7 +196,7 @@ export class Speicher {
   /** Änderung mit Rückgängig, Hörprotokoll, Erfolgen und Abgleich
    * @param fn @param msg */
   change(fn: () => void, msg?: string | (() => string)) {
-    this.verlauf.merken({b: S.books, p: paceOut(), l: S.log, s: S.serSt});
+    this.verlauf.merken(this.schnappschuss());
     const before = new Map(S.books.map(b => [b.id, JSON.stringify(b)]));
     fn();
     for (const b of S.books) Book.adopt(b); /* neu angelegte einfache Objekte zur Klasse machen */
@@ -198,7 +240,7 @@ export class Speicher {
     this.schedule();
   }
   undo() {
-    const o = this.verlauf.zurueck<any>();
+    const o = this.verlauf.zurueck<Schnappschuss | any[]>() as any;
     if (!o) return;
     const before = new Map(S.books.map(b => [b.id, JSON.stringify(b)]));
     const h0 = sum(S.books, heardOf);
@@ -307,7 +349,7 @@ export function init() {
     if (!document.hidden) bkCheck();
   });
   try {
-    const d = JSON.parse(GERAET.text(LS) || 'null');
+    const d = SP.lesen() as any;
     if (d && Array.isArray(d.books)) {
       S.books = d.books.map(mk);
       S.speed = +d.speed || 1;

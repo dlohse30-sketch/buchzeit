@@ -58,7 +58,7 @@ import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
-import {SP, bkCheck, change, undo} from './speichern.js';
+import {MIGRATIONEN, SP, bkCheck, change, undo} from './speichern.js';
 import {render} from './ansichten.js';
 import {BUCH, closeSheet, exportText, importText, openSheet, setTab, vorigerBand} from './bearbeiten.js';
 import {buildImport} from './import.js';
@@ -222,6 +222,7 @@ export function init() {
     isWish,
     spoNeed,
     seriesList,
+    MIGRATIONEN,
     serSet,
     WK,
     giftList,

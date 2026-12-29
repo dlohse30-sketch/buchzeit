@@ -1,7 +1,9 @@
 /* BuchZeit – pullliste: Reihen folgen, „Bald erscheint“, neue Bände am Erscheinungstag auf Merkliste/Wunschliste (Etappe 16).
    Erscheinungsdaten kommen aus dem Buch („Erscheint am“) oder aus dem Import (League of Comic Geeks) – ohne Server. */
+import {Reihe} from './reihe.js';
+import {REIHEN_REGELN} from './reihen.js';
 import {t} from './sprache.js';
-import {S, esc, fdate, kOf, serKey, serNum, today, ymi} from './grundlagen.js';
+import {S, esc, fdate, kOf, serKey, today, ymi} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import type {Book} from './modell.js';
 import {toast} from './fenster.js';
@@ -65,17 +67,13 @@ export function ankunftAusfuehren(heute = today()) {
 }
 /** nächster Band einer Reihe (für „＋ Nächster Band“) @param k */
 export function naechsterBand(k: string) {
-  const bs = S.books.filter(b => !b.reOf && serKey(b) === k),
-    n = Math.max(0, ...bs.map(b => Math.floor(serNum(b) || 0))),
-    letzter = bs.slice().sort((a, b) => (serNum(b) || 0) - (serNum(a) || 0))[0];
-  return {
-    series: `${k} ${n + 1}`,
-    author: letzter ? letzter.author : '',
-    medium: letzter ? letzter.medium : 'hoer',
-    year: WY,
-    month: WM,
-    pinned: true
-  };
+  /* OOP 5: das Aggregat Reihe kennt Nummer, Autor und Medium */
+  const v = new Reihe(
+    k,
+    S.books.filter(b => !b.reOf && serKey(b) === k),
+    REIHEN_REGELN
+  ).naechsterBand();
+  return {...v, year: WY, month: WM, pinned: true};
 }
 /** HTML-Kasten „Bald erscheint“ für die Ansicht Reihen */
 export function baldHTML(heute = today()) {
