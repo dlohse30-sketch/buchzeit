@@ -2072,6 +2072,7 @@ export const de = {
   "fab.standU": "Screenshot vom Player",
   "fab.fortschritt": "Fortschritt",
   "stat.medium": "Medium",
+  "bd.geschaetzt": "geschätzt",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

@@ -10,6 +10,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.47',
+    d: '2026-12-29',
+    intern: true,
+    p: [
+      {
+        t: 'Technik aufgeräumt (sechs Schritte): eigene Werte für ISBN, Fortschritt, Monat/Zeitraum und Geldbeträge, die sich selbst prüfen; ein eigenes Ansichts-Profil für Einfach/Alle/Benutzerdefiniert; typisierte Ereignisse; Screenshot-Erkennung, Tempo beim Umplanen und Import-Vorschau als austauschbare Bausteine; Reihe und Ausgabe als eigene Teile; Speicher mit Schnappschuss und Migrationen; Statistik-Kacheln über einen Presenter. Kleine sichtbare Änderungen: Beim Import aus Goodreads und StoryGraph kommen nur noch ISBNs mit gültiger Prüfziffer an; in „Beides“ ist die geschätzte Lesezeit im Verlauf als „(geschätzt)“ gekennzeichnet.',
+        en: 'Tidier code (six steps): self-checking values for ISBN, progress, month/period and money; a separate view profile for Simple/All/Custom; typed events; screenshot recognition, rescheduling pace and import preview as interchangeable parts; series and edition as parts of their own; storage with snapshot and migrations; statistics tiles via a presenter. Small visible changes: imports from Goodreads and StoryGraph only take ISBNs with a valid check digit; in “Both” the estimated reading time in the history is marked “(estimated)”.',
+        ru: 'Техника приведена в порядок (шесть шагов): самопроверяющиеся значения для ISBN, прогресса, месяца/периода и денег; отдельный профиль вида для режимов «Просто/Все/Свой»; типизированные события; распознавание скриншотов, темп при перепланировании и предпросмотр импорта как сменные блоки; серия и издание как отдельные части; хранилище со снимком и миграциями; плитки статистики через презентер. Небольшие видимые изменения: при импорте из Goodreads и StoryGraph принимаются только ISBN с правильной контрольной цифрой; в «Оба» оценочное время чтения в истории помечено «(оценка)».'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.46',
     d: '2026-12-29',
     p: [

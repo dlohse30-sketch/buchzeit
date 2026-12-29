@@ -2184,4 +2184,5 @@ export const ru: Sprachdatei = {
   "fab.standU": "Скриншот плеера",
   "fab.fortschritt": "Прогресс",
   "stat.medium": "Формат",
+  "bd.geschaetzt": "оценка",
 };

@@ -5,13 +5,10 @@ import {locale, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import {MS, S, dayNum, esc, fdate, hm, today} from './grundlagen.js';
 import {Statistik} from './statistik.js';
+import {BeidesPresenter, kachelnHTML} from './praesenter.js';
 import {sterne} from './modell.js';
 
 /** Seiten pro Stunde: gemessen (Lese-Timer) oder Standard; ca = geschätzt */
-export function lesetempo() {
-  const g = Statistik.seitenProStd(S.leseSitz || []);
-  return {sph: g || Statistik.SPH_STANDARD, ca: !g};
-}
 const std = (min: number) => Math.round(min / 60).toLocaleString(locale());
 const ca = (x: boolean) => (x ? t('bd.ca') + ' ' : '');
 
@@ -22,27 +19,16 @@ export function beideUeberblick(
   fmtZ: {druck: number; ebook: number; hoer: number},
   einfach = false
 ) {
-  const {sph, ca: g} = lesetempo(),
-    z = new Statistik(BA).beides(stand, sph);
-  /* Einfach-Modus: nur der reine Überblick – Bücher, BuchZeit, Bewertung */
-  if (einfach)
-    return `<div class="kp">
-    <div><b>${z.fertig} / ${z.alle}</b><span>${t('bd.fertig2', {h: z.fertigH, l: z.fertigL})}</span></div>
-    <div><b>${ca(g)}${std(z.buchMin)} ${t('e.std')}</b><span>${t('bd.buchzeit', {h: std(z.hoerMin) + ' ' + t('e.std'), l: ca(g) + std(z.leseMin) + ' ' + t('e.std')})}</span></div>
-    <div><b>${z.bewertung ? z.bewertung.toLocaleString(locale(), {maximumFractionDigits: 1}) + ' ★' : '–'}</b><span>${t('kp.bewertung')}${z.nBew ? ` ${t('kp.aus', {n: z.nBew})}` : ''}</span></div></div>`;
-  return `<div class="kp">
-    <div><b>${z.fertig} / ${z.alle}</b><span>${t('bd.fertig2', {h: z.fertigH, l: z.fertigL})}</span></div>
-    <div><b>${ca(g)}${std(z.buchMin)} ${t('e.std')}</b><span>${t('bd.buchzeit', {h: std(z.hoerMin) + ' ' + t('e.std'), l: ca(g) + std(z.leseMin) + ' ' + t('e.std')})}</span></div>
-    <div><b>${z.seiten.toLocaleString(locale())} ${t('e.s')}</b><span>${t('bd.seiten')}</span></div>
-    <div><b>${z.bewertung ? z.bewertung.toLocaleString(locale(), {maximumFractionDigits: 1}) + ' ★' : '–'}</b><span>${t('kp.bewertung')}${z.nBew ? ` ${t('kp.aus', {n: z.nBew})}` : ''}</span></div>
-    <div><b>${fmtZ.druck} · ${fmtZ.ebook} · ${fmtZ.hoer}</b><span>${t('bd.format')}</span></div></div>
-  <p class="meta">${g ? t('bd.tempoCa', {n: Statistik.SPH_STANDARD}) : t('bd.tempoGem', {n: Math.round(sph)})}</p>`;
+  /* OOP 6: der Presenter liefert anzeigefertige Kacheln und sagt, was geschätzt ist */
+  const P = new BeidesPresenter();
+  return kachelnHTML(P.kacheln(BA, stand, fmtZ, einfach)) + (einfach ? '' : `\n  <p class="meta">${P.fussnote}</p>`);
 }
 
 /** Verlauf „Beides“: gestapelte Monats-Säulen (Hören unten, Lesen oben) und BuchZeit pro Tag
  * @param a erster Monat (Schlüssel) @param b letzter Monat */
 export function beideVerlauf(a: number, b: number, fertig: Buchartig[]) {
-  const {sph, ca: g} = lesetempo(),
+  const P = new BeidesPresenter(),
+    {sph, ca: g} = P.tempo,
     M = new Statistik(S.books).monateBeides(sph),
     ks: number[] = [];
   for (let k = a; k <= b && ks.length < 36; k++) ks.push(k);
@@ -56,12 +42,12 @@ export function beideVerlauf(a: number, b: number, fertig: Buchartig[]) {
     .map(k => {
       const x = M[k] || {h: 0, l: 0, nH: 0, nL: 0},
         lab = `${MS[k % 12]} ${Math.floor(k / 12)}`;
-      return `<div class="col" role="img" aria-label="${esc(lab)}: ${esc(t('bd.saeule', {h: hm(x.h), l: hm(x.l)}))}"><em>${x.h + x.l ? std(x.h + x.l) : ''}</em><span class="cb"><i class="ch" style="height:${(x.h / mx) * 100}%"></i><i class="chl" style="bottom:${(x.h / mx) * 100}%;height:${(x.l / mx) * 100}%"></i></span><small>${MS[k % 12]}</small></div>`;
+      return `<div class="col" role="img" aria-label="${esc(lab)}: ${esc(P.saeule(x.h, x.l))}"><em>${x.h + x.l ? std(x.h + x.l) : ''}</em><span class="cb"><i class="ch" style="height:${(x.h / mx) * 100}%"></i><i class="chl" style="bottom:${(x.h / mx) * 100}%;height:${(x.l / mx) * 100}%"></i></span><small>${MS[k % 12]}</small></div>`;
     })
     .join('');
   return `<h2>${t('bd.verlauf')}</h2>
   <div class="cols bdc" style="--n:${ks.length}">${cols}</div>
-  <div class="hml bdl"><i class="ch"></i><span>${t('h.hoeren')}</span><i class="chl"></i><span>${t('h.lesen')}</span></div>
+  <div class="hml bdl"><i class="ch"></i><span>${t('h.hoeren')}</span><i class="chl"></i><span>${P.lesenLegende}</span></div>
   <p class="meta">${t('bd.proTag', {x: ca(g) + hm(sum / tage)})}</p>
   <details class="bcd"><summary><span class="bcn">${t('bd.fertigListe')}</span><span class="meta">${tn('allg.buch', fertig.length, {n: fertig.length})}</span></summary>${fertig.length ? `<ul class="dl">${fertig.map(x => `<li><span>${x.medium === 'lese' ? '📖' : '🎧'} ${esc(x.title)}${x.rating ? ' <span class="tag">' + sterne(x.rating) + '</span>' : ''}</span><small>${fdate(x.done)}</small></li>`).join('')}</ul>` : `<p class="meta">${t('stat.nichts')}</p>`}</details>`;
 }

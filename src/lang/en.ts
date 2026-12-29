@@ -2072,4 +2072,5 @@ export const en: Sprachdatei = {
   "fab.standU": "Screenshot of the player",
   "fab.fortschritt": "Progress",
   "stat.medium": "Format",
+  "bd.geschaetzt": "estimated",
 };

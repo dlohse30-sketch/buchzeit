@@ -36,7 +36,8 @@ import {ymStr} from './statistikansicht.js';
 import {paceDay} from './tempo.js';
 import {serStats} from './erfolge.js';
 import {Statistik, spreadBook} from './statistik.js';
-import {beideTag, lesetempo} from './beides.js';
+import {beideTag} from './beides.js';
+import {lesetempo} from './praesenter.js';
 /* ---------- Hörkalender ---------- */
 export const dnDate = (d: number) => new Date(d * 864e5);
 /** Datum eines Tags (Zahl) in der gewählten Sprache, z. B. „1.12.2026“ @param d */
