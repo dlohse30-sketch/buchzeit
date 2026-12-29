@@ -8,7 +8,7 @@ import {$, DEMO, S, persist, simple, store} from './grundlagen.js';
 import {setTab} from './bearbeiten.js';
 import {render} from './ansichten.js';
 import {ask, toast} from './fenster.js';
-import {EREIGNISSE} from './ereignisse.js';
+import {EREIGNISSE, AnsichtGezeigtEvent, EinrichtungFertigEvent, ModusErweitertEvent} from './ereignisse.js';
 
 /** .42: Fassung der großen Tour – höher setzen, damit sie nach einem Update einmal für alle kommt */
 export const TOUR_FASSUNG = 2;
@@ -368,9 +368,9 @@ function miniPruefen() {
   miniStart(m.id);
 }
 /* .44: Zuhörer – die Touren reagieren auf Meldungen der anderen Bereiche */
-EREIGNISSE.an('ansicht:gezeigt', () => miniVielleicht());
-EREIGNISSE.an('modus:mehr', () => minisNachUmstellen());
-EREIGNISSE.an('einrichtung:fertig', () => setTimeout(tourAuto, 800));
+EREIGNISSE.an(AnsichtGezeigtEvent, () => miniVielleicht());
+EREIGNISSE.an(ModusErweitertEvent, () => minisNachUmstellen());
+EREIGNISSE.an(EinrichtungFertigEvent, () => setTimeout(tourAuto, 800));
 /** nach dem Umstellen von Einfach auf mehr: alle Bereiche sind neu */
 export function minisNachUmstellen() {
   S.hint.minisAlleFrei();

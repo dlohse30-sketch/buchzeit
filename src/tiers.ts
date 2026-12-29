@@ -8,7 +8,7 @@ import {ask, closeSheet2, openSheet2, TeilenFenster, toast} from './fenster.js';
 import {covDaten, covImg} from './cover.js';
 import {Karte} from './karte.js';
 import {TIER_MAX, TIER_MIN, TIER_VORLAGEN, TierListe} from './tierliste.js';
-import {EREIGNISSE} from './ereignisse.js';
+import {EREIGNISSE, BuchAbgehaktEvent} from './ereignisse.js';
 import type {TierBuch, TierEintrag} from './tierliste.js';
 
 /** Farben der Reihen (App-Palette; ab der 6. Reihe ruhige Töne) */
@@ -318,7 +318,10 @@ export function einordnen(id: string) {
   <div class="acts"><button type="button" class="btn" data-close>${t('sh.schliessen')}</button></div>`);
 }
 /* .44: auf „Buch abgehakt“ hören */
-EREIGNISSE.an('buch:abgehakt', d => nachAbhaken(d.id, d.meldung));
+EREIGNISSE.an(BuchAbgehaktEvent, e => {
+  const b = find(e.bookId);
+  if (b) nachAbhaken(e.bookId, t('m.abgehakt', {t: b.title}));
+});
 /** nach dem Abhaken: Meldung mit „Einordnen“ (nur mit der Gruppe Entdecken) */
 export function nachAbhaken(id: string, msg: string) {
   if (!S.hat('entdecken')) return;

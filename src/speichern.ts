@@ -1,4 +1,5 @@
 /* BuchZeit – speichern */
+import {BuchFertigEvent, EREIGNISSE} from './ereignisse.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {buchAenderungen, nachAenderungMeldung} from './aenderung.js';
 import {t, tn} from './sprache.js';
@@ -21,7 +22,8 @@ import {
   paceOut,
   pendOut,
   store,
-  sum
+  sum,
+  today
 } from './grundlagen.js';
 import {ask, toast} from './fenster.js';
 import {vName} from './neues.js';
@@ -84,22 +86,10 @@ export class Speicher {
   geraet = GERAET;
   verlauf = VERLAUF;
   abgleich = ABGLEICH;
-  ev: Record<string, ((x: any) => void)[]>;
   bk: {at: number; n: number; first: number; later: number};
   constructor() {
-    this.ev = {};
     /** Sicherungsstand: at zuletzt gesichert, n Änderungen seitdem, first erste davon, later „Später“ bis */
     this.bk = {at: 0, n: 0, first: 0, later: 0};
-  }
-  /* ---------- Ereignisse ('fertig': Bücher neu gehört) ---------- */
-  on(name: string, f: (x: any) => void) {
-    (this.ev[name] = this.ev[name] || []).push(f);
-  }
-  emit(name: string, x: any) {
-    for (const f of this.ev[name] || [])
-      try {
-        f(x);
-      } catch (e) {}
   }
   /* ---------- Sicherungsstand ---------- */
   bkLoad() {
@@ -173,7 +163,7 @@ export class Speicher {
     this.diffWrite(before);
     render();
     const extra = nachAenderungMeldung(before, newIds);
-    if (newIds.length) this.emit('fertig', newIds);
+    if (newIds.length) EREIGNISSE.melden(new BuchFertigEvent(newIds, today()));
     if (typeof msg === 'function') msg = msg(); /* Meldung, die erst nach der Änderung feststeht */
     if (msg) toast(msg + (extra ? ' · ' + extra : ''), true);
   }

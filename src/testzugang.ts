@@ -67,6 +67,7 @@ import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js
 import {FENSTER, MINIS, TOUR_FASSUNG, fensterTour, miniStart, tourAuto, tourSchritte, tourStart} from './tour.js';
 import {TierListe} from './tierliste.js';
 import {Hinweise} from './hinweise.js';
+import * as EV from './ereignisse.js';
 import {EREIGNISSE} from './ereignisse.js';
 import {PLAN} from './planansicht.js';
 import {MEHR} from './mehransicht.js';
@@ -149,6 +150,7 @@ export function init() {
     TierListe,
     Hinweise,
     EREIGNISSE,
+    EV,
     DATEN,
     PLAN_Z,
     STAT_Z,

@@ -35,7 +35,7 @@ import {Statistik} from './statistik.js';
 import {beideUeberblick, beideVerlauf, beideVerteilung, lesetempo} from './beides.js';
 import {ausgabenHTML} from './ausgaben.js';
 import {tierHTML} from './tiers.js';
-import {EREIGNISSE} from './ereignisse.js';
+import {EREIGNISSE, AnsichtGezeigtEvent} from './ereignisse.js';
 
 /* Ausgewählte Säule im Diagramm „geplant / gehört“: Werte als Text statt nur als Höhe */
 export function setColSel(k: number) {
@@ -392,7 +392,7 @@ export class StatistikAnsicht extends Ansicht {
     if (u) {
       this.z.sub = u.dataset.ssub as string;
       renderStats();
-      EREIGNISSE.melden('ansicht:gezeigt', null); /* .42: Unterpunkt geöffnet → evtl. Mini-Tour */
+      EREIGNISSE.melden(new AnsichtGezeigtEvent('stats', this.z.sub)); /* .42: Unterpunkt geöffnet → evtl. Mini-Tour */
       const n = document.querySelector('nav.tabs') as HTMLElement;
       if (($('#vstats') as HTMLElement).getBoundingClientRect().top < 0) window.scrollTo({top: n.offsetTop});
       return;

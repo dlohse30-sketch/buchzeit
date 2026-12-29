@@ -1,5 +1,6 @@
 /* BuchZeit – wunsch: Wunschliste (🎁) aus allen noch nicht vorhandenen Büchern, Teilen als Bild und Text,
    „Geschenkt bekommen“. Die Reihenfolge einer Liste gilt nur hier, Plan und Merkliste bleiben unberührt. */
+import {EREIGNISSE, BuchFertigEvent} from './ereignisse.js';
 import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import {drawCard} from './auswertung.js';
@@ -26,7 +27,7 @@ import {
   store,
   today
 } from './grundlagen.js';
-import {SP, change} from './speichern.js';
+import {change} from './speichern.js';
 import {Book, Geschenke, Wunschliste, sterne} from './modell.js';
 import {TeilenFenster, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {Karte} from './karte.js';
@@ -825,7 +826,7 @@ export function giftedSheet(b: Book) {
 }
 
 export function init() {
-  SP.on('fertig', tellRemind);
+  EREIGNISSE.an(BuchFertigEvent, e => tellRemind([...e.ids]));
   $('#sh2').addEventListener('input', (e: any) => {
     if (e.target.id === 'etext' && V.tel) {
       V.tel.ed = true;

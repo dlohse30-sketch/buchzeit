@@ -60,7 +60,7 @@ import {
 import {Fenster, ask, closeSheet2, toast} from './fenster.js';
 import {SP, bkCheck, change, saveLocal, schedule, undo} from './speichern.js';
 import {buchTierZeile} from './tiers.js';
-import {EREIGNISSE} from './ereignisse.js';
+import {EREIGNISSE, BuchAbgehaktEvent} from './ereignisse.js';
 import {sym} from './symbole.js';
 import {DATEN, outUI} from './datenaustausch.js';
 import {ansichtenAnmelden, goMonth, placeNear, render, renderHero, showMonth} from './ansichten.js';
@@ -910,7 +910,7 @@ export function init() {
         was ? t('m.wiederOffen', {t: b.title}) : t('m.abgehakt', {t: b.title})
       );
       /* .41/.44: abgehakt melden (die Tier-Listen bieten dann „Einordnen“ an) */
-      if (!was) EREIGNISSE.melden('buch:abgehakt', {id: b.id, meldung: t('m.abgehakt', {t: b.title})});
+      if (!was) EREIGNISSE.melden(new BuchAbgehaktEvent(b.id, today(), b.medium === 'lese' ? 'lese' : 'hoer'));
       return;
     }
     if (e.target.closest('[data-ed]')) openSheet(b.id);

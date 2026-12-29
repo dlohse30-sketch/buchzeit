@@ -13,7 +13,7 @@ import {openSheet, setTab} from './bearbeiten.js';
 import {computePlan} from './tempo.js';
 import {DRV, driveOn} from './drive.js';
 import {guideGo} from './anleitung.js';
-import {EREIGNISSE} from './ereignisse.js';
+import {EREIGNISSE, AnsichtGezeigtEvent, EinrichtungFertigEvent, ModusErweitertEvent} from './ereignisse.js';
 import {DATEN} from './datenaustausch.js';
 
 const planBooks = () => S.books.filter(b => !isWish(b) && !b.reOf);
@@ -32,7 +32,7 @@ export function setMode(m: string) {
   if (m === 'all') S.hint.mehrVorgeschlagen();
   persist();
   render();
-  if (vonEinfach) EREIGNISSE.melden('modus:mehr', null);
+  if (vonEinfach) EREIGNISSE.melden(new ModusErweitertEvent());
 }
 
 /* ---------- Anzeige je nach Modus (nach jedem render) ---------- */
@@ -76,7 +76,7 @@ export function uiRender() {
     ab.setAttribute('aria-expanded', on);
   }
   renderFirst();
-  EREIGNISSE.melden('ansicht:gezeigt', null);
+  EREIGNISSE.melden(new AnsichtGezeigtEvent(V.tab));
   if (!V.hintT) V.hintT = setTimeout(maybeHint, 1500);
 }
 
@@ -209,7 +209,7 @@ export function obFinish(drv?: boolean) {
   closeSheet2();
   render();
   if (drv) driveOn();
-  else EREIGNISSE.melden('einrichtung:fertig', null); /* .39: danach einmal die Tour */
+  else EREIGNISSE.melden(new EinrichtungFertigEvent()); /* .39: danach einmal die Tour */
 }
 function prevHTML() {
   const p = computePlan(S.perDay),
@@ -453,7 +453,7 @@ export function init() {
     if (gr) {
       const g = gr.dataset.gr as Gruppe;
       S.profil.gruppeSchalten(g, gr.checked, Date.now());
-      if (gr.checked) EREIGNISSE.melden('modus:mehr', null);
+      if (gr.checked) EREIGNISSE.melden(new ModusErweitertEvent(g));
       persist();
       render();
       return;

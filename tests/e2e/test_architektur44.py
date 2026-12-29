@@ -44,29 +44,30 @@ def test_ereignisse_haben_zuhoerer_und_abhaken_meldet(app):
     pg = app()
     pg.ev("bz.S.gam=false;bz.setMode('all')")
     add_books(pg, [{'id': 'a', 'title': 'Alpha', 'umfang': 600, 'year': 2027, 'month': 1}])
-    n = pg.ev("['buch:abgehakt','modus:mehr','ansicht:gezeigt','einrichtung:fertig'].map(e => bz.EREIGNISSE.anzahl(e))")
+    n = pg.ev("['BuchAbgehaktEvent','BuchFertigEvent','ModusErweitertEvent','AnsichtGezeigtEvent','EinrichtungFertigEvent'].map(e => bz.EREIGNISSE.anzahl(bz.EV[e]))")
     assert all(x >= 1 for x in n)
-    pg.ev("window.__ab=[]; bz.EREIGNISSE.an('buch:abgehakt', d => window.__ab.push(d.id)); 0")
+    pg.ev("window.__ab=[]; bz.EREIGNISSE.an(bz.EV.BuchAbgehaktEvent, e => window.__ab.push([e.bookId, e.medium, e.datum.length])); 0")
     pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(200)
     pg.ev("document.querySelector('#list [data-id=a] [data-ck]').click()"); pg.wait_for_timeout(300)
-    assert pg.ev("window.__ab") == ['a']
+    assert pg.ev("window.__ab") == [['a', 'hoer', 10]]
     # die Tier-Listen hören zu: Meldung mit „Einordnen“
     assert pg.ev("document.querySelector('#tact') && document.querySelector('#tact').textContent") == 'Einordnen'
     # wieder öffnen meldet nichts
     pg.ev("document.querySelector('#list [data-id=a] [data-ck]').click()"); pg.wait_for_timeout(300)
-    assert pg.ev("window.__ab") == ['a']
+    assert len(pg.ev("window.__ab")) == 1
 
 
 def test_fehler_eines_zuhoerers_haelt_andere_nicht_auf(app):
     pg = app()
     r = pg.ev("""(() => {
-        const l = []; const weg1 = bz.EREIGNISSE.an('ansicht:gezeigt', () => { throw new Error('x'); });
-        const weg2 = bz.EREIGNISSE.an('ansicht:gezeigt', () => l.push(1));
-        bz.EREIGNISSE.melden('ansicht:gezeigt', null); weg1(); weg2();
-        bz.EREIGNISSE.melden('ansicht:gezeigt', null);
+        const A = bz.EV.AnsichtGezeigtEvent, l = [];
+        const weg1 = bz.EREIGNISSE.an(A, () => { throw new Error('x'); });
+        const weg2 = bz.EREIGNISSE.an(A, e => l.push(e.tab));
+        bz.EREIGNISSE.melden(new A('test')); weg1(); weg2();
+        bz.EREIGNISSE.melden(new A('test'));
         return l;
     })()""")
-    assert r == [1]
+    assert r == ['test']
 
 
 def test_css_vorsaetze_tier_und_tour(app):

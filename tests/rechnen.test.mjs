@@ -8,6 +8,7 @@ const {Planer, PlanRechner, FILL_MIN, nachMedium} = await js('planer.js');
 const ST = await js('statistik.js');
 const W = await js('werte.js');
 const PR = await js('profil.js');
+const EV = await js('ereignisse.js');
 
 let n = 0,
   fail = 0;
@@ -404,6 +405,34 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(p.tageEinfach('2026-12-31'), 30);
     p.nachEinrichtung('2026-12-20');
     assert.equal(p.seit, '2026-12-01');
+  });
+}
+
+/* ---------- OOP 3: typisierte Domänen-Events ---------- */
+{
+  const {EREIGNISSE, BuchAbgehaktEvent, BuchFertigEvent} = EV;
+  test('Ereignisse: Zuhören je Klasse, unveränderliche Daten, Abmelden, Fehler stoppt andere nicht', () => {
+    const l = [],
+      weg1 = EREIGNISSE.an(BuchAbgehaktEvent, () => {
+        throw new Error('x');
+      }),
+      weg2 = EREIGNISSE.an(BuchAbgehaktEvent, e => l.push([e.bookId, e.datum, e.medium])),
+      weg3 = EREIGNISSE.an(BuchFertigEvent, e => l.push(['fertig', e.ids.join()]));
+    const err = console.error;
+    console.error = () => {};
+    const e = new BuchAbgehaktEvent('a', '2026-12-29', 'lese');
+    EREIGNISSE.melden(e);
+    EREIGNISSE.melden(new BuchFertigEvent(['a', 'b'], '2026-12-29'));
+    console.error = err;
+    assert.deepEqual(l, [
+      ['a', '2026-12-29', 'lese'],
+      ['fertig', 'a,b']
+    ]);
+    assert.ok(Object.isFrozen(e));
+    weg1();
+    weg2();
+    weg3();
+    assert.equal(EREIGNISSE.anzahl(BuchAbgehaktEvent), 0);
   });
 }
 
