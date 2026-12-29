@@ -4,7 +4,7 @@ import type {Buchartig} from './typen.js';
 /* BuchZeit – aufgaben: Monats-Aufgaben mit Stufen, Wahl, Joker (Bronze/Silber/Gold) und Ziehung */
 import type {AufgabenWahl, AufgabenStand} from './typen.js';
 import {Book, MEDIEN} from './modell.js';
-import {isWish, simple} from './grundlagen.js';
+import {isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {
   $,
@@ -675,7 +675,7 @@ export function questEvents() {
       draw: k
     });
   }
-  return S.gam && !simple() ? ev : [];
+  return S.gam && S.hat('erfolge') ? ev : [];
 }
 export function drawInner(k: number) {
   const st = qState(),
@@ -1001,7 +1001,7 @@ let popWait = false;
 export function questPopup() {
   try {
     const q = questEnsure();
-    if (!q || q.pz || !q.v || q.ch != null || q.pop || !S.gam || simple() || today() > qDeadline(q)) return;
+    if (!q || q.pz || !q.v || q.ch != null || q.pop || !S.gam || !S.hat('erfolge') || today() > qDeadline(q)) return;
     /* Ist gerade ein anderes Fenster offen (z. B. der Monatsrückblick), warten, bis es geschlossen ist */
     const tryOpen = (n: number) => {
       if (!S.qst || S.qst[curK()] !== q || q.pop || q.ch != null) return;

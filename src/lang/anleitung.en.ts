@@ -75,7 +75,7 @@ export const GUIDE_EN = [
     k: 'Start with the essentials, switch on more any time.',
     s: [
       'After a fresh setup BuchZeit starts “Simple”: plan, wishlist 🔖 and stats. If you already had books, you keep seeing all features.',
-      'To switch: ⚙ → View → “Simple” or “All features”.',
+      'To switch: ⚙ → View → “Simple”, “Custom” or “All features”. With “Custom” you add nine groups one by one: series, achievements and game, wishes and gifts, detailed stats, subscriptions and credits, book details, discover, pro planning, reminders.',
       'Simple means: a book shows title, author, length, month, status and rating; the rest is under “More”. Stats show the overview and highlights, “More stats” the rest. Rare settings are under “More settings”.'
     ],
     tip: [

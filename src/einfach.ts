@@ -2,6 +2,8 @@
 import type {Schluessel} from './lang/de.js';
 import {sprache, t, tn} from './sprache.js';
 import {V} from './zustand.js';
+import {GRUPPEN} from './bibliothek.js';
+import type {Gruppe} from './bibliothek.js';
 import {$, DEMO, MN, S, curK, esc, hm, hrs, isWish, mk, persist, serKey, simple, today} from './grundlagen.js';
 import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
@@ -23,6 +25,8 @@ export function serCount() {
   return Object.values(c).filter(n => n >= 2).length;
 }
 export function setMode(m: string) {
+  /* .36: „Benutzerdefiniert“ startet mit dem, was gerade zu sehen ist */
+  if (m === 'custom' && S.ui !== 'custom') S.uiF = GRUPPEN.filter(g => S.hat(g));
   S.ui = m;
   S.uiT = Date.now();
   if (m === 'simple' && !S.uiAt) S.uiAt = today();
@@ -38,11 +42,30 @@ export function uiRender() {
   document.body.classList.toggle('simple', si);
   document.body.classList.toggle('hasser', hs);
   if (!si) document.body.classList.remove('advon');
-  if (si) $('#achb').classList.add('hide');
+  /* .36: Funktionsgruppen – Klassen am body (Reiter) und Einstellungs-Bereiche mit data-gruppe */
+  for (const g of GRUPPEN) document.body.classList.toggle('no-' + g, !S.hat(g));
+  for (const el of document.querySelectorAll('[data-gruppe]'))
+    el.classList.toggle('gon', S.hat((el as HTMLElement).dataset.gruppe as Gruppe));
+  if (!S.hat('erfolge')) $('#achb').classList.add('hide');
+  const modus = S.ui === 'custom' ? 'custom' : si ? 'simple' : 'all';
   for (const b of document.querySelectorAll('#uiseg [data-ui]'))
-    b.setAttribute('aria-pressed', String(b.dataset.ui === (si ? 'simple' : 'all')));
+    b.setAttribute('aria-pressed', String(b.dataset.ui === modus));
   const ux = $('#uix');
-  if (ux) ux.textContent = (si ? t('ob.uixEinfach') : t('ob.uixAlle')) + (DEMO ? ' ' + t('ob.uixProbe') : '');
+  if (ux)
+    ux.textContent =
+      t(modus === 'custom' ? 'ui.customInfo' : si ? 'ob.uixEinfach' : 'ob.uixAlle') +
+      (DEMO ? ' ' + t('ob.uixProbe') : '');
+  const gr = $('#uigr');
+  if (gr) {
+    gr.classList.toggle('hide', modus !== 'custom');
+    gr.innerHTML =
+      modus === 'custom'
+        ? GRUPPEN.map(
+            g =>
+              `<label class="chk"><input type="checkbox" data-gr="${g}"${S.hat(g) ? ' checked' : ''}> <span>${t(('gr.' + g) as Schluessel)}<small>${t(('gr.' + g + 'Info') as Schluessel)}</small></span></label>`
+          ).join('')
+        : '';
+  }
   const ab = $('#advb');
   if (ab) {
     const on = document.body.classList.contains('advon');
@@ -390,7 +413,18 @@ export function init() {
     const u = e.target.closest('[data-ui]');
     if (u) {
       setMode(u.dataset.ui);
-      toast(t(u.dataset.ui === 'simple' ? 'ob.einfach' : 'ob.alleSichtbar'));
+      toast(
+        t(u.dataset.ui === 'simple' ? 'ob.einfach' : u.dataset.ui === 'custom' ? 'ui.customToast' : 'ob.alleSichtbar')
+      );
+      return;
+    }
+    const gr = e.target.closest('[data-gr]');
+    if (gr) {
+      const g = gr.dataset.gr as Gruppe;
+      S.uiF = GRUPPEN.filter(x => (x === g ? gr.checked : S.uiF.includes(x)));
+      S.uiT = Date.now();
+      persist();
+      render();
       return;
     }
     if (e.target.id === 'advb') {

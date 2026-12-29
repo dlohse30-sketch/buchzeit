@@ -183,7 +183,13 @@ export function openSheet(id: string, preset?: any) {
   sheetZeichnen(b);
   $('#ov').classList.remove('hide');
   document.body.style.overflow = 'hidden';
-  if (!b) setTimeout(() => $('#f_t').focus(), 60);
+  /* Titel fokussieren – aber nicht, wenn inzwischen schon ein anderes Feld gewählt ist (sonst landet Getipptes im Titel) */
+  if (!b)
+    setTimeout(() => {
+      const a = document.activeElement as HTMLElement | null,
+        sh = $('#shc');
+      if (!a || a === document.body || !sh || !sh.contains(a)) ($('#f_t') as HTMLElement | null)?.focus();
+    }, 60);
 }
 /** Reihen-Merker (Etappe 14c): Notiz des vorigen Bandes beim nächsten Band zeigen */
 export function vorigerBand(b: Buchartig): Buchartig | null {
@@ -264,7 +270,7 @@ export function sheetZeichnen(b: Book | null) {
   ${L ? '' : b.cid ? `<div class="box colinfo">${t('f.ausSammel', {i: b.ci, n: b.cn, t: esc(b.ct)})}<p class="meta">${t('f.sammelInfo')}</p><div class="acts"><button class="btn" data-a="join">${t('f.join')}</button></div></div>` : b.reOf ? '' : `<div class="acts"><button class="btn" data-a="split">${t(colKnown(b.title) ? 'f.aufteilen' : 'f.aufteilen2')}</button></div>`}`
       : ''
   }`;
-  if (simple()) {
+  if (simple() && !S.hat('details')) {
     const sh = $('#shc'),
       mv: any[] = [];
     let h = sh.innerHTML.replace(/<!--mv-->([\s\S]*?)<!--\/mv-->/g, (_: any, x: any) => (mv.push(x), ''));

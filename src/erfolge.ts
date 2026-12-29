@@ -2,7 +2,7 @@ import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – erfolge */
 import {Book} from './modell.js';
-import {isWish, simple} from './grundlagen.js';
+import {isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {doneByMonth, records, totalDone} from './statistik.js';
 import {
@@ -158,7 +158,7 @@ export function afterDone(beforeArr: any, newIds: string[]) {
   try {
     ev.push(...achEvents());
   } catch (e) {}
-  if (ev.length && S.gam && !simple())
+  if (ev.length && S.gam && S.hat('erfolge'))
     setTimeout(() => {
       if (!$('#ov2').classList.contains('hide')) return;
       clearTimeout(V.tt);

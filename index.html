@@ -65,7 +65,7 @@
     <input type="search" id="setq" class="setq" placeholder="Einstellung suchen, z. B. Spotify" aria-label="Einstellungen durchsuchen" autocomplete="off" data-i18n-ph="h.setq_ph" data-i18n-al="h.setq_al">
     <p class="meta hide" id="setqn" data-i18n="h.setqn">Nichts gefunden.</p>
     <details class="setd" id="profd"><summary><span class="st" data-i18n="h.mein_profil">Mein Profil</span><span class="sv" id="sv_prof"></span></summary><div class="sdb">
-    <div class="box uibox" id="uibox"><b data-i18n="h.ansicht">Ansicht</b><div class="seg" id="uiseg" role="group" aria-label="Ansicht" data-i18n-al="h.uiseg_al"><button type="button" class="chip" data-ui="simple" aria-pressed="false" data-i18n="h.einfach">Einfach</button><button type="button" class="chip" data-ui="all" aria-pressed="false" data-i18n="h.alle_funktionen">Alle Funktionen</button></div><p class="meta" id="uix"></p></div>
+    <div class="box uibox" id="uibox"><b data-i18n="h.ansicht">Ansicht</b><div class="seg" id="uiseg" role="group" aria-label="Ansicht" data-i18n-al="h.uiseg_al"><button type="button" class="chip" data-ui="simple" aria-pressed="false" data-i18n="h.einfach">Einfach</button><button type="button" class="chip" data-ui="custom" aria-pressed="false" data-i18n="ui.custom">Benutzerdefiniert</button><button type="button" class="chip" data-ui="all" aria-pressed="false" data-i18n="h.alle_funktionen">Alle Funktionen</button></div><p class="meta" id="uix"></p><div id="uigr" class="hide"></div></div>
     <div class="box" id="medbox"><b data-i18n="h.ich_hoere_und">Ich höre und lese</b><div class="seg" id="defmed" role="group" aria-label="Hören, Lesen oder beides" data-i18n-al="h.defmed_al"><button type="button" class="chip" data-defmed="hoer" aria-pressed="false" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-defmed="lese" aria-pressed="false" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-defmed="beide" aria-pressed="false" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.bestimmt_was_neue">Bestimmt, was neue Bücher sind und welche Einstellungen du siehst. Nichts wird gelöscht.</p></div>
     <h4 class="sh" id="sh_tempo"><span data-i18n="h.st_tempo">Tempo und Umplanen</span> <span class="sv" id="sv_pace"></span></h4>
     <div class="box"><b id="pacev">…</b><p class="meta" id="pacex"></p></div>
@@ -86,12 +86,12 @@
 
     </div></details>
     <div class="box langbox" id="langbox"><b data-i18n="set.sprache">Sprache</b><div class="seg" id="langseg" role="group" aria-label="Sprache"></div><p class="meta" data-i18n="set.spracheInfo">Die App erkennt beim ersten Start die Sprache deines Browsers.</p></div>
-    <h3 class="sgrp hoeronly adv" data-i18n="h.abos_amp_kontingente">Abos &amp; Kontingente</h3>
-    <details class="setd hoeronly adv" id="srcd"><summary><span class="st" data-i18n="h.audible_und_spotify">Audible und Spotify</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
+    <h3 class="sgrp hoeronly adv" data-gruppe="abos" data-i18n="h.abos_amp_kontingente">Abos &amp; Kontingente</h3>
+    <details class="setd hoeronly adv" data-gruppe="abos" id="srcd"><summary><span class="st" data-i18n="h.audible_und_spotify">Audible und Spotify</span><span class="sv" id="sv_src"></span></summary><div class="sdb">
     <div id="srcset"></div>
     </div></details>
-    <h3 class="sgrp adv" data-i18n="h.erinnerungen_amp_extras">Erinnerungen &amp; Extras</h3>
-    <details class="setd adv" id="erinw"><summary><span class="st" data-i18n="h.erinnerungen">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
+    <h3 class="sgrp adv" data-gruppe="erinnerung" data-i18n="h.erinnerungen_amp_extras">Erinnerungen &amp; Extras</h3>
+    <details class="setd adv" data-gruppe="erinnerung" id="erinw"><summary><span class="st" data-i18n="h.erinnerungen">Erinnerungen</span><span class="sv" id="sv_erin">aus</span></summary><div class="sdb">
       <label class="chk"><input type="checkbox" id="erinan"> <span data-i18n="h.erinan">Erinnerungen aufs Handy</span></label>
       <div class="erinl">
         <label class="chk"><input type="checkbox" id="erin_rueck" checked> <span data-i18n="h.erin_rueck">Leihfrist (2 Tage vorher und am Tag)</span></label>

@@ -9,6 +9,23 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.29.36',
+    d: '2026-12-29',
+    p: [
+      {
+        t: '🧩 Neuer Modus „Benutzerdefiniert“: Plan, Merkliste und Statistik sind immer da – dazu schaltest du nur die Gruppen ein, die du brauchst, z. B. Reihen, Erfolge, Geschenke oder Abos.',
+        en: '🧩 New “Custom” mode: plan, wishlist and stats are always there – and you switch on only the groups you need, e.g. series, achievements, gifts or subscriptions.',
+        ru: '🧩 Новый режим «Свой выбор»: план, отложенное и итоги есть всегда – а вы включаете только нужные группы, например серии, успехи, подарки или подписки.',
+        go: {tab: 'set', el: '#uibox'}
+      },
+      {
+        t: 'Behoben: Wer beim neuen Buch sehr schnell in ein anderes Feld tippte, schrieb manchmal noch in den Titel.',
+        en: 'Fixed: when adding a book and tapping another field very quickly, the text sometimes still went into the title.',
+        ru: 'Исправлено: при добавлении книги и очень быстром переходе в другое поле текст иногда попадал в название.'
+      }
+    ]
+  },
+  {
     v: '2026.12.29.35',
     d: '2026-12-29',
     p: [

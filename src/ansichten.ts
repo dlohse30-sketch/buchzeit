@@ -7,7 +7,7 @@ import {Book, sterne} from './modell.js';
 import {covSrc} from './cover.js';
 import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
 import {MerklisteAnsicht} from './merkliste.js';
-import {expFrac, isWish, qHit, simple, wishList} from './grundlagen.js';
+import {expFrac, isWish, qHit, wishList} from './grundlagen.js';
 import {V} from './zustand.js';
 import {ANSICHTEN, FunktionsAnsicht, aktiveAnsicht, anmelden} from './ansicht.js';
 import {
@@ -398,7 +398,7 @@ export function renderList() {
   {
     const q = V.query.trim().toLowerCase(),
       nw = q ? wishList().filter(b => qHit(b, q)).length : 0;
-    if (!q && V.filter === 'all' && !S.simple()) h += erinnerungHTML();
+    if (!q && V.filter === 'all' && S.hat('entdecken')) h += erinnerungHTML();
     if (nw) h += `<button class="add qwish" id="qwish">${tn('liste.treffer', nw, {n: nw})}</button>`;
     h += schonHTML(q);
   }
@@ -564,7 +564,7 @@ export function renderStats() {
     ['vt', t('stat.vt')],
     ['hl', t('stat.hl')]
   ];
-  const few = simple() && !V.statAll;
+  const few = !S.hat('statistik') && !V.statAll;
   if (few && !['ov', 'hl'].includes(statSub)) statSub = 'ov';
   const tabHTML = `<div class="asub" role="tablist">${tabs
     .filter(([k]) => !few || k === 'ov' || k === 'hl')
@@ -730,7 +730,7 @@ export function renderStats() {
     ${ausgabenHTML(a, b, SM)}
     ${Bp ? cmpHTML(B, Bp, pa, pb) : ''}
     <div class="fc">${esc(fc)}</div>
-    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button><button class="btn" data-mcard="${a}">${t('allg.alsBild')}</button>${S.simple() ? '' : `<button class="btn" data-collage="${Math.floor(a / 12)}-${String((a % 12) + 1).padStart(2, '0')}">${t('cl.knopf')}</button>`}</div>` : ''}
+    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button><button class="btn" data-mcard="${a}">${t('allg.alsBild')}</button>${!S.hat('statistik') ? '' : `<button class="btn" data-collage="${Math.floor(a / 12)}-${String((a % 12) + 1).padStart(2, '0')}">${t('cl.knopf')}</button>`}</div>` : ''}
     ${m === 'year' ? `<div class="acts"><button class="btn" data-ycard="${Math.floor(a / 12)}">${t('stat.jahrBild')}</button></div>` : ''}
     ${heatHTML()}`;
   else if (statSub === 'ver')
@@ -760,19 +760,15 @@ export function renderStats() {
 /* Filter-Chips über dem Plan (bei Sprachwechsel neu) */
 export function chipsZeigen() {
   /* Etappe 22 (.34): „Kindle Unlimited“ und eigene Tags nur, wenn es sie gibt – und nicht im einfachen Modus */
-  const extra: [string, string][] = S.simple()
-    ? []
-    : [
-        ...(S.books.some(b => b.src === 'ku') ? [['ku', t('fi.ku')] as [string, string]] : []),
-        ...alleTags().map(x => ['tag:' + x, '🏷 ' + x] as [string, string])
-      ];
-  $('#chips').innerHTML = [
-    ...FI.filter(([k]) => !S.simple() || ['all', 'open', 'run', 'done'].includes(k)).map(([k, l]) => [
-      k,
-      t(l as Schluessel)
-    ]),
-    ...extra
-  ]
+  /* .36: Grundfilter immer; „Prüfen“, Pausiert, Vorhanden, Abgebrochen = Profi-Planung; Audible/Spotify und
+     Kindle Unlimited = Abos; eigene Tags = Buch-Details */
+  const zeigt = (k: string) =>
+    ['all', 'open', 'run', 'done'].includes(k) || (['aud', 'spo'].includes(k) ? S.hat('abos') : S.hat('profi'));
+  const extra: [string, string][] = [
+    ...(S.hat('abos') && S.books.some(b => b.src === 'ku') ? [['ku', t('fi.ku')] as [string, string]] : []),
+    ...(S.hat('details') ? alleTags().map(x => ['tag:' + x, '🏷 ' + x] as [string, string]) : [])
+  ];
+  $('#chips').innerHTML = [...FI.filter(([k]) => zeigt(k)).map(([k, l]) => [k, t(l as Schluessel)]), ...extra]
     .map(([k, l]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === V.filter}">${esc(l)}</button>`)
     .join('');
 }

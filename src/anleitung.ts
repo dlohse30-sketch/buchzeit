@@ -155,7 +155,7 @@ export const GUIDE = [
     go: {tab: 'set', el: '#uibox'},
     s: [
       'Neu eingerichtet startet BuchZeit „Einfach“: Plan, Merkliste 🔖 und Statistik. Wer schon Bücher hatte, sieht weiter alle Funktionen.',
-      'Umschalten: ⚙ → Ansicht → „Einfach“ oder „Alle Funktionen“.',
+      'Umschalten: ⚙ → Ansicht → „Einfach“, „Benutzerdefiniert“ oder „Alle Funktionen“. Bei „Benutzerdefiniert“ schaltest du neun Gruppen einzeln dazu: Reihen, Erfolge und Spiel, Wünsche und Geschenke, ausführliche Statistik, Abos und Guthaben, Buch-Details, Entdecken, Profi-Planung, Erinnerungen.',
       'Einfach heißt: Im Buch stehen Titel, Autor, Länge, Monat, Status und Bewertung; der Rest liegt unter „Mehr“. Die Statistik zeigt Überblick und Highlights, „Mehr Auswertungen“ den Rest. Seltene Einstellungen liegen unter „Weitere Einstellungen“.'
     ],
     tip: [

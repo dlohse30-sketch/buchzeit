@@ -2,7 +2,7 @@ import {locale, t, tn, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – tempo */
-import {WK, audBuy, expFrac, find, isWish, simple, spoPlus, wishList} from './grundlagen.js';
+import {WK, audBuy, expFrac, find, isWish, spoPlus, wishList} from './grundlagen.js';
 import {credPaused} from './quellen.js';
 import {V} from './zustand.js';
 import {
@@ -293,7 +293,9 @@ export const fx = (v: number) => '×' + zahl(v);
 export function previewReplan() {
   sheetOnly('rp');
   const cur = curK();
-  V.rpD = JSON.parse(JSON.stringify({...paceOut(), gap: simple() ? 0 : S.gap, fill: simple() ? false : S.fill}));
+  V.rpD = JSON.parse(
+    JSON.stringify({...paceOut(), gap: S.hat('reihen') ? S.gap : 0, fill: S.hat('profi') ? S.fill : false})
+  );
   V.rpX = new Set();
   V.rp0 = JSON.stringify(V.rpD);
   V.rp = true;
@@ -324,15 +326,19 @@ export function previewReplan() {
     <input type="month" id="rpg" class="sel" min="${gmin}" value="${gv}">
   </div>
   ${
-    simple()
-      ? ''
-      : `<details class="box sd"><summary>${t('tp.faktoren')} <span id="rpsn" class="meta"></span></summary>
+    S.hat('profi')
+      ? `<details class="box sd"><summary>${t('tp.faktoren')} <span id="rpsn" class="meta"></span></summary>
     <p class="meta">${t('tp.faktorInfo')}</p>
-    <div class="sg">${seas}</div></details>
-  <label class="f" for="rpgap">${t('tp.abstand')}</label>
-  <select id="rpgap" class="sel"><option value="0">${t('tp.gap0')}</option><option value="1">${t('tp.gap1')}</option><option value="2">${t('tp.gap2')}</option></select>
-  ${wishList().length ? `<label class="chk"><input type="checkbox" id="rpfill"${C().fill ? ' checked' : ''}> ${t('tp.fill')}</label><p class="meta">${t('tp.fillInfo')}</p>` : ''}`
+    <div class="sg">${seas}</div></details>`
+      : ''
   }
+  ${
+    S.hat('reihen')
+      ? `<label class="f" for="rpgap">${t('tp.abstand')}</label>
+  <select id="rpgap" class="sel"><option value="0">${t('tp.gap0')}</option><option value="1">${t('tp.gap1')}</option><option value="2">${t('tp.gap2')}</option></select>`
+      : ''
+  }
+  ${S.hat('profi') && wishList().length ? `<label class="chk"><input type="checkbox" id="rpfill"${C().fill ? ' checked' : ''}> ${t('tp.fill')}</label><p class="meta">${t('tp.fillInfo')}</p>` : ''}
   <div id="rpout"></div>
   <div class="acts"><button class="btn pri" id="rpgo">${t('allg.uebernehmen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
   $('#rpw').value = String(C().paceWin);

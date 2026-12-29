@@ -3,7 +3,7 @@ import type {Buchartig} from './typen.js';
 import {datum, locale, t, tn} from './sprache.js';
 import type {Book} from './modell.js';
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
-import {isWish, simple} from './grundlagen.js';
+import {isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {Ansicht} from './ansicht.js';
 import {$, DEMO, S, esc, genreKey, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
@@ -416,7 +416,7 @@ export function achSync(silent: boolean) {
 }
 /* Für das Feier-Fenster: nur, was die bestehenden Feiern nicht schon zeigen */
 export function achEvents() {
-  if (!S.gam || simple()) return [];
+  if (!S.gam || !S.hat('erfolge')) return [];
   let qe: any[] = [];
   try {
     qe = questEvents();

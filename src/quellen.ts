@@ -22,7 +22,7 @@ export function credPlan(n: number) {
   return out;
 }
 export function monthBadges(k: number) {
-  if (k < curK() || S.simple()) return ''; /* .34: Abo-Feinheiten nicht im einfachen Modus */
+  if (k < curK() || !S.hat('abos')) return ''; /* .34: Abo-Feinheiten nicht im einfachen Modus */
   let tx = '';
   const sp = spoNeed(k);
   if (sp)
