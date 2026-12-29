@@ -9,6 +9,7 @@ type Aend = Record<string, Wert>;
 import {ask, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {wishEnd} from './merkliste.js';
+import {Isbn} from './werte.js';
 
 export type Quelle = 'goodreads' | 'storygraph' | 'locg';
 export const QUELLE_NAME: Record<Quelle, string> = {
@@ -112,7 +113,8 @@ export function eintraegeAus(rows: string[][], q: Quelle): Eintrag[] {
       e.rating = Math.max(0, Math.min(5, parseInt(g(sp('my rating')), 10) || 0));
       const oc = g(sp('owned copies'));
       e.owned = oc ? +oc > 0 : undefined;
-      e.isbn = ziffern(g(sp('isbn13'))) || ziffern(g(sp('isbn')));
+      /* OOP 1: nur gültige ISBN (Prüfziffer) übernehmen */
+      e.isbn = [ziffern(g(sp('isbn13'))), ziffern(g(sp('isbn')))].find(x => Isbn.gueltig(x)) || '';
     } else if (q === 'storygraph') {
       e.title = g(sp('title'));
       e.author = g(sp('authors')).split(',')[0].trim();
@@ -139,7 +141,7 @@ export function eintraegeAus(rows: string[][], q: Quelle): Eintrag[] {
       const ow = kl(g(sp('owned?', 'owned')));
       e.owned = ow ? /^(yes|true|ja|1)$/.test(ow) : undefined;
       const id = ziffern(g(sp('isbn/uid')));
-      e.isbn = /^(97[89]\d{10}|\d{9}[\dX])$/.test(id) ? id : '';
+      e.isbn = Isbn.gueltig(id) ? id : '';
     } else {
       /* League of Comic Geeks: Serie und Heftnummer; Titel ggf. aus beidem */
       const ser = g(sp('series', 'series name')),

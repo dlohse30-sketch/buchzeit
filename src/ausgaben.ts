@@ -4,21 +4,15 @@ import {locale, t} from './sprache.js';
 import {S, curK, esc, isWish, kOf} from './grundlagen.js';
 import type {Buchartig} from './typen.js';
 import {credPaused} from './quellen.js';
+import {GeldBetrag} from './werte.js';
 
-/** „12,99“, „12.99 €“, „€ 9“ → Cent; 0 bei leer oder ungültig @param v */
-export function preisAus(v: string | number) {
-  const s = String(v ?? '')
-    .replace(/[€\s]|EUR/gi, '')
-    .replace(/\.(?=\d{3}(\D|$))/g, '')
-    .replace(',', '.');
-  const x = parseFloat(s);
-  return Number.isFinite(x) && x > 0 && x < 100000 ? Math.round(x * 100) : 0;
-}
+/** „12,99“, „12.99 €“, „€ 9“ → Cent; 0 bei leer oder ungültig (OOP 1: rechnet GeldBetrag) @param v */
+export const preisAus = (v: string | number) => GeldBetrag.ausText(v).cent;
 /** Cent → „12,99 €“ @param c */
 export const euro = (c: number) =>
   (Math.round(c) / 100).toLocaleString(locale(), {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
 /** Cent → Eingabefeld „12,99“ (leer bei 0) @param c */
-export const preisFeld = (c: number) => (c > 0 ? (c / 100).toFixed(2).replace('.', ',') : '');
+export const preisFeld = (c: number) => new GeldBetrag(c).feld;
 
 /** Ausgaben im Zeitraum [a, b] (Monatsschlüssel) für Hören, Lesen oder beides */
 export function ausgaben(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {

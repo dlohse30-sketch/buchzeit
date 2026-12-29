@@ -3,6 +3,7 @@
    Medium: Minuten (Hören) und Seiten (Lesen) werden nie zusammengezählt. Standard ist „hoer“ –
    so bleiben alle bisherigen Zahlen gleich; „lese“ wertet die Bücher zum Lesen aus. */
 
+import {Zeitraum} from './werte.js';
 /** Monatsschlüssel aus Jahr und Monat (1–12) @param y @param m */
 const monat = (y: number, m: number) => y * 12 + m - 1;
 /** Tag als Zahl (Tage seit 1970) @param s JJJJ-MM-TT */
@@ -288,10 +289,8 @@ export class Statistik<B extends StBuch = StBuch> {
     if (z.mode === 'quarter') return [k - (k % 3), k - (k % 3) + 2];
     if (z.mode === 'year') return [k - (k % 12), k - (k % 12) + 11];
     if (z.mode === 'all') return [mn, mx];
-    let a = z.from ?? mn,
-      b = z.to ?? mx;
-    if (a > b) [a, b] = [b, a];
-    return [a, b];
+    const r = new Zeitraum(z.from ?? mn, z.to ?? mx); /* vertauschte Grenzen dreht Zeitraum */
+    return [r.von, r.bis];
   }
   /** Prognose für den Zeitraum: alles geschafft, beginnt noch, vorbei oder läuft (mit nötigem und eigenem Tempo).
    * Mengen in Minuten bzw. Seiten; spd = Abspielgeschwindigkeit (Lesen: 1).

@@ -27,6 +27,7 @@ import {
   sum,
   today
 } from './grundlagen.js';
+import {Fortschritt} from './werte.js';
 import {Fenster, ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {render} from './ansichten.js';
@@ -135,13 +136,13 @@ export function standHeard() {
   const b = standBook();
   if (!b) return 0;
   const m = V.stand.mode;
-  if (m === 'pct') return Math.round((b.umfang * Math.min(100, Math.max(0, +$('#hsp1').value || 0))) / 100);
-  if (m === 'crem') {
-    const v = (Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0);
-    return Math.min(b.umfang, Math.max(0, colTot(b.cid) - v - colStart(b)));
-  }
-  const v = (Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0);
-  return Math.min(b.umfang, Math.max(0, m === 'rem' ? b.umfang - v : v));
+  if (!b.umfang) return 0; /* ohne Länge kein Stand (wie bisher) */
+  /* OOP 1: Eingaben über Fortschritt – begrenzt auf 0 … Länge, keine Zahl zählt als 0 */
+  const F = new Fortschritt(b.umfang, b.stand),
+    eingabe = () => (Math.floor(+$('#hsh').value) || 0) * 60 + (Math.floor(+$('#hsm').value) || 0);
+  if (m === 'pct') return F.mitProzent(+$('#hsp1').value || 0).stand;
+  if (m === 'crem') return F.mitStand(colTot(b.cid) - eingabe() - colStart(b)).stand;
+  return m === 'rem' ? F.mitRest(eingabe()).stand : F.mitStand(eingabe()).stand;
 }
 /** Noch nichts eingetragen? Leere Felder zählen nicht als „0 übrig“ (sonst stünde das Buch als fertig da) */
 export function standLeer() {

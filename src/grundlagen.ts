@@ -120,6 +120,7 @@ export function markUpd(id: string, fields: Iterable<string>) {
 }
 export const pendOut = () => [...pending].map(([id, op]) => [id, op, op === 'upd' ? [...(pf.get(id) || [])] : null]);
 
+/** Monatsschlüssel wie MonatKey.k (hier ohne Objekt, weil der Planer das sehr oft rechnet) */
 export const ymi = (y: number, m: number) => y * 12 + m - 1;
 export const curK = () => {
   const t = new Date();

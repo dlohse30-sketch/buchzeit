@@ -7,6 +7,7 @@ import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
 import {DEMO, isWish} from './grundlagen.js';
 import {STAT_Z} from './zustand.js';
 import {Ansicht} from './ansicht.js';
+import {MonatKey} from './werte.js';
 import {
   $,
   persist,
@@ -56,10 +57,11 @@ export const MODES = [
   ['all', 'stat.gesamt'],
   ['custom', 'stat.zeitraum']
 ];
-export const ymStr = (k: number) => `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
-export const ymParse = (s: any) => {
-  const m = /^(\d{4})-(\d{2})$/.exec(s || '');
-  return m ? ymi(+m[1], +m[2]) : null;
+/* OOP 1: Monatsfeld „JJJJ-MM“ ⇄ Schlüssel über MonatKey (ungültige Monate wie „2026-13“ ergeben null) */
+export const ymStr = (k: number) => MonatKey.von(k).text;
+export const ymParse = (s: unknown) => {
+  const m = MonatKey.ausText(s);
+  return m ? m.k : null;
 };
 export const mLabel = (k: number) => MS[k % 12] + ' ' + Math.floor(k / 12);
 export const mShort = (k: number) => MS[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2);

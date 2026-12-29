@@ -6,6 +6,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const js = f => import(path.join(here, '..', 'dist', 'js', f));
 const {Planer, PlanRechner, FILL_MIN, nachMedium} = await js('planer.js');
 const ST = await js('statistik.js');
+const W = await js('werte.js');
 
 let n = 0,
   fail = 0;
@@ -319,6 +320,58 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
         ['', 10]
       ]
     ));
+}
+
+/* ---------- OOP 1: Value Objects ---------- */
+{
+  const {Isbn, Fortschritt, MonatKey, Zeitraum, GeldBetrag} = W;
+  test('Isbn: ISBN-13, ISBN-10 (mit X), UPC; Bindestriche weg; falsche Prüfziffer null', () => {
+    assert.equal(Isbn.aus('978-3-16-148410-0').text, '9783161484100');
+    assert.equal(Isbn.aus('978-3-16-148410-0').art, 'isbn13');
+    assert.equal(Isbn.aus('0-8044-2957-x').art, 'isbn10');
+    assert.equal(Isbn.aus('0-8044-2957-x').isbn13, '9780804429573');
+    assert.equal(Isbn.aus('036000291452').art, 'upc');
+    assert.equal(Isbn.aus('9783161484101'), null);
+    assert.equal(Isbn.aus('12345'), null);
+    assert.equal(Isbn.aus(undefined), null);
+    assert.ok(Isbn.aus('080442957X').gleich(Isbn.aus('9780804429573')));
+    assert.ok(Isbn.gueltig('9783161484100') && !Isbn.gueltig('036000291452'));
+    assert.ok(Object.isFrozen(Isbn.aus('9783161484100')));
+  });
+  test('Fortschritt: begrenzt auf 0 … Länge, Prozent, Rest, fertig, ohne Länge bleibt der Stand', () => {
+    const f = new Fortschritt(600, 900);
+    assert.deepEqual([f.stand, f.rest, f.prozent, f.fertig], [600, 0, 100, true]);
+    const g = new Fortschritt(600, 'x');
+    assert.deepEqual([g.stand, g.rest, g.prozent], [0, 600, 0]);
+    assert.equal(new Fortschritt(600, -5).stand, 0);
+    assert.equal(new Fortschritt(0, 120).stand, 120);
+    assert.equal(new Fortschritt(600, 0).mitProzent(25).stand, 150);
+    assert.equal(new Fortschritt(600, 0).mitProzent(140).stand, 600);
+    assert.equal(new Fortschritt(600, 0).mitRest(90).stand, 510);
+    assert.equal(new Fortschritt(600, 0).mitRest(9999).stand, 0);
+  });
+  test('MonatKey und Zeitraum: Text hin und zurück, ungültiger Monat null, vertauscht wird gedreht', () => {
+    const m = MonatKey.aus(2026, 12);
+    assert.deepEqual([m.k, m.jahr, m.monat, m.text, m.plus(1).text], [24323, 2026, 12, '2026-12', '2027-01']);
+    assert.equal(MonatKey.ausText('2026-13'), null);
+    assert.equal(MonatKey.ausText('2026-1'), null);
+    assert.equal(MonatKey.ausText('2027-01').k, 24324);
+    const z = new Zeitraum(24330, 24320);
+    assert.deepEqual([z.von, z.bis, z.laenge, z.enthaelt(24325), z.enthaelt(24331)], [24320, 24330, 11, true, false]);
+    assert.deepEqual([z.davor.von, z.davor.bis], [24309, 24319]);
+  });
+  test('GeldBetrag: Texte → Cent, nie negativ, Feldtext', () => {
+    assert.equal(GeldBetrag.ausText('12,99').cent, 1299);
+    assert.equal(GeldBetrag.ausText('12.99 €').cent, 1299);
+    assert.equal(GeldBetrag.ausText('€ 9').cent, 900);
+    assert.equal(GeldBetrag.ausText('1.299,00').cent, 129900);
+    assert.equal(GeldBetrag.ausText('abc').cent, 0);
+    assert.equal(GeldBetrag.ausText('-5').cent, 0);
+    assert.equal(new GeldBetrag(-3).cent, 0);
+    assert.equal(new GeldBetrag(1299).feld, '12,99');
+    assert.equal(new GeldBetrag(0).feld, '');
+    assert.equal(new GeldBetrag(500).plus(new GeldBetrag(99)).cent, 599);
+  });
 }
 
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);

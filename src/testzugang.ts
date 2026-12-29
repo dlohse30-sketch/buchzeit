@@ -71,7 +71,7 @@ import {EREIGNISSE} from './ereignisse.js';
 import {PLAN} from './planansicht.js';
 import {MEHR} from './mehransicht.js';
 import {einordnen, neueListe, tierBild} from './tiers.js';
-import {openStand} from './hoerstand.js';
+import {openStand, standHeard} from './hoerstand.js';
 import {
   QT,
   Aufgabe,
@@ -138,6 +138,7 @@ export function init() {
     closeSheet,
     openSheet,
     openStand,
+    standHeard,
     openOnboard,
     tourAuto,
     MINIS,

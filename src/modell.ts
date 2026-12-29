@@ -4,6 +4,7 @@
    sind Methoden. Die alten Funktionen (isWish, heardOf …) rufen diese Methoden auf und funktionieren
    auch für einfache Objekte (z. B. eine Kopie {...b} im Bearbeiten-Fenster). */
 import {locale, t, tn} from './sprache.js';
+import {Fortschritt, GeldBetrag, Isbn} from './werte.js';
 /** @returns */
 export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 500) : '');
@@ -171,23 +172,8 @@ export function zitateAus(v: unknown): Zitat[] {
       d: /^\d{4}-\d\d-\d\d$/.test(z.d || '') ? z.d : ''
     }));
 }
-/** gültige ISBN-10 oder ISBN-13 (Prüfziffer)? @param s mit oder ohne Bindestriche */
-export function isbnOk(s: string) {
-  const x = String(s || '')
-    .replace(/[\s-]/g, '')
-    .toUpperCase();
-  if (/^\d{13}$/.test(x)) {
-    let sum = 0;
-    for (let i = 0; i < 12; i++) sum += +x[i] * (i % 2 ? 3 : 1);
-    return (10 - (sum % 10)) % 10 === +x[12];
-  }
-  if (/^\d{9}[\dX]$/.test(x)) {
-    let sum = 0;
-    for (let i = 0; i < 10; i++) sum += (x[i] === 'X' ? 10 : +x[i]) * (10 - i);
-    return sum % 11 === 0;
-  }
-  return false;
-}
+/** gültige ISBN-10 oder ISBN-13 (Prüfziffer)? @param s mit oder ohne Bindestriche (OOP 1: rechnet Isbn) */
+export const isbnOk = (s: string) => Isbn.gueltig(s);
 export class Book {
   /** Stand */ status: 'open' | 'run' | 'pause' | 'done' | 'dnf';
   /** Quelle */ src: '' | 'aud' | 'spo' | 'oth' | 'bib' | 'kauf' | 'leih' | 'ku' | 'abo';
@@ -259,7 +245,8 @@ export class Book {
       narrator: str(o.narrator),
       series: str(o.series),
       umfang: int(o.umfang ?? o.min, 0, 100000, 0) /* bis Format 3: min */,
-      stand: int(o.stand ?? o.heard, 0, 100000, 0) /* bis Format 3: heard */,
+      /* bis Format 3: heard; OOP 1: über Fortschritt höchstens die Länge (bei bekannter Länge) */
+      stand: new Fortschritt(int(o.umfang ?? o.min, 0, 100000, 0), int(o.stand ?? o.heard, 0, 100000, 0)).stand,
       status: ['open', 'run', 'pause', 'done', 'dnf'].includes(o.status) ? o.status : 'open',
       genre: str(o.genre).slice(0, 60),
       src:
@@ -318,10 +305,11 @@ export class Book {
       ...(tagsAus(o.tags).length ? {tags: tagsAus(o.tags)} : {}),
       ...(zitateAus(o.zitate).length ? {zitate: zitateAus(o.zitate)} : {}),
       ...(/^\d{4}-\d\d-\d\d$/.test(o.rel || '') ? {rel: o.rel} : {}),
-      ...(/^[0-9X]{8,18}$/.test(String(o.isbn || '').replace(/-/g, ''))
-        ? {isbn: String(o.isbn).replace(/-/g, '')}
+      /* OOP 1: beim Laden nur säubern (Leerzeichen/Bindestriche), nichts Gespeichertes verwerfen */
+      ...(/^[0-9X]{8,18}$/.test(Isbn.normal(o.isbn)) ? {isbn: Isbn.normal(o.isbn)} : {}),
+      ...(Number.isInteger(+o.preis) && new GeldBetrag(o.preis).cent === +o.preis && +o.preis > 0
+        ? {preis: +o.preis}
         : {}),
-      ...(Number.isInteger(+o.preis) && +o.preis > 0 && +o.preis < 10000000 ? {preis: +o.preis} : {}),
       year: int(o.year, 2000, 2200, t.getFullYear()),
       month: int(o.month, 1, 12, t.getMonth() + 1),
       order: Number.isFinite(+o.order) ? +o.order : 0,
