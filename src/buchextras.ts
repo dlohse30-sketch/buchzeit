@@ -8,7 +8,7 @@ import {BESONDERHEITEN, EINBAENDE, PLATTFORMEN, isbnOk, tagsAus, zitateAus} from
 import type {Zitat} from './modell.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {codeAusFoto} from './scanner.js';
-import {ocrImage} from './ocr.js';
+import {ERKENNUNG} from './erkennung.js';
 
 /** Entwurf, wie ihn das Buch-Fenster bearbeitet (Felder wie Book) */
 export type Entwurf = {
@@ -99,7 +99,7 @@ export function zitatFenster(d: Entwurf, fertig: () => void) {
     const info = $('#zt_info');
     if (info) info.innerHTML = `<span class="spin"></span> ${t('zt.liest')}`;
     try {
-      const tx = String((await ocrImage(f)) || '');
+      const tx = await ERKENNUNG.buchseite.lauf([f]);
       const ta = $('#zt_t') as HTMLTextAreaElement;
       if (ta && tx.trim()) ta.value = zitatAusOcr(tx);
       if (info) info.textContent = tx.trim() ? t('zt.pruefen') : t('zt.nichts');

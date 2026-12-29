@@ -10,6 +10,7 @@ import {ask, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {wishEnd} from './merkliste.js';
 import {Isbn} from './werte.js';
+import {ImportVorschau} from './vorschau.js';
 
 export type Quelle = 'goodreads' | 'storygraph' | 'locg';
 export const QUELLE_NAME: Record<Quelle, string> = {
@@ -288,14 +289,15 @@ export async function fremdImport(rows: string[][], q: Quelle): Promise<boolean>
     toast(t('fi.keine', {q: QUELLE_NAME[q]}));
     return true;
   }
-  const P = importPlan(liste);
+  const P = importPlan(liste),
+    VS = ImportVorschau.ausPlan(P); /* OOP 4: einheitliche Vorschau */
   const nL = P.neu.filter(e => e.medium === 'lese').length,
     nH = P.neu.length - nL,
     nW = P.neu.filter(e => !e.done && (e.wish || (e.status === 'open' && !e.rel))).length;
   const bsp = (a: string[]) =>
     a.length ? ` (${t('fi.zB', {x: `${a.slice(0, 3).join(', ')}${a.length > 3 ? ' …' : ''}`})})` : '';
   const msg =
-    `${t('fi.stand', {a: P.gleich.length, b: P.neu.length, c: P.geaendert.length})}\n\n` +
+    `${t('fi.stand', {a: VS.schonDa, b: VS.neu, c: VS.geaendert})}\n\n` +
     (P.neu.length
       ? `${t('fi.neu')}${bsp(P.neu.map(e => '„' + e.title + '“'))}: ${nL ? t('fi.nLesen', {n: nL}) : ''}${nL && nH ? ', ' : ''}${nH ? t('fi.nHoer', {n: nH}) : ''}${nW ? `, ${t('fi.davonMerk', {n: nW})}` : ''}. ${t('fi.gelesen')} `
       : '') +

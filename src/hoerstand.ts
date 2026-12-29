@@ -6,7 +6,7 @@ import {umschalterHTML} from './stand.js';
 import {Book, str} from './modell.js';
 import {fdate, isOpenW, isWish, persist} from './grundlagen.js';
 import {V} from './zustand.js';
-import {ocrStand} from './ocr.js';
+import {ERKENNUNG} from './erkennung.js';
 import {
   $,
   S,
@@ -264,7 +264,7 @@ export async function standShot(file: File) {
   msg.innerHTML = `<span class="spin"></span>${t('hs.liest')}`;
   let d;
   try {
-    d = await ocrStand(file);
+    d = await ERKENNUNG.stand.lauf([file]);
   } catch (e) {
     if (!$('#hsmsg')) return;
     msg.textContent = t('hs.nichtGelesen');

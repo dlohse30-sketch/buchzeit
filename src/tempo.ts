@@ -37,6 +37,8 @@ import {render, renderHero} from './ansichten.js';
 import {mLabel, mShort} from './statistikansicht.js';
 import {doneByMonth, leseTempoAus} from './statistik.js';
 import {PlanRechner} from './planer.js';
+import {TEMPO_STRATEGIEN, Zieldatum} from './tempostrategie.js';
+import type {TempoErgebnis} from './tempostrategie.js';
 import type {PlanKern} from './planer.js';
 /* ---------- Tempo und Umplanen ---------- */
 export function measurePace() {
@@ -78,41 +80,36 @@ export function fertigAm(b: Buchartig): string {
   jt.setDate(jt.getDate() + tage - 1);
   return new Intl.DateTimeFormat(locale(), {day: '2-digit', month: '2-digit'}).format(jt);
 }
-export function requiredD(G: number) {
-  const top = computePlan(1440);
-  if (top.endNew > G) return null;
-  let lo = 1,
-    hi = 1440;
-  for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2;
-    if (computePlan(mid).endNew <= G) hi = mid;
-    else lo = mid;
-  }
-  return hi;
-}
-export function paceDay(): any {
+/** nötiges Tempo fürs Planende im Monat G (OOP 4: rechnet Zieldatum) @param G */
+export const requiredD = (G: number) => Zieldatum.noetig(G, d => computePlan(d).endNew);
+export function paceDay(): ReturnType<typeof paceDay0> {
   if (!V.rp && V.pdCache) return V.pdCache;
-  const r: any = paceDay0();
+  const r = paceDay0();
   if (!V.rp) V.pdCache = r;
   return r;
 }
-export function paceDay0(): any {
-  const mp = measurePace();
-  if (C().pm === 'own') return {d: C().perDay * S.speed, label: t('tp.eigen', {x: hm(C().perDay)})};
-  if (C().pm === 'goal') {
-    const G: any = C().goal >= 0 ? C().goal : computePlan(mp.d).endOld,
-      r = requiredD(G);
-    if (r) return {d: r, label: t('tp.ziel', {m: mLabel(G), x: hm(r / S.speed)}), goal: G};
-    return {d: mp.d, label: t('tp.zielNicht', {m: mLabel(G)}), goal: G, fail: true};
-  }
-  const d = mp.d * (1 + C().corr / 100);
-  return {
-    d,
-    label: mp.measured
-      ? `${tn('tp.gemessen', C().paceWin, {n: C().paceWin})}${C().corr ? ` ${C().corr > 0 ? '+' : '−'}${Math.abs(C().corr)} %` : ''}`
-      : t('tp.wenig'),
-    measured: mp.measured
-  };
+/** Tempo nach der gewählten Strategie (OOP 4) plus Beschriftung für die Oberfläche */
+export function paceDay0() {
+  const c = C(),
+    e = (TEMPO_STRATEGIEN[c.pm as TempoErgebnis['art']] || TEMPO_STRATEGIEN.meas).tempo({
+      gemessen: measurePace(),
+      corr: c.corr,
+      perDay: c.perDay,
+      speed: S.speed,
+      goal: c.goal,
+      planEnde: (d: number) => computePlan(d).endNew,
+      planEndeAlt: (d: number) => computePlan(d).endOld
+    });
+  return {...e, label: tempoText(e, c)};
+}
+/** Beschriftung des Tempos (Sprachdatei) @param e @param c Einstellungen */
+function tempoText(e: TempoErgebnis, c: {perDay: number; paceWin: number; corr: number}) {
+  if (e.art === 'own') return t('tp.eigen', {x: hm(c.perDay)});
+  if (e.art === 'goal')
+    return e.fail ? t('tp.zielNicht', {m: mLabel(e.goal)}) : t('tp.ziel', {m: mLabel(e.goal), x: hm(e.d / S.speed)});
+  return e.measured
+    ? `${tn('tp.gemessen', c.paceWin, {n: c.paceWin})}${c.corr ? ` ${c.corr > 0 ? '+' : '−'}${Math.abs(c.corr)} %` : ''}`
+    : t('tp.wenig');
 }
 /* Rechen-Baustein mit den Regeln dieser App */
 export const PLANER = new PlanRechner<Book>(
@@ -162,18 +159,19 @@ export function computePlan(dIn?: number, opt?: PlanOptionen): PlanErgebnis {
       : [];
   const moved = [...kern.moved];
   for (const f of fill) moved.push({b: f.b, from: WK, to: f.k, fill: true});
-  return {
+  /* OOP 4: unveränderliches Ergebnis (Vorschau und Übernehmen lesen nur) */
+  return Object.freeze({
     P: d * 30.44,
     d,
-    moved,
+    moved: Object.freeze(moved) as PlanErgebnis['moved'],
     endOld: kern.endOld,
     endNew: kern.endNew,
     backlog,
     cur,
-    res: kern.res,
+    res: Object.freeze(kern.res) as PlanErgebnis['res'],
     gapMiss: kern.gapMiss,
-    fill
-  };
+    fill: Object.freeze(fill) as PlanErgebnis['fill']
+  });
 }
 /* Lücken füllen: freie Zeit je Monat (ab nächstem Monat bis Planende) mit Büchern von oben aus der Merkliste.
    Die Schleife macht PLANER.luecken; hier stehen die Regeln der App (Spotify-Kontingent, Guthaben, Reihen). */

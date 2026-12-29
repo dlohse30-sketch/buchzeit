@@ -18,6 +18,7 @@ import {$, MN, S, esc, hm, mk, persist, today} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
 import {change, saveLocal} from './speichern.js';
 import {runImport} from './import.js';
+import {ImportVorschau} from './vorschau.js';
 
 /* ---------- Ausgeben: Plan, Merkliste, Wunschliste oder alles ---------- */
 export const STN: Record<string, string> = {
@@ -469,8 +470,10 @@ export async function importCsv(txt: string | string[]) {
     if (b) used.add(b.id);
     plan.push({it, b});
   }
-  const nUpd = plan.filter(p => p.b).length,
-    nNew = plan.length - nUpd,
+  /* OOP 4: einheitliche Vorschau (die eigene Tabelle überschreibt vorhandene Bücher: zählen als „geändert“) */
+  const VS = new ImportVorschau(0, plan.filter(p => !p.b).length, plan.filter(p => p.b).length),
+    nUpd = VS.geaendert,
+    nNew = VS.neu,
     gNames = [...new Set(gifts.map(g => g.it.list))].filter(Boolean);
   if (
     !(await ask(

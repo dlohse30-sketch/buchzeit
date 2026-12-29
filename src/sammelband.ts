@@ -6,7 +6,7 @@ import type {Buchartig} from './typen.js';
    Audible kennt nur den ganzen Band – Restzeit und Kauf werden deshalb über alle Teile gerechnet. */
 import {V} from './zustand.js';
 import {parseColText} from './text.js';
-import {ocrImage} from './ocr.js';
+import {ERKENNUNG} from './erkennung.js';
 import {$, MN, MS, S, curK, endOrder, esc, find, hm, isOpen, kOf, mk, serNum, today} from './grundlagen.js';
 import {Book, uid} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
@@ -519,17 +519,16 @@ export function init() {
     colRead();
     colEd.note = `<span class="spin"></span>${t('hs.liest')}`;
     renderSplit(null);
-    let tx = '';
+    let teile;
     try {
-      for (const f of fs) tx += '\n' + (await ocrImage(f));
+      teile = await ERKENNUNG.sammelband.lauf(fs);
     } catch (err) {
       colEd.note = t('cb.nichtGelesen');
       renderSplit(null);
       return;
     }
-    window.lastOcrText = tx;
     if (!colEd) return;
-    colFill(parseColText(tx), 'Screenshot');
+    colFill(teile, 'Screenshot');
   });
   $('#sh2').addEventListener(
     'click',

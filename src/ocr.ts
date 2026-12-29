@@ -1,8 +1,6 @@
 /* BuchZeit – ocr: Texterkennung auf dem Gerät (Tesseract) für Import und Hörstand */
-import {parseBooksParts, parseCredits} from './text.js';
-import {covFromFile} from './cover.js';
+
 import {isOpenW} from './grundlagen.js';
-import {parseBooksText, parseStandText} from './text.js';
 import {S} from './grundlagen.js';
 import {colPseudo} from './sammelband.js';
 import {PF} from './plattform.js';
@@ -49,46 +47,10 @@ export async function ocrImage(file: File, onStep?: () => void) {
   return r.data.text || '';
 }
 
-/* ---------- Texterkennung auf dem Gerät: Bücher (Import) und Hörstand (Player) ---------- */
+/* ---------- Texterkennung auf dem Gerät; die Abläufe (Bücher, Hörstand, Sammelband, Buchseite) stehen in erkennung.ts ---------- */
 export const OCR_MAX = 8;
-export let ocrParts: any[] = []; /* Text je Bild (für Cover von Detailseiten) */
-export async function ocrFiles(files: File[], signal?: AbortSignal) {
-  let text = '';
-  ocrParts = [];
-  for (const f of files) {
-    if (signal && signal.aborted) throw {code: 'cancelled'};
-    const t = await ocrImage(f);
-    ocrParts.push({f, t});
-    text += '\n' + t;
-  }
-  if (signal && signal.aborted) throw {code: 'cancelled'};
-  window.lastOcrText = text;
-  return text;
-}
 /* Sammelbände: deren Bücher stehen nicht einzeln in Audible, dafür der Band (und im Player die Kapitelnamen) */
 export const ocrPlan = (stand: boolean) =>
   S.books
     .filter(b => (!stand || isOpenW(b)) && !b.cid)
     .concat(typeof colPseudo === 'function' ? colPseudo(!!stand) : []);
-export async function ocrBooks(files: File[], signal: AbortSignal) {
-  await ocrFiles(files, signal);
-
-  const items: any[] & {credits?: ReturnType<typeof parseCredits>} = parseBooksParts(
-    ocrParts.map(p => p.t),
-    ocrPlan(false)
-  );
-  /* Audible-Guthaben (Wunschliste/Bibliothek) zum Übernehmen anbieten */
-  items.credits = parseCredits(ocrParts.map(p => p.t).join('\n'));
-  /* Detailseite = ein Bild mit genau einem Buch samt Länge: Cover dazu ausschneiden */
-  for (const {f, t} of ocrParts) {
-    const one = parseBooksText(t, ocrPlan(false));
-    if (one.length !== 1 || !one[0].lengthMin) continue;
-    const it = items.find(x => x.title === one[0].title);
-    if (!it || it.cov) continue;
-    try {
-      it.cov = await covFromFile(f);
-    } catch (e) {}
-  }
-  return items;
-}
-export const ocrStand = async (file: File) => parseStandText(await ocrFiles([file]), ocrPlan(true));

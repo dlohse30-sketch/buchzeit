@@ -7,7 +7,9 @@ import {covCut, covOf, covPick, covSet} from './cover.js';
 import {isOpenW} from './grundlagen.js';
 import {V} from './zustand.js';
 import {parseBooksText} from './text.js';
-import {OCR_MAX, ocrBooks} from './ocr.js';
+import {OCR_MAX} from './ocr.js';
+import {ERKENNUNG} from './erkennung.js';
+import {ImportVorschau} from './vorschau.js';
 import {
   $,
   S,
@@ -45,7 +47,7 @@ export async function runImport(files: string | any[]) {
   $('#impstop').onclick = () => ctl.abort();
   let items;
   try {
-    items = await ocrBooks(pics, ctl.signal);
+    items = await ERKENNUNG.buecher.lauf(pics, ctl.signal);
   } catch (e) {
     if (e && e.code === 'cancelled') {
       closeSheet2();
@@ -231,7 +233,7 @@ export function buildImport(items: any) {
   sheetOnly('imp');
   V.imp = new ImportFenster(rows);
   const act = rows.filter(r => r.kind !== 'same'),
-    same = rows.length - act.length;
+    same = ImportVorschau.ausZeilen(rows).schonDa; /* OOP 4: einheitliche Vorschau */
   if (!rows.length) {
     openSheet2(
       `<h3>${t('im.nichts')}</h3><p>${t('im.nichtsText')}</p><p class="meta">${t('im.nichtsTipp')}</p>${window.lastOcrText ? `<details class="bcd"><summary><span class="bcn">${t('im.text')}</span></summary><pre class="ocrt">${esc(window.lastOcrText.trim().slice(0, 3000))}</pre></details>` : ''}<div class="acts"><button class="btn" data-close>${t('sh.schliessen')}</button></div>`

@@ -4,11 +4,13 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const js = f => import(path.join(here, '..', 'dist', 'js', f));
-const {Planer, PlanRechner, FILL_MIN, nachMedium} = await js('planer.js');
+const {Planer, PlanRechner, LeihfristZuerst, FILL_MIN, nachMedium} = await js('planer.js');
 const ST = await js('statistik.js');
 const W = await js('werte.js');
 const PR = await js('profil.js');
 const EV = await js('ereignisse.js');
+const TS = await js('tempostrategie.js');
+const VS = await js('vorschau.js');
 
 let n = 0,
   fail = 0;
@@ -433,6 +435,55 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     weg2();
     weg3();
     assert.equal(EREIGNISSE.anzahl(BuchAbgehaktEvent), 0);
+  });
+}
+
+/* ---------- OOP 4: Strategien und Vorschau ---------- */
+{
+  const {GemessenesTempo, FesterWert, Zieldatum, TEMPO_STRATEGIEN} = TS;
+  const K = {
+    gemessen: {d: 60, measured: true},
+    corr: 10,
+    perDay: 30,
+    speed: 1.5,
+    goal: -1,
+    planEnde: d => 24320 + Math.ceil(600 / d),
+    planEndeAlt: () => 24330
+  };
+  test('Tempo-Strategien: gemessen mit Korrektur, fester Wert mit Geschwindigkeit, Ergebnis eingefroren', () => {
+    const g = new GemessenesTempo().tempo(K);
+    assert.deepEqual([g.art, Math.round(g.d), g.measured], ['meas', 66, true]);
+    assert.ok(Object.isFrozen(g));
+    assert.equal(new FesterWert().tempo(K).d, 45);
+    assert.deepEqual(Object.keys(TEMPO_STRATEGIEN).sort(), ['goal', 'meas', 'own']);
+  });
+  test('Zieldatum: kleinstes Tempo fürs Ziel; ohne Ziel das alte Planende; unerreichbar → gemessen + fail', () => {
+    const z = new Zieldatum().tempo({...K, goal: 24330});
+    assert.ok(z.d >= 60 && z.d < 61 && !z.fail && z.goal === 24330);
+    assert.equal(new Zieldatum().tempo(K).goal, 24330);
+    const f = new Zieldatum().tempo({...K, goal: 24320});
+    assert.deepEqual([f.fail, f.d], [true, 60]);
+    assert.equal(Zieldatum.noetig(24320, K.planEnde), null);
+  });
+  test('Leihfrist zuerst: frühestes Rückgabedatum vorn, sonst Reihenfolge bleibt', () => {
+    const L = [bk('a', 1), bk('b', 1, {rueck: '2027-02-01'}), bk('c', 1), bk('d', 1, {rueck: '2027-01-10'})];
+    assert.deepEqual(
+      new LeihfristZuerst().ordnen(L).map(b => b.id),
+      ['d', 'b', 'a', 'c']
+    );
+  });
+  test('Import-Vorschau: aus Plan und aus Zeilen gleich gezählt', () => {
+    const v = VS.ImportVorschau.ausPlan({gleich: [1, 2], neu: [1], geaendert: []});
+    assert.deepEqual([v.schonDa, v.neu, v.geaendert, v.etwasNeu, v.summe], [2, 1, 0, true, 3]);
+    const z = VS.ImportVorschau.ausZeilen([
+      {kind: 'same'},
+      {kind: 'new'},
+      {kind: 'upd'},
+      {kind: 'col'},
+      {kind: 'cred'}
+    ]);
+    assert.deepEqual([z.schonDa, z.neu, z.geaendert], [1, 1, 2]);
+    assert.ok(Object.isFrozen(z) && !new VS.ImportVorschau(3, 0, 0).etwasNeu);
   });
 }
 

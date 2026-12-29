@@ -18,10 +18,13 @@ export const COV = new Map(); /* id → {d: Daten-URL ('' = gelöscht), t: Zeit}
 /* .46: der Bildspeicher selbst liegt in ablage.ts (BildAblage); hier bleibt, was mit Covern passiert.
    Probemodus: eigener Bildspeicher, damit Beispiel-Cover nie zu deinen echten kommen;
    der alte Bildspeicher vom Namen „Hörplan“ wird nach dem Öffnen entfernt. */
-export const BILDER = new BildAblage(DEMO ? 'buchzeit-cover-demo' : 'buchzeit-cover', DEMO ? '' : 'hoerplan-cover');
+let bilder: BildAblage | null = null;
+/** der Bildspeicher (erst beim ersten Gebrauch angelegt – DEMO steht dann sicher fest) */
+export const BILDER = () =>
+  (bilder ||= new BildAblage(DEMO ? 'buchzeit-cover-demo' : 'buchzeit-cover', DEMO ? '' : 'hoerplan-cover'));
 export async function covLoad() {
   try {
-    await BILDER.alle((k, v: any) => {
+    await BILDER().alle((k, v: any) => {
       if (v && typeof v.d === 'string') COV.set(k, {d: v.d, t: +v.t || 0});
     });
   } catch (e) {}
@@ -29,7 +32,7 @@ export async function covLoad() {
 export async function covPut(id: string, v: any) {
   COV.set(id, v);
   try {
-    await BILDER.setzen(id, v);
+    await BILDER().setzen(id, v);
   } catch (e) {}
 }
 export let covDirty = false;

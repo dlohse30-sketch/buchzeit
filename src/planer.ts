@@ -157,12 +157,31 @@ export interface LueckenRegeln<B> {
 export const FILL_MIN = 180,
   FILL_TOL = 1.1;
 
+/** OOP 4: Reihenfolge innerhalb einer Spur als Strategie (z. B. Leihbücher nach Rückgabedatum) */
+export interface SpurOrdnung {
+  ordnen<B extends PlanBuch>(spur: B[]): B[];
+}
+/** Leihfrist-Priorisierung: frühestes Rückgabedatum zuerst, sonst die bisherige Reihenfolge (stabil) */
+export class LeihfristZuerst implements SpurOrdnung {
+  ordnen<B extends PlanBuch>(spur: B[]) {
+    return spur
+      .map((b, i) => ({b, i}))
+      .sort((x, y) => (x.b.rueck || '9999').localeCompare(y.b.rueck || '9999') || x.i - y.i)
+      .map(x => x.b);
+  }
+}
 /** Planer mit den Regeln fürs Ganze (offene Bücher, Monat) */
 export class PlanRechner<B extends PlanBuch> extends Planer {
   p: PlanRegeln<B>;
-  constructor(regeln: Regeln, plan: PlanRegeln<B>) {
+  /** Ordnung je Medium (Standard: Lesen nach Leihfrist) */ ordnung: Record<string, SpurOrdnung>;
+  constructor(
+    regeln: Regeln,
+    plan: PlanRegeln<B>,
+    ordnung: Record<string, SpurOrdnung> = {lese: new LeihfristZuerst()}
+  ) {
     super(regeln);
     this.p = plan;
+    this.ordnung = ordnung;
   }
   /** Den ganzen Plan rechnen: festgehaltene Bücher bleiben, laufende zuerst, je Medium eine Spur;
    * bei Leihbüchern das früheste Rückgabedatum zuerst.
@@ -192,11 +211,7 @@ export class PlanRechner<B extends PlanBuch> extends Planer {
     const res: {b: B; k: number}[] = [],
       resM: Record<string, {b: B; k: number}[]> = {};
     let gapMiss = 0;
-    if (spuren.lese)
-      spuren.lese = spuren.lese
-        .map((b, i) => ({b, i}))
-        .sort((x, y) => (x.b.rueck || '9999').localeCompare(y.b.rueck || '9999') || x.i - y.i)
-        .map(x => x.b);
+    for (const m of Object.keys(spuren)) if (this.ordnung[m]) spuren[m] = this.ordnung[m].ordnen(spuren[m]);
     for (const m of Object.keys(spuren)) {
       if (!spuren[m].length) continue;
       const sp = this.spur(spuren[m], kapazitaet(m), cur, G);

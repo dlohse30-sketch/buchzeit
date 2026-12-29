@@ -32,6 +32,7 @@ import {
   thankShare
 } from './wunsch.js';
 import {computePlan} from './tempo.js';
+import {ERKENNUNG} from './erkennung.js';
 import {fromWish, toWish} from './merkliste.js';
 import {MN, WK, fmt, isWish, spoNeed, view, wishList} from './grundlagen.js';
 import {serSet, seriesList} from './reihen.js';
@@ -214,6 +215,7 @@ export function init() {
     weekInfo,
     previewReplan,
     computePlan,
+    ERKENNUNG,
     toWish,
     fromWish,
     wishList,
