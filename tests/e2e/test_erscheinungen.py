@@ -82,5 +82,8 @@ def test_was_ist_neu_30_8_sichtbar_320px(app, lang):
     r = pg.ev("""(() => ({breit: document.documentElement.scrollWidth,
         ueber: [...document.querySelectorAll('#sh2 li, #sh2 button')].filter(e => e.getBoundingClientRect().right > innerWidth + .5).length,
         zeig: document.querySelectorAll('#sh2 [data-ngo]').length}))()""")
-    assert r == {'breit': 320, 'ueber': 0, 'zeig': 2}, (lang, r)
+    # „Zeigen“-Knöpfe aller Versionen seit 30.7 (spätere Versionen kommen dazu), 30.8 selbst hat zwei
+    assert pg.ev("bz.NEWS.find(n => n.v === '2026.12.30.8').p.filter(p => p.go).length") == 2
+    zeig = pg.ev("bz.NEWS.filter(n => bz.newsUser(n) && bz.vKey(n.v) > bz.vKey('2026.12.30.7')).flatMap(n => n.p).filter(p => p.go).length")
+    assert r == {'breit': 320, 'ueber': 0, 'zeig': zeig}, (lang, r)
     assert not pg.errors

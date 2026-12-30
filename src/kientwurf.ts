@@ -24,14 +24,31 @@ const fenster = (art: 'localStorage' | 'sessionStorage'): Ablage | null => {
 export class KiSchluessel {
   static readonly SCHALTER = 'buchzeit.ki';
   static readonly KEY = 'buchzeit.kikey';
+  /** 30.9: Bestätigung „mindestens 18“ (Vorgabe von Google für die Gemini API), nur auf diesem Gerät */
+  static readonly ALTER = 'buchzeit.ki18';
   constructor(
     private lokal: Ablage | null = fenster('localStorage'),
     private sitzung: Ablage | null = fenster('sessionStorage')
   ) {}
-  /** Schalter an? (Standard: aus) */
+  /** Volljährigkeit bestätigt? Ohne Bestätigung bleibt die KI-Hilfe aus, auch wenn sie vorher an war */
+  get alterOk() {
+    try {
+      return !!this.lokal && this.lokal.getItem(KiSchluessel.ALTER) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+  setzeAlter(ok: boolean) {
+    try {
+      if (!this.lokal) return;
+      if (ok) this.lokal.setItem(KiSchluessel.ALTER, '1');
+      else this.lokal.removeItem(KiSchluessel.ALTER);
+    } catch (e) {}
+  }
+  /** Schalter an? (Standard: aus; nur mit bestätigtem Alter) */
   get an() {
     try {
-      return !!this.lokal && this.lokal.getItem(KiSchluessel.SCHALTER) === '1';
+      return this.alterOk && !!this.lokal && this.lokal.getItem(KiSchluessel.SCHALTER) === '1';
     } catch (e) {
       return false;
     }

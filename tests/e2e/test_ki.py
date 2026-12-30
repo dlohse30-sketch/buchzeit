@@ -57,7 +57,7 @@ def _anfragen(pg):
 
 
 def _einschalten(pg, key=TEST_KEY, sitzung=False):
-    pg.ev(f"localStorage.setItem('buchzeit.ki', '1'); {'sessionStorage' if sitzung else 'localStorage'}.setItem('buchzeit.kikey', '{key}'); 0")
+    pg.ev(f"localStorage.setItem('buchzeit.ki18', '1'); localStorage.setItem('buchzeit.ki', '1'); {'sessionStorage' if sitzung else 'localStorage'}.setItem('buchzeit.kikey', '{key}'); 0")
 
 
 def _einstellung_offen(pg):
@@ -90,7 +90,7 @@ def test_aus_zustand_ohne_ki_js_und_ohne_anfragen(app):
 def test_schluessel_speichern_sitzung_loeschen_nie_in_sicherung(app):
     pg = app(ruhig=True)
     _einstellung_offen(pg)
-    pg.check('#kian')
+    pg.check('#ki18'); pg.check('#kian')
     assert not pg.ev("document.getElementById('kiw').classList.contains('hide')")
     assert pg.ev("localStorage.getItem('buchzeit.ki')") == '1'
     pg.fill('#kikey', 'zu kurz'); pg.click('#kisave')
@@ -387,7 +387,7 @@ def test_neues_key_format_aq_wird_angenommen(app):
     """Google-Keys im neueren Format „AQ.…“ (hier ein erfundener Platzhalter) werden wie „AIza…“ angenommen"""
     pg = app(ruhig=True)
     _einstellung_offen(pg)
-    pg.check('#kian')
+    pg.check('#ki18'); pg.check('#kian')
     aq = 'AQ.' + 'Ab8TEST_nicht_echt.0123456789-abc_def'
     pg.fill('#kikey', '  ' + aq + '  '); pg.click('#kisave')
     assert pg.ev("localStorage.getItem('buchzeit.kikey')") == aq
@@ -426,7 +426,7 @@ def test_eigener_bereich_nach_daten_vor_abos_mit_status_und_suche(app):
     sv = lambda: pg.ev("document.getElementById('sv_ki').textContent")
     assert sv() == 'aus'
     pg.ev("document.getElementById('kid').open = true; 0"); pg.wait_for_timeout(100)
-    pg.check('#kian')
+    pg.check('#ki18'); pg.check('#kian')
     assert sv() == 'aktiv · kein Schlüssel'
     pg.fill('#kikey', TEST_KEY); pg.click('#kisave')
     assert sv() == 'aktiv · gespeichert' and pg.ev("document.getElementById('kidauer').checked")
@@ -434,7 +434,7 @@ def test_eigener_bereich_nach_daten_vor_abos_mit_status_und_suche(app):
     assert sv() == 'aktiv · Sitzung' and pg.ev("sessionStorage.getItem('buchzeit.kikey')") == TEST_KEY
     # Unterseite: nur Schalter, Feld, Speicherort, drei Knöpfe, ein Hinweis-Satz, Kurz-Anleitung
     assert pg.ev("[...document.querySelectorAll('#kisdb button')].map(b => b.id)") == ['kisave', 'kitest', 'kidel']
-    assert pg.ev("[...document.querySelectorAll('#kisdb input')].map(i => i.id)") == ['kian', 'kikey', 'kisitz', 'kidauer']
+    assert pg.ev("[...document.querySelectorAll('#kisdb input')].map(i => i.id)") == ['ki18', 'kian', 'kikey', 'kisitz', 'kidauer']
     assert pg.ev("document.querySelectorAll('#kisdb details.kianl').length") == 1
     # Einstellungs-Suche findet den Bereich (Suchwörter), Treffer klappt ihn auf
     for q in ('Gemini', 'API Key', 'KI'):
@@ -543,4 +543,36 @@ def test_was_ist_neu_30_7_sichtbar_320px(app, lang):
     soll = pg.ev(f"(() => {{ const p = bz.NEWS.find(n => n.v === '2026.12.30.7').p[0]; return ({{de: p.t, en: p.en, ru: p.ru}})['{lang}'] }})()")
     assert soll[:30] in t and '30.7' in t, (lang, soll[:30], t[:400])
     assert pg.ev("document.documentElement.scrollWidth") == 320
+    assert not pg.errors
+
+
+def test_ki_nur_ab_18(app):
+    """30.9: ohne Altersbestätigung bleibt die KI-Hilfe aus – auch wenn sie vorher an war; Schlüssel bleibt erhalten."""
+    pg = app(width=320, ruhig=True)
+    pg.ev(f"localStorage.setItem('buchzeit.ki', '1'); localStorage.setItem('buchzeit.kikey', '{TEST_KEY}'); 0")
+    log = _api(pg)
+    knoepfe = "!!document.getElementById('kibild') || !!document.getElementById('kiweb')"
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(200)
+    assert not pg.ev(knoepfe)
+    pg.ev('bz.closeSheet2()')
+    _einstellung_offen(pg)
+    assert pg.ev("document.getElementById('kian').disabled && !document.getElementById('kian').checked")
+    assert pg.ev("document.getElementById('sv_ki').textContent") == 'aus'
+    assert 'ohne KI-Hilfe' in pg.ev("document.getElementById('ki18i').textContent")
+    pg.check('#ki18')
+    assert pg.ev("document.getElementById('kian').checked && !document.getElementById('kian').disabled")
+    assert pg.ev("document.getElementById('sv_ki').textContent") == 'aktiv · gespeichert'
+    assert 'ki18' not in pg.ev('bz.exportText()')
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(200)
+    assert pg.ev(knoepfe)
+    pg.ev('bz.closeSheet2()')
+    pg.uncheck('#ki18')
+    assert pg.ev("document.getElementById('sv_ki').textContent") == 'aus'
+    assert pg.ev("localStorage.getItem('buchzeit.kikey')") == TEST_KEY       # nichts wird ungefragt gelöscht
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(200)
+    assert not pg.ev(knoepfe) and log == []
+    pg.ev('bz.closeSheet2()')
+    for l in ('de', 'en', 'ru'):
+        pg.ev(f"bz.setzeSprache('{l}')"); _einstellung_offen(pg)
+        assert pg.ev("document.documentElement.scrollWidth") <= 320, l
     assert not pg.errors

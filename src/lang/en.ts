@@ -2101,6 +2101,8 @@ export const en: Sprachdatei = {
   "ki.aus": "off",
   "ki.anOhneKey": "on · no key",
   "ki.schalter": "Turn on AI help",
+  "ki.alter": "I am at least 18 years old",
+  "ki.alterInfo": "Google only allows the Gemini API from the age of 18. Everything else in BuchZeit works without AI help.",
   "ki.hinweis": "Optional, with your own Gemini key and at your own cost. Pictures and searches go to Google only when you tap; without a key everything stays as before.",
   "ki.anl": "Quick guide",
   "ki.anl1": "Create an API key in Google AI Studio – ideally an authorisation key that only works for the Gemini API.",

@@ -761,7 +761,12 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(L.m.get('buchzeit.kikey'), BEISPIEL);
     assert.equal(K.bereit, false);
     K.setzeAn(true);
+    assert.equal(K.an || K.bereit, false); /* 30.9: erst mit bestätigtem Alter */
+    K.setzeAlter(true);
     assert.equal(K.bereit, true);
+    K.setzeAlter(false);
+    assert.equal(K.stand, 'aus');
+    K.setzeAlter(true);
     assert.equal(K.maskiert.endsWith('cdef') && !K.maskiert.includes('TEST'), true);
     assert.equal(K.setzen(BEISPIEL, true), true);
     assert.equal(L.m.has('buchzeit.kikey'), false);
@@ -794,6 +799,7 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(Z.stand, 'aus');
     Z.setzen(BEISPIEL);
     assert.equal(Z.stand, 'aus'); /* Key allein schaltet nichts ein */
+    Z.setzeAlter(true);
     Z.setzeAn(true);
     assert.equal(Z.stand, 'gespeichert');
     Z.setzen(BEISPIEL, true);

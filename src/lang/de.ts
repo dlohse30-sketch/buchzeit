@@ -2101,6 +2101,8 @@ export const de = {
   "ki.aus": "aus",
   "ki.anOhneKey": "aktiv · kein Schlüssel",
   "ki.schalter": "KI-Hilfe aktivieren",
+  "ki.alter": "Ich bin mindestens 18 Jahre alt",
+  "ki.alterInfo": "Google erlaubt die Gemini API erst ab 18 Jahren. Alles andere in BuchZeit funktioniert ohne KI-Hilfe.",
   "ki.hinweis": "Freiwillig, mit deinem eigenen Gemini-Schlüssel und auf deine Kosten. Bilder und Suchen gehen nur auf deinen Tipp an Google; ohne Schlüssel bleibt alles wie bisher.",
   "ki.anl": "Kurz-Anleitung",
   "ki.anl1": "In Google AI Studio einen API-Schlüssel anlegen – am besten einen Autorisierungs-Schlüssel, der nur für die Gemini API gilt.",

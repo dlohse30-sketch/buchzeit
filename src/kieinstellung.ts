@@ -30,7 +30,9 @@ export class KiEinstellung {
   html() {
     const s = this.s,
       an = s.an;
-    return `<label class="chk"><input type="checkbox" id="kian"${an ? ' checked' : ''}> ${tk('ki.schalter')}</label>
+    return `<label class="chk"><input type="checkbox" id="ki18" aria-describedby="ki18i"${s.alterOk ? ' checked' : ''}> ${tk('ki.alter')}</label>
+  <p class="meta" id="ki18i">${tk('ki.alterInfo')}</p>
+  <label class="chk"><input type="checkbox" id="kian"${an ? ' checked' : ''}${s.alterOk ? '' : ' disabled'}> ${tk('ki.schalter')}</label>
   <p class="meta">${tk('ki.hinweis')}</p>
   <div class="${an ? '' : 'hide'}" id="kiw">
   <label class="f" for="kikey">${tk('ki.feld')}</label>
@@ -73,7 +75,7 @@ export class KiEinstellung {
     this.stat(tk('ki.geloescht'));
   }
   async testen() {
-    if (!this.s.key) return;
+    if (!this.s.bereit) return;
     if (!navigator.onLine) return this.stat(tk('ki.offline'));
     this.stat(tk('ki.testet'));
     try {
@@ -241,7 +243,11 @@ export function init() {
   });
   document.addEventListener('change', (e: Event) => {
     const el = e.target as HTMLInputElement;
-    if (el.id === 'kian') {
+    if (el.id === 'ki18') {
+      KI_SCHLUESSEL.setzeAlter(el.checked);
+      KI_EINSTELLUNG.zeigen();
+      document.getElementById('ki18')?.focus();
+    } else if (el.id === 'kian') {
       KI_SCHLUESSEL.setzeAn(el.checked);
       KI_EINSTELLUNG.zeigen();
     } else if ((el.id === 'kibild' || el.id === 'kikamera') && el.files && el.files[0]) {

@@ -179,7 +179,7 @@ export const GUIDE = [
     tip: [
       'Spotify-Screenshots erkennt die App bisher nur experimentell – nicht immer verlässlich. Verlässlich geht der Spotify-Datenexport unter Mehr → Bücher holen.',
       'Comic-Hefte haben oft einen UPC-Code statt einer ISBN. Dann sucht die App nach dem Titel weiter und zeigt „Bei Metron ansehen“ und „Bei Comic Geeks ansehen“. Findet sie nichts, Titel und Heftnummer eintippen (z. B. „Batman 125“).',
-      'KI-Hilfe (freiwillig, mit deinem eigenen Gemini-Schlüssel): Mehr → Einstellungen → „KI-Hilfe“ (gleich nach „Daten & Sicherung“). Danach steht im Fenster „Buch suchen“ „🤖 Entwurf aus Bild“ mit „📷 Kamera“ oder „🖼️ Bild/Screenshot“: Cover, Buchrücken oder Klappentext – die KI füllt das Buchformular vor, du prüfst und speicherst selbst. Ohne Schlüssel funktioniert alles wie bisher.',
+      'KI-Hilfe (freiwillig, ab 18 Jahren, mit deinem eigenen Gemini-Schlüssel): Mehr → Einstellungen → „KI-Hilfe“ (gleich nach „Daten & Sicherung“). Danach steht im Fenster „Buch suchen“ „🤖 Entwurf aus Bild“ mit „📷 Kamera“ oder „🖼️ Bild/Screenshot“: Cover, Buchrücken oder Klappentext – die KI füllt das Buchformular vor, du prüfst und speicherst selbst. Ohne Schlüssel funktioniert alles wie bisher.',
       'Die Buchsuche fragt Open Library bzw. Google Books – nur mit der ISBN oder deinem Suchwort. Das Kamerabild bleibt auf dem Gerät.',
       'Mehrere Screenshots auf einmal sind kein Problem: Jeder wird einzeln ausgewertet, auch wenn Listen und Detailseiten gemischt sind.',
       'Klappt die Erkennung nicht: in Mehr → Bücher holen „Text einfügen“ nutzen, etwa mit Text aus Google Lens.',

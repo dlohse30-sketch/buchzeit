@@ -10,6 +10,24 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.9',
+    d: '2026-12-30',
+    p: [
+      {
+        t: 'KI-Hilfe erst ab 18: Google erlaubt die Gemini API nur Erwachsenen. Bestätige das einmal unter Mehr → „KI-Hilfe“; war sie schon an, geht es danach mit deinem Schlüssel weiter. Alles andere funktioniert ohne KI.',
+        en: 'AI help only from 18: Google allows the Gemini API for adults only. Confirm this once under More → “AI help”; if it was already on, it then continues with your key. Everything else works without AI.',
+        ru: 'Помощь ИИ только с 18 лет: Google разрешает Gemini API только взрослым. Подтвердите это один раз в «Ещё» → «Помощь ИИ»; если она уже была включена, всё продолжит работать с вашим ключом. Остальное работает без ИИ.',
+        go: {tab: 'set', el: '#kid'}
+      },
+      {
+        t: 'Neues Video, Infoseite und Datenschutzhinweise auf dem aktuellen Stand – mit „Meine Listen“, Tier-Listen und Erscheinungskalender.',
+        en: 'New video, and the info page and privacy notice are up to date – with “My lists”, tier lists and the release calendar.',
+        ru: 'Новое видео, а информационная страница и политика конфиденциальности обновлены – с «Моими списками», тир-листами и календарём выходов.',
+        go: {tab: 'set', el: '#setvid'}
+      }
+    ]
+  },
+  {
     v: '2026.12.30.8',
     d: '2026-12-30',
     p: [
