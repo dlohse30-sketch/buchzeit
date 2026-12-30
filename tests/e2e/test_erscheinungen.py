@@ -67,3 +67,20 @@ def test_kalender_320px(app, lang):
     assert r['breit'] == 320 and r['ueber'] == 0, (lang, r)
     assert r['titel'] == pg.ev("bz.tr('ek.titel')"), (lang, r)
     assert not pg.errors
+
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_was_ist_neu_30_8_sichtbar_320px(app, lang):
+    pg = app(width=320, height=700); pg.ev(f"bz.setzeSprache('{lang}')")
+    add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2026, 'month': 11}])
+    pg.ev("bz.S.gam=false;bz.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026.12.30.7')")
+    pg.reload(); pg.wait_for_function('window.bz && bz.S'); pg.wait_for_timeout(2600)
+    t = pg.ev("document.querySelector('#ov2').classList.contains('hide') ? '' : document.querySelector('#sh2').innerText")
+    for i in range(3):
+        soll = pg.ev(f"(() => {{ const p = bz.NEWS.find(n => n.v === '2026.12.30.8').p[{i}]; return ({{de: p.t, en: p.en, ru: p.ru}})['{lang}'] }})()")
+        assert soll[:30] in t, (lang, i, soll[:30], t[:400])
+    r = pg.ev("""(() => ({breit: document.documentElement.scrollWidth,
+        ueber: [...document.querySelectorAll('#sh2 li, #sh2 button')].filter(e => e.getBoundingClientRect().right > innerWidth + .5).length,
+        zeig: document.querySelectorAll('#sh2 [data-ngo]').length}))()""")
+    assert r == {'breit': 320, 'ueber': 0, 'zeig': 2}, (lang, r)
+    assert not pg.errors

@@ -184,7 +184,7 @@ export const GUIDE = [
       'Mehrere Screenshots auf einmal sind kein Problem: Jeder wird einzeln ausgewertet, auch wenn Listen und Detailseiten gemischt sind.',
       'Klappt die Erkennung nicht: in Mehr → Bücher holen „Text einfügen“ nutzen, etwa mit Text aus Google Lens.',
       'Cover: Beim Screenshot einer Detailseite schneidet die App das Cover aus (in der Vorschau „Ausschnitt anpassen“). Im Buch geht es auch nachträglich mit „Cover aus Screenshot“. Cover werden über Google Drive abgeglichen; in die Sicherung nur mit „Mit Covern“. Eine reine Cover-Datei lädst du über „Sicherung laden“ – sie ergänzt nur fehlende Cover.',
-      'Bücher bearbeiten: auf ein Buch tippen. Dort gibt es auch Reihe, Genre, Sprecher, Bewertung (zweimal auf denselben Stern tippen: halber Stern), Eindrücke zum Antippen, Gedanken mit einer Leitfrage, eigene Tags, Lieblingszitate (abtippen oder Buchseite fotografieren, als Zitat-Karte teilen), Notiz, „Englische Ausgabe“ und unter „Ausgabe“ ISBN, Plattform bzw. Einband und Besonderheiten.',
+      'Bücher bearbeiten: auf ein Buch tippen. Dort gibt es auch Reihe, Genre, Sprecher, Bewertung (zweimal auf denselben Stern tippen: halber Stern), Eindrücke zum Antippen (auch eigene Wörter wie „schnell“ oder „episch“), Gedanken mit einer Leitfrage, „Meine Listen“ (ein Buch kann in mehreren Listen liegen), Lieblingszitate (abtippen oder Buchseite fotografieren, als Zitat-Karte teilen), Notiz, „Englische Ausgabe“ und unter „Ausgabe“ ISBN, Plattform bzw. Einband und Besonderheiten.',
       'Spotify-Bücher: im Buch „Hörbuch+“, „Album“ oder „Gekauft“ wählen. Nur Hörbuch+ zählt ins monatliche Kontingent. Steht auf dem Screenshot „Album“, wählt der Import das schon vor.',
       'Viele Bücher auf einmal ändern: Mehr → Daten & Sicherung → Ausgeben → als Tabelle, in Excel bearbeiten und mit Mehr → Bücher holen → „Tabelle laden“ zurückholen.'
     ]
@@ -325,7 +325,7 @@ export const GUIDE = [
       'Fehlt ein Band in deinem Plan, steht bei der Reihe „fehlt im Plan“. Bände auf der Merkliste gelten nicht als fehlend.',
       'Keine Lust mehr auf eine Reihe? In der Reihe „Pausieren“ oder „Beenden“ tippen – dann gibt es keine Hinweise mehr. Noch eingeplante Bände kannst du dabei auf die Merkliste schieben.',
       'Reihe folgen: In der Reihe „🔔 Folgen → Merkliste“ oder „→ Wunschliste“ wählen. Ein angekündigter Band (im Buch „Erscheint am“) kommt am Erscheinungstag von selbst dorthin. „＋ Nächster Band angekündigt“ legt ihn mit Reihe und Bandnummer an.',
-      'Oben im Tab Reihen steht „Bald erscheint“ – mit 📅 für deinen Kalender. Comic-Hefte aus League of Comic Geeks bringen ihr Erscheinungsdatum gleich mit.',
+      'Oben im Tab Reihen steht „Bald erscheint“ – mit 📅 für deinen Kalender. „📆 Alle anzeigen“ öffnet den Erscheinungskalender: alle kommenden Termine aus Plan, Merkliste und gefolgten Reihen nach Monaten, dazu, wo das Buch im Plan steht. Comic-Hefte aus League of Comic Geeks bringen ihr Erscheinungsdatum gleich mit.',
       'Nächsten Band suchen: In der Reihe auf „🔎 Band … im Katalog suchen“ tippen. BuchZeit fragt Google Books, Open Library und die Deutsche Nationalbibliothek – nur auf deinen Tipp, ohne KI. Passende Bände legst du auf die Merkliste oder eine Wunschliste; kommt der Band erst noch, steht er gleich unter „Bald erscheint“. Wann du zuletzt geprüft hast, merkt sich nur dieses Gerät.'
     ]
   },

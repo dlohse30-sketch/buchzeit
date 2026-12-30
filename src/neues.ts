@@ -10,6 +10,29 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.8',
+    d: '2026-12-30',
+    p: [
+      {
+        t: 'Erscheinungskalender: Im Tab Reihen öffnet „📆 Alle anzeigen“ unter „Bald erscheint“ alle kommenden Termine aus Plan, Merkliste und gefolgten Reihen nach Monaten – mit dem Hinweis, wo das Buch im Plan steht. Bände ohne Termin stehen gesammelt am Ende.',
+        en: 'Release calendar: in the Series tab, “📆 Show all” under “Coming soon” lists all upcoming dates from your plan, wish list and followed series by month – with where each book sits in your plan. Volumes without a date are grouped at the end.',
+        ru: 'Календарь выходов: во вкладке «Серии» кнопка «📆 Показать все» под «Скоро» показывает все предстоящие даты из плана, списка желаний и отслеживаемых серий по месяцам – и где книга стоит в плане. Тома без даты собраны в конце.',
+        go: {tab: 'series'}
+      },
+      {
+        t: 'Meine Listen: Aus „Tags / Regale“ werden eigene Listen – anlegen, umbenennen, sortieren und löschen im Tab Listen unter „🏷 Meine Listen“, ein Buch kann in mehreren Listen liegen. Deine bisherigen Tags sind gleich als Listen da.',
+        en: 'My lists: “Tags / shelves” become your own lists – create, rename, sort and delete them in the Lists tab under “🏷 My lists”; a book can be on several lists. Your existing tags are already there as lists.',
+        ru: 'Мои списки: «Теги / полки» стали своими списками – создавайте, переименовывайте, сортируйте и удаляйте их во вкладке «Списки» в разделе «🏷 Мои списки»; книга может быть в нескольких списках. Ваши прежние теги уже стали списками.',
+        go: {tab: 'wish'}
+      },
+      {
+        t: 'Eindrücke mit eigenen Wörtern: Neben „spannend“ oder „düster“ kannst du im Buch eigene Wörter wie „schnell“ oder „episch“ vergeben. In der Merkliste filterst du nach Eindruck, Format und Länge – auch kombiniert.',
+        en: 'Impressions in your own words: besides “gripping” or “dark” you can add your own words such as “fast-paced” or “epic” to a book. On the wish list you can filter by impression, format and length – also combined.',
+        ru: 'Впечатления своими словами: кроме «захватывающе» или «мрачно» можно добавить к книге свои слова, например «динамично» или «эпично». В списке желаний можно фильтровать по впечатлению, формату и длине – и вместе.'
+      }
+    ]
+  },
+  {
     v: '2026.12.30.7',
     d: '2026-12-30',
     p: [

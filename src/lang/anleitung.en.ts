@@ -103,7 +103,7 @@ export const GUIDE_EN = [
       'Several screenshots at once are no problem: each is analysed on its own, even if lists and details pages are mixed.',
       'If recognition doesn’t work: use “Paste text” in More → Add books, for example with text from Google Lens.',
       'Covers: from a details page screenshot the app cuts out the cover (“Adjust crop” in the preview). In the book you can also do it later with “Cover from screenshot”. Covers are synced via Google Drive; they go into the backup only with “With covers”. Load a covers-only file via “Load backup” – it only adds missing covers.',
-      'Editing books: tap a book. There you also find series, genre, narrator, rating (tap the same star twice for a half star), impressions to tap, thoughts with a guiding question, your own tags, favourite quotes (type them or photograph a page, share as a quote card), note, “English edition” and under “Edition” the ISBN, platform or binding and special features.',
+      'Editing books: tap a book. There you also find series, genre, narrator, rating (tap the same star twice for a half star), impressions to tap (also your own words like “fast-paced” or “epic”), thoughts with a guiding question, “My lists” (a book can be on several lists), favourite quotes (type them or photograph a page, share as a quote card), note, “English edition” and under “Edition” the ISBN, platform or binding and special features.',
       'Spotify books: choose “Audiobooks+”, “Album” or “Purchased” in the book. Only Audiobooks+ counts toward the monthly allowance. If the screenshot says “Album”, the import preselects it.',
       'Changing many books at once: More → Data & backup → Export → as a table, edit in Excel and bring it back with More → Add books → “Load table”.'
     ]
@@ -237,7 +237,7 @@ export const GUIDE_EN = [
       'If a book is missing from your plan, the series shows “missing from the plan”. Books on the wishlist don’t count as missing.',
       'Had enough of a series? Tap “Pause” or “End” in the series – then there are no more notes. You can move books still scheduled to the wishlist at the same time.',
       'Follow a series: choose “🔔 Follow → wishlist” or “→ gift list” in the series. An announced book (“Release date” in the book) goes there by itself on release day. “＋ Next book announced” creates it with series and number.',
-      'At the top of the Series tab, “Coming soon” appears – with 📅 for your calendar. Comic issues from League of Comic Geeks bring their release date along.',
+      'At the top of the Series tab, “Coming soon” appears – “📆 Show all” opens the release calendar with all upcoming dates from your plan, wish list and followed series by month, and where each book sits in your plan – with 📅 for your calendar. Comic issues from League of Comic Geeks bring their release date along.',
       'Find the next book: in the series, tap “🔎 Find book … in catalogues”. BuchZeit asks Google Books, Open Library and the German National Library – only when you tap, no AI. Put a matching book on your wishlist or a gift list; if it isn’t out yet, it shows up under “Coming soon” right away. Only this device remembers when you last checked.'
     ]
   },
