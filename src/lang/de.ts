@@ -2099,10 +2099,9 @@ export const de = {
   "nb.erg0": "nichts gefunden",
   "ki.titel": "KI-Hilfe",
   "ki.aus": "aus",
-  "ki.an": "an",
-  "ki.anOhneKey": "an, kein Schlüssel",
+  "ki.anOhneKey": "aktiv · kein Schlüssel",
   "ki.schalter": "KI-Hilfe aktivieren",
-  "ki.hinweis": "Freiwillig und kein Bezahl-Angebot von BuchZeit: Du nutzt deinen eigenen Gemini-API-Schlüssel. Ohne Schlüssel funktioniert BuchZeit genau wie bisher. Bilder gehen nur auf deinen Tipp an Google.",
+  "ki.hinweis": "Freiwillig, mit deinem eigenen Gemini-Schlüssel und auf deine Kosten. Bilder und Suchen gehen nur auf deinen Tipp an Google; ohne Schlüssel bleibt alles wie bisher.",
   "ki.anl": "Kurz-Anleitung",
   "ki.anl1": "In Google AI Studio einen API-Schlüssel anlegen – am besten einen Autorisierungs-Schlüssel, der nur für die Gemini API gilt.",
   "ki.anl2": "Für einen festen Kostendeckel: Prepay mit kleinem Guthaben, ohne automatisches Nachladen.",
@@ -2159,6 +2158,15 @@ export const de = {
   "kw.vorschlaege": "Google-Suchvorschläge",
   "kw.pruefen": "KI-Auskunft aus dem Web – Termine können sich ändern; bitte bei den Quellen prüfen.",
   "ki.f.limitWeb": "Limit erreicht (429). Die Google-Suche braucht meist Preisstufe 1 (Abrechnung bzw. Prepay aktiv), oder das Limit ist vorübergehend erschöpft. Bitte später noch einmal.",
+  "ki.anSitzung": "aktiv · Sitzung",
+  "ki.anGespeichert": "aktiv · gespeichert",
+  "ki.ort": "Schlüssel speichern",
+  "ki.dauer": "Dauerhaft auf diesem Gerät",
+  "ki.kamera": "📷 Kamera",
+  "ki.kameraAl": "Entwurf aus Bild: Foto mit der Kamera aufnehmen",
+  "ki.galerie": "🖼️ Bild/Screenshot",
+  "ki.galerieAl": "Entwurf aus Bild: Bild oder Screenshot auswählen",
+  "sq.kid": "KI AI künstliche Intelligenz Gemini Google Schlüssel API Key BYOK Entwurf aus Bild Web-Suche Kamera Foto",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

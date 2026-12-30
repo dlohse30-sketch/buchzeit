@@ -1,8 +1,8 @@
-""".38: Einstellungen in sechs Bereichen – Zusammenfassung je Bereich, Suche mit Suchwörtern, Einfach/Benutzerdefiniert,
+""".38: Einstellungen in sechs Bereichen (seit ki-einstellungen sieben: „KI-Hilfe“ nach „Daten & Sicherung“) – Zusammenfassung je Bereich, Suche mit Suchwörtern, Einfach/Benutzerdefiniert,
 320 px in DE/EN/RU; Auswahl-Knöpfe hellblau mit ✓."""
 from test_einfach import VIS
 
-B = ['profd', 'impd', 'datd', 'srcd', 'extd', 'hilfd']
+B = ['profd', 'impd', 'datd', 'kid', 'srcd', 'extd', 'hilfd']
 
 
 def sichtbar(pg):
@@ -15,7 +15,7 @@ def test_sechs_bereiche_je_ansicht(app):
     assert sichtbar(pg) == B
     assert pg.ev(f"{VIS}('#rsd')") and pg.ev(f"{VIS}('#langbox')")          # Sprache immer oben sichtbar
     pg.ev("bz.setMode('simple')"); pg.wait_for_timeout(100)
-    assert sichtbar(pg) == ['profd', 'impd', 'datd', 'hilfd']
+    assert sichtbar(pg) == ['profd', 'impd', 'datd', 'kid', 'hilfd']      # KI-Hilfe auch im einfachen Modus
     assert not pg.ev(f"{VIS}('#rsd')") and pg.ev(f"{VIS}('#langbox')")
     pg.ev("bz.setMode('custom')"); pg.wait_for_timeout(100)
     assert 'extd' not in sichtbar(pg)
@@ -54,7 +54,7 @@ def test_bereiche_auf_320px_drei_sprachen(app):
         assert pg.ev("document.documentElement.scrollWidth") <= 320, lang
         r = pg.ev("""[...document.querySelectorAll('#vset details.bereich>summary')].map(s => {const r = s.getBoundingClientRect(),
             st = s.querySelector('.st'); return [st.textContent, r.right <= innerWidth + 0.5, st.scrollWidth <= st.clientWidth + 1]})""")
-        assert len(r) == 6 and all(a and b for _, a, b in r), (lang, r)
+        assert len(r) == 7 and all(a and b for _, a, b in r), (lang, r)
         assert not pg.errors
 
 

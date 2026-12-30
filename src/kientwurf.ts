@@ -60,6 +60,12 @@ export class KiSchluessel {
       return false;
     }
   }
+  /** Stand für die Statuszeile: aus · ohneKey · sitzung · gespeichert */
+  get stand(): 'aus' | 'ohneKey' | 'sitzung' | 'gespeichert' {
+    if (!this.an) return 'aus';
+    if (!this.key) return 'ohneKey';
+    return this.nurSitzung ? 'sitzung' : 'gespeichert';
+  }
   /** Schalter an und Key vorhanden */
   get bereit() {
     return this.an && !!this.key;

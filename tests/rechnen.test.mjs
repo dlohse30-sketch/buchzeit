@@ -789,6 +789,17 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(K.setzen('  ' + FMT_AQ + '\n'), true);
     assert.equal(L.m.get('buchzeit.kikey'), FMT_AQ); /* getrimmt gespeichert */
     K.loeschen();
+    /* Statuszeile der Einstellungen: aus · ohneKey · sitzung · gespeichert */
+    const Z = new KiSchluessel(ablage(), ablage());
+    assert.equal(Z.stand, 'aus');
+    Z.setzen(BEISPIEL);
+    assert.equal(Z.stand, 'aus'); /* Key allein schaltet nichts ein */
+    Z.setzeAn(true);
+    assert.equal(Z.stand, 'gespeichert');
+    Z.setzen(BEISPIEL, true);
+    assert.equal(Z.stand, 'sitzung');
+    Z.loeschen();
+    assert.equal(Z.stand, 'ohneKey');
     const ohne = new KiSchluessel(null, null);
     assert.equal(ohne.setzen(BEISPIEL), false);
     assert.equal(ohne.key, '');

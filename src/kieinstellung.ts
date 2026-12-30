@@ -1,8 +1,9 @@
 /* BuchZeit – kieinstellung (ki-mvp): Oberfläche der optionalen KI-Hilfe (BYOK).
-   Mehr → Bücher holen → „KI-Hilfe“: Schalter (Standard aus), Hinweis, Kurz-Anleitung, Feld,
-   „Nur für diese Sitzung“, Speichern/Testen/Löschen. Im Fenster „Buch suchen“ der Knopf „🤖 Entwurf aus Bild“ –
-   nur bei Schalter an und vorhandenem Key. Das Netz (ki.js) wird erst beim Tippen nachgeladen; das Ergebnis öffnet
-   das bestehende Buchformular vorausgefüllt, gespeichert wird erst dort und nur von dir. */
+   Mehr → Einstellungen → „KI-Hilfe“ (eigener Bereich nach „Daten & Sicherung“): Schalter (Standard aus), Feld,
+   Speicherort (Sitzung/dauerhaft), Speichern/Testen/Löschen, kurzer Hinweis, Kurz-Anleitung zum Aufklappen.
+   Im Fenster „Buch suchen“: „🤖 Entwurf aus Bild“ mit Kamera oder Bild/Screenshot – nur bei Schalter an und
+   vorhandenem Key. Das Netz (ki.js) wird erst beim Tippen nachgeladen; das Ergebnis öffnet das bestehende
+   Buchformular vorausgefüllt, gespeichert wird erst dort und nur von dir. */
 import {sprache, t} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import {esc} from './grundlagen.js';
@@ -22,7 +23,9 @@ export class KiEinstellung {
   constructor(private s: KiSchluessel = KI_SCHLUESSEL) {}
   /** Kurzstand für die Zeile in den Einstellungen */
   stand() {
-    return !this.s.an ? tk('ki.aus') : this.s.key ? tk('ki.an') : tk('ki.anOhneKey');
+    return tk(
+      {aus: 'ki.aus', ohneKey: 'ki.anOhneKey', sitzung: 'ki.anSitzung', gespeichert: 'ki.anGespeichert'}[this.s.stand]
+    );
   }
   html() {
     const s = this.s,
@@ -30,12 +33,14 @@ export class KiEinstellung {
     return `<label class="chk"><input type="checkbox" id="kian"${an ? ' checked' : ''}> ${tk('ki.schalter')}</label>
   <p class="meta">${tk('ki.hinweis')}</p>
   <div class="${an ? '' : 'hide'}" id="kiw">
-  <details class="kianl"><summary>${tk('ki.anl')}</summary><ol class="meta">${[1, 2, 3, 4].map(i => `<li>${tk('ki.anl' + i)}</li>`).join('')}</ol></details>
   <label class="f" for="kikey">${tk('ki.feld')}</label>
   <input id="kikey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${esc(s.key ? s.maskiert : tk('ki.feldPh'))}">
-  <label class="chk"><input type="checkbox" id="kisitz"${s.nurSitzung ? ' checked' : ''}> ${tk('ki.sitzung')}</label>
+  <fieldset class="kiort"><legend class="meta">${tk('ki.ort')}</legend>
+  <label class="chk"><input type="radio" name="kiort" id="kisitz" value="sitzung"${s.nurSitzung ? ' checked' : ''}> ${tk('ki.sitzung')}</label>
+  <label class="chk"><input type="radio" name="kiort" id="kidauer" value="dauer"${s.nurSitzung ? '' : ' checked'}> ${tk('ki.dauer')}</label></fieldset>
   <div class="acts"><button type="button" class="btn pri" id="kisave">${tk('ki.speichern')}</button><button type="button" class="btn" id="kitest"${s.key ? '' : ' disabled'}>${tk('ki.testen')}</button><button type="button" class="btn" id="kidel"${s.key ? '' : ' disabled'}>${tk('ki.loeschen')}</button></div>
-  <p class="meta" id="kistat" aria-live="polite">${s.key ? tk('ki.gespeichert', {m: esc(s.maskiert)}) : ''}</p></div>`;
+  <p class="meta" id="kistat" aria-live="polite">${s.key ? tk('ki.gespeichert', {m: esc(s.maskiert)}) : ''}</p>
+  <details class="kianl"><summary>${tk('ki.anl')}</summary><ol class="meta">${[1, 2, 3, 4].map(i => `<li>${tk('ki.anl' + i)}</li>`).join('')}</ol></details></div>`;
   }
   zeigen() {
     const el = document.getElementById('kisdb'),
@@ -86,7 +91,8 @@ export class KiEntwurfKnopf {
   constructor(private s: KiSchluessel = KI_SCHLUESSEL) {}
   html() {
     if (!this.s.bereit) return '';
-    return `<div class="acts kiact"><span class="btn filebtn">${tk('ki.knopf')}<input type="file" id="kibild" accept="image/*" aria-label="${tk('ki.knopf')}"></span></div><p class="meta">${tk('ki.knopfInfo')}</p>`;
+    /* zwei Wege, gleiche Verarbeitung: Kamera direkt (capture) oder Bild/Screenshot aus der Galerie (ohne capture) */
+    return `<p class="meta kik"><b>${tk('ki.knopf')}</b></p><div class="acts kiact"><span class="btn filebtn">${tk('ki.kamera')}<input type="file" id="kikamera" accept="image/*" capture="environment" aria-label="${tk('ki.kameraAl')}"></span><span class="btn filebtn">${tk('ki.galerie')}<input type="file" id="kibild" accept="image/*" aria-label="${tk('ki.galerieAl')}"></span></div><p class="meta">${tk('ki.knopfInfo')}</p>`;
   }
   private zeige(html: string) {
     const el = document.getElementById('sres');
@@ -223,7 +229,7 @@ export function init() {
     if (el.id === 'kian') {
       KI_SCHLUESSEL.setzeAn(el.checked);
       KI_EINSTELLUNG.zeigen();
-    } else if (el.id === 'kibild' && el.files && el.files[0]) {
+    } else if ((el.id === 'kibild' || el.id === 'kikamera') && el.files && el.files[0]) {
       const f = el.files[0];
       el.value = '';
       KI_KNOPF.ausBild(f);

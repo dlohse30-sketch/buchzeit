@@ -108,11 +108,11 @@ def test_schluessel_speichern_sitzung_loeschen_nie_in_sicherung(app):
     # nur für diese Sitzung: Ort wechselt, Gerät leer
     pg.check('#kisitz'); pg.click('#kisave')
     assert pg.ev("localStorage.getItem('buchzeit.kikey')") is None and pg.ev("sessionStorage.getItem('buchzeit.kikey')") == TEST_KEY
-    assert pg.ev("document.getElementById('sv_ki').textContent") == 'an'
+    assert pg.ev("document.getElementById('sv_ki').textContent") == 'aktiv · Sitzung'
     pg.click('#kidel')
     assert pg.ev("sessionStorage.getItem('buchzeit.kikey')") is None and pg.ev("localStorage.getItem('buchzeit.kikey')") is None
     assert pg.ev("document.getElementById('kistat').textContent") == 'Schlüssel gelöscht.'
-    assert pg.ev("document.getElementById('sv_ki').textContent") == 'an, kein Schlüssel'
+    assert pg.ev("document.getElementById('sv_ki').textContent") == 'aktiv · kein Schlüssel'
     assert not pg.errors
 
 
@@ -411,4 +411,72 @@ def test_was_ist_neu_30_5_sichtbar_320px(app, lang):
         ueber: [...document.querySelectorAll('#sh2 li, #sh2 button')].filter(e => e.getBoundingClientRect().right > innerWidth + .5).length,
         zeig: !!document.querySelector('#sh2 [data-ngo]')}))()""")
     assert r == {'breit': 320, 'ueber': 0, 'zeig': True}, (lang, r)
+    assert not pg.errors
+
+
+
+# ---------- ki-einstellungen: eigener Bereich „KI-Hilfe“ und Kamera-Weg ----------
+def test_eigener_bereich_nach_daten_vor_abos_mit_status_und_suche(app):
+    pg = app(ruhig=True)
+    pg.ev("bz.showTab('set')"); pg.wait_for_timeout(150)
+    ids = pg.ev("[...document.querySelectorAll('#vset > details.setd.bereich')].map(d => d.id)")
+    assert ids.index('kid') == ids.index('datd') + 1 and ids.index('srcd') == ids.index('kid') + 1, ids
+    assert not pg.ev("!!document.querySelector('#impd #kid')")                         # nicht mehr unter „Bücher holen“
+    assert pg.ev("getComputedStyle(document.getElementById('kid')).display") != 'none'  # auch im einfachen Modus sichtbar
+    sv = lambda: pg.ev("document.getElementById('sv_ki').textContent")
+    assert sv() == 'aus'
+    pg.ev("document.getElementById('kid').open = true; 0"); pg.wait_for_timeout(100)
+    pg.check('#kian')
+    assert sv() == 'aktiv · kein Schlüssel'
+    pg.fill('#kikey', TEST_KEY); pg.click('#kisave')
+    assert sv() == 'aktiv · gespeichert' and pg.ev("document.getElementById('kidauer').checked")
+    pg.check('#kisitz'); pg.click('#kisave')
+    assert sv() == 'aktiv · Sitzung' and pg.ev("sessionStorage.getItem('buchzeit.kikey')") == TEST_KEY
+    # Unterseite: nur Schalter, Feld, Speicherort, drei Knöpfe, ein Hinweis-Satz, Kurz-Anleitung
+    assert pg.ev("[...document.querySelectorAll('#kisdb button')].map(b => b.id)") == ['kisave', 'kitest', 'kidel']
+    assert pg.ev("[...document.querySelectorAll('#kisdb input')].map(i => i.id)") == ['kian', 'kikey', 'kisitz', 'kidauer']
+    assert pg.ev("document.querySelectorAll('#kisdb details.kianl').length") == 1
+    # Einstellungs-Suche findet den Bereich (Suchwörter), Treffer klappt ihn auf
+    for q in ('Gemini', 'API Key', 'KI'):
+        pg.fill('#setq', q); pg.wait_for_timeout(150)
+        assert not pg.ev("document.getElementById('kid').classList.contains('qaus')") and pg.ev("document.getElementById('kid').open"), q
+    pg.fill('#setq', 'Spotify'); pg.wait_for_timeout(150)
+    assert pg.ev("document.getElementById('kid').classList.contains('qaus')")
+    assert not pg.errors
+
+
+def test_kamera_weg_und_bild_weg_gleiche_verarbeitung(app, tmp_path):
+    pg = app(ruhig=True)
+    _einschalten(pg)
+    log = _api(pg, antwort=_antwort(ENTWURF))
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(150)
+    assert pg.ev("document.querySelector('#sh2 #kikamera').getAttribute('capture')") == 'environment'
+    assert pg.ev("document.querySelector('#sh2 #kikamera').accept") == 'image/*'
+    assert not pg.ev("document.querySelector('#sh2 #kibild').hasAttribute('capture')")   # Galerie/Screenshot bleibt
+    f = tmp_path / 'kamera.png'; f.write_bytes(_png())
+    pg.set_input_files('#sh2 #kikamera', str(f))
+    pg.wait_for_function("!document.querySelector('#ov').classList.contains('hide') && !!document.getElementById('f_t')", timeout=8000)
+    assert pg.ev("document.getElementById('f_t').value") == 'Die Lügen des Locke Lamora'
+    assert len(log) == 1 and json.loads(log[0]['body'])['contents'][0]['parts'][1]['inline_data']['mime_type'] == 'image/jpeg'
+    assert not pg.errors
+
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_bereich_und_kamera_320px_drei_sprachen(app, lang):
+    pg = app(width=320, height=700, ruhig=True); pg.ev(f"bz.setzeSprache('{lang}')")
+    _einschalten(pg)
+    pg.ev("bz.showTab('set')"); pg.wait_for_timeout(150)
+    pg.ev("document.getElementById('kid').open = true; document.querySelector('#kid .kianl').open = true; 0"); pg.wait_for_timeout(100)
+    t = pg.ev("document.getElementById('kid').innerText")
+    for k in ('ki.titel', 'ki.anGespeichert', 'ki.hinweis', 'ki.ort', 'ki.sitzung', 'ki.dauer', 'ki.anl'):
+        assert pg.ev(f"bz.tr('{k}')") in t, (lang, k)
+    ueber = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + .5
+               || e.scrollWidth > e.clientWidth + 1)).map(e => e.id || e.className || e.tagName)"""
+    assert pg.evaluate(ueber, '#kid .btn, #kid label, #kid input, #kid p, #kid li, #kid legend, #kid .st, #kid .sv') == [], lang
+    assert pg.ev("document.getElementById('kid').querySelector('summary').getBoundingClientRect().right") <= 320.5
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(150)
+    for k in ('ki.knopf', 'ki.kamera', 'ki.galerie'):
+        assert pg.ev(f"bz.tr('{k}')") in pg.ev("document.getElementById('sh2').innerText"), (lang, k)
+    assert pg.evaluate(ueber, '#sh2 .kiact .btn, #sh2 .kik') == [], lang
+    assert pg.ev("document.documentElement.scrollWidth") == 320
     assert not pg.errors

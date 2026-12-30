@@ -605,3 +605,4 @@ body.reiter-stats #hero .wrap>:not(.bar1),body.reiter-stats #hero .bar1>:not(h1)
 .kiweb .kiwl li,.kiweb .kiq li{overflow-wrap:anywhere}
 .kiroh{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9em;max-height:16em;overflow:auto}
 .kisv{display:block;width:100%;height:72px;border:0;margin-top:.4em;background:transparent}
+.kiort{border:0;margin:.3em 0;padding:0;min-width:0}.kiort legend{padding:0}
