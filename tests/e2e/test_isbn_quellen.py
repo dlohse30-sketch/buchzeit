@@ -197,7 +197,9 @@ def test_cover_per_screenshot_oder_foto(app, tmp_path):
     pg.set_input_files('#sh2 #scovbild', str(bild))
     pg.wait_for_function(f"!!bz.covOf('{bid}')", timeout=8000)
     assert pg.ev(f"bz.covOf('{bid}')").startswith('data:image/jpeg')
-    assert pg.ev("document.querySelector('#ov2').classList.contains('hide')")
+    # Das Cover steht schon im Speicher, bevor covSet fertig ist (danach lädt es noch drive.js nach) – erst dann schließt
+    # das Fenster. Unter Last dauert das messbar: auf das Schließen warten statt sofort zu prüfen.
+    pg.wait_for_function("document.querySelector('#ov2').classList.contains('hide')", timeout=8000)
     # zweites Buch: kaputtes Foto → Rückfall: Buch ohne Cover, Hinweis
     pg.ev(f"bz.change(() => {{ bz.S.books = bz.S.books.filter(b => b.id !== '{bid}') }})")
     bid2 = _anlegen(pg)
