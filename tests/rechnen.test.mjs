@@ -772,6 +772,23 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(L.m.has('buchzeit.kikey') || S.m.has('buchzeit.kikey'), false);
     K.setzeAn(false);
     assert.equal(L.m.has('buchzeit.ki'), false);
+    /* Key-Formate (nur erfundene Platzhalter): AIza…, neuere AQ.…; getrimmt; Leerzeichen/Umbrüche/zu kurz/Nicht-ASCII nein */
+    const FMT_AIZA = 'AIza' + 'TEST_nicht_echt_0123456789abcdefgh';
+    const FMT_AQ = 'AQ.' + 'Ab8TEST_nicht_echt.0123456789-abc_def';
+    for (const k of [FMT_AIZA, FMT_AQ, '  ' + FMT_AQ + '\n', BEISPIEL]) assert.equal(KiSchluessel.gueltig(k), true, k);
+    for (const k of [
+      '',
+      '   ',
+      'AQ.kurz',
+      'AQ.Ab8 mit leer zeichen 0123456789',
+      'AQ.Ab8\nZeile2_0123456789abcdef',
+      'AQ.Äb8_nicht_ascii_0123456789',
+      null
+    ])
+      assert.equal(KiSchluessel.gueltig(k), false, String(k));
+    assert.equal(K.setzen('  ' + FMT_AQ + '\n'), true);
+    assert.equal(L.m.get('buchzeit.kikey'), FMT_AQ); /* getrimmt gespeichert */
+    K.loeschen();
     const ohne = new KiSchluessel(null, null);
     assert.equal(ohne.setzen(BEISPIEL), false);
     assert.equal(ohne.key, '');
@@ -862,6 +879,83 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.deepEqual(KiBild.masse(4000, 3000), {w: 1024, h: 768});
     assert.deepEqual(KiBild.masse(500, 800), {w: 500, h: 800});
     assert.equal(KI_MODELL, 'gemini-flash-lite-latest');
+  });
+}
+
+/* ki-web-suche: Antwort der Web-Suche (Grounding) lesen – ohne Netz */
+{
+  const {KiWebAntwort, KiFehler, KI_WEB_PROMPT} = await js('kientwurf.js');
+  const roh = (text, gm) => ({
+    candidates: [{finishReason: 'STOP', content: {parts: [{text}]}, ...(gm ? {groundingMetadata: gm} : {})}]
+  });
+  const GM = {
+    webSearchQueries: ['Sturmlicht 5'],
+    searchEntryPoint: {
+      renderedContent: '<style>.x{}</style><div class="x"><a href="https://www.google.com/search?q=a">a</a></div>'
+    },
+    groundingChunks: [
+      {web: {uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA', title: 'heyne.de'}},
+      {web: {uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA', title: 'doppelt'}},
+      {web: {uri: 'javascript:alert(1)', title: 'böse'}},
+      {web: {uri: 'http://unsicher.example/x', title: 'http'}},
+      {retrievedContext: {uri: 'https://x'}},
+      {web: {uri: 'https://brandonsanderson.com/x', title: ''}}
+    ]
+  };
+  test('Web-Suche: JSON im Text (mit Zaun), Felder geprüft, Quellen nur aus groundingChunks', () => {
+    const j = {
+      titel: {original: 'Wind and Truth', de: 'Wind und Wahrheit'},
+      reihe: {name: 'The Stormlight Archive', band: 5},
+      status: 'erschienen',
+      erscheinungsterminEn: '2024-12-06',
+      erscheinungsterminDe: null,
+      formate: {print: 'Hardcover', ebook: null, hoerbuch: 'Hörbuch in zwei Teilen'},
+      hinweis: null
+    };
+    const r = KiWebAntwort.aus(
+      roh('Hier ist das Ergebnis:\n```json\n' + JSON.stringify(j) + '\n```\nSiehe https://fremd.example', GM)
+    );
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.daten, {
+      titelOriginal: 'Wind and Truth',
+      titelDe: 'Wind und Wahrheit',
+      reihe: 'The Stormlight Archive',
+      band: '5',
+      status: 'erschienen',
+      terminEn: '2024-12-06',
+      terminDe: '',
+      formate: {print: 'Hardcover', ebook: '', hoerbuch: 'Hörbuch in zwei Teilen'},
+      hinweis: ''
+    });
+    assert.deepEqual(r.quellen, [
+      {titel: 'heyne.de', uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA'},
+      {titel: 'brandonsanderson.com', uri: 'https://brandonsanderson.com/x'}
+    ]);
+    assert.ok(!r.quellen.some(q => q.uri.includes('fremd.example'))); /* nie aus dem Fließtext */
+    assert.ok(r.vorschlaege.startsWith('<style>'));
+  });
+  test('Web-Suche: Rohtext-Rückfall, ohne Quellen, blockiert/leer, Fehlertexte 429/503', () => {
+    const f = KiWebAntwort.aus(roh('Leider kein JSON, aber: Band 5 erschien 2024.'));
+    assert.equal(f.ok, true);
+    assert.equal(f.daten, null);
+    assert.equal(f.roh, 'Leider kein JSON, aber: Band 5 erschien 2024.');
+    assert.deepEqual(f.quellen, []);
+    assert.equal(f.vorschlaege, '');
+    assert.equal(KiWebAntwort.aus(roh('{kaputt: ja')).daten, null);
+    assert.equal(KiWebAntwort.aus(roh('{"titel": null, "status": null}')).daten, null);
+    assert.equal(KiWebAntwort.daten({titel: 'Nur ein Titel'}).titelOriginal, 'Nur ein Titel');
+    assert.deepEqual(KiWebAntwort.aus({candidates: [{finishReason: 'SAFETY'}]}), {ok: false, fehler: 'blockiert'});
+    assert.deepEqual(KiWebAntwort.aus({candidates: []}), {ok: false, fehler: 'leer'});
+    assert.equal(KiFehler.text(KiFehler.ausStatus(429).art, true), 'ki.f.limitWeb');
+    assert.equal(KiFehler.text(KiFehler.ausStatus(429).art), 'ki.f.limit');
+    assert.equal(KiFehler.text(KiFehler.ausStatus(503).art, true), 'ki.f.ueberlastet');
+    const p = KI_WEB_PROMPT('Sturmlicht "5"', 'hoer', 'ru');
+    assert.ok(
+      p.includes('Sturmlicht  5 ') &&
+        p.includes('audiobooks') &&
+        p.includes('Russian') &&
+        p.includes('"erscheinungsterminDe"')
+    );
   });
 }
 

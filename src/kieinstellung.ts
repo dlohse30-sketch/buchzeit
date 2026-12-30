@@ -3,13 +3,13 @@
    „Nur für diese Sitzung“, Speichern/Testen/Löschen. Im Fenster „Buch suchen“ der Knopf „🤖 Entwurf aus Bild“ –
    nur bei Schalter an und vorhandenem Key. Das Netz (ki.js) wird erst beim Tippen nachgeladen; das Ergebnis öffnet
    das bestehende Buchformular vorausgefüllt, gespeichert wird erst dort und nur von dir. */
-import {t} from './sprache.js';
+import {sprache, t} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import {esc} from './grundlagen.js';
 import {closeSheet2, toast} from './fenster.js';
 import {openSheet} from './bearbeiten.js';
 import {KI_SCHLUESSEL, KiAntwort, KiFehler} from './kientwurf.js';
-import type {KiSchluessel} from './kientwurf.js';
+import type {KiSchluessel, KiWebErgebnis} from './kientwurf.js';
 import {SUCHE_ZUSAETZE, suchMedium} from './scanner.js';
 
 const tk = (k: string, p?: Record<string, string | number>) => t(k as Schluessel, p);
@@ -122,12 +122,91 @@ export class KiEntwurfKnopf {
   }
 }
 
+/** „🌐 Im Web nachsehen (KI)“ im Fenster „Buch suchen“ (ki-web-suche): Gemini mit Google-Suche, nur auf Klick, während
+ * der Anfrage gesperrt; Ergebnis als Karte mit Quellen aus groundingChunks, sonst Rohtext; nichts wird gespeichert */
+export class KiWebKnopf {
+  laeuft = false;
+  constructor(private s: KiSchluessel = KI_SCHLUESSEL) {}
+  html() {
+    if (!this.s.bereit) return '';
+    return `<div class="acts kiact"><button type="button" class="btn" id="kiweb">${tk('kw.knopf')}</button></div><p class="meta">${tk('kw.info')}</p>`;
+  }
+  private zeige(html: string) {
+    const el = document.getElementById('sres');
+    if (el) el.innerHTML = html;
+  }
+  private sperren(an: boolean) {
+    const b = document.getElementById('kiweb') as HTMLButtonElement | null;
+    if (!b) return;
+    b.disabled = an;
+    b.setAttribute('aria-busy', String(an));
+  }
+  /** Ergebnis als HTML (alle Texte escaped; Quellen nur https aus groundingChunks) @param r */
+  static ergebnisHTML(r: Extract<KiWebErgebnis, {ok: true}>) {
+    const d = r.daten;
+    const zeile = (k: string, v: string) => (v ? `<li><b>${tk(k)}:</b> ${esc(v)}</li>` : '');
+    const status = (v: string) => {
+      const m: Record<string, string> = {
+        erschienen: 'kw.st.erschienen',
+        angekündigt: 'kw.st.angekuendigt',
+        'in arbeit': 'kw.st.arbeit',
+        unbekannt: 'kw.st.unbekannt'
+      };
+      const k = m[v.toLowerCase()];
+      return k ? tk(k) : v;
+    };
+    const kopf = d
+      ? `<b>${esc(d.titelOriginal || d.titelDe)}</b>${d.titelDe && d.titelOriginal && d.titelDe !== d.titelOriginal ? `<div class="meta">${tk('kw.de')}: ${esc(d.titelDe)}</div>` : ''}
+  <ul class="dl kiwl">${zeile('kw.reihe', [d.reihe, d.band ? tk('rh.band', {n: d.band}) : ''].filter(Boolean).join(' · '))}${zeile('kw.status', d.status ? status(d.status) : '')}${zeile('kw.terminEn', d.terminEn)}${zeile('kw.terminDe', d.terminDe)}${zeile('kw.print', d.formate.print)}${zeile('kw.ebook', d.formate.ebook)}${zeile('kw.hoerbuch', d.formate.hoerbuch)}</ul>${d.hinweis ? `<p class="meta">${esc(d.hinweis)}</p>` : ''}`
+      : `<p class="meta">${tk('kw.roh')}</p><p class="kiroh">${esc(r.roh)}</p>`;
+    const quellen = r.quellen.length
+      ? `<p class="meta"><b>${tk('kw.quellen')}</b></p><ul class="dl kiq">${r.quellen.map(q => `<li><a href="${esc(q.uri)}" target="_blank" rel="noopener noreferrer">${esc(q.titel)}</a></li>`).join('')}</ul>`
+      : `<p class="meta">${tk('kw.keineQuellen')}</p>`;
+    /* Google-Suchvorschläge (Pflicht bei Grounding): fremdes HTML nur im abgeschotteten iframe, ohne Skripte */
+    const vor = r.vorschlaege
+      ? `<iframe class="kisv" title="${tk('kw.vorschlaege')}" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" srcdoc="${esc('<base target="_blank">' + r.vorschlaege)}"></iframe>`
+      : '';
+    return `<div class="box kiweb" id="kiwebres">${kopf}${quellen}${vor}<p class="meta">${tk('kw.pruefen')}</p></div>`;
+  }
+  /** Suche starten (nur auf Klick; zweiter Klick während der Anfrage wird ignoriert) */
+  async suchen() {
+    if (this.laeuft || !this.s.bereit) return null;
+    const q = ((document.getElementById('sq') as HTMLInputElement | null)?.value || '').trim();
+    if (!q) {
+      this.zeige(`<p class="meta" id="kiwebleer">${tk('kw.leer')}</p>`);
+      return null;
+    }
+    if (!navigator.onLine) {
+      this.zeige(`<div class="box"><b>${tk('ki.offline')}</b></div>`);
+      return null;
+    }
+    this.laeuft = true;
+    this.sperren(true);
+    this.zeige(`<p class="meta" id="kiweblauf"><span class="spin"></span>${tk('kw.sucht')}</p>`);
+    try {
+      const m = await kiLaden();
+      const r = await m.GEMINI.webSuche(q, suchMedium(), sprache(), this.s.key);
+      if (r.ok === false) throw new KiFehler(r.fehler);
+      this.zeige(KiWebKnopf.ergebnisHTML(r));
+      return r;
+    } catch (e) {
+      const a = KiFehler.aus(e).art;
+      this.zeige(`<div class="box" id="kifehler" data-art="${esc(a)}"><b>${tk(KiFehler.text(a, true))}</b></div>`);
+      return null;
+    } finally {
+      this.laeuft = false;
+      this.sperren(false);
+    }
+  }
+}
+
 export const KI_EINSTELLUNG = new KiEinstellung();
+export const KI_WEB = new KiWebKnopf();
 export const KI_KNOPF = new KiEntwurfKnopf();
 export const kiEinstellungZeigen = () => KI_EINSTELLUNG.zeigen();
 
 export function init() {
-  SUCHE_ZUSAETZE.anmelden(() => KI_KNOPF.html());
+  SUCHE_ZUSAETZE.anmelden(() => KI_KNOPF.html() + KI_WEB.html());
   KI_EINSTELLUNG.zeigen();
   /* beim Aufklappen neu zeichnen (z. B. nach einem Sprachwechsel) */
   const kid = document.getElementById('kid');
@@ -137,6 +216,7 @@ export function init() {
     if (id === 'kisave') KI_EINSTELLUNG.speichern();
     else if (id === 'kidel') KI_EINSTELLUNG.loeschen();
     else if (id === 'kitest') KI_EINSTELLUNG.testen();
+    else if (id === 'kiweb') KI_WEB.suchen();
   });
   document.addEventListener('change', (e: Event) => {
     const el = e.target as HTMLInputElement;

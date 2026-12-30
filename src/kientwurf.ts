@@ -64,9 +64,11 @@ export class KiSchluessel {
   get bereit() {
     return this.an && !!this.key;
   }
-  /** Form prüfen: ohne Leerzeichen, 20–200 Zeichen aus Buchstaben, Ziffern, - und _ @param k */
+  /** Form prüfen, bewusst locker (Google hat mehrere Key-Formate, z. B. „AIza…“ und die neueren „AQ.…“): getrimmt
+   * nicht leer, 20–300 sichtbare ASCII-Zeichen (für den HTTP-Header), keine Leerzeichen oder Zeilenumbrüche.
+   * Ob der Key wirklich gilt, zeigt erst „Testen“ bzw. die Antwort der API. @param k */
   static gueltig(k: unknown) {
-    return /^[A-Za-z0-9_-]{20,200}$/.test(String(k ?? ''));
+    return /^[\x21-\x7e]{20,300}$/.test(String(k ?? '').trim());
   }
   /** speichern (vorher immer beide Orte leeren); false = Form ungültig oder kein Speicher
    * @param k Key @param nurSitzung nur sessionStorage */
@@ -211,6 +213,127 @@ export class KiAntwort {
   }
 }
 
+/* ---------- Web-Suche (ki-web-suche): Gemini + Grounding mit Google Search ----------
+   Mit dem Werkzeug google_search lässt die API kein responseMimeType application/json zu – das JSON wird deshalb nur im
+   Prompt verlangt und hier tolerant gelesen (erstes {…} im Text); klappt das nicht, bleibt der Rohtext. Quellen kommen
+   ausschließlich aus groundingMetadata.groundingChunks, nie aus dem Fließtext. */
+export type KiWebDaten = {
+  titelOriginal: string;
+  titelDe: string;
+  reihe: string;
+  band: string;
+  status: string;
+  terminEn: string;
+  terminDe: string;
+  formate: {print: string; ebook: string; hoerbuch: string};
+  hinweis: string;
+};
+export type KiQuelle = {titel: string; uri: string};
+export type KiWebErgebnis =
+  | {
+      ok: true;
+      /** null = kein lesbares JSON, dann gilt roh */ daten: KiWebDaten | null;
+      roh: string;
+      quellen: KiQuelle[];
+      /** Google-Suchvorschläge (Pflicht bei Grounding), HTML aus searchEntryPoint.renderedContent */ vorschlaege: string;
+    }
+  | {ok: false; fehler: string};
+
+export const KI_WEB_PROMPT = (frage: string, medium: string, sprache: string) =>
+  'Search the web for the current state of this book or book series: "' +
+  frage.replace(/["\\]/g, ' ').slice(0, 200) +
+  '". The reader mainly uses: ' +
+  (medium === 'hoer' ? 'audiobooks' : 'print books and e-books') +
+  '. If it is a series, report the newest published volume and the next announced one. ' +
+  'Answer with exactly one JSON object and nothing else, with these keys: ' +
+  '"titel": {"original": string, "de": string or null}, ' +
+  '"reihe": {"name": string or null, "band": string or null}, ' +
+  '"status": one of "erschienen", "angekündigt", "in Arbeit", "unbekannt", ' +
+  '"erscheinungsterminEn": string or null, "erscheinungsterminDe": string or null, ' +
+  '"formate": {"print": string or null, "ebook": string or null, "hoerbuch": string or null} ' +
+  '(short notes on paperback/hardcover, e-book and audiobook, e.g. different dates or German split volumes), ' +
+  '"hinweis": string or null (short note if there is no official date yet). ' +
+  'Dates as YYYY-MM-DD, YYYY-MM or YYYY. Use null when unknown, do not guess. Write notes in ' +
+  (sprache === 'en' ? 'English' : sprache === 'ru' ? 'Russian' : 'German') +
+  '.';
+
+const txt = (v: unknown, max = 400) => kurz(typeof v === 'number' ? String(v) : v, max);
+
+/** Antwort der Web-Suche lesen */
+export class KiWebAntwort {
+  /** Quellen nur aus groundingChunks (web.uri https, web.title), ohne Dubletten, höchstens 8 @param c Kandidat */
+  static quellen(c: any): KiQuelle[] {
+    const L =
+      (c &&
+        c.groundingMetadata &&
+        Array.isArray(c.groundingMetadata.groundingChunks) &&
+        c.groundingMetadata.groundingChunks) ||
+      [];
+    const out: KiQuelle[] = [];
+    for (const g of L) {
+      const w = g && g.web;
+      const uri = w && typeof w.uri === 'string' ? w.uri.trim() : '';
+      if (!/^https:\/\/[^\s"'<>]+$/.test(uri) || out.some(q => q.uri === uri)) continue;
+      let host = uri;
+      try {
+        host = new URL(uri).hostname;
+      } catch (e) {}
+      out.push({titel: txt(w.title, 120) || host, uri});
+      if (out.length >= 8) break;
+    }
+    return out;
+  }
+  /** erstes JSON-Objekt im Text (auch in ```json-Zäunen); null, wenn keins lesbar @param text */
+  static json(text: string): any | null {
+    const s = String(text || '');
+    const zaun = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    for (const k of [zaun ? zaun[1] : '', s]) {
+      const a = k.indexOf('{'),
+        e = k.lastIndexOf('}');
+      if (a < 0 || e <= a) continue;
+      try {
+        const o = JSON.parse(k.slice(a, e + 1));
+        if (o && typeof o === 'object' && !Array.isArray(o)) return o;
+      } catch (err) {}
+    }
+    return null;
+  }
+  /** geprüfte Felder; null, wenn nichts Verwertbares @param o */
+  static daten(o: any): KiWebDaten | null {
+    if (!o || typeof o !== 'object') return null;
+    const t = o.titel,
+      r = o.reihe,
+      f = o.formate && typeof o.formate === 'object' ? o.formate : {};
+    const d: KiWebDaten = {
+      titelOriginal: txt(t && typeof t === 'object' ? t.original : t, 200),
+      titelDe: txt(t && typeof t === 'object' ? t.de : '', 200),
+      reihe: txt(r && typeof r === 'object' ? r.name : r, 200),
+      band: txt(r && typeof r === 'object' ? r.band : '', 20),
+      status: txt(o.status, 40),
+      terminEn: txt(o.erscheinungsterminEn, 40),
+      terminDe: txt(o.erscheinungsterminDe, 40),
+      formate: {print: txt(f.print), ebook: txt(f.ebook), hoerbuch: txt(f.hoerbuch)},
+      hinweis: txt(o.hinweis, 600)
+    };
+    const leer = !d.titelOriginal && !d.titelDe && !d.reihe && !d.status && !d.terminEn && !d.terminDe && !d.hinweis;
+    return leer ? null : d;
+  }
+  /** gesamte API-Antwort → Ergebnis @param j */
+  static aus(j: unknown): KiWebErgebnis {
+    const t = KiAntwort.text(j);
+    if ('fehler' in t) return {ok: false, fehler: t.fehler};
+    const c = (j as any).candidates[0];
+    const se = c && c.groundingMetadata && c.groundingMetadata.searchEntryPoint;
+    return {
+      ok: true,
+      daten: KiWebAntwort.daten(KiWebAntwort.json(t.text)),
+      roh: t.text.slice(0, 4000),
+      quellen: KiWebAntwort.quellen(c),
+      vorschlaege: se && typeof se.renderedContent === 'string' ? se.renderedContent.slice(0, 20000) : ''
+    };
+  }
+}
+
 /** Fehlerarten: key (ungültig/keine Rechte), modell (404), limit (429), ueberlastet (5xx), http, netz, frist,
  * antwort (kein gültiges JSON), leer (nichts erkannt), blockiert, bild (Bild nicht lesbar) */
 export class KiFehler extends Error {
@@ -233,7 +356,8 @@ export class KiFehler extends Error {
     return new KiFehler('netz');
   }
   /** Schlüssel des Meldungstexts @param art */
-  static text(art: string) {
+  static text(art: string, web = false) {
+    if (web && art === 'limit') return 'ki.f.limitWeb';
     return (
       'ki.f.' +
       (['key', 'modell', 'limit', 'ueberlastet', 'netz', 'frist', 'antwort', 'leer', 'blockiert', 'bild'].includes(art)

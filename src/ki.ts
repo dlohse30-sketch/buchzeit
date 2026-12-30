@@ -2,8 +2,8 @@
    Schalter an ist, ein Key vorliegt und du auf „Entwurf aus Bild“ oder „Testen“ tippst – ohne KI lädt die App diese
    Datei nie. Gemini API mit deinem eigenen Key (Header x-goog-api-key, nie in der Adresse), eine Anfrage pro Tipp,
    Frist 30 s, kein automatisches Wiederholen. Keine Oberflächentexte. */
-import {KI_PROMPT, KI_SCHEMA, KiAntwort, KiFehler} from './kientwurf.js';
-import type {KiErgebnis} from './kientwurf.js';
+import {KI_PROMPT, KI_SCHEMA, KI_WEB_PROMPT, KiAntwort, KiFehler, KiWebAntwort} from './kientwurf.js';
+import type {KiErgebnis, KiWebErgebnis} from './kientwurf.js';
 
 export const KI_MODELL = 'gemini-flash-lite-latest';
 const BASIS = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -88,6 +88,15 @@ export class GeminiDienst {
       generationConfig: {responseMimeType: 'application/json', responseSchema: KI_SCHEMA, temperature: 0}
     });
     return KiAntwort.aus(j);
+  }
+  /** Web-Suche mit Grounding (Google Search): ohne responseMimeType – die API lehnt JSON-Modus mit Werkzeugen ab
+   * @param frage Suchtext @param medium lese | hoer @param sprache Sprache der App @param key */
+  async webSuche(frage: string, medium: string, sprache: string, key: string): Promise<KiWebErgebnis> {
+    const j = await this.anfrage(`${BASIS}${encodeURIComponent(this.modell)}:generateContent`, key, {
+      contents: [{role: 'user', parts: [{text: KI_WEB_PROMPT(frage, medium, sprache)}]}],
+      tools: [{google_search: {}}]
+    });
+    return KiWebAntwort.aus(j);
   }
 }
 

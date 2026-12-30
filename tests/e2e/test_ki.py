@@ -73,13 +73,14 @@ def test_aus_zustand_ohne_ki_js_und_ohne_anfragen(app):
     pg.reload(); pg.wait_for_function('window.bz && bz.S'); pg.wait_for_timeout(300)
     pg.ev('bz.openSuche()'); pg.wait_for_timeout(200)
     assert not pg.ev("!!document.getElementById('kibild')")                 # kein KI-Knopf
+    assert not pg.ev("!!document.getElementById('kiweb')")                  # keine Web-Suche
     _einstellung_offen(pg)
     assert pg.ev("document.getElementById('sv_ki').textContent") == 'aus'
     assert pg.ev("document.getElementById('kiw').classList.contains('hide')")
     # Schlüssel vorhanden, Schalter aus → weiterhin ohne KI
     pg.ev(f"localStorage.setItem('buchzeit.kikey', '{TEST_KEY}'); 0")
     pg.ev('bz.openSuche()'); pg.wait_for_timeout(200)
-    assert not pg.ev("!!document.getElementById('kibild')")
+    assert not pg.ev("!!document.getElementById('kibild')") and not pg.ev("!!document.getElementById('kiweb')")
     assert not any(u.endswith('/js/ki.js') for u in req), [u for u in req if 'ki' in u]
     assert not any('generativelanguage' in u for u in req)
     assert pg.ev("localStorage.getItem('buchzeit.ki')") is None
@@ -249,4 +250,146 @@ def test_was_ist_neu_30_4_sichtbar_320px(app, lang):
         ueber: [...document.querySelectorAll('#sh2 li, #sh2 button')].filter(e => e.getBoundingClientRect().right > innerWidth + .5).length,
         zeig: !!document.querySelector('#sh2 [data-ngo]')}))()""")
     assert r == {'breit': 320, 'ueber': 0, 'zeig': True}, (lang, r)
+    assert not pg.errors
+
+
+# ---------- ki-web-suche: Web-Suche mit Grounding (Google Search) ----------
+WEB_JSON = {'titel': {'original': 'Wind and Truth', 'de': 'Wind und Wahrheit'}, 'reihe': {'name': 'The Stormlight Archive', 'band': '5'},
+            'status': 'erschienen', 'erscheinungsterminEn': '2024-12-06', 'erscheinungsterminDe': '2025-03',
+            'formate': {'print': 'Hardcover', 'ebook': 'gleichzeitig', 'hoerbuch': 'deutsch in zwei Teilen'}, 'hinweis': None}
+GM = {'webSearchQueries': ['Wind and Truth'],
+      'searchEntryPoint': {'renderedContent': '<style>.c{color:#333}</style><div class="c"><a href="https://www.google.com/search?q=wind">wind and truth</a></div>'},
+      'groundingChunks': [{'web': {'uri': 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA', 'title': 'heyne.de'}},
+                          {'web': {'uri': 'javascript:alert(1)', 'title': 'böse'}}]}
+
+
+def _web(text, gm=GM):
+    return {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': text}]}, 'groundingMetadata': gm}]}
+
+
+def _websuche(pg, frage='Sturmlicht Band 5'):
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(150)
+    pg.fill('#sq', frage)
+    pg.click('#sh2 #kiweb')
+
+
+def test_web_suche_nur_auf_klick_mit_quellen_aus_grounding(app):
+    pg = app(ruhig=True)
+    _einschalten(pg)
+    log = _api(pg, antwort=_web('```json\n' + json.dumps(WEB_JSON) + '\n```\nMehr unter https://fremd.example/x'))
+    req = _anfragen(pg)
+    n = pg.ev('bz.S.books.length')
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(150)
+    pg.fill('#sq', 'Sturmlicht Band 5'); pg.press('#sq', 'a'); pg.wait_for_timeout(400)   # Tippen löst nichts aus
+    assert log == [] and not any(u.endswith('/js/ki.js') for u in req)
+    pg.click('#sh2 #kiweb')
+    pg.wait_for_function("!!document.getElementById('kiwebres')", timeout=8000)
+    t = pg.ev("document.getElementById('kiwebres').innerText")
+    for w in ('Wind and Truth', 'Wind und Wahrheit', 'The Stormlight Archive', 'erschienen', '2024-12-06', '2025-03', 'deutsch in zwei Teilen'):
+        assert w in t, (w, t)
+    links = pg.ev("[...document.querySelectorAll('#kiwebres .kiq a')].map(a => [a.textContent, a.href, a.target, a.rel])")
+    assert links == [['heyne.de', 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA', '_blank', 'noopener noreferrer']]
+    assert 'fremd.example' not in pg.ev("document.getElementById('kiwebres').innerHTML").split('kiroh')[0]
+    f = pg.ev("(() => { const i = document.querySelector('#kiwebres iframe.kisv'); return i && [i.getAttribute('sandbox'), i.srcdoc.includes('wind and truth')] })()")
+    assert f == ['allow-popups allow-popups-to-escape-sandbox', True]                 # Suchvorschläge ohne Skripte
+    # Anfrage: Grounding-Werkzeug, kein JSON-Modus, Key nur im Header, genau ein Aufruf; nichts gespeichert
+    assert len(log) == 1
+    b = json.loads(log[0]['body'])
+    assert b['tools'] == [{'google_search': {}}] and 'generationConfig' not in b
+    assert 'Sturmlicht Band 5' in b['contents'][0]['parts'][0]['text']
+    assert log[0]['url'].endswith('/models/gemini-flash-lite-latest:generateContent') and TEST_KEY not in log[0]['url'] and log[0]['key'] == TEST_KEY
+    assert pg.ev('bz.S.books.length') == n
+    assert not pg.errors
+
+
+def test_web_suche_rohtext_rueckfall_und_ohne_quellen(app):
+    pg = app(ruhig=True)
+    _einschalten(pg)
+    _api(pg, antwort=_web('Band 5 erschien <b>2024</b>, die deutsche Ausgabe folgt.', gm={}))
+    _websuche(pg)
+    pg.wait_for_function("!!document.getElementById('kiwebres')", timeout=8000)
+    assert pg.ev("document.querySelector('#kiwebres .kiroh').textContent") == 'Band 5 erschien <b>2024</b>, die deutsche Ausgabe folgt.'
+    assert not pg.ev("!!document.querySelector('#kiwebres .kiroh b')")                   # Rohtext escaped
+    assert pg.ev("bz.tr('kw.keineQuellen')") in pg.ev("document.getElementById('kiwebres').innerText")
+    assert not pg.ev("!!document.querySelector('#kiwebres iframe')")
+    assert not pg.errors
+
+
+def test_web_suche_gesperrt_waehrend_der_anfrage(app):
+    pg = app(ruhig=True)
+    _einschalten(pg)
+    pg.ev('window.__bzKiFrist = 1500; 0')
+    log = _api(pg, art='haengt')
+    _websuche(pg)
+    pg.wait_for_function("document.getElementById('kiweb').disabled && !!document.getElementById('kiweblauf')")
+    assert pg.ev("document.getElementById('kiweb').getAttribute('aria-busy')") == 'true'
+    pg.ev("document.getElementById('kiweb').click(); document.getElementById('kiweb').click(); 0")   # Doppelklick
+    pg.wait_for_function("!!document.getElementById('kifehler')", timeout=8000)
+    assert pg.ev("document.getElementById('kifehler').dataset.art") == 'frist'
+    assert len(log) == 1                                                                # kein zweiter Aufruf, kein Retry
+    assert not pg.ev("document.getElementById('kiweb').disabled")
+    assert not pg.errors
+
+
+def test_web_suche_leeres_feld_ohne_anfrage(app):
+    pg = app(ruhig=True)
+    _einschalten(pg)
+    log = _api(pg, antwort=_web('{}'))
+    _websuche(pg, frage='')
+    pg.wait_for_function("!!document.getElementById('kiwebleer')")
+    assert log == []
+    assert not pg.errors
+
+
+WEBFEHLER = [('429', dict(status=429, antwort={}), 'limit', 'ki.f.limitWeb'),
+             ('503', dict(status=503, antwort={}), 'ueberlastet', 'ki.f.ueberlastet'),
+             ('403', dict(status=403, antwort={}), 'key', 'ki.f.key'),
+             ('404', dict(status=404, antwort={}), 'modell', 'ki.f.modell'),
+             ('netz', dict(art='abort'), 'netz', 'ki.f.netz'),
+             ('kaputt', dict(antwort={'candidates': 'quatsch'}), 'leer', 'ki.f.leer')]
+
+
+@pytest.mark.parametrize('name,kw,art,text', WEBFEHLER, ids=[f[0] for f in WEBFEHLER])
+def test_web_suche_fehlerarten(app, name, kw, art, text):
+    pg = app(ruhig=True)
+    _einschalten(pg)
+    log = _api(pg, **kw)
+    _websuche(pg)
+    pg.wait_for_function("!!document.getElementById('kifehler')", timeout=8000)
+    assert pg.ev("document.getElementById('kifehler').dataset.art") == art
+    assert pg.ev(f"bz.tr('{text}')") in pg.ev("document.getElementById('kifehler').textContent")
+    pg.wait_for_timeout(400)
+    assert len(log) == 1
+    assert not pg.errors
+
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_web_suche_320px_drei_sprachen(app, lang):
+    pg = app(width=320, height=700, ruhig=True); pg.ev(f"bz.setzeSprache('{lang}')")
+    _einschalten(pg)
+    _api(pg, antwort=_web(json.dumps(WEB_JSON)))
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(150)
+    for k in ('kw.knopf', 'kw.info'):
+        assert pg.ev(f"bz.tr('{k}')") in pg.ev("document.getElementById('sh2').innerText"), (lang, k)
+    pg.fill('#sq', 'Stormlight 5'); pg.click('#sh2 #kiweb')
+    pg.wait_for_function("!!document.getElementById('kiwebres')", timeout=8000)
+    t = pg.ev("document.getElementById('kiwebres').innerText")
+    for k in ('kw.reihe', 'kw.status', 'kw.terminEn', 'kw.terminDe', 'kw.hoerbuch', 'kw.quellen', 'kw.pruefen', 'kw.st.erschienen'):
+        assert pg.ev(f"bz.tr('{k}')") in t, (lang, k)
+    ueber = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + .5
+               || e.scrollWidth > e.clientWidth + 1)).map(e => e.id || e.className || e.tagName)"""
+    assert pg.evaluate(ueber, '#sh2 .btn, #kiwebres, #kiwebres li, #kiwebres p, #kiwebres iframe') == [], lang
+    assert pg.ev("document.documentElement.scrollWidth") == 320
+    assert not pg.errors
+
+
+def test_neues_key_format_aq_wird_angenommen(app):
+    """Google-Keys im neueren Format „AQ.…“ (hier ein erfundener Platzhalter) werden wie „AIza…“ angenommen"""
+    pg = app(ruhig=True)
+    _einstellung_offen(pg)
+    pg.check('#kian')
+    aq = 'AQ.' + 'Ab8TEST_nicht_echt.0123456789-abc_def'
+    pg.fill('#kikey', '  ' + aq + '  '); pg.click('#kisave')
+    assert pg.ev("localStorage.getItem('buchzeit.kikey')") == aq
+    assert pg.ev("document.getElementById('kistat').textContent") != pg.ev("bz.tr('ki.ungueltig')")
     assert not pg.errors
