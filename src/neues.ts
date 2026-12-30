@@ -10,6 +10,23 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.5',
+    d: '2026-12-30',
+    p: [
+      {
+        t: 'KI-Web-Suche (freiwillig, mit deinem eigenen Gemini-Schlüssel): Im Fenster „Buch suchen“ schaut „🌐 Im Web nachsehen (KI)“ per Google-Suche nach Stand, Terminen und Formaten (Print, E-Book, Hörbuch) eines Buchs oder einer Reihe – mit Quellen zum Nachprüfen. Nur auf deinen Tipp, gespeichert wird nichts.',
+        en: 'AI web search (optional, with your own Gemini key): in the “Find a book” window, “🌐 Look it up online (AI)” uses Google Search to check the status, dates and formats (print, e-book, audiobook) of a book or series – with sources to check. Only when you tap; nothing is saved.',
+        ru: 'Поиск ИИ в интернете (по желанию, со своим ключом Gemini): в окне «Найти книгу» кнопка «🌐 Найти в интернете (ИИ)» через поиск Google проверяет статус, даты и форматы (печать, электронная книга, аудиокнига) книги или серии – с источниками для проверки. Только по нажатию, ничего не сохраняется.',
+        go: {tab: 'set'}
+      },
+      {
+        t: 'KI-Hilfe: Auch die neueren Gemini-Schlüssel, die mit „AQ.“ beginnen, werden jetzt angenommen.',
+        en: 'AI help: the newer Gemini keys starting with “AQ.” are now accepted too.',
+        ru: 'Помощь ИИ: теперь принимаются и новые ключи Gemini, начинающиеся с «AQ.».'
+      }
+    ]
+  },
+  {
     v: '2026.12.30.4',
     d: '2026-12-30',
     p: [
