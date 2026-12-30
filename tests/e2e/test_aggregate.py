@@ -45,4 +45,4 @@ def test_speicher_repository_und_migrationen(app):
         return {teile: Object.keys(s).sort(), roh: !!roh && Array.isArray(roh.books), mig: typeof SP.migrieren(),
                 namen: (bz.MIGRATIONEN || []).map(m => m.name)};
     })()""")
-    assert r == {'teile': ['b', 'l', 'p', 's'], 'roh': True, 'mig': 'boolean', 'namen': ['quelle-audible']}
+    assert r == {'teile': ['b', 'l', 'ls', 'p', 's'], 'roh': True, 'mig': 'boolean', 'namen': ['quelle-audible', 'eigene-listen']}   # hardcover-ideen 1b: eigene Listen

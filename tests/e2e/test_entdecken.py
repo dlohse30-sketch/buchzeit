@@ -81,7 +81,8 @@ def test_halbe_sterne_eindruecke_leitfrage(app):
     b = pg.ev("JSON.parse(JSON.stringify(bz.find('d2')))")
     assert b['rating'] == 3.5 and b['eindr'] == ['spannend', 'lustig']
     assert pg.ev("bz.mk({title: 'x', rating: 4.3}).rating") == 4.5 and pg.ev("bz.mk({title: 'x', rating: 7}).rating") == 5
-    assert pg.ev("'eindr' in bz.mk({title: 'x', eindr: ['quatsch']})") is False
+    assert pg.ev("'eindr' in bz.mk({title: 'x', eindr: [5, '', '  ']})") is False
+    assert pg.ev("bz.mk({title: 'x', eindr: ['quatsch', 'lustig']}).eindr") == ['lustig', 'quatsch']   # 2b: freie Eindrücke bleiben
     assert pg.ev("bz.sterne(3.5)") == '★★★½'
     del stars
     assert not pg.errors
