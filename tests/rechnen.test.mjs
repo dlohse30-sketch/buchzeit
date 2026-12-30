@@ -970,5 +970,57 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* ---------- Erscheinungskalender (hardcover-ideen, Teil 3) ---------- */
+{
+  const {Erscheinungskalender} = await js('erscheinungen.js');
+  const B = (id, o = {}) => ({id, title: id, status: 'open', ...o});
+  const L = [
+    B('Spaeter', {rel: '2027-03-02', year: 2027, month: 1}),
+    B('Merk', {rel: '2027-01-20', isWish: () => true}),
+    B('Gleich B', {rel: '2027-01-05', year: 2027, month: 2}),
+    B('Gleich A', {rel: '2027-01-05', year: 2027, month: 1}),
+    B('Vorbei', {rel: '2026-12-01', year: 2026, month: 12}),
+    B('Fertig', {rel: '2027-02-01', status: 'done'}),
+    B('Wiederholung', {rel: '2027-02-01', reOf: 'x'}),
+    B('Kaputt', {rel: '2027-13'}),
+    B('Ohne gefolgt', {series: 'Saga 4', isWish: () => true}),
+    B('Ohne fremd', {series: 'Andere 2', isWish: () => true}),
+    B('Ohne Plan', {series: 'Saga 5', year: 2027, month: 4})
+  ];
+  const K = new Erscheinungskalender(L, b => (b.series || '').startsWith('Saga'));
+  test('Kalender: Monate chronologisch, je Monat nach Tag, dann Titel; Vergangenes/Fertiges/Kaputtes fehlt', () => {
+    const M = K.monate('2026-12-30');
+    assert.deepEqual(
+      M.map(m => m.monat),
+      ['2027-01', '2027-03']
+    );
+    assert.deepEqual(
+      M[0].eintraege.map(e => e.buch.id),
+      ['Gleich A', 'Gleich B', 'Merk']
+    );
+  });
+  test('Kalender: Einordnung in den Plan nur als Anzeige (Monat, Merkliste, zu früh eingeplant)', () => {
+    const e = Object.fromEntries(
+      K.monate('2026-12-30')
+        .flatMap(m => m.eintraege)
+        .map(x => [x.buch.id, x])
+    );
+    assert.deepEqual(e['Gleich A'].plan, {y: 2027, m: 1});
+    assert.equal(e['Gleich A'].zuFrueh, false);
+    assert.equal(e['Merk'].plan, null);
+    assert.equal(e['Spaeter'].zuFrueh, true);
+    assert.equal(L.find(b => b.id === 'Spaeter').month, 1); // Bücher bleiben unverändert
+  });
+  test('Kalender: ohne Termin nur Merkliste aus gefolgten Reihen, am Ende gebündelt', () => {
+    assert.deepEqual(
+      K.ohneTermin().map(e => e.buch.id),
+      ['Ohne gefolgt']
+    );
+    assert.equal(K.ohneTermin()[0].termin, '');
+    assert.equal(K.anzahl('2026-12-30'), 5);
+    assert.equal(new Erscheinungskalender([]).anzahl('2026-12-30'), 0);
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

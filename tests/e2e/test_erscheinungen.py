@@ -1,0 +1,69 @@
+"""hardcover-ideen, Teil 3: Erscheinungskalender – Fenster über „Alle anzeigen“ am Kasten „Bald erscheint“."""
+import json
+
+import pytest
+from conftest import add_books
+
+WY, WM = 2199, 12   # Merkliste (modell.ts: WY/WM)
+
+
+def _buecher(pg):
+    add_books(pg, [
+        {'id': 'm3', 'title': 'März-Band', 'series': 'Saga 62', 'umfang': 300, 'rel': '2027-03-10', 'year': 2027, 'month': 1},
+        {'id': 'j2', 'title': 'Januar B', 'umfang': 300, 'rel': '2027-01-20', 'year': WY, 'month': WM},
+        {'id': 'j1', 'title': 'Januar A', 'umfang': 300, 'rel': '2027-01-05', 'year': 2027, 'month': 1},
+        {'id': 'alt', 'title': 'Schon erschienen', 'umfang': 300, 'rel': '2026-10-01', 'year': 2026, 'month': 11},
+        {'id': 'fe', 'title': 'Fertig', 'umfang': 300, 'rel': '2027-02-01', 'status': 'done', 'done': '2026-11-01',
+         'year': 2026, 'month': 11},
+        {'id': 'oh', 'title': 'Saga ohne Termin', 'series': 'Saga 63', 'umfang': 300, 'year': WY, 'month': WM},
+        {'id': 'of', 'title': 'Fremd ohne Termin', 'series': 'Andere 2', 'umfang': 300, 'year': WY, 'month': WM}])
+    pg.ev("bz.folgen('Saga', 'merk')")
+
+
+def _oeffnen(pg):
+    pg.ev("bz.showTab('series')"); pg.wait_for_timeout(150)
+    pg.click('#vser #baldalle'); pg.wait_for_timeout(150)
+
+
+def test_kalender_reihenfolge_einordnung_und_ohne_termin_am_ende(app):
+    pg = app(ruhig=True)
+    _buecher(pg)
+    vorher = pg.ev("JSON.stringify(bz.S.books)")
+    _oeffnen(pg)
+    r = pg.ev("""(() => ({monate: [...document.querySelectorAll('#ekw h4.ekm')].map(h => h.id || h.textContent),
+        ids: [...document.querySelectorAll('#ekw [data-ek]')].map(li => li.dataset.ek),
+        frueh: !!document.querySelector('#ekw [data-ek="m3"] .w2'),
+        merk: document.querySelector('#ekw [data-ek="j2"] .meta').textContent,
+        plan: document.querySelector('#ekw [data-ek="j1"] .meta').textContent}))()""")
+    assert len(r['monate']) == 3 and r['monate'][-1] == 'ekohne', r
+    assert r['ids'] == ['j1', 'j2', 'm3', 'oh'], r          # chronologisch, Vergangenes/Fertiges/Fremdes fehlt
+    assert r['frueh'] and r['merk'] == pg.ev("bz.tr('f.merkliste')")
+    assert pg.ev("bz.tr('ek.imPlan', {m: ''})").strip(': ') in r['plan']
+    assert pg.ev("JSON.stringify(bz.S.books)") == vorher   # nur Anzeige
+    with pg.expect_download() as d:
+        pg.click('#ekw [data-relics=j1]')
+    assert d.value.suggested_filename.endswith('.ics')
+    assert not pg.errors
+
+
+def test_kalender_leer_und_ohne_termin_ignoriert_ohne_folgen(app):
+    pg = app(ruhig=True)
+    add_books(pg, [{'id': 'oh', 'title': 'Ohne', 'series': 'Saga 63', 'umfang': 300, 'year': WY, 'month': WM}])
+    pg.ev("bz.ERSCHEINUNGEN.oeffnen()"); pg.wait_for_timeout(100)
+    assert pg.ev("!!document.getElementById('ekleer') && !document.getElementById('ekohne')")
+    assert not pg.errors
+
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_kalender_320px(app, lang):
+    pg = app(width=320, height=700, ruhig=True)
+    pg.ev(f"bz.setzeSprache('{lang}')")
+    _buecher(pg)
+    _oeffnen(pg)
+    r = pg.ev("""(() => ({breit: document.documentElement.scrollWidth,
+        ueber: [...document.querySelectorAll('#sh2 li, #sh2 h4, #sh2 button, #vser #baldalle')]
+          .filter(e => e.getBoundingClientRect().right > innerWidth + .5).length,
+        titel: document.querySelector('#sh2 h3').textContent}))()""")
+    assert r['breit'] == 320 and r['ueber'] == 0, (lang, r)
+    assert r['titel'] == pg.ev("bz.tr('ek.titel')"), (lang, r)
+    assert not pg.errors

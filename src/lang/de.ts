@@ -2167,6 +2167,14 @@ export const de = {
   "ki.galerie": "🖼️ Bild/Screenshot",
   "ki.galerieAl": "Entwurf aus Bild: Bild oder Screenshot auswählen",
   "sq.kid": "KI AI künstliche Intelligenz Gemini Google Schlüssel API Key BYOK Entwurf aus Bild Web-Suche Kamera Foto",
+  "ek.titel": "📆 Erscheinungskalender",
+  "ek.alle": "Alle anzeigen",
+  "ek.info": "Kommende Termine aus Plan, Merkliste und gefolgten Reihen. Nur zur Übersicht – am Plan ändert sich nichts.",
+  "ek.leer": "Keine kommenden Erscheinungstermine.",
+  "ek.ohne": "Termin noch offen",
+  "ek.ohneInfo": "Wartende Bände gefolgter Reihen auf der Merkliste",
+  "ek.imPlan": "im Plan: {m}",
+  "ek.zuFrueh": "eingeplant vor dem Erscheinen",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

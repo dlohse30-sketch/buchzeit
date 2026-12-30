@@ -6,6 +6,7 @@ import * as SCN from './scanner.js';
 import {BAND_SUCHE, PRUEFUNGEN} from './naechsterband.js';
 import {NaechsterBandFenster, nbFenster} from './naechsterbandfenster.js';
 import {codeAus, openSuche} from './scanner.js';
+import {ERSCHEINUNGEN} from './erscheinungsfenster.js';
 import {erkennen, setzeSprache, sprache, t as tr} from './sprache.js';
 import {genreKey, genreName} from './grundlagen.js';
 import {GUIDE, RULES, guideHTML} from './anleitung.js';
@@ -343,6 +344,7 @@ export function init() {
     pruefen,
     view,
     openSuche,
+    ERSCHEINUNGEN,
     datumAus,
     quelleErkennen,
     titelReihe,

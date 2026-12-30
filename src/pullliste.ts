@@ -82,7 +82,9 @@ export function baldHTML(heute = today()) {
   return `<div class="box bald"><b>${t('pl.bald')}</b><ul class="dl">${L.map(
     b =>
       `<li><span class="bd">${fdate(b.rel)}</span> <b>${esc(b.title)}</b>${aboVon(serKey(b)) ? ' <span class="meta">🔔</span>' : ''}<button type="button" class="lnk" data-relics="${esc(b.id)}" aria-label="${t('pl.kalender', {t: esc(b.title)})}">📅</button></li>`
-  ).join('')}</ul>${L.length >= 12 ? `<p class="meta">${t('pl.weitere')}</p>` : ''}</div>`;
+  ).join(
+    ''
+  )}</ul>${L.length >= 12 ? `<p class="meta">${t('pl.weitere')}</p>` : ''}<div class="acts"><button type="button" class="btn sm" id="baldalle">📆 ${t('ek.alle')}</button></div></div>`;
 }
 /** Auswahl „Folgen“ und „＋ Nächster Band“ in einer Reihe @param k */
 export function aboHTML(k: string) {

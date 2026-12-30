@@ -2167,4 +2167,12 @@ export const en: Sprachdatei = {
   "ki.galerie": "🖼️ Picture/screenshot",
   "ki.galerieAl": "Draft from picture: choose a picture or screenshot",
   "sq.kid": "AI artificial intelligence Gemini Google key API BYOK draft from picture web search camera photo",
+  "ek.titel": "📆 Release calendar",
+  "ek.alle": "Show all",
+  "ek.info": "Upcoming dates from your plan, wish list and followed series. Overview only – your plan stays unchanged.",
+  "ek.leer": "No upcoming release dates.",
+  "ek.ohne": "Date not known yet",
+  "ek.ohneInfo": "Waiting volumes of followed series on your wish list",
+  "ek.imPlan": "planned: {m}",
+  "ek.zuFrueh": "planned before it comes out",
 };

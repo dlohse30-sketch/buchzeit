@@ -43,6 +43,8 @@ self.BZ_FILES = [
   'js/kieinstellung.js',
   'js/erinnerung.js',
   'js/pullliste.js',
+  'js/erscheinungen.js',
+  'js/erscheinungsfenster.js',
   'js/entdecken.js',
   'js/buchextras.js',
   'js/zitatkarte.js',
