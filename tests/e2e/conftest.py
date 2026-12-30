@@ -9,6 +9,26 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / 'tests' / 'fixtures'
 DIST = ROOT / 'dist'   # gebaute App (node tests/bau.mjs); die Tests prüfen genau das, was veröffentlicht wird
+# Feste Uhr für alle Tests (Monatsmitte), damit Monatsrückblick und Monatsaufgaben nicht je nach Kalendertag
+# dazwischenkommen. Gegenprobe an anderen Tagen: BZ_UHR=2026-12-31T12:00:00+03:00 python3 -m pytest tests/e2e
+UHR = os.environ.get('BZ_UHR', '2026-11-15T12:00:00+03:00')
+HEUTE = UHR[:10]   # dasselbe Datum für Testdaten, die in Python gebaut werden
+# Bereit nach dem Start: der einzige Start-Timer der App (stand.ts: setTimeout(fabAusweichen, 300)) hat den
+# ＋-Knopf über die Reiterleiste gesetzt (--fy). Ohne Reiterleiste oder Knopf läuft er nicht – dann sofort bereit.
+BEREIT = ("(() => { const f = document.getElementById('fab'); "
+          "return !f || !document.querySelector('nav.tabs') || f.style.getPropertyValue('--fy') !== ''; })()")
+# app(ruhig=True): schreibt vor dem Start der App in den Gerätespeicher, was die App selbst dort ablegt –
+# gam:false (Monatsaufgaben aus) und recap (Rückblick bis zu diesem Monat gesehen). buchzeit.demo wird beim
+# Start der Beispieldaten neu geschrieben, deshalb nach jedem Neuladen nachtragen. Die App bleibt unverändert.
+RUHIG = """(() => { try {
+  for (const k of ['buchzeit.v1', 'buchzeit.demo']) {
+    const roh = localStorage.getItem(k);
+    if (roh === null && k === 'buchzeit.demo') continue;
+    const d = roh === null ? {books: []} : JSON.parse(roh);
+    d.gam = false; d.recap = 999999;
+    localStorage.setItem(k, JSON.stringify(d));
+  }
+} catch (e) {} })();"""
 
 GIS = ("window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken:()=>setTimeout(()=>"
        "o.callback({access_token:'T',expires_in:3600}),10)}),revoke:()=>{}}}};")
@@ -97,7 +117,8 @@ def _free_port():
 
 @pytest.fixture(scope='session')
 def base_url():
-    subprocess.run(['node', str(ROOT / 'tests' / 'bau.mjs')], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    if not os.environ.get('BZ_NOBAU'):   # parallel.sh baut einmal vorab, die Gruppen bauen dann nicht noch einmal
+        subprocess.run(['node', str(ROOT / 'tests' / 'bau.mjs')], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     port = _free_port()
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=DIST,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -128,18 +149,19 @@ def app(browser, base_url, drive):
     """app() öffnet eine neue App-Seite (eigener Speicher je Aufruf, gemeinsames Drive)."""
     opened = []
 
-    def make(width=390, height=844, time=None):
+    def make(width=390, height=844, time=None, ruhig=False):
         ctx = browser.new_context(viewport={'width': width, 'height': height}, timezone_id='Europe/Moscow', locale='de-DE')
         ctx.route(re.compile(r'https://.*'), drive.handle)
         ctx.add_init_script('window.__bzNoBk = true; window.__bzNoFrage = true; window.__bzNoTour = true')   # Hinweis „noch nicht gesichert“ nur in seinem eigenen Test
+        if ruhig:   # vor jedem Laden: Monatsaufgaben aus, Monatsrückblick gilt als gesehen (auch in den Beispieldaten)
+            ctx.add_init_script(RUHIG)
         pg = ctx.new_page()
-        if time:                       # vorgestellte Uhr: Datum der App steuern (pg.clock.set_system_time …)
-            pg.clock.install(time=time)
+        pg.clock.install(time=time or UHR)   # vorgestellte Uhr: eigene Zeit des Tests, sonst die feste Test-Uhr
         pg.errors = []
         pg.on('pageerror', lambda e: pg.errors.append(str(e)))
         pg.goto(base_url)
         pg.wait_for_function('window.bz && window.bz.S')
-        pg.wait_for_timeout(300)
+        pg.wait_for_function(BEREIT)   # statt fester 300 ms: Start-Timer der App ist gelaufen
         pg.evaluate('bz.closeSheet2()')
         pg.ev = lambda js, *a: pg.evaluate(js, *a)
         opened.append(pg)

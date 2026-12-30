@@ -116,7 +116,7 @@ def test_anleitung_zeigen_springt_an_die_stelle(app):
 
 def test_beispieldaten_vollstaendig(app):
     """Die Beispieldatei zeigt alle Bereiche: Merkliste, Wünsche mit eigener Liste, Cover, Gedanken, Sprecher."""
-    pg = app()
+    pg = app(ruhig=True)   # Rückblick der Beispieldaten gilt als gesehen
     pg.ev("bz.covSet('echt','data:image/jpeg;base64,AAAA')"); pg.wait_for_timeout(100)
     pg.ev('bz.demoStart()'); pg.wait_for_function('window.bz && bz.S.books.length>20'); pg.ev('bz.closeSheet2()')
     pg.wait_for_timeout(500)
@@ -128,7 +128,6 @@ def test_beispieldaten_vollstaendig(app):
     assert pg.ev("bz.S.books.filter(b=>b.medium==='lese').length") == 6 and pg.ev("Object.keys(bz.S.leseLog).length") > 5
     assert pg.ev("bz.S.books.every(b=>!!bz.covOf(b.id))")                 # Beispiel-Cover …
     assert not pg.ev("bz.covOf('echt')")                                   # … im eigenen Speicher, getrennt von deinen
-    pg.wait_for_timeout(1500); pg.ev('bz.closeSheet2()')   # Monatsrückblick (je nach Datum, kommt verzögert)
     pg.click('#demoend'); pg.wait_for_timeout(1200); pg.wait_for_function('window.bz && bz.S')
     pg.wait_for_timeout(400)
     assert pg.ev("bz.covOf('echt')") and not pg.ev("bz.covOf('h0')")

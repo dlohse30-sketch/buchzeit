@@ -89,7 +89,7 @@ def test_import_checkbox_und_liste_als_text(app):
 
 
 def test_monatsaufgabe_liste_ersetzen_und_haken(app):
-    pg = app()
+    pg = app(time='2026-12-21T12:00:00+03:00')   # Daten im Dezember 2026; Haken vom 20.12. liegt vor heute
     add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'umfang': 1800, 'year': 2026, 'month': 12, 'status': 'done', 'stand': 1800, 'done': '2026-12-10'},
                    {'id': 'col', 'title': NARNIA, 'umfang': 2025, 'year': 2026, 'month': 12, 'owned': True, 'src': 'aud'}])
     pg.ev("""(()=>{bz.S.qst={};bz.questEnsure();bz.closeSheet2();const q=bz.S.qst[bz.curK()];q.ids=['h','x1','x2','x3'];

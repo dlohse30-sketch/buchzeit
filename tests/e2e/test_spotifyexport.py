@@ -3,11 +3,11 @@ import datetime as dt
 import json
 import zipfile
 
-from conftest import add_books
+from conftest import HEUTE, add_books
 
 
 def _dateien(tmp_path):
-    heute = dt.date.today()
+    heute = dt.date.fromisoformat(HEUTE)   # Datum der Test-Uhr (conftest)
     tag = lambda n: (heute - dt.timedelta(days=n)).isoformat()
     lib = {
         'tracks': [
