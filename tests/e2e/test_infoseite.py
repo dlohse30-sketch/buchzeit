@@ -31,3 +31,22 @@ def test_probe_link_startet_beispieldaten(app, base_url):
     assert '?probe' not in pg.url
     pg.ev("document.getElementById('demoend').click()"); pg.wait_for_timeout(1500)
     assert pg.ev("!document.body.classList.contains('demo')")
+
+
+def test_faq_angaben_und_datenschutz_stimmen_mit_der_app(browser, base_url):
+    """Suchmaschinen-Angaben = sichtbare FAQ; Datenschutz nennt alle Dienste, an die die App etwas sendet; 320 px."""
+    for loc, l, f in SEITEN:
+        ctx = browser.new_context(locale=loc, viewport={'width': 320, 'height': 700})
+        ctx.add_init_script(f"localStorage.setItem('buchzeit.lang','{l}')")
+        pg = ctx.new_page(); pg.goto(base_url + f); pg.wait_for_load_state()
+        sicht = pg.evaluate("[...document.querySelectorAll('#faq + .list details.k')].map(d => [d.querySelector('summary').textContent.trim(), d.querySelector('.body').textContent.trim()])")
+        ld = pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s => s.textContent)")
+        faq = json.loads(next(x for x in ld if 'FAQPage' in x))
+        assert [[q['name'], q['acceptedAnswer']['text']] for q in faq['mainEntity']] == sicht, l
+        pg.goto(base_url + f.replace('info', 'datenschutz')); pg.wait_for_load_state()
+        txt = pg.evaluate("document.body.innerHTML")
+        for d in ('openlibrary.org', 'Google Books API', 'dnb.de', 'Gemini API', 'drive.appdata', 'GitHub'):
+            assert d in txt, (l, d)
+        assert pg.evaluate("!!document.querySelector('a[href=\"#ki\"]') && !!document.querySelector('h2#ki')")
+        assert pg.evaluate("document.documentElement.scrollWidth") <= 320, l
+        ctx.close()

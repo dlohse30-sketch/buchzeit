@@ -33,13 +33,14 @@ a{color:light-dark(#2d2a7a,#c9c6ff)}
 .meta{opacity:.75;font-size:14px}
 .back{display:inline-block;margin-bottom:8px;font-weight:700;text-decoration:none}
 .lang{font-size:14px;text-align:center;padding:10px 12px 0}.lang a,.lang b{color:inherit}.lang a{opacity:.85}.lang{text-align:right;padding:0 0 8px}
+h1,h2,p{overflow-wrap:break-word;hyphens:auto}
 </style>
 </head>
 <body><main>
 <nav class="lang" aria-label="Sprache / Language / Язык"><b lang="de">Deutsch</b> · <a href="datenschutz.en.html" hreflang="en" lang="en" onclick="try{localStorage.setItem('buchzeit.lang','en')}catch(e){}">English</a> · <a href="datenschutz.ru.html" hreflang="ru" lang="ru" onclick="try{localStorage.setItem('buchzeit.lang','ru')}catch(e){}">Русский</a></nav>
 <a class="back" href="./">‹ Zurück zu BuchZeit</a>
 <h1>Datenschutzhinweise</h1>
-<p class="meta">BuchZeit – Dein Lese- und Hörplan · Planen – Dranbleiben – Abhaken · Stand: Dezember 2026</p>
+<p class="meta">BuchZeit – Dein Lese- und Hörplan · Planen – Dranbleiben – Abhaken · Stand: 30. Dezember 2026</p>
 
 <h2>Wer ist verantwortlich?</h2>
 <p>Daniel Lohse<br>E-Mail: <a href="mailto:dlohse30@googlemail.com">dlohse30@googlemail.com</a></p>
@@ -55,7 +56,7 @@ a{color:light-dark(#2d2a7a,#c9c6ff)}
 <p>Die App speichert deine Daten im Speicher deines Browsers (Local Storage) und legt die App-Dateien im Zwischenspeicher ab, damit sie auch offline funktioniert. Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit löschen, indem du die Website-Daten im Browser entfernst – sichere vorher deine Daten über „Sicherung“.</p>
 
 <h2>Texterkennung bei Screenshots</h2>
-<p>Screenshots, die du für den Import oder den Hörstand auswählst, werden <b>direkt auf deinem Gerät</b> ausgewertet. Sie werden nicht hochgeladen und nicht gespeichert. Tabellen aus anderen Apps (Goodreads, StoryGraph, League of Comic Geeks) werden ebenfalls nur auf deinem Gerät eingelesen.</p>
+<p>Screenshots, die du für den Import oder den Hörstand auswählst, werden <b>direkt auf deinem Gerät</b> ausgewertet. Sie werden dabei nicht hochgeladen und nicht gespeichert. Eine Ausnahme ist nur die freiwillige <a href="#ki">KI-Hilfe</a>. Tabellen aus anderen Apps (Goodreads, StoryGraph, League of Comic Geeks) werden ebenfalls nur auf deinem Gerät eingelesen.</p>
 
 <h2>Abgleich über Google Drive (freiwillig)</h2>
 <p>Wenn du in den Einstellungen „Mit Google Drive verbinden“ wählst, meldest du dich bei Google an (Google Identity Services, Google Ireland Limited). Die App erhält dabei nur das Recht auf einen <b>versteckten App-Ordner</b> in deinem Drive (Berechtigung „drive.appdata“) und speichert dort eine Datei mit deinen BuchZeit-Daten. Geschrieben und gelesen wird diese Datei über die Google Drive API. Auf andere Dateien in deinem Drive hat die App keinen Zugriff. Die Verbindung läuft direkt zwischen deinem Browser und Google; über meine Systeme läuft nichts.</p>
@@ -64,9 +65,17 @@ a{color:light-dark(#2d2a7a,#c9c6ff)}
 
 <h2 id="suche">Buch suchen und Strichcode scannen (freiwillig)</h2>
 <p><b>Kamera:</b> Wenn du „Strichcode scannen“ antippst, fragt dein Browser nach der Kamera. Das Kamerabild wird <b>nur auf deinem Gerät</b> nach einem Strichcode durchsucht; es wird weder gespeichert noch hochgeladen. Das gilt auch für ein Foto vom Strichcode. Die Kamera geht aus, sobald ein Code erkannt ist oder du das Fenster schließt.</p>
-<p><b>Buchdaten:</b> Zum Nachschlagen schickt die App die ISBN bzw. dein Suchwort direkt aus deinem Browser an <a href="https://openlibrary.org/privacy" rel="noopener">Open Library</a> (Internet Archive, USA) und, wenn dort nichts gefunden wird, an die <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Google Books API</a> (Google). Übertragen werden dabei nur das Suchwort und die technisch nötigen Zugriffsdaten (z. B. IP-Adresse); deine Bücherliste wird nicht übertragen. Vorschaubilder der Cover werden von diesen Diensten geladen. Dabei können Daten auch in die USA übertragen werden.</p>
+<p><b>Buchdaten:</b> Zum Nachschlagen schickt die App die ISBN bzw. dein Suchwort direkt aus deinem Browser an <a href="https://openlibrary.org/privacy" rel="noopener">Open Library</a> (Internet Archive, USA), an die <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Google Books API</a> (Google) und an die <a href="https://www.dnb.de" rel="noopener">Deutsche Nationalbibliothek</a> (Deutschland). Welche Dienste gefragt werden, hängt von der Suche ab. Suchst du den nächsten Band einer Reihe, werden der Reihenname und der Nachname der Autorin oder des Autors als Suchwörter gesendet. Übertragen werden dabei nur die Suchwörter und die technisch nötigen Zugriffsdaten (z. B. IP-Adresse); deine Bücherliste wird nicht übertragen. Vorschaubilder der Cover werden von diesen Diensten geladen. Dabei können Daten auch in die USA übertragen werden.</p>
 <p><b>Comic-Hefte:</b> Bei einem UPC-Code zeigt die App die Knöpfe „Bei Metron ansehen“ und „Bei Comic Geeks ansehen“. Erst wenn du einen davon antippst, öffnet sich die Website <a href="https://metron.cloud" rel="noopener">metron.cloud</a> bzw. <a href="https://leagueofcomicgeeks.com" rel="noopener">leagueofcomicgeeks.com</a> mit dem Code; dort gelten deren Datenschutzbestimmungen. Die App selbst fragt diese Dienste nicht ab und speichert keine Zugangsdaten.</p>
 <p>Rechtsgrundlage ist deine Einwilligung durch das Antippen der Suche (Art. 6 Abs. 1 lit. a DSGVO).</p>
+
+<h2 id="ki">KI-Hilfe mit eigenem Gemini-Schlüssel (freiwillig)</h2>
+<p>Die KI-Hilfe ist ausgeschaltet, bis du sie unter „Mehr → KI-Hilfe“ einschaltest und einen eigenen Schlüssel für die Gemini API von Google einträgst. Eine Anfrage geht nur raus, wenn du sie antippst, und zwar direkt aus deinem Browser an Google; über meine Systeme läuft nichts.</p>
+<p><b>Entwurf aus Bild:</b> Das von dir gewählte Foto oder der Screenshot wird verkleinert, ohne Aufnahmedaten wie den Ort neu gespeichert und an Google gesendet, um Buchdaten zu erkennen. Wähle bitte keine Bilder mit persönlichen Inhalten.</p>
+<p><b>Im Web nachsehen:</b> Gesendet werden dein Suchtext, ob du hören oder lesen möchtest und die Sprache der App. Google nutzt dafür auch die Google-Suche. Laut Google werden Anfrage und Antwort dabei 30 Tage gespeichert.</p>
+<p><b>Schlüssel:</b> Er liegt nur in deinem Browser, je nach Wahl für diese Sitzung oder dauerhaft auf dem Gerät. Er wird bei jeder KI-Anfrage und beim Testen an Google gesendet, kommt aber nie in Sicherung, Google Drive oder Export. Löschen kannst du ihn jederzeit im selben Bereich.</p>
+<p>In allen Fällen werden auch technisch nötige Zugriffsdaten (z. B. IP-Adresse) übertragen, auch in die USA. Deine Bücherliste wird nicht übertragen. Es gelten die <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Nutzungsbedingungen der Gemini API</a> und die <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>. Danach musst du mindestens 18 Jahre alt sein, und bei kostenloser Nutzung kann Google Eingaben und Antworten je nach Land zur Verbesserung seiner Produkte verwenden und von Menschen prüfen lassen.</p>
+<p>Rechtsgrundlage ist deine Einwilligung durch das Einschalten und Antippen (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie jederzeit widerrufen, indem du die KI-Hilfe ausschaltest.</p>
 
 <h2>Deine Rechte</h2>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Da ich selbst keine Daten von dir speichere, wende dich bei Fragen zu den oben genannten Diensten auch direkt an GitHub oder Google. Für alle anderen Fragen: <a href="mailto:dlohse30@googlemail.com">dlohse30@googlemail.com</a>.</p>
