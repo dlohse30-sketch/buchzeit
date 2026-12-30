@@ -135,11 +135,16 @@ export class KiWebKnopf {
   constructor(private s: KiSchluessel = KI_SCHLUESSEL) {}
   html() {
     if (!this.s.bereit) return '';
-    return `<div class="acts kiact"><button type="button" class="btn" id="kiweb">${tk('kw.knopf')}</button></div><p class="meta">${tk('kw.info')}</p>`;
+    return `<div class="acts kiact"><button type="button" class="btn" id="kiweb" aria-describedby="kiwebhw">${tk('kw.knopf')}</button></div><p class="meta kiwebhw" id="kiwebhw" role="status" aria-live="polite"></p><p class="meta">${tk('kw.info')}</p>`;
   }
   private zeige(html: string) {
     const el = document.getElementById('sres');
     if (el) el.innerHTML = html;
+  }
+  /** Hinweis am Knopf entfernen (sobald gesucht wird oder Text im Feld steht) */
+  hinweisWeg() {
+    const hw = document.getElementById('kiwebhw');
+    if (hw) hw.textContent = '';
   }
   private sperren(an: boolean) {
     const b = document.getElementById('kiweb') as HTMLButtonElement | null;
@@ -179,9 +184,13 @@ export class KiWebKnopf {
     if (this.laeuft || !this.s.bereit) return null;
     const q = ((document.getElementById('sq') as HTMLInputElement | null)?.value || '').trim();
     if (!q) {
-      this.zeige(`<p class="meta" id="kiwebleer">${tk('kw.leer')}</p>`);
+      /* 30.7: Hinweis direkt am Knopf (nicht unten in den Treffern) und Cursor ins Suchfeld */
+      const hw = document.getElementById('kiwebhw');
+      if (hw) hw.innerHTML = `<span id="kiwebleer">${tk('kw.leer')}</span>`;
+      (document.getElementById('sq') as HTMLInputElement | null)?.focus();
       return null;
     }
+    this.hinweisWeg();
     if (!navigator.onLine) {
       this.zeige(`<div class="box"><b>${tk('ki.offline')}</b></div>`);
       return null;
@@ -212,7 +221,8 @@ export const KI_KNOPF = new KiEntwurfKnopf();
 export const kiEinstellungZeigen = () => KI_EINSTELLUNG.zeigen();
 
 export function init() {
-  SUCHE_ZUSAETZE.anmelden(() => KI_KNOPF.html() + KI_WEB.html());
+  SUCHE_ZUSAETZE.anmelden(() => KI_KNOPF.html());
+  SUCHE_ZUSAETZE.anmelden(() => KI_WEB.html(), 'unten');
   KI_EINSTELLUNG.zeigen();
   /* beim Aufklappen neu zeichnen (z. B. nach einem Sprachwechsel) */
   const kid = document.getElementById('kid');
@@ -223,6 +233,11 @@ export function init() {
     else if (id === 'kidel') KI_EINSTELLUNG.loeschen();
     else if (id === 'kitest') KI_EINSTELLUNG.testen();
     else if (id === 'kiweb') KI_WEB.suchen();
+  });
+  /* 30.7: sobald etwas im Suchfeld steht, verschwindet der Hinweis am Knopf */
+  document.addEventListener('input', (e: Event) => {
+    const el = e.target as HTMLInputElement;
+    if (el && el.id === 'sq' && el.value.trim()) KI_WEB.hinweisWeg();
   });
   document.addEventListener('change', (e: Event) => {
     const el = e.target as HTMLInputElement;

@@ -498,3 +498,49 @@ def test_was_ist_neu_30_6_sichtbar_320px(app, lang):
         zeig: !!document.querySelector('#sh2 [data-ngo]')}))()""")
     assert r == {'breit': 320, 'ueber': 0, 'zeig': True}, (lang, r)
     assert not pg.errors
+
+
+# ---------- 30.7: „Im Web nachsehen“ unter dem Suchfeld, Hinweis am Knopf, Fokus bei leerem Feld ----------
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_web_knopf_unter_suchfeld_hinweis_am_knopf_320px(app, lang):
+    pg = app(width=320, height=700, ruhig=True)
+    _einschalten(pg)
+    pg.ev(f"bz.setzeSprache('{lang}')")
+    log = _api(pg, antwort=_web('{}'))
+    pg.ev('bz.openSuche()'); pg.wait_for_timeout(150)
+    lage = pg.ev("""(() => { const r = id => document.getElementById(id).getBoundingClientRect();
+        const f = document.getElementById('sq'), k = document.getElementById('kiweb'), e = document.getElementById('kibild');
+        return {unten: r('kiweb').top >= r('sq').bottom,
+                folge: !!(f.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING),
+                entwurfOben: !!(e.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING)} })()""")
+    assert lage == {'unten': True, 'folge': True, 'entwurfOben': True}, (lang, lage)
+    pg.click('#sh2 #kiweb'); pg.wait_for_timeout(250)
+    r = pg.ev("""(() => { const h = document.getElementById('kiwebhw'), k = document.getElementById('kiweb');
+        return {imHinweis: !!h.querySelector('#kiwebleer'), text: h.textContent, fokus: document.activeElement.id,
+                abstand: Math.round(h.getBoundingClientRect().top - k.getBoundingClientRect().bottom),
+                inTreffern: !!document.querySelector('#sres #kiwebleer'),
+                breit: document.documentElement.scrollWidth,
+                ueber: [...document.querySelectorAll('#sh2 .kiact .btn, #kiwebhw')].filter(e => e.getBoundingClientRect().right > innerWidth + .5).length} })()""")
+    assert r['imHinweis'] and not r['inTreffern'], (lang, r)
+    assert r['text'] == pg.ev("bz.tr('kw.leer')"), (lang, r)
+    assert r['fokus'] == 'sq' and 0 <= r['abstand'] <= 24, (lang, r)
+    assert r['breit'] == 320 and r['ueber'] == 0, (lang, r)
+    pg.type('#sq', 'Sturmlicht'); pg.wait_for_timeout(100)
+    assert pg.ev("document.getElementById('kiwebhw').textContent") == ''
+    assert log == []   # leeres Feld: keine Anfrage
+    assert not pg.errors
+
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_was_ist_neu_30_7_sichtbar_320px(app, lang):
+    from conftest import add_books
+    pg = app(width=320, height=700); pg.ev(f"bz.setzeSprache('{lang}')")
+    add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2026, 'month': 11}])
+    pg.ev("bz.S.gam=false;bz.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026.12.30.6')")
+    pg.reload(); pg.wait_for_function('window.bz && bz.S'); pg.wait_for_timeout(2600)
+    t = pg.ev("document.querySelector('#ov2').classList.contains('hide') ? '' : document.querySelector('#sh2').innerText")
+    soll = pg.ev(f"(() => {{ const p = bz.NEWS.find(n => n.v === '2026.12.30.7').p[0]; return ({{de: p.t, en: p.en, ru: p.ru}})['{lang}'] }})()")
+    assert soll[:30] in t and '30.7' in t, (lang, soll[:30], t[:400])
+    assert pg.ev("document.documentElement.scrollWidth") == 320
+    assert not pg.errors

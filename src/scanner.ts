@@ -201,18 +201,21 @@ let treffer: Treffer[] = [],
 /** Zusätze im Fenster „Buch suchen“ (ki-mvp): andere Module hängen Knöpfe über einen Rückruf ein, ohne dass diese
  * Datei sie importiert (z. B. „🤖 Entwurf aus Bild“ der optionalen KI-Hilfe) */
 export class SuchZusaetze {
-  private L: (() => string)[] = [];
-  anmelden(f: () => string) {
-    if (!this.L.includes(f)) this.L.push(f);
+  private L: {f: () => string; ort: 'oben' | 'unten'}[] = [];
+  /** @param f liefert HTML @param ort 'oben' = über dem Suchfeld, 'unten' = direkt unter dem Suchfeld (30.7) */
+  anmelden(f: () => string, ort: 'oben' | 'unten' = 'oben') {
+    if (!this.L.some(x => x.f === f)) this.L.push({f, ort});
   }
-  html() {
-    return this.L.map(f => {
-      try {
-        return f();
-      } catch (e) {
-        return '';
-      }
-    }).join('');
+  html(ort: 'oben' | 'unten' = 'oben') {
+    return this.L.filter(x => x.ort === ort)
+      .map(({f}) => {
+        try {
+          return f();
+        } catch (e) {
+          return '';
+        }
+      })
+      .join('');
   }
 }
 export const SUCHE_ZUSAETZE = new SuchZusaetze();
@@ -228,6 +231,7 @@ ${SUCHE_ZUSAETZE.html()}
   <div id="scanw" class="scanw hide"><video id="scanv" playsinline muted aria-label="${t('sc.kamerabild')}"></video><div class="scanl" aria-hidden="true"></div><button type="button" class="btn" id="scanx">${t('allg.abbrechen')}</button></div>
   <label class="f" for="sq">${t('sc.feld')}</label>
   <div class="row2"><input id="sq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${t('sc.feldPh')}"><button type="button" class="btn" id="sqb">${t('sc.suchen')}</button></div>
+${SUCHE_ZUSAETZE.html('unten')}
   <div id="sres" aria-live="polite"></div>
   <p class="meta">${t('sc.info')}</p>`);
 }

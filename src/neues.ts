@@ -10,6 +10,17 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.7',
+    d: '2026-12-30',
+    p: [
+      {
+        t: '„🌐 Im Web nachsehen (KI)“ steht jetzt direkt unter dem Suchfeld. Ist das Feld noch leer, erscheint der Hinweis gleich am Knopf und der Cursor springt ins Suchfeld.',
+        en: '“🌐 Look it up online (AI)” now sits right below the search field. If the field is still empty, the hint appears next to the button and the cursor jumps into the search field.',
+        ru: 'Кнопка «🌐 Найти в интернете (ИИ)» теперь стоит прямо под полем поиска. Если поле ещё пустое, подсказка появляется рядом с кнопкой, а курсор переходит в поле поиска.'
+      }
+    ]
+  },
+  {
     v: '2026.12.30.6',
     d: '2026-12-30',
     p: [
