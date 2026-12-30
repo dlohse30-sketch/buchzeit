@@ -10,6 +10,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.4',
+    d: '2026-12-30',
+    p: [
+      {
+        t: 'Neu und freiwillig: KI-Hilfe mit deinem eigenen Gemini-Schlüssel. Im Fenster „Buch suchen“ füllt „🤖 Entwurf aus Bild“ das Buchformular aus einem Foto von Cover, Buchrücken oder Klappentext vor – du prüfst und speicherst selbst. Einschalten unter Mehr → Bücher holen → „KI-Hilfe“. Ohne Schlüssel bleibt alles wie bisher.',
+        en: 'New and optional: AI help with your own Gemini key. In the “Find a book” window, “🤖 Draft from picture” fills in the book form from a photo of the cover, spine or blurb – you check and save it yourself. Turn it on under More → Add books → “AI help”. Without a key everything stays as before.',
+        ru: 'Новое и по желанию: помощь ИИ с вашим собственным ключом Gemini. В окне «Найти книгу» кнопка «🤖 Черновик по фото» заполняет форму книги по фото обложки, корешка или аннотации – вы проверяете и сохраняете сами. Включить: Ещё → Добавить книги → «Помощь ИИ». Без ключа всё остаётся как раньше.',
+        go: {tab: 'set'}
+      }
+    ]
+  },
+  {
     v: '2026.12.30.3',
     d: '2026-12-30',
     p: [

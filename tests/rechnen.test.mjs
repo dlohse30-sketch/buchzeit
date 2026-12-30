@@ -735,5 +735,135 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* ki-mvp: KI-Hilfe (BYOK) – Key-Speicher, strenges JSON, Fehlerarten; ohne Netz und ohne echten Key */
+{
+  const {KiSchluessel, KiAntwort, KiFehler, KI_SCHEMA} = await js('kientwurf.js');
+  const {KiBild, KI_MODELL} = await js('ki.js');
+  const ablage = () => {
+    const m = new Map();
+    return {
+      getItem: k => (m.has(k) ? m.get(k) : null),
+      setItem: (k, v) => m.set(k, String(v)),
+      removeItem: k => m.delete(k),
+      m
+    };
+  };
+  const BEISPIEL = 'TEST_nicht_echt_0123456789abcdef'; /* kein echter Key */
+  test('KiSchluessel: Standard aus, Gerät oder Sitzung, Löschen, Form, maskiert', () => {
+    const L = ablage(),
+      S = ablage(),
+      K = new KiSchluessel(L, S);
+    assert.equal(K.an, false);
+    assert.equal(K.bereit, false);
+    assert.equal(K.setzen('zu kurz'), false);
+    assert.equal(K.setzen('mit leer zeichen 0123456789abcdef'), false);
+    assert.equal(K.setzen(BEISPIEL), true);
+    assert.equal(L.m.get('buchzeit.kikey'), BEISPIEL);
+    assert.equal(K.bereit, false);
+    K.setzeAn(true);
+    assert.equal(K.bereit, true);
+    assert.equal(K.maskiert.endsWith('cdef') && !K.maskiert.includes('TEST'), true);
+    assert.equal(K.setzen(BEISPIEL, true), true);
+    assert.equal(L.m.has('buchzeit.kikey'), false);
+    assert.equal(S.m.get('buchzeit.kikey'), BEISPIEL);
+    assert.equal(K.nurSitzung, true);
+    K.loeschen();
+    assert.equal(K.key, '');
+    assert.equal(L.m.has('buchzeit.kikey') || S.m.has('buchzeit.kikey'), false);
+    K.setzeAn(false);
+    assert.equal(L.m.has('buchzeit.ki'), false);
+    const ohne = new KiSchluessel(null, null);
+    assert.equal(ohne.setzen(BEISPIEL), false);
+    assert.equal(ohne.key, '');
+  });
+  test('KiAntwort.lesen: strenges JSON, Normalisierung, Hinweise, kaputt/leer', () => {
+    const r = KiAntwort.lesen(
+      JSON.stringify({
+        title: 'Die Lügen des Locke Lamora : Roman',
+        author: 'Lynch, Scott',
+        isbn: '978-3-453-31778-9',
+        seiten: 848,
+        reihe: 'Gentleman Bastard',
+        band: 1,
+        jahr: 2016,
+        extra: 'weg'
+      }),
+      2026
+    );
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.daten, {
+      title: 'Die Lügen des Locke Lamora: Roman',
+      author: 'Scott Lynch',
+      isbn: '9783453317789',
+      seiten: 848,
+      reihe: 'Gentleman Bastard',
+      band: 1,
+      jahr: 2016
+    });
+    assert.deepEqual(r.hinweise, []);
+    const z = KiAntwort.lesen(
+      '```json\n{"title":"X","author":null,"isbn":"978-3-453-31778-0","seiten":-3,"reihe":null,"band":null,"jahr":3000}\n```',
+      2026
+    );
+    assert.equal(z.ok, true);
+    assert.equal(z.daten.isbn, '');
+    assert.equal(z.daten.seiten, null);
+    assert.equal(z.daten.jahr, null);
+    assert.deepEqual(z.hinweise, ['isbn', 'seiten', 'jahr']);
+    assert.deepEqual(KiAntwort.lesen('kein json'), {ok: false, fehler: 'antwort'});
+    assert.deepEqual(KiAntwort.lesen('[1,2]'), {ok: false, fehler: 'antwort'});
+    assert.deepEqual(KiAntwort.lesen('{"title":null,"isbn":null}'), {ok: false, fehler: 'leer'});
+    assert.equal(KiAntwort.lesen('{"title": 42}').ok, false);
+    assert.equal(KiAntwort.lesen('{"title":"T","seiten":"300"}').daten.seiten, null);
+  });
+  test('KiAntwort.aus: Gemini-Hülle, blockiert, leer; Formular ohne Speichern', () => {
+    const hull = t => ({candidates: [{finishReason: 'STOP', content: {parts: [{text: t}]}}]});
+    assert.equal(
+      KiAntwort.aus(
+        hull(
+          '{"title":"Der Astronaut","author":"Andy Weir","isbn":null,"seiten":512,"reihe":null,"band":null,"jahr":2014}'
+        )
+      ).ok,
+      true
+    );
+    assert.deepEqual(KiAntwort.aus({promptFeedback: {blockReason: 'SAFETY'}}), {ok: false, fehler: 'blockiert'});
+    assert.deepEqual(KiAntwort.aus({candidates: [{finishReason: 'SAFETY'}]}), {ok: false, fehler: 'blockiert'});
+    assert.deepEqual(KiAntwort.aus({candidates: []}), {ok: false, fehler: 'leer'});
+    assert.deepEqual(KiAntwort.aus(null), {ok: false, fehler: 'antwort'});
+    assert.deepEqual(KiAntwort.aus(hull('')), {ok: false, fehler: 'leer'});
+    const d = {title: 'T', author: 'A', isbn: '9783453317789', seiten: 300, reihe: 'R', band: 2, jahr: 2020};
+    assert.deepEqual(KiAntwort.formular(d, 'lese'), {
+      title: 'T',
+      author: 'A',
+      medium: 'lese',
+      umfang: 300,
+      isbn: '9783453317789',
+      series: 'R 2'
+    });
+    assert.deepEqual(KiAntwort.formular(d, 'hoer'), {title: 'T', author: 'A', medium: 'hoer', series: 'R 2'});
+    assert.deepEqual(KiAntwort.formular({...d, reihe: '', band: 3}, 'lese').series, undefined);
+    assert.deepEqual(KI_SCHEMA.required.length, 7);
+  });
+  test('KiFehler: Status und Ausnahmen → Fehlerart; Bildgröße; Modell', () => {
+    assert.equal(
+      KiFehler.ausStatus(400, '{"error":{"status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}').art,
+      'key'
+    );
+    assert.equal(KiFehler.ausStatus(400, 'other').art, 'http');
+    assert.equal(KiFehler.ausStatus(401).art, 'key');
+    assert.equal(KiFehler.ausStatus(403).art, 'key');
+    assert.equal(KiFehler.ausStatus(404).art, 'modell');
+    assert.equal(KiFehler.ausStatus(429).art, 'limit');
+    assert.equal(KiFehler.ausStatus(503).art, 'ueberlastet');
+    assert.equal(KiFehler.aus({name: 'AbortError'}).art, 'frist');
+    assert.equal(KiFehler.aus(new TypeError('Failed to fetch')).art, 'netz');
+    assert.equal(KiFehler.text('limit'), 'ki.f.limit');
+    assert.equal(KiFehler.text('irgendwas'), 'ki.f.http');
+    assert.deepEqual(KiBild.masse(4000, 3000), {w: 1024, h: 768});
+    assert.deepEqual(KiBild.masse(500, 800), {w: 500, h: 800});
+    assert.equal(KI_MODELL, 'gemini-flash-lite-latest');
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

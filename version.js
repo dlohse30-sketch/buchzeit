@@ -1,7 +1,7 @@
 /* BuchZeit – die eine Stelle für Versionsnummer und Dateiliste.
    Bei jedem Update hier die Version erhöhen (Datum-laufende Nummer). Neue Dateien in „files“ eintragen,
    damit sie offline verfügbar sind. Gelesen von sw.js (Offline-Speicher) und von der App (Anzeige in ⚙). */
-self.BZ_VERSION = '2026.12.30.3';
+self.BZ_VERSION = '2026.12.30.4';
 /* ganze Zahl für App-Stores (Android versionCode): JJJJMMTTnn, z. B. 2026.12.28.17 → 2026122817 (höchstens 99 Versionen am Tag) */
 self.BZ_CODE = +self.BZ_VERSION.split('.')
   .map((x, i) => (i === 3 ? x.padStart(2, '0') : x))
@@ -39,6 +39,8 @@ self.BZ_FILES = [
   'js/buchquellen.js',
   'js/naechsterband.js',
   'js/naechsterbandfenster.js',
+  'js/kientwurf.js',
+  'js/kieinstellung.js',
   'js/erinnerung.js',
   'js/pullliste.js',
   'js/entdecken.js',

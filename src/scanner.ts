@@ -198,12 +198,33 @@ async function fotoScan(f: File) {
 let treffer: Treffer[] = [],
   medium: 'lese' | 'hoer' = 'lese',
   upc = '';
+/** Zusätze im Fenster „Buch suchen“ (ki-mvp): andere Module hängen Knöpfe über einen Rückruf ein, ohne dass diese
+ * Datei sie importiert (z. B. „🤖 Entwurf aus Bild“ der optionalen KI-Hilfe) */
+export class SuchZusaetze {
+  private L: (() => string)[] = [];
+  anmelden(f: () => string) {
+    if (!this.L.includes(f)) this.L.push(f);
+  }
+  html() {
+    return this.L.map(f => {
+      try {
+        return f();
+      } catch (e) {
+        return '';
+      }
+    }).join('');
+  }
+}
+export const SUCHE_ZUSAETZE = new SuchZusaetze();
+/** gewähltes Medium im Fenster „Buch suchen“ */
+export const suchMedium = () => medium;
 export function openSuche() {
   sheetOnly('suche');
   treffer = [];
   upc = '';
   openSheet2(`<h3>${t('sc.titel')}</h3>
   <div class="acts"><button type="button" class="btn pri" id="scanb">📷 ${t('sc.scannen')}</button><label class="btn filebtn">🖼 ${t('sc.foto')}<input type="file" id="scanf" accept="image/*" capture="environment" aria-label="${t('sc.foto')}"></label></div>
+${SUCHE_ZUSAETZE.html()}
   <div id="scanw" class="scanw hide"><video id="scanv" playsinline muted aria-label="${t('sc.kamerabild')}"></video><div class="scanl" aria-hidden="true"></div><button type="button" class="btn" id="scanx">${t('allg.abbrechen')}</button></div>
   <label class="f" for="sq">${t('sc.feld')}</label>
   <div class="row2"><input id="sq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${t('sc.feldPh')}"><button type="button" class="btn" id="sqb">${t('sc.suchen')}</button></div>
