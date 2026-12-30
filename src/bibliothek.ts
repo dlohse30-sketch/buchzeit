@@ -4,6 +4,8 @@
    Dieses Modul hängt nur von modell.js ab, damit es keine Kreis-Abhängigkeiten gibt. */
 import {Book, MEDIEN, Wunschliste, int, isWishB} from './modell.js';
 import {TierListe} from './tierliste.js';
+import {Listenverzeichnis} from './listen.js';
+import type {EigeneListe} from './listen.js';
 import {Hinweise} from './hinweise.js';
 import {AnsichtsProfil} from './profil.js';
 import type {Gruppe, Modus} from './profil.js';
@@ -73,6 +75,7 @@ export class Bibliothek {
   /** .37: zuletzt gewählte Statistik-Ansicht (hoer/lese/beide) */ statMed: string;
   /** Stapel-Quest (.34) */ stq: {ids: string[]; n: number; von: string; bis: string} | null;
   /** Tier-Listen (.41), gelöschte als weg: true (für Drive) */ tiers: TierListe[];
+  /** eigene Listen (hardcover-ideen 1b): Verzeichnis, Zuordnung steckt in book.tags */ ls: Record<string, EigeneListe>;
   logFix: Record<string, {v: number; t: number}>;
   /** Lese-Timer-Sitzungen (Etappe 17): Tag, Seiten, Minuten */ leseSitz: {d: string; s: number; m: number}[];
   /** Abo-Kosten pro Monat in Cent (Etappe 18) */ kosten: {aud: number; spo: number; ku?: number};
@@ -144,6 +147,7 @@ export class Bibliothek {
     this.statMed = '';
     this.stq = null;
     this.tiers = [];
+    this.ls = {};
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = {} as Record<string, {v: number; t: number}>;
     /* Tempo fürs Lesen (vorbereitet; das Hör-Tempo sind die Felder oben: paceWin, pm, corr, perDay, goal, seas) */
@@ -242,6 +246,10 @@ export class Bibliothek {
       for (const z of b.zitate || []) L.push({b, text: z.t, zitat: true}); /* .34: auch Lieblingszitate */
     }
     return L.length ? L[h % L.length] : null;
+  }
+  /** eigene Listen über den aktuellen Büchern (hardcover-ideen 1b) */
+  listen() {
+    return new Listenverzeichnis(this.ls, this.books);
   }
   find(id: string) {
     return this.books.find(b => b.id === id);
@@ -390,6 +398,8 @@ export class Bibliothek {
         this.tiers.map(x => x.json()),
         d.tiers
       );
+    /* eigene Listen – je Liste gewinnt die neuere; fehlt ls (alte Sicherung), entsteht das Verzeichnis aus den Tags */
+    if (d.ls) this.ls = Listenverzeichnis.zusammen(Listenverzeichnis.json(this.ls), d.ls);
     if (d.stq === null) this.stq = null;
     else if (
       d.stq &&
@@ -594,6 +604,7 @@ export class Bibliothek {
       ...(this.statMed ? {statMed: this.statMed} : {}),
       ...(this.stq ? {stq: this.stq} : {}),
       ...(this.tiers.length ? {tiers: this.tiers.map(x => x.json())} : {}),
+      ...(Object.keys(this.ls).length ? {ls: Listenverzeichnis.json(this.ls)} : {}),
       logFix: this.logFix,
       leseTempo: this.leseTempo
     };

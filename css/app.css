@@ -610,3 +610,9 @@ body.reiter-stats #hero .wrap>:not(.bar1),body.reiter-stats #hero .bar1>:not(h1)
 /* hardcover-ideen Teil 3: Erscheinungskalender */
 .ekm{margin:14px 0 4px}
 .dl.ek li{overflow-wrap:anywhere}
+/* hardcover-ideen Teil 1b: eigene Listen */
+.lsl>li{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px}
+.lsl .lsb{flex:1 1 160px;min-width:0}
+.lsl .lsb summary{overflow-wrap:anywhere}
+.lsl .lsk{flex:0 0 auto;gap:2px}
+.lsbl li{overflow-wrap:anywhere}

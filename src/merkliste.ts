@@ -4,6 +4,7 @@ import type {Buchartig} from './typen.js';
 /* BuchZeit – merkliste: Bücher ohne Monat („irgendwann hören“).
    Sie liegen im Platzhalter-Monat WK, sind fest (pinned) und zählen nirgends als geplant. */
 import {Book, WM, WY} from './modell.js';
+import {LISTEN_ANSICHT} from './listenansicht.js';
 import {glLists, gotHTML, isGot, tellHTML, tellOpen, tellShare, thankShare} from './wunsch.js';
 import {giftOrdered, glDup, glNone} from './wunsch.js';
 import {fdate, laengeText, qHit} from './grundlagen.js';
@@ -183,7 +184,8 @@ export function renderWish() {
     .map(k => `<option value="${k}">${mLabel(k)}</option>`)
     .join(
       ''
-    )}</select></div><div><span class="f">&nbsp;</span><button class="btn" id="wmove">${t('w.verschieben')}</button></div></div></details>`;
+    )}</select></div><div><span class="f">&nbsp;</span><button class="btn" id="wmove">${t('w.verschieben')}</button></div></div></details>
+  ${LISTEN_ANSICHT.html()}`;
 }
 
 export function wishPlanSheet(b: Book) {

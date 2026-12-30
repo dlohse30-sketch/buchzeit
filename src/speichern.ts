@@ -1,4 +1,5 @@
 /* BuchZeit – speichern */
+import {EigeneListe, Listenverzeichnis} from './listen.js';
 import {BuchFertigEvent, EREIGNISSE} from './ereignisse.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {buchAenderungen, nachAenderungMeldung} from './aenderung.js';
@@ -41,8 +42,21 @@ export interface Migration {
 }
 export const MIGRATIONEN: Migration[] = [
   /* Bücher ohne Quelle stammen aus der Zeit, als es nur Audible gab */
-  {name: 'quelle-audible', lauf: () => migrateSrc()}
+  {name: 'quelle-audible', lauf: () => migrateSrc()},
+  /* hardcover-ideen 1b: Verzeichnis der eigenen Listen und Tags der Bücher abgleichen (idempotent, siehe listen.ts) */
+  {name: 'eigene-listen', lauf: () => listenAbgleichen()}
 ];
+export function listenAbgleichen() {
+  if (store.mode === 'loading') return false;
+  const vor = JSON.stringify(Listenverzeichnis.json(S.ls));
+  const r = S.listen().abgleichen();
+  for (const b of r.buecher) markUpd(b.id, ['tags']);
+  if (!r.buecher.length && JSON.stringify(Listenverzeichnis.json(S.ls)) === vor) return false;
+  ABGLEICH.offen = true;
+  saveLocal();
+  schedule();
+  return true;
+}
 export function migrateSrc() {
   if (S.srcMig || !S.books.length || store.mode === 'loading') return false;
   for (const b of S.books)
@@ -104,6 +118,7 @@ export interface Schnappschuss {
   p: unknown;
   l: Record<string, number>;
   s: Record<string, unknown>;
+  /** eigene Listen (hardcover-ideen 1b) */ ls?: Record<string, unknown>;
 }
 export class Speicher {
   /** .46: Datenhaltung – Gerätespeicher, Rückgängig-Verlauf, „noch nicht abgeglichen“ (ablage.ts) */
@@ -122,7 +137,7 @@ export class Speicher {
   }
   /** Schnappschuss für ↶: Bücher, Tempo, Hörprotokoll, Reihen-Stand */
   schnappschuss(): Schnappschuss {
-    return {b: S.books, p: paceOut(), l: S.log, s: S.serSt};
+    return {b: S.books, p: paceOut(), l: S.log, s: S.serSt, ls: Listenverzeichnis.json(S.ls)};
   }
   /** alle Migrationen der Reihe nach; true, wenn eine etwas geändert hat */
   migrieren() {
@@ -261,6 +276,20 @@ export class Speicher {
         S.serSt = n;
         ABGLEICH.offen = true;
       }
+    }
+    /* eigene Listen zurücknehmen: geänderte Einträge mit neuer Zeit, damit der Abgleich sie übernimmt */
+    if (o && o.ls && typeof o.ls === 'object' && !Array.isArray(o)) {
+      const alt = Listenverzeichnis.aus(o.ls),
+        t = Date.now(),
+        n = {...S.ls};
+      for (const k of new Set([...Object.keys(alt), ...Object.keys(S.ls)])) {
+        const a = alt[k],
+          j = S.ls[k];
+        if (JSON.stringify(a ? a.json() : null) === JSON.stringify(j ? j.json() : null)) continue;
+        n[k] = new EigeneListe(a ? {...a.json(), t} : {...(j as EigeneListe).json(), del: true, t});
+      }
+      S.ls = n;
+      ABGLEICH.offen = true;
     }
     if (o && o.l && typeof o.l === 'object' && !Array.isArray(o)) {
       if (JSON.stringify(o.l) !== JSON.stringify(S.log)) {

@@ -7,6 +7,8 @@ import {BAND_SUCHE, PRUEFUNGEN} from './naechsterband.js';
 import {NaechsterBandFenster, nbFenster} from './naechsterbandfenster.js';
 import {codeAus, openSuche} from './scanner.js';
 import {ERSCHEINUNGEN} from './erscheinungsfenster.js';
+import {LISTEN_ANSICHT} from './listenansicht.js';
+import {ABGLEICH} from './ablage.js';
 import {erkennen, setzeSprache, sprache, t as tr} from './sprache.js';
 import {genreKey, genreName} from './grundlagen.js';
 import {GUIDE, RULES, guideHTML} from './anleitung.js';
@@ -65,7 +67,7 @@ import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
-import {MIGRATIONEN, SP, bkCheck, change, undo} from './speichern.js';
+import {MIGRATIONEN, SP, bkCheck, change, listenAbgleichen, undo} from './speichern.js';
 import {render} from './ansichten.js';
 import {BUCH, closeSheet, exportText, importText, openSheet, setTab, vorigerBand} from './bearbeiten.js';
 import {buildImport} from './import.js';
@@ -345,6 +347,9 @@ export function init() {
     view,
     openSuche,
     ERSCHEINUNGEN,
+    LISTEN_ANSICHT,
+    ABGLEICH,
+    listenAbgleichen,
     datumAus,
     quelleErkennen,
     titelReihe,

@@ -4,6 +4,7 @@
 import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
 import {$, S, esc, today} from './grundlagen.js';
+import {ABGLEICH} from './ablage.js';
 import {BESONDERHEITEN, EINBAENDE, PLATTFORMEN, isbnOk, tagsAus, zitateAus} from './modell.js';
 import type {Zitat} from './modell.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
@@ -28,17 +29,20 @@ export type Entwurf = {
 const chip = (attr: string, k: string, an: boolean, text: string) =>
   `<button type="button" class="chip" ${attr}="${esc(k)}" aria-pressed="${an}">${esc(text)}</button>`;
 
-/** alle bisher verwendeten Tags, häufigste zuerst */
+/** eigene Listen (hardcover-ideen 1b) in eigener Reihenfolge – früher „alle verwendeten Tags“; Tags ohne
+ * Verzeichnis-Eintrag (vor dem ersten Abgleich) hängen hinten an */
 export function alleTags() {
-  const n = new Map<string, {t: string; n: number}>();
+  const L = S.listen()
+      .aktive()
+      .map(([, l]) => l.n),
+    k = new Set(L.map(x => x.toLowerCase()));
   for (const b of S.books)
-    for (const x of b.tags || []) {
-      const k = x.toLowerCase(),
-        e = n.get(k);
-      if (e) e.n++;
-      else n.set(k, {t: x, n: 1});
-    }
-  return [...n.values()].sort((a, b) => b.n - a.n || a.t.localeCompare(b.t)).map(x => x.t);
+    for (const x of b.tags || [])
+      if (!k.has(x.toLowerCase())) {
+        k.add(x.toLowerCase());
+        L.push(x);
+      }
+  return L;
 }
 
 /* ---------- Ausgabe ---------- */
@@ -207,5 +211,7 @@ export async function isbnFoto(f: File) {
 export function extrasAufraeumen(d: Entwurf) {
   Ausgabe.von(d).anwenden(d); /* OOP 5: die Regel steht in der Ausgabe */
   if (d.tags && !d.tags.length) delete d.tags;
+  /* hardcover-ideen 1b: neue Listennamen anlegen, gelöschte bewusst zurückholen (sonst entfernt der Abgleich sie) */
+  for (const x of d.tags || []) if (S.listen().anlegenFallsNeu(x)) ABGLEICH.offen = true;
   if (d.zitate && !d.zitate.length) delete d.zitate;
 }

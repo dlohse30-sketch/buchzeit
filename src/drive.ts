@@ -10,6 +10,7 @@ import {logFixMerge} from './grundlagen.js';
 import {covClean, covCount, covDirty, covMerge, covOut} from './cover.js';
 
 import {PF} from './plattform.js';
+import {Listenverzeichnis} from './listen.js';
 import {TierListe} from './tierliste.js';
 import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
@@ -238,6 +239,8 @@ export function driveMerge(rem: any) {
       S.tiers.map(x => x.json()),
       st.tiers
     );
+  /* eigene Listen ebenso (je Liste die neuere; Löschung gewinnt, siehe listen.ts) */
+  if (st.ls) S.ls = Listenverzeichnis.zusammen(Listenverzeichnis.json(S.ls), st.ls);
 }
 
 /* Ein anderes Gerät hat zurückgesetzt: dessen Stand vollständig übernehmen, nichts zusammenführen */
@@ -252,6 +255,7 @@ export function driveAdopt(rem: any) {
   S.col = {};
   S.dismissed = -1;
   S.tiers = [];
+  S.ls = {};
   const sp = +st.speed;
   if (sp >= 0.5 && sp <= 4) S.speed = sp;
   loadPace(st);

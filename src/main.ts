@@ -34,6 +34,7 @@ import * as m_kieinstellung from './kieinstellung.js';
 import * as m_erinnerung from './erinnerung.js';
 import * as m_pullliste from './pullliste.js';
 import * as m_erscheinungen from './erscheinungsfenster.js';
+import * as m_listen from './listenansicht.js';
 import * as m_entdecken from './entdecken.js';
 import * as m_stand from './stand.js';
 import * as m_einstellungen from './einstellungen.js';
@@ -76,6 +77,7 @@ for (const m of [
   m_erinnerung,
   m_pullliste,
   m_erscheinungen,
+  m_listen,
   m_entdecken,
   m_stand,
   m_einstellungen,

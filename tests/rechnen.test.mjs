@@ -1022,5 +1022,117 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* ---------- Eigene Listen (hardcover-ideen, Teil 1b) ---------- */
+{
+  const {Listenverzeichnis, listenId} = await js('listen.js');
+  let uhr = 1000;
+  const jetzt = () => ++uhr;
+  const buecher = () => [
+    {id: 'a', tags: ['Urlaub', 'Favoriten']},
+    {id: 'b', tags: ['urlaub']},
+    {id: 'c'},
+    {id: 'd', tags: ['Kurz unter 6 h']}
+  ];
+  test('Listen: Migration aus alten Tags – verlustfrei, ohne Duplikate (Groß/klein), idempotent', () => {
+    const B = buecher(),
+      ls = {},
+      V = new Listenverzeichnis(ls, B, jetzt);
+    const r1 = V.abgleichen();
+    assert.equal(r1.neu, 3);
+    assert.deepEqual(
+      V.aktive().map(([, l]) => l.n),
+      ['Urlaub', 'Favoriten', 'Kurz unter 6 h']
+    );
+    assert.deepEqual(B, buecher()); // Bücher unverändert
+    const vor = JSON.stringify(Listenverzeichnis.json(ls));
+    const r2 = V.abgleichen();
+    assert.deepEqual([r2.neu, r2.buecher.length, r2.doppelt], [0, 0, 0]);
+    assert.equal(JSON.stringify(Listenverzeichnis.json(ls)), vor);
+    assert.deepEqual(
+      V.buecherVon(listenId('Urlaub')).map(b => b.id),
+      ['a', 'b']
+    );
+  });
+  test('Listen: zwei Geräte migrieren unabhängig → gleiche IDs, nach dem Zusammenführen keine Duplikate', () => {
+    const A = {},
+      B = {};
+    new Listenverzeichnis(A, buecher(), jetzt).abgleichen();
+    new Listenverzeichnis(B, buecher().reverse(), jetzt).abgleichen();
+    const M = Listenverzeichnis.zusammen(A, B);
+    assert.equal(Object.keys(M).length, 3);
+    assert.equal(new Listenverzeichnis(M, buecher(), jetzt).abgleichen().doppelt, 0);
+  });
+  test('Listen: Mehrfachzuordnung, umbenennen (Bücher folgen), doppelter Name abgelehnt, sortieren', () => {
+    const B = buecher(),
+      ls = {},
+      V = new Listenverzeichnis(ls, B, jetzt);
+    V.abgleichen();
+    const so = V.anlegen('Sommer');
+    assert.ok(V.zuordnen(B[2], so, true) && V.zuordnen(B[0], so, true));
+    assert.equal(V.zuordnen(B[0], so, true), false);
+    assert.deepEqual(B[0].tags, ['Urlaub', 'Favoriten', 'Sommer']);
+    const u = listenId('Urlaub');
+    assert.equal(V.umbenennen(u, 'favoriten'), 'doppelt');
+    assert.deepEqual(
+      V.umbenennen(u, 'Reise').map(b => b.id),
+      ['a', 'b']
+    );
+    assert.deepEqual([B[0].tags, B[1].tags], [['Reise', 'Favoriten', 'Sommer'], ['Reise']]);
+    assert.ok(V.verschieben(so, -1));
+    assert.deepEqual(
+      V.aktive().map(([, l]) => l.n),
+      ['Reise', 'Favoriten', 'Sommer', 'Kurz unter 6 h']
+    );
+    assert.equal(V.verschieben(u, -1), false);
+    assert.equal(V.abgleichen().neu, 0);
+  });
+  test('Listen: Löschen gewinnt – altes Gerät bringt den Tag zurück, die Liste lebt nicht wieder auf', () => {
+    const ls = {},
+      B = buecher(),
+      V = new Listenverzeichnis(ls, B, jetzt);
+    V.abgleichen();
+    const u = listenId('Urlaub');
+    assert.deepEqual(
+      V.loeschen(u).map(b => b.id),
+      ['a', 'b']
+    );
+    assert.deepEqual([B[0].tags, B[1].tags], [['Favoriten'], undefined]);
+    // anderes Gerät: alter Stand (Liste aktiv, t = 0) und Bücher mit dem alten Tag
+    const alt = {};
+    new Listenverzeichnis(alt, buecher(), jetzt).abgleichen();
+    const M = Listenverzeichnis.zusammen(Listenverzeichnis.json(ls), alt);
+    const B2 = buecher(),
+      V2 = new Listenverzeichnis(M, B2, jetzt);
+    const r = V2.abgleichen();
+    assert.deepEqual(
+      r.buecher.map(b => b.id),
+      ['a', 'b']
+    );
+    assert.equal(M[u].del, true);
+    assert.ok(!V2.aktive().some(([, l]) => l.n.toLowerCase() === 'urlaub'));
+    assert.deepEqual(V2.abgleichen(), {neu: 0, buecher: [], doppelt: 0}); // dauerhaft
+    // bewusst neu anlegen holt sie zurück
+    assert.equal(V2.anlegen('Urlaub'), u);
+    assert.ok(!M[u].del);
+    V2.zuordnen(B2[2], u, true);
+    assert.equal(V2.abgleichen().buecher.length, 0);
+  });
+  test('Listen: zwei Geräte legen dieselbe Liste neu an, Daten aus dem Speicher werden geprüft', () => {
+    const ls = {x1: {n: 'Neu', p: 0, t: 5}, x2: {n: 'neu', p: 1, t: 6}, BÖSE: {n: 'x'}, y: {n: ''}};
+    const L = Listenverzeichnis.aus(ls);
+    assert.deepEqual(Object.keys(L), ['x1', 'x2']);
+    const V = new Listenverzeichnis(L, [{id: 'a', tags: ['Neu']}], jetzt);
+    assert.equal(V.abgleichen().doppelt, 1);
+    assert.deepEqual(
+      V.aktive().map(([k]) => k),
+      ['x1']
+    );
+    assert.deepEqual(
+      V.buecherVon('x1').map(b => b.id),
+      ['a']
+    );
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);
