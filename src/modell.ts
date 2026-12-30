@@ -6,6 +6,7 @@
 import {locale, t, tn} from './sprache.js';
 import {Fortschritt, GeldBetrag, Isbn} from './werte.js';
 import {Ausgabe} from './ausgabe.js';
+import {eindrAus} from './eindruecke.js';
 /** @returns */
 export const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 500) : '');
@@ -266,9 +267,8 @@ export class Book {
       spoT: o.spoT === 'album' ? 'album' : '',
       pinned: !!o.pinned,
       thought: str(o.thought).slice(0, 2000),
-      ...(Array.isArray(o.eindr) && o.eindr.some((k: string) => EINDRUECKE.includes(k))
-        ? {eindr: EINDRUECKE.filter(k => o.eindr.includes(k))}
-        : {}),
+      /* hardcover-ideen 2b: feste Schlüssel und freie Eindrücke (eindruecke.ts) */
+      ...(eindrAus(o.eindr, EINDRUECKE).length ? {eindr: eindrAus(o.eindr, EINDRUECKE)} : {}),
       gift: !!o.gift && !o.owned /* auf der Wunschliste */,
       giftOrd: Number.isFinite(+o.giftOrd) && +o.giftOrd > 0 ? +o.giftOrd : 0 /* eigene Reihenfolge beim Teilen */,
       giftFrom: str(o.giftFrom).slice(0, 80),

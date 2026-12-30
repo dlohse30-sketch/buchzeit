@@ -2193,6 +2193,17 @@ export const de = {
   "ls.keineBuecher": "Noch keine Bücher in dieser Liste.",
   "ls.imPlan": "Plan",
   "ls.filter": "Im Plan filtern",
+  "ei.ph": "z. B. schnell, episch, ruhig",
+  "ei.neu": "Eigener Eindruck",
+  "ei.filter": "Eindruck",
+  "ei.alle": "alle Eindrücke",
+  "ei.format": "Format",
+  "ei.alleFormate": "alle Formate",
+  "ei.laenge": "Länge",
+  "ei.alleLaengen": "jede Länge",
+  "ei.kurz": "kurz (unter 6 Std. / 250 S.)",
+  "ei.lang": "länger",
+  "ei.ebook": "E-Book",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

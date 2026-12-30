@@ -616,3 +616,6 @@ body.reiter-stats #hero .wrap>:not(.bar1),body.reiter-stats #hero .bar1>:not(h1)
 .lsl .lsb summary{overflow-wrap:anywhere}
 .lsl .lsk{flex:0 0 auto;gap:2px}
 .lsbl li{overflow-wrap:anywhere}
+/* hardcover-ideen Teil 2b: Filter Eindruck · Format · Länge in der Merkliste */
+.eifil{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.eifil .sel{flex:1 1 120px;min-width:0;max-width:100%}

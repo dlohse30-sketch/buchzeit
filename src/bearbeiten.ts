@@ -11,6 +11,8 @@ import {Book, EINDRUECKE, WM, WY, isbnOk, leitfrage, uid} from './modell.js';
 import {
   ausgabeHTML,
   extrasAufraeumen,
+  eindrFreiChips,
+  eindrFreiFeld,
   extrasKlick,
   isbnAusFeld,
   isbnFoto,
@@ -300,7 +302,7 @@ export function sheetZeichnen(b: Book | null) {
   <label class="chk"><input type="checkbox" id="f_en"${d.lang === 'en' ? ' checked' : ''}> ${t('f.englisch')}</label>
   <label class="chk"><input type="checkbox" id="f_pin"${d.pinned ? ' checked' : ''}> ${t('f.fest')}</label><!--/mv-->
   <span class="lbl">${t('f.bewertung')}</span><div class="stars" id="f_r">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-label="${t('f.sterne', {i})}">★</button>`).join('')}<span class="sr" id="f_rv" aria-live="polite"></span></div>${d.id ? buchTierZeile(d.id) : ''}<!--mv--><p class="meta">${t('f.sterneInfo')}</p>
-  <span class="lbl">${t('f.eindruecke')}</span><div class="chips" id="f_ei">${EINDRUECKE.map(k => `<button type="button" class="chip" data-ei="${k}" aria-pressed="false">${t(('ei.' + k) as Schluessel)}</button>`).join('')}</div><!--/mv-->
+  <span class="lbl">${t('f.eindruecke')}</span><div class="chips" id="f_ei">${EINDRUECKE.map(k => `<button type="button" class="chip" data-ei="${k}" aria-pressed="false">${t(('ei.' + k) as Schluessel)}</button>`).join('')}<span id="f_eif">${eindrFreiChips(d)}</span></div><div id="f_eiw">${eindrFreiFeld(d)}</div><!--/mv-->
   <!--more--><!--mv--><label class="f" for="f_d">${t(L ? 'f.fertigL' : 'f.fertigH')}</label><input type="date" id="f_d" value="${esc(d.done)}">
   <label class="f" for="f_th">${t('f.gedanken')}</label><p class="meta lf">💭 ${t(leitfrage(d.id || d.title || ''))}</p><textarea id="f_th" placeholder="${t('f.gedankenPh')}">${esc(d.thought)}</textarea>
   <div id="f_tagw">${tagsHTML(d)}</div><div id="f_ztw">${zitateHTML(d)}</div><div id="f_ausw">${ausgabeHTML(d)}</div>
@@ -742,7 +744,7 @@ export function init() {
         a = new Set(BUCH.entwurf.eindr || []);
       if (a.has(k)) a.delete(k);
       else a.add(k);
-      BUCH.entwurf.eindr = EINDRUECKE.filter(x => a.has(x));
+      BUCH.entwurf.eindr = [...EINDRUECKE.filter(x => a.has(x)), ...[...a].filter(x => !EINDRUECKE.includes(x))];
       paint();
       return;
     }

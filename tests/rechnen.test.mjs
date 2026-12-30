@@ -1134,5 +1134,46 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* ---------- Eindrücke als freie Tags (hardcover-ideen, Teil 2b) ---------- */
+{
+  const {eindrAus, EindruckFilter} = await js('eindruecke.js');
+  const F = ['spannend', 'duester', 'gemuetlich'];
+  test('Eindrücke: feste Schlüssel zuerst, freie Wörter gesäubert, ohne Doppelte, alte Daten unverändert', () => {
+    assert.deepEqual(eindrAus(['duester', 'spannend'], F), ['spannend', 'duester']); // altes Format
+    assert.deepEqual(eindrAus([' schnell  ', 'Schnell', 'duester', 'episch', '', 5, 'Spannend', 'x'.repeat(40)], F), [
+      'duester',
+      'schnell',
+      'episch',
+      'x'.repeat(24)
+    ]);
+    assert.deepEqual(eindrAus('quatsch', F), []);
+    assert.equal(
+      eindrAus(
+        Array.from({length: 20}, (_, i) => 'w' + i),
+        F
+      ).length,
+      10
+    );
+  });
+  test('Eindrücke: Filter Eindruck × Format × Länge kombinierbar, freie Wörter häufigste zuerst', () => {
+    const B = [
+      {id: 'h1', medium: 'hoer', umfang: 300, eindr: ['spannend', 'schnell']},
+      {id: 'h2', medium: 'hoer', umfang: 900, eindr: ['Schnell']},
+      {id: 'l1', medium: 'lese', umfang: 200, fmt: 'ebook', eindr: ['ruhig', 'schnell']},
+      {id: 'l2', medium: 'lese', umfang: 600, eindr: ['ruhig']},
+      {id: 'x', medium: 'hoer', umfang: 0}
+    ];
+    const ids = a => B.filter(b => new EindruckFilter(a).passt(b)).map(b => b.id);
+    assert.deepEqual(ids({}), ['h1', 'h2', 'l1', 'l2', 'x']);
+    assert.deepEqual(ids({ei: 'schnell'}), ['h1', 'h2', 'l1']);
+    assert.deepEqual(ids({ei: 'schnell', laenge: 'kurz'}), ['h1', 'l1']);
+    assert.deepEqual(ids({ei: 'schnell', format: 'hoer', laenge: 'lang'}), ['h2']);
+    assert.deepEqual(ids({format: 'ebook'}), ['l1']);
+    assert.deepEqual(ids({laenge: 'lang'}), ['h2', 'l2']);
+    assert.equal(new EindruckFilter({}).aktiv, false);
+    assert.deepEqual(EindruckFilter.freie(B, F), ['schnell', 'ruhig']);
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

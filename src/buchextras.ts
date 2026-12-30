@@ -5,12 +5,14 @@ import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
 import {$, S, esc, today} from './grundlagen.js';
 import {ABGLEICH} from './ablage.js';
-import {BESONDERHEITEN, EINBAENDE, PLATTFORMEN, isbnOk, tagsAus, zitateAus} from './modell.js';
+import {BESONDERHEITEN, EINBAENDE, EINDRUECKE, PLATTFORMEN, isbnOk, tagsAus, zitateAus} from './modell.js';
+import {EindruckFilter, eindrAus} from './eindruecke.js';
 import type {Zitat} from './modell.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {codeAusFoto} from './scanner.js';
 import {ERKENNUNG} from './erkennung.js';
 import {Ausgabe} from './ausgabe.js';
+import {BUCH} from './bearbeiten.js';
 
 /** Entwurf, wie ihn das Buch-Fenster bearbeitet (Felder wie Book) */
 export type Entwurf = {
@@ -24,6 +26,7 @@ export type Entwurf = {
   einb?: string;
   bes?: string[];
   tags?: string[];
+  eindr?: string[];
   zitate?: Zitat[];
 };
 const chip = (attr: string, k: string, an: boolean, text: string) =>
@@ -71,6 +74,51 @@ export function tagsHTML(d: Entwurf) {
     .join(
       ''
     )}</div><div class="row2"><input type="text" id="f_tagi" maxlength="30" autocomplete="off" placeholder="${t('tg.ph')}" aria-label="${t('tg.neu')}"><button type="button" class="btn" id="f_tagok">${t('tg.add')}</button></div>`;
+}
+
+/* ---------- freie Eindrücke (hardcover-ideen 2b) ---------- */
+/** freie Eindrücke des Buchs als Chips im Block der festen Eindrücke (Antippen nimmt sie heraus/wieder rein) */
+export function eindrFreiChips(d: Entwurf) {
+  return (d.eindr || [])
+    .filter(x => !EINDRUECKE.includes(x))
+    .map(x => chip('data-ei', x, true, x))
+    .join('');
+}
+/** Vorschläge aus anderen Büchern und Feld für ein neues Wort */
+export function eindrFreiFeld(d: Entwurf) {
+  const mein = new Set((d.eindr || []).map(x => x.toLowerCase())),
+    vor = EindruckFilter.freie(S.books, EINDRUECKE)
+      .filter(x => !mein.has(x.toLowerCase()))
+      .slice(0, 8);
+  return `${vor.length ? `<div class="chips wrap" id="f_eivor">${vor.map(x => chip('data-einew', x, false, '＋ ' + x)).join('')}</div>` : ''}<div class="row2"><input type="text" id="f_eii" maxlength="24" autocomplete="off" placeholder="${t('ei.ph')}" aria-label="${t('ei.neu')}"><button type="button" class="btn" id="f_eiok">${t('tg.add')}</button></div>`;
+}
+/** Text aus dem Feld übernehmen (mehrere mit Komma) */
+export function eindrAusFeld(d: Entwurf) {
+  const i = $('#f_eii') as HTMLInputElement | null;
+  if (!i || !i.value.trim()) return;
+  d.eindr = eindrAus([...(d.eindr || []), ...i.value.split(',')], EINDRUECKE);
+  i.value = '';
+}
+/** freie Chips und Vorschläge neu zeichnen (feste Chips zeigt das Buch-Fenster selbst) */
+export function eindrNeu(d: Entwurf) {
+  const c = $('#f_eif'),
+    w = $('#f_eiw');
+  if (c) c.innerHTML = eindrFreiChips(d);
+  if (w) w.innerHTML = eindrFreiFeld(d);
+}
+/** Enter oder Komma im Feld übernimmt das Wort */
+export function init() {
+  document.addEventListener('keydown', (e: KeyboardEvent) => {
+    const el = e.target as HTMLElement;
+    if (!el || el.id !== 'f_eii' || (e.key !== 'Enter' && e.key !== ',')) return;
+    e.preventDefault();
+    const d = BUCH.entwurf as Entwurf | null;
+    if (d) {
+      eindrAusFeld(d);
+      eindrNeu(d);
+      ($('#f_eii') as HTMLInputElement | null)?.focus();
+    }
+  });
 }
 
 /* ---------- Lieblingszitate ---------- */
@@ -126,6 +174,18 @@ export function zitatAusOcr(s: string) {
 /* ---------- Klicks im Buch-Fenster ---------- */
 /** @returns true, wenn der Klick hier behandelt wurde @param neu Bereich neu zeichnen */
 export function extrasKlick(tg: HTMLElement, d: Entwurf, neu: () => void): boolean {
+  /* hardcover-ideen 2b: freie Eindrücke vorschlagen / eintragen */
+  const en = tg.closest('[data-einew]') as HTMLElement | null;
+  if (en) {
+    d.eindr = eindrAus([...(d.eindr || []), en.dataset.einew], EINDRUECKE);
+    eindrNeu(d);
+    return true;
+  }
+  if (tg.closest('#f_eiok')) {
+    eindrAusFeld(d);
+    eindrNeu(d);
+    return true;
+  }
   const p = tg.closest('[data-plat]') as HTMLElement | null;
   if (p) {
     d.plat = d.plat === p.dataset.plat ? '' : p.dataset.plat;
