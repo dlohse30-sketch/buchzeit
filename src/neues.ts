@@ -10,6 +10,23 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.6',
+    d: '2026-12-30',
+    p: [
+      {
+        t: 'Die KI-Hilfe hat jetzt einen eigenen Bereich in den Einstellungen – direkt nach „Daten & Sicherung“, mit Stand auf einen Blick (aus, aktiv · gespeichert …). Du findest sie auch über die Suche, z. B. mit „Gemini“.',
+        en: 'AI help now has its own section in Settings – right after “Data & backup”, with its status at a glance (off, on · saved …). You can also find it with the search, e.g. “Gemini”.',
+        ru: 'У помощи ИИ теперь свой раздел в настройках – сразу после «Данные и резервная копия», со статусом с первого взгляда (выкл., вкл. · сохранён …). Его можно найти и через поиск, например по слову «Gemini».',
+        go: {tab: 'set'}
+      },
+      {
+        t: '„Entwurf aus Bild“ geht jetzt auch direkt mit der Kamera: Im Fenster „Buch suchen“ stehen „📷 Kamera“ und „🖼️ Bild/Screenshot“ nebeneinander.',
+        en: '“Draft from picture” now also works straight from the camera: the “Find a book” window shows “📷 Camera” and “🖼️ Picture/screenshot” side by side.',
+        ru: '«Черновик по фото» теперь работает и прямо с камеры: в окне «Найти книгу» рядом стоят «📷 Камера» и «🖼️ Фото/скриншот».'
+      }
+    ]
+  },
+  {
     v: '2026.12.30.5',
     d: '2026-12-30',
     p: [

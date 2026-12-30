@@ -480,3 +480,21 @@ def test_bereich_und_kamera_320px_drei_sprachen(app, lang):
     assert pg.evaluate(ueber, '#sh2 .kiact .btn, #sh2 .kik') == [], lang
     assert pg.ev("document.documentElement.scrollWidth") == 320
     assert not pg.errors
+
+
+@pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
+def test_was_ist_neu_30_6_sichtbar_320px(app, lang):
+    from conftest import add_books
+    pg = app(width=320, height=700); pg.ev(f"bz.setzeSprache('{lang}')")
+    add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2026, 'month': 11}])
+    assert pg.ev("bz.newsUser(bz.NEWS.find(n => n.v === '2026.12.30.6'))")
+    pg.ev("bz.S.gam=false;bz.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026.12.30.5')")
+    pg.reload(); pg.wait_for_function('window.bz && bz.S'); pg.wait_for_timeout(2600)
+    t = pg.ev("document.querySelector('#ov2').classList.contains('hide') ? '' : document.querySelector('#sh2').innerText")
+    soll = pg.ev(f"(() => {{ const p = bz.NEWS.find(n => n.v === '2026.12.30.6').p[0]; return ({{de: p.t, en: p.en, ru: p.ru}})['{lang}'] }})()")
+    assert soll[:30] in t and '30.6' in t, (lang, soll[:30], t[:400])
+    r = pg.ev("""(() => ({breit: document.documentElement.scrollWidth,
+        ueber: [...document.querySelectorAll('#sh2 li, #sh2 button')].filter(e => e.getBoundingClientRect().right > innerWidth + .5).length,
+        zeig: !!document.querySelector('#sh2 [data-ngo]')}))()""")
+    assert r == {'breit': 320, 'ueber': 0, 'zeig': True}, (lang, r)
+    assert not pg.errors
