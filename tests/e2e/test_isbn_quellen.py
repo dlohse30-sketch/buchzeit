@@ -160,7 +160,10 @@ def _anlegen(pg, med='lese'):
 
 
 def _fenster(pg):
+    """wartet, bis „Kein Cover gefunden“ offen ist und seine Datei-Knöpfe im offenen Fenster stehen"""
     pg.wait_for_function("!document.querySelector('#ov2').classList.contains('hide') && !!document.getElementById('scovohne')", timeout=8000)
+    pg.wait_for_selector('#sh2 #scovbild', state='attached', timeout=8000)
+    pg.wait_for_selector('#sh2 #scovfoto', state='attached', timeout=8000)
 
 
 @pytest.mark.parametrize('lang', ['de', 'en', 'ru'])
@@ -187,11 +190,11 @@ def test_cover_rueckfall_fenster_320px(app, lang):
 
 def test_cover_per_screenshot_oder_foto(app, tmp_path):
     """Screenshot/Bild (E-Book/Kindle) und Foto laufen über die Cover-Vorbereitung; unlesbar → ohne Cover, mit Hinweis"""
-    pg = app()
+    pg = app(ruhig=True)   # kein Monatsrückblick / keine Monatsaufgabe, die das Fenster neu zeichnen
     bid = _anlegen(pg)
     _fenster(pg)
     bild = tmp_path / 'kindle.png'; bild.write_bytes(_png(400, 700))
-    pg.set_input_files('#scovbild', str(bild))
+    pg.set_input_files('#sh2 #scovbild', str(bild))
     pg.wait_for_function(f"!!bz.covOf('{bid}')", timeout=8000)
     assert pg.ev(f"bz.covOf('{bid}')").startswith('data:image/jpeg')
     assert pg.ev("document.querySelector('#ov2').classList.contains('hide')")
@@ -200,7 +203,7 @@ def test_cover_per_screenshot_oder_foto(app, tmp_path):
     bid2 = _anlegen(pg)
     _fenster(pg)
     kaputt = tmp_path / 'foto.jpg'; kaputt.write_bytes(b'kein bild')
-    pg.set_input_files('#scovfoto', str(kaputt))
+    pg.set_input_files('#sh2 #scovfoto', str(kaputt))
     pg.wait_for_function("document.querySelector('#ov2').classList.contains('hide')", timeout=8000)
     assert pg.ev(f"!!bz.find('{bid2}') && !bz.covOf('{bid2}')")
     assert pg.ev("bz.tr('sc.covNichtLesbar')") in pg.ev("document.getElementById('toast').textContent")

@@ -10,6 +10,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.3',
+    d: '2026-12-30',
+    p: [
+      {
+        t: 'Nächsten Band finden: In jeder Reihe sucht „🔎 Band … im Katalog suchen“ den nächsten Band bei Google Books, Open Library und der Deutschen Nationalbibliothek – nur auf deinen Tipp. Passendes kommt auf die Merkliste oder eine Wunschliste; erscheint der Band erst noch, steht er gleich unter „Bald erscheint“.',
+        en: 'Find the next book: in every series, “🔎 Find book … in catalogues” looks for the next book in Google Books, Open Library and the German National Library – only when you tap. Put a match on your wishlist or a gift list; if it isn’t out yet, it shows up under “Coming soon” right away.',
+        ru: 'Найти следующий том: в каждой серии кнопка «🔎 Найти том … в каталогах» ищет следующий том в Google Books, Open Library и Немецкой национальной библиотеке – только по нажатию. Подходящий том добавляется в «Отложенное» или список подарков; если он ещё не вышел, он сразу появится в «Скоро».',
+        go: {tab: 'series'}
+      }
+    ]
+  },
+  {
     v: '2026.12.30.2',
     d: '2026-12-30',
     p: [

@@ -1171,9 +1171,20 @@ export function init() {
       if (sh) mo.observe(sh, {childList: true});
     });
   })();
+  /* Zurück-Taste schließt das oberste Fenster: ein eigener Verlaufseintrag {bzSheet: 1}, solange ein Fenster offen ist.
+     30.12.: Maßgeblich ist der echte Verlauf (history.state.bzSheet), nicht ein eigener Merker – und solange ein
+     history.back() noch unterwegs ist (es wirkt verzögert), wird nichts Neues angelegt; abgeglichen wird erst nach dem
+     popstate. Vorher konnte ein Fensterwechsel innerhalb dieser Lücke (z. B. Suche zu → „Kein Cover“ auf) die Zählung
+     verschieben, und das nächste Schließen sprang aus der App heraus. */
   (() => {
-    let pushed = false,
-      skip = false;
+    let skip = false;
+    const oben = () => {
+      try {
+        return !!(history.state && history.state.bzSheet);
+      } catch (e) {
+        return false;
+      }
+    };
     const ovs = () => [...document.querySelectorAll('.ov')].filter(o => !o.classList.contains('hide'));
     const closeTop = () => {
       const o = ovs();
@@ -1188,14 +1199,14 @@ export function init() {
       }
     };
     const sync = () => {
-      const open = ovs().length > 0;
-      if (open && !pushed) {
+      if (skip) return; /* ein history.back() ist unterwegs: nach dem popstate neu abgleichen */
+      const open = ovs().length > 0,
+        o = oben();
+      if (open && !o) {
         try {
           history.pushState({bzSheet: 1}, '');
-          pushed = true;
         } catch (e) {}
-      } else if (!open && pushed) {
-        pushed = false;
+      } else if (!open && o) {
         skip = true;
         try {
           history.back();
@@ -1206,11 +1217,13 @@ export function init() {
     };
     window.addEventListener('popstate', () => {
       if (skip) {
+        /* unser eigenes Zurück ist angekommen – inzwischen kann wieder ein Fenster offen sein */
         skip = false;
+        sync();
         return;
       }
-      if (!pushed) return;
-      pushed = false;
+      /* Zurück-Taste: unser Eintrag ist weg, aber ein Fenster ist noch offen → oberstes schließen */
+      if (oben() || !ovs().length) return;
       closeTop();
       setTimeout(sync, 350);
     });

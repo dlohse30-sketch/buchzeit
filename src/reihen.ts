@@ -119,6 +119,27 @@ export const REIHEN_REGELN: ReihenRegeln<Book> = {
   falscheFolge: b => issues(b).seq !== null,
   stand: k => serState(k)
 };
+/** Erweiterung einer Reihen-Zeile (30.12.): andere Module hängen Knöpfe und Zeilen über einen Rückruf ein, statt dass
+ * diese Datei sie importiert (z. B. „Nächster Band im Katalog suchen“) – so entsteht kein Import-Kreis */
+export interface ReihenZeilenZusatz {
+  /** Knöpfe in der Zeile @param k Reihe @param n nächste Bandnummer @param st Stand ('' aktiv, 'pause', 'end') */
+  knoepfe(k: string, n: number, st: string): string;
+  /** Zeile unter den Knöpfen @param k */
+  zeile(k: string): string;
+}
+export class ReihenZusaetze {
+  private L: ReihenZeilenZusatz[] = [];
+  anmelden(z: ReihenZeilenZusatz) {
+    if (!this.L.includes(z)) this.L.push(z);
+  }
+  knoepfe(k: string, n: number, st: string) {
+    return this.L.map(z => z.knoepfe(k, n, st)).join('');
+  }
+  zeile(k: string) {
+    return this.L.map(z => z.zeile(k)).join('');
+  }
+}
+export const REIHEN_ZUSAETZE = new ReihenZusaetze();
 /** Reihen für die Ansicht (Zeilen wie bisher, gerechnet im Aggregat Reihe) */
 export function seriesList() {
   const out = Reihe.alle(S.books, REIHEN_REGELN).map(R => {
@@ -131,6 +152,7 @@ export function seriesList() {
       open: R.offen.length,
       rem: R.rest,
       owned: R.baende.filter(b => b.owned).length,
+      nn: R.hoechsterBand + 1,
       wish: R.merk.length,
       st,
       gaps: R.luecken,
@@ -174,7 +196,7 @@ export function serRow(s: any) {
   ${nb ? `<span class="nx">${t(nb.status === 'run' ? 'st.run' : 'rh.alsNaechstes')}: <b>${n >= 0 && !isNaN(n) ? t('rh.band', {n: zahl(n)}) + ' – ' : ''}${esc(nb.title)}</b> · ${isWish(nb) ? t('rh.aufDerMerk') : MN[nb.month - 1] + ' ' + nb.year}</span>` : ''}
   ${s.st ? `<span class="meta">${t(s.st === 'pause' ? 'rh.pausiertInfo' : 'rh.beendetInfo')}</span>` : ''}
   ${warn.length ? `<span class="meta w2">${warn.join(' · ')}</span>` : ''}
-  <div class="acts">${aboHTML(s.k)}</div>
+  <div class="acts">${aboHTML(s.k)}${REIHEN_ZUSAETZE.knoepfe(s.k, s.nn, s.st)}</div>${REIHEN_ZUSAETZE.zeile(s.k)}
   <div class="acts"><button class="lnk" data-ser="${esc(s.k)}">${t('rh.imPlan')}</button>${
     s.st
       ? `<button class="lnk" data-sst="" data-sk="${esc(s.k)}">${t(s.st === 'pause' ? 'rh.fortsetzen' : 'rh.wieder')}</button>`

@@ -2,6 +2,7 @@
    nächster offener Band, Lücken, Stand (laufend/geplant/pausiert/abgeschlossen), nächster Band zum Anlegen –
    wird hier aus ihren Büchern berechnet. Die Ansicht „Reihen“ und die Pull-List fragen nur noch hier nach.
    Kein Bildschirmtext; was „offen“, „Merkliste“ usw. heißt, kommt über die Regeln von außen. */
+import {ReihenAnfrage} from './naechsterband.js';
 
 /** was eine Reihe von einem Buch braucht */
 export interface ReihenBuch {
@@ -14,6 +15,9 @@ export interface ReihenBuch {
   author?: string;
   medium?: string;
   reOf?: string;
+  title?: string;
+  isbn?: string;
+  lang?: string;
 }
 /** Regeln der App (Reihen-Schlüssel, Bandnummer, Monat, offen, Merkliste, Rest, Reihenfolge-Hinweis, Reihen-Stand) */
 export interface ReihenRegeln<B> {
@@ -113,9 +117,27 @@ export class Reihe<B extends ReihenBuch> {
   get rest() {
     return this.offen.reduce((s, b) => s + this.r.rest(b), 0);
   }
+  /** höchste Bandnummer (0 = keine) */
+  get hoechsterBand() {
+    return Math.max(0, ...this.baende.map(b => Math.floor(this.r.band(b) || 0)));
+  }
+  /** Katalog-Anfrage für den nächsten Band (30.12.): Nummer, Autor/Medium vom letzten Band, Sprache und
+   * vorhandene Bände (ISBN, Titel) zum Ausschließen */
+  anfrage() {
+    const v = this.naechsterBand();
+    return new ReihenAnfrage(
+      this.k,
+      this.hoechsterBand + 1,
+      v.author || '',
+      v.medium || '',
+      ReihenAnfrage.spracheAus(this.baende),
+      this.baende.map(b => b.isbn || '').filter(Boolean),
+      this.baende.map(b => b.title || '').filter(Boolean)
+    );
+  }
   /** Vorlage für den nächsten Band: Nummer nach dem höchsten, Autor und Medium vom letzten */
   naechsterBand() {
-    const n = Math.max(0, ...this.baende.map(b => Math.floor(this.r.band(b) || 0))),
+    const n = this.hoechsterBand,
       letzter = this.baende.slice().sort((a, b) => (this.r.band(b) || 0) - (this.r.band(a) || 0))[0];
     return {
       series: `${this.k} ${n + 1}`,

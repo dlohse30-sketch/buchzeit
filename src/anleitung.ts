@@ -324,7 +324,8 @@ export const GUIDE = [
       'Fehlt ein Band in deinem Plan, steht bei der Reihe „fehlt im Plan“. Bände auf der Merkliste gelten nicht als fehlend.',
       'Keine Lust mehr auf eine Reihe? In der Reihe „Pausieren“ oder „Beenden“ tippen – dann gibt es keine Hinweise mehr. Noch eingeplante Bände kannst du dabei auf die Merkliste schieben.',
       'Reihe folgen: In der Reihe „🔔 Folgen → Merkliste“ oder „→ Wunschliste“ wählen. Ein angekündigter Band (im Buch „Erscheint am“) kommt am Erscheinungstag von selbst dorthin. „＋ Nächster Band angekündigt“ legt ihn mit Reihe und Bandnummer an.',
-      'Oben im Tab Reihen steht „Bald erscheint“ – mit 📅 für deinen Kalender. Comic-Hefte aus League of Comic Geeks bringen ihr Erscheinungsdatum gleich mit.'
+      'Oben im Tab Reihen steht „Bald erscheint“ – mit 📅 für deinen Kalender. Comic-Hefte aus League of Comic Geeks bringen ihr Erscheinungsdatum gleich mit.',
+      'Nächsten Band suchen: In der Reihe auf „🔎 Band … im Katalog suchen“ tippen. BuchZeit fragt Google Books, Open Library und die Deutsche Nationalbibliothek – nur auf deinen Tipp, ohne KI. Passende Bände legst du auf die Merkliste oder eine Wunschliste; kommt der Band erst noch, steht er gleich unter „Bald erscheint“. Wann du zuletzt geprüft hast, merkt sich nur dieses Gerät.'
     ]
   },
   {

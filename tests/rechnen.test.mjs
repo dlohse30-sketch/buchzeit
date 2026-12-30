@@ -605,5 +605,135 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* 30.12.: Nächster Band – Stufe 1 (nur Katalog) */
+{
+  const NB = await js('naechsterband.js');
+  const {ReihenAnfrage, BandErkennung, NaechsterBandSuche, DnbReihe, BandKandidat} = NB;
+  const A = new ReihenAnfrage(
+    'Die Sturmlicht-Chroniken',
+    4,
+    'Brandon Sanderson',
+    'lese',
+    'de',
+    ['9783453317789'],
+    ['Der Weg der Könige']
+  );
+  test('Bandnummer in DE/EN/RU-Mustern und „<Reihe> n“', () => {
+    for (const [s, n] of [
+      ['Band 4', 4],
+      ['Bd. 4', 4],
+      ['Teil 12', 12],
+      ['Book 3', 3],
+      ['Vol. 2', 2],
+      ['(Stormlight Archive, #5)', 5],
+      ['Книга 4', 4],
+      ['Том 2', 2],
+      ['4', 4],
+      ['Roman', NaN],
+      ['2024 Edition', NaN]
+    ])
+      assert.ok(Object.is(BandErkennung.nummer(s), n) || BandErkennung.nummer(s) === n, s);
+    assert.equal(
+      BandErkennung.nummer('Die Sturmlicht-Chroniken 4: Die Splitter der Macht', 'Die Sturmlicht-Chroniken'),
+      4
+    );
+    assert.ok(isNaN(BandErkennung.nummer('Die Sturmlicht-Chroniken: Roman', 'Die Sturmlicht-Chroniken')));
+  });
+  test('Anfrage: Nachname, Sprache aus lang/ISBN', () => {
+    assert.equal(A.nachname, 'Sanderson');
+    assert.equal(new ReihenAnfrage('X', 2, 'Lynch, Scott', '', '', [], []).nachname, 'Lynch');
+    assert.equal(ReihenAnfrage.spracheAus([{isbn: '9783453317789'}, {isbn: '9783453317789'}]), 'de');
+    assert.equal(ReihenAnfrage.spracheAus([{lang: 'en'}, {lang: 'en'}, {}]), 'en');
+    assert.equal(ReihenAnfrage.spracheAus([{isbn: '9780765326355'}]), 'en');
+    assert.equal(ReihenAnfrage.spracheAus([{}, {}]), '');
+  });
+  test('Bewerten: passender Band, anderer Band, andere Reihe, schon vorhanden, falsche Sprache', () => {
+    const gut = BandErkennung.bewerten(
+      A,
+      {
+        title: 'Die Splitter der Macht',
+        untertitel: 'Die Sturmlicht-Chroniken 4',
+        author: 'Brandon Sanderson',
+        isbn: '9783453272880',
+        sprache: 'de',
+        datum: '2027-03-15'
+      },
+      'google'
+    );
+    assert.ok(gut instanceof BandKandidat);
+    assert.equal(gut.nummer, 4);
+    assert.equal(gut.punkte, 8);
+    assert.deepEqual([...gut.gruende], ['reihe', 'band', 'autor', 'sprache']);
+    assert.equal(gut.erscheintNoch('2026-12-30'), true);
+    assert.equal(
+      BandErkennung.bewerten(A, {title: 'Die Sturmlicht-Chroniken 3', author: 'Brandon Sanderson'}, 'g'),
+      null
+    );
+    assert.equal(BandErkennung.bewerten(A, {title: 'Mistborn 4', author: 'Brandon Sanderson'}, 'g'), null);
+    assert.equal(
+      BandErkennung.bewerten(
+        A,
+        {title: 'Der Weg der Könige', untertitel: 'Die Sturmlicht-Chroniken', author: 'Brandon Sanderson'},
+        'g'
+      ),
+      null
+    );
+    assert.equal(
+      BandErkennung.bewerten(A, {title: 'X', untertitel: 'Die Sturmlicht-Chroniken 4', isbn: '9783453317789'}, 'g'),
+      null
+    );
+    const en = BandErkennung.bewerten(
+      A,
+      {title: 'Die Sturmlicht-Chroniken 4', author: 'Brandon Sanderson', sprache: 'en'},
+      'g'
+    );
+    assert.ok(en.punkte < BandErkennung.MIN + 3);
+    const ohne = BandErkennung.bewerten(
+      A,
+      {title: 'Die Sturmlicht-Chroniken: Sonderband', author: 'Brandon Sanderson'},
+      'g'
+    );
+    assert.ok(isNaN(ohne.nummer) && ohne.punkte === 4);
+  });
+  test('Zusammenführen: Dubletten (ISBN), Cover ergänzt, nur ab Mindestpunkten, höchstens 5', () => {
+    const k = (isbn, p, cover = '', q = 'g') =>
+      new BandKandidat({title: 'T' + isbn, author: '', umfang: 0, isbn, cover, jahr: ''}, 4, '', 'de', q, p, []);
+    const L = NaechsterBandSuche.zusammen([
+      k('1', 8),
+      k('1', 6, 'https://c/x.jpg', 'dnb'),
+      k('2', 3),
+      k('3', 5),
+      k('4', 5),
+      k('5', 5),
+      k('6', 5),
+      k('7', 5)
+    ]);
+    assert.equal(L.length, 5);
+    assert.equal(L[0].treffer.isbn, '1');
+    assert.equal(L[0].treffer.cover, 'https://c/x.jpg');
+    assert.equal(L[0].quelle, 'g, dnb');
+    assert.ok(!L.some(x => x.treffer.isbn === '2'));
+  });
+  test('DNB MARC21-xml: Teil-Titel, Reihe mit Band, Person, Jahr, Sprache', () => {
+    const xml = `<records><record><recordData><record type="Bibliographic"><leader>00000nam</leader>
+      <datafield tag="020" ind1=" " ind2=" "><subfield code="a">9783453272880</subfield></datafield>
+      <datafield tag="041" ind1="1" ind2=" "><subfield code="a">ger</subfield></datafield>
+      <datafield tag="100" ind1="1" ind2=" "><subfield code="a">Sanderson, Brandon</subfield></datafield>
+      <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Die Sturmlicht-Chroniken</subfield><subfield code="n">4</subfield><subfield code="p">Die Splitter der Macht</subfield></datafield>
+      <datafield tag="264" ind1=" " ind2="1"><subfield code="c">2027</subfield></datafield>
+      </record></recordData></record><record><recordData><record type="Bibliographic"><leader>00000nam</leader>
+      <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Anderes Buch</subfield></datafield></record></recordData></record></records>`;
+    const R = DnbReihe.lesen(xml);
+    assert.equal(R.length, 2);
+    const k = BandErkennung.bewerten(A, R[0], 'dnb');
+    assert.equal(k.treffer.title, 'Die Splitter der Macht');
+    assert.equal(k.treffer.author, 'Brandon Sanderson');
+    assert.equal(k.nummer, 4);
+    assert.equal(k.treffer.jahr, '2027');
+    assert.equal(k.sprache, 'de');
+    assert.equal(BandErkennung.bewerten(A, R[1], 'dnb'), null);
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

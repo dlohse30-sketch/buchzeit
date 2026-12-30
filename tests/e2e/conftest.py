@@ -144,8 +144,75 @@ def drive():
     return DriveMock()
 
 
+# Diagnose (30.12.): Bei einem fehlgeschlagenen Test schreibt die Vorrichtung je geöffneter Seite die letzten
+# Ereignisse in eine Datei (Konsole, Seitenfehler, Navigationen/Neuladen, Service Worker, fehlgeschlagene und noch
+# offene Anfragen). Nur Testinfrastruktur – keine Assertion hängt davon ab. Ordner: BZ_DIAG (Standard /tmp/buchzeit-diag).
+DIAG = Path(os.environ.get('BZ_DIAG', '/tmp/buchzeit-diag'))
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    out = yield
+    rep = out.get_result()
+    setattr(item, 'rep_' + rep.when, rep)
+    if rep.failed:   # Fehlerzeile im Test (nicht in Playwright) + Meldung + Diagnose-Datei sichern
+        zeilen = []
+        try:
+            for e in rep.longrepr.reprtraceback.reprentries:
+                loc = getattr(e, 'reprfileloc', None)
+                if loc and '/tests/e2e/' in ('/' + str(loc.path)) and not str(loc.path).endswith('conftest.py'):
+                    zeilen.append(f'{loc.path}:{loc.lineno}')
+            crash = rep.longrepr.reprcrash.message.splitlines()[0][:300]
+        except Exception:
+            crash = str(rep.longrepr).splitlines()[-1][:300] if rep.longrepr else ''
+        DIAG.mkdir(parents=True, exist_ok=True)
+        diag = DIAG / (re.sub(r'[^\w.-]+', '_', item.nodeid) + '.log')
+        with (DIAG / 'fehler.txt').open('a', encoding='utf8') as o:
+            o.write(f'{item.nodeid} [{rep.when}] bei {" → ".join(zeilen) or "?"}: {crash}\n    Diagnose: {diag}\n')
+
+
+def _diag_an(pg, ctx):
+    t0 = time.time()
+    pg.diag, pg.offen = [], {}
+    def log(art, text):
+        pg.diag.append(f'{time.time() - t0:7.3f}s {art:9} {text}'[:400])
+        del pg.diag[:-400]
+    pg.on('console', lambda m: log('konsole', f'{m.type}: {m.text}'))
+    pg.on('pageerror', lambda e: log('fehler', str(e)))
+    pg.on('framenavigated', lambda f: f == pg.main_frame and log('navigiert', f.url))
+    pg.on('load', lambda: log('geladen', pg.url))
+    pg.on('domcontentloaded', lambda: log('dom', pg.url))
+    pg.on('crash', lambda: log('absturz', ''))
+    def anfang(r):
+        pg.offen[id(r)] = r.url
+    def ende(r, art=None):
+        pg.offen.pop(id(r), None)
+        if art:
+            log(art, f'{r.url} {r.failure or ""}')
+    pg.on('request', anfang)
+    pg.on('requestfinished', lambda r: ende(r))
+    pg.on('requestfailed', lambda r: ende(r, 'anfrage✗'))
+    ctx.on('serviceworker', lambda w: log('sw', w.url))
+
+
+def _diag_schreiben(name, seiten):
+    DIAG.mkdir(parents=True, exist_ok=True)
+    f = DIAG / (re.sub(r'[^\w.-]+', '_', name) + '.log')
+    with f.open('w', encoding='utf8') as o:
+        for i, pg in enumerate(seiten):
+            o.write(f'=== Seite {i + 1}: {pg.url}\n')
+            o.write('\n'.join(getattr(pg, 'diag', [])) + '\n')
+            o.write('offene Anfragen: ' + ', '.join(getattr(pg, 'offen', {}).values()) + '\n')
+            try:
+                o.write('Zustand: ' + str(pg.evaluate(
+                    "({ready: document.readyState, bz: !!window.bz, sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller), ov2: !!document.querySelector('#ov2')})")) + '\n')
+            except Exception as e:
+                o.write(f'Zustand nicht lesbar: {e}\n')
+    print(f'\n[diag] {f}')
+
+
 @pytest.fixture
-def app(browser, base_url, drive):
+def app(request, browser, base_url, drive):
     """app() öffnet eine neue App-Seite (eigener Speicher je Aufruf, gemeinsames Drive)."""
     opened = []
 
@@ -156,6 +223,7 @@ def app(browser, base_url, drive):
         if ruhig:   # vor jedem Laden: Monatsaufgaben aus, Monatsrückblick gilt als gesehen (auch in den Beispieldaten)
             ctx.add_init_script(RUHIG)
         pg = ctx.new_page()
+        _diag_an(pg, ctx)
         pg.clock.install(time=time or UHR)   # vorgestellte Uhr: eigene Zeit des Tests, sonst die feste Test-Uhr
         pg.errors = []
         pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -168,6 +236,9 @@ def app(browser, base_url, drive):
         return pg
 
     yield make
+    rep = getattr(request.node, 'rep_call', None)
+    if (rep is not None and rep.failed) or any(pg.errors for pg in opened):
+        _diag_schreiben(request.node.nodeid, opened)
     for pg in opened:
         assert pg.errors == [], pg.errors
         pg.context.close()

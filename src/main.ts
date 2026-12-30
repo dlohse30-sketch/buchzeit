@@ -29,6 +29,7 @@ import * as m_wunsch from './wunsch.js';
 import * as m_cover from './cover.js';
 import * as m_lesetagebuch from './lesetagebuch.js';
 import * as m_scanner from './scanner.js';
+import * as m_naechsterband from './naechsterbandfenster.js';
 import * as m_erinnerung from './erinnerung.js';
 import * as m_pullliste from './pullliste.js';
 import * as m_entdecken from './entdecken.js';
@@ -68,6 +69,7 @@ for (const m of [
   m_cover,
   m_lesetagebuch,
   m_scanner,
+  m_naechsterband,
   m_erinnerung,
   m_pullliste,
   m_entdecken,

@@ -2081,6 +2081,22 @@ export const de = {
   "sc.covOhne": "Ohne Cover speichern",
   "sc.covOk": "Cover gespeichert",
   "sc.covNichtLesbar": "Bild nicht lesbar – das Buch bleibt ohne Cover gespeichert.",
+  "nb.suchen": "🔎 Band {n} im Katalog suchen",
+  "nb.titel": "Band {n} von „{k}“",
+  "nb.sucht": "Suche in Google Books, Open Library und bei der Deutschen Nationalbibliothek …",
+  "nb.erscheint": "erscheint am {d}",
+  "nb.unsicher": "Band unbekannt",
+  "nb.de": "Deutsch",
+  "nb.en": "Englisch",
+  "nb.quelle": "Quelle: {q}",
+  "nb.nichts": "Im Katalog nichts Passendes gefunden.",
+  "nb.gestoert": "Die Kataloge sind gerade nicht erreichbar. Versuch es später noch einmal.",
+  "nb.manuell": "Selbst anlegen",
+  "nb.keinPassender": "Nichts Passendes – selbst anlegen",
+  "nb.hoerHinweis": "Kataloge kennen meist die gedruckte Ausgabe – das Hörbuch kann später erscheinen.",
+  "nb.geprueft": "Im Katalog geprüft am {d}: {x}",
+  "nb.erg1": "Treffer gefunden",
+  "nb.erg0": "nichts gefunden",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

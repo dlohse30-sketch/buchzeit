@@ -236,7 +236,8 @@ export const GUIDE_EN = [
       'If a book is missing from your plan, the series shows “missing from the plan”. Books on the wishlist don’t count as missing.',
       'Had enough of a series? Tap “Pause” or “End” in the series – then there are no more notes. You can move books still scheduled to the wishlist at the same time.',
       'Follow a series: choose “🔔 Follow → wishlist” or “→ gift list” in the series. An announced book (“Release date” in the book) goes there by itself on release day. “＋ Next book announced” creates it with series and number.',
-      'At the top of the Series tab, “Coming soon” appears – with 📅 for your calendar. Comic issues from League of Comic Geeks bring their release date along.'
+      'At the top of the Series tab, “Coming soon” appears – with 📅 for your calendar. Comic issues from League of Comic Geeks bring their release date along.',
+      'Find the next book: in the series, tap “🔎 Find book … in catalogues”. BuchZeit asks Google Books, Open Library and the German National Library – only when you tap, no AI. Put a matching book on your wishlist or a gift list; if it isn’t out yet, it shows up under “Coming soon” right away. Only this device remembers when you last checked.'
     ]
   },
   {
