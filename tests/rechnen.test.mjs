@@ -529,5 +529,21 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* ---------- 2026.12.30.1: Heft-Code (Comic Geeks), Bildvorbereitung ---------- */
+{
+  const {HeftCode} = W;
+  test('HeftCode: UPC, UPC mit Zusatz, ISBN, sonstiger Code; keine Ziffern → null', () => {
+    assert.equal(HeftCode.aus('036000291452').art, 'upc');
+    assert.equal(HeftCode.aus('03600029145200111').art, 'upc-zusatz');
+    assert.equal(HeftCode.aus('03600029145201').art, 'upc-zusatz');
+    assert.equal(HeftCode.aus('03600029145200111').upc, '036000291452');
+    assert.equal(HeftCode.aus('978-3-453-31778-9').art, 'isbn');
+    assert.equal(HeftCode.aus('76194134187500111').art, 'sonstig');
+    assert.equal(HeftCode.aus('76194134187500111').geprueft, false);
+    assert.equal(HeftCode.aus('abc'), null);
+    assert.equal(HeftCode.aus('1234567'), null);
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

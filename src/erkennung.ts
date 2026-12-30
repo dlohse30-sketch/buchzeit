@@ -6,7 +6,7 @@ import {ocrImage, ocrPlan} from './ocr.js';
 import {parseBooksParts, parseBooksText, parseColText, parseCredits, parseStandText} from './text.js';
 import {covFromFile} from './cover.js';
 
-/** Stufe 1: Bild vorbereiten (heute unverändert durchreichen; Platz für Zuschneiden/Kontrast) */
+/** Stufe 1: Bild vorbereiten (Größe, Graustufen, Kontrast) */
 export interface BildVorverarbeitung {
   vorbereiten(f: File): Promise<File>;
 }
@@ -20,10 +20,85 @@ export interface QuellParser<R> {
   auswerten(texte: string[], bilder: File[]): Promise<R> | R;
 }
 
-/** unverändert durchreichen */
+/** unverändert durchreichen (Rückfall, Tests) */
 export class OhneVorverarbeitung implements BildVorverarbeitung {
   async vorbereiten(f: File) {
     return f;
+  }
+}
+/** Ergebnis der letzten Vorbereitung (für Tests und Fehlersuche) */
+export interface VorbereitungsInfo {
+  art: 'vorbereitet' | 'original';
+  breite: number;
+  hoehe: number;
+  /** warum das Original genommen wurde */ grund?: string;
+}
+/** Bild vorbereiten: auf eine gut lesbare Breite skalieren (kleine Bilder bis 3× größer, sehr große kleiner),
+ * Graustufen und Kontrast strecken (dunkelste 2 % → schwarz, hellste 2 % → weiß). Klappt etwas nicht
+ * (kein Bild, kein Canvas, nicht lesbar), geht das Original unverändert weiter. */
+export class KontrastVorverarbeitung implements BildVorverarbeitung {
+  zuletzt: VorbereitungsInfo | null = null;
+  constructor(
+    readonly minBreite = 1000,
+    readonly maxBreite = 2400
+  ) {}
+  /** Zielgröße @param w @param h @param min @param max */
+  static masse(w: number, h: number, min: number, max: number) {
+    const f = w < min ? Math.min(3, min / w) : w > max ? max / w : 1;
+    return {w: Math.max(1, Math.round(w * f)), h: Math.max(1, Math.round(h * f)), faktor: f};
+  }
+  /** Graustufen und Kontrast strecken, direkt in den Pixeldaten (RGBA) @param d */
+  static kontrast(d: Uint8ClampedArray) {
+    const n = d.length / 4,
+      hist = new Array(256).fill(0),
+      g = new Uint8ClampedArray(n);
+    for (let i = 0; i < n; i++) {
+      const v = Math.round(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
+      g[i] = v;
+      hist[v]++;
+    }
+    const grenze = n * 0.02;
+    let lo = 0,
+      hi = 255,
+      s = 0;
+    while (lo < 255 && (s += hist[lo]) < grenze) lo++;
+    s = 0;
+    while (hi > 0 && (s += hist[hi]) < grenze) hi--;
+    const spanne = hi > lo ? hi - lo : 0;
+    for (let i = 0; i < n; i++) {
+      const v = spanne ? ((g[i] - lo) * 255) / spanne : g[i];
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
+    }
+    return {lo, hi};
+  }
+  async vorbereiten(f: File) {
+    const original = (grund: string, w = 0, h = 0) => {
+      this.zuletzt = {art: 'original', breite: w, hoehe: h, grund};
+      return f;
+    };
+    if (!f || !/^image\//.test(f.type)) return original('kein Bild');
+    try {
+      const bmp = await createImageBitmap(f),
+        m = KontrastVorverarbeitung.masse(bmp.width, bmp.height, this.minBreite, this.maxBreite);
+      if (m.w * m.h > 40e6) return original('zu groß', bmp.width, bmp.height);
+      const c = document.createElement('canvas');
+      c.width = m.w;
+      c.height = m.h;
+      const x = c.getContext('2d', {willReadFrequently: true});
+      if (!x) return original('kein Canvas', bmp.width, bmp.height);
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(bmp, 0, 0, m.w, m.h);
+      if (bmp.close) bmp.close();
+      const px = x.getImageData(0, 0, m.w, m.h);
+      KontrastVorverarbeitung.kontrast(px.data);
+      x.putImageData(px, 0, 0);
+      const blob: Blob | null = await new Promise(ok => c.toBlob(ok, 'image/png'));
+      if (!blob) return original('nicht gespeichert', m.w, m.h);
+      this.zuletzt = {art: 'vorbereitet', breite: m.w, hoehe: m.h};
+      return new File([blob], (f.name || 'bild').replace(/\.\w+$/, '') + '.png', {type: 'image/png'});
+    } catch (e) {
+      return original('nicht lesbar');
+    }
   }
 }
 /** Tesseract auf dem Gerät (Sprachdaten je Oberfläche; in Tests ein vorgegebener Text) */
@@ -76,6 +151,8 @@ export class BuchseiteParser implements QuellParser<string> {
   }
 }
 
+/** die Bildvorbereitung aller Pipelines */
+export const VORBEREITUNG = new KontrastVorverarbeitung();
 /** Fehler „abgebrochen“ (wie bisher: {code: 'cancelled'}) */
 const ABGEBROCHEN = {code: 'cancelled'};
 
@@ -83,7 +160,7 @@ export class ErkennungsPipeline<R> {
   constructor(
     readonly parser: QuellParser<R>,
     readonly texterkennung: TexterkennungAdapter = new TesseractAdapter(),
-    readonly vorverarbeitung: BildVorverarbeitung = new OhneVorverarbeitung()
+    readonly vorverarbeitung: BildVorverarbeitung = VORBEREITUNG
   ) {}
   /** Bilder nacheinander erkennen und auswerten; mit signal abbrechbar. Der ganze Text liegt danach in
    * window.lastOcrText (Anzeige „erkannter Text“, Fehlersuche). @param bilder @param signal */

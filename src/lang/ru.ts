@@ -2185,4 +2185,5 @@ export const ru: Sprachdatei = {
   "fab.fortschritt": "Прогресс",
   "stat.medium": "Формат",
   "bd.geschaetzt": "оценка",
+  "au.caHinweis": "ок. = оценка (темп ещё мало измерен)",
 };

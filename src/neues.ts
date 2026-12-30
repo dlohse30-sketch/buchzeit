@@ -10,14 +10,36 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
-    v: '2026.12.29.47',
-    d: '2026-12-29',
+    v: '2026.12.30.1',
+    d: '2026-12-30',
     intern: true,
     p: [
       {
-        t: 'Technik aufgeräumt (sechs Schritte): eigene Werte für ISBN, Fortschritt, Monat/Zeitraum und Geldbeträge, die sich selbst prüfen; ein eigenes Ansichts-Profil für Einfach/Alle/Benutzerdefiniert; typisierte Ereignisse; Screenshot-Erkennung, Tempo beim Umplanen und Import-Vorschau als austauschbare Bausteine; Reihe und Ausgabe als eigene Teile; Speicher mit Schnappschuss und Migrationen; Statistik-Kacheln über einen Presenter. Kleine sichtbare Änderungen: Beim Import aus Goodreads und StoryGraph kommen nur noch ISBNs mit gültiger Prüfziffer an; in „Beides“ ist die geschätzte Lesezeit im Verlauf als „(geschätzt)“ gekennzeichnet.',
-        en: 'Tidier code (six steps): self-checking values for ISBN, progress, month/period and money; a separate view profile for Simple/All/Custom; typed events; screenshot recognition, rescheduling pace and import preview as interchangeable parts; series and edition as parts of their own; storage with snapshot and migrations; statistics tiles via a presenter. Small visible changes: imports from Goodreads and StoryGraph only take ISBNs with a valid check digit; in “Both” the estimated reading time in the history is marked “(estimated)”.',
-        ru: 'Техника приведена в порядок (шесть шагов): самопроверяющиеся значения для ISBN, прогресса, месяца/периода и денег; отдельный профиль вида для режимов «Просто/Все/Свой»; типизированные события; распознавание скриншотов, темп при перепланировании и предпросмотр импорта как сменные блоки; серия и издание как отдельные части; хранилище со снимком и миграциями; плитки статистики через презентер. Небольшие видимые изменения: при импорте из Goodreads и StoryGraph принимаются только ISBN с правильной контрольной цифрой; в «Оба» оценочное время чтения в истории помечено «(оценка)».'
+        t: 'Technik: Screenshots werden vor der Texterkennung aufbereitet (Größe, Graustufen, Kontrast; bei Problemen das Original); Codes aus League of Comic Geeks haben eine eigene Heft-Regel (UPC, UPC mit Heft-Zusatz, ISBN); die Bilder zum Teilen kommen über einen Presenter und kennzeichnen geschätzte Werte mit „ca.“.',
+        en: 'Technical: screenshots are prepared before text recognition (size, greyscale, contrast; the original if anything fails); codes from League of Comic Geeks have their own issue rule (UPC, UPC with issue add-on, ISBN); share images come from a presenter and mark estimated values with “approx.”.',
+        ru: 'Техника: скриншоты подготавливаются перед распознаванием текста (размер, оттенки серого, контраст; при ошибке — оригинал); коды из League of Comic Geeks проверяются по своему правилу (UPC, UPC с добавкой выпуска, ISBN); картинки для отправки строятся через презентер и помечают оценочные значения «ок.».'
+      }
+    ]
+  },
+  {
+    v: '2026.12.29.47',
+    d: '2026-12-29',
+    p: [
+      {
+        t: '„Beides“ zeigt jetzt ehrlich, was geschätzt ist: Solange der Lese-Timer dein Lesetempo noch nicht gemessen hat, steht im Verlauf „Lesen (geschätzt)“ und vor geschätzten Werten „ca.“.',
+        en: '“Both” now shows honestly what is estimated: until the reading timer has measured your reading pace, the history says “Reading (estimated)” and estimated values start with “approx.”.',
+        ru: '«Оба» теперь честно показывает, что оценено: пока таймер чтения не измерил ваш темп, в истории написано «Чтение (оценка)», а оценочные значения начинаются с «ок.».',
+        go: {tab: 'stats'}
+      },
+      {
+        t: 'Strengere ISBN-Prüfung beim Import aus Goodreads und StoryGraph: Es kommen nur noch ISBNs mit gültiger Prüfziffer an; fehlerhafte werden weggelassen, das Buch selbst wird trotzdem übernommen.',
+        en: 'Stricter ISBN check when importing from Goodreads and StoryGraph: only ISBNs with a valid check digit are taken; faulty ones are left out, the book itself is still imported.',
+        ru: 'Более строгая проверка ISBN при импорте из Goodreads и StoryGraph: принимаются только ISBN с правильной контрольной цифрой; ошибочные пропускаются, сама книга всё равно добавляется.'
+      },
+      {
+        t: 'Technik aufgeräumt (sechs Schritte): Werte für ISBN, Fortschritt, Monat und Geld prüfen sich selbst; eigenes Ansichts-Profil; typisierte Ereignisse; austauschbare Bausteine für Erkennung, Umplanen und Import-Vorschau; Reihe und Ausgabe als eigene Teile; Speicher mit Schnappschuss und Migrationen.',
+        en: 'Tidier code (six steps): self-checking values for ISBN, progress, month and money; a separate view profile; typed events; interchangeable parts for recognition, rescheduling and import preview; series and edition as parts of their own; storage with snapshot and migrations.',
+        ru: 'Техника приведена в порядок (шесть шагов): самопроверяющиеся значения для ISBN, прогресса, месяца и денег; отдельный профиль вида; типизированные события; сменные блоки для распознавания, перепланирования и предпросмотра импорта; серия и издание как отдельные части; хранилище со снимком и миграциями.'
       }
     ]
   },

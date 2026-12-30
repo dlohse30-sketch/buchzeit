@@ -32,8 +32,9 @@ import {
   thankShare
 } from './wunsch.js';
 import {computePlan} from './tempo.js';
-import {ERKENNUNG} from './erkennung.js';
-import {BeidesPresenter} from './praesenter.js';
+import {ERKENNUNG, KontrastVorverarbeitung, VORBEREITUNG} from './erkennung.js';
+import {BeidesPresenter, KARTEN, KartenPresenter} from './praesenter.js';
+import {HeftCode} from './werte.js';
 import {fromWish, toWish} from './merkliste.js';
 import {MN, WK, fmt, isWish, spoNeed, view, wishList} from './grundlagen.js';
 import {serSet, seriesList} from './reihen.js';
@@ -53,7 +54,7 @@ import {Bibliothek} from './bibliothek.js';
 import {Statistik} from './statistik.js';
 import {seitText} from './entdecken.js';
 import {dAdd} from './aufgaben.js';
-import {dayMap} from './auswertung.js';
+import {dayMap, monthCard, showCard} from './auswertung.js';
 import {STATISTIK, setStatSub, statMedium} from './statistikansicht.js';
 import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
@@ -218,6 +219,13 @@ export function init() {
     computePlan,
     ERKENNUNG,
     BeidesPresenter,
+    KARTEN,
+    KartenPresenter,
+    HeftCode,
+    VORBEREITUNG,
+    KontrastVorverarbeitung,
+    monthCard,
+    showCard,
     toWish,
     fromWish,
     wishList,

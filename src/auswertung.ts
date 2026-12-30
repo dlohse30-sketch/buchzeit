@@ -1,5 +1,5 @@
 import type {Schluessel} from './lang/de.js';
-import {sterne} from './modell.js';
+
 import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
@@ -11,33 +11,15 @@ import {render} from './ansichten.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {Karte} from './karte.js';
-import {
-  $,
-  GENRE_KEYS,
-  MN,
-  MS,
-  S,
-  dayNum,
-  genreName,
-  dimK,
-  esc,
-  facK,
-  fdate,
-  hm,
-  hrs,
-  kOf,
-  planOf,
-  serKey,
-  today,
-  ymi
-} from './grundlagen.js';
+import {$, GENRE_KEYS, MN, MS, S, dayNum, genreName, esc, hm, hrs, planOf, today} from './grundlagen.js';
 import {openSheet2, sheetOnly, toast} from './fenster.js';
-import {ymStr} from './statistikansicht.js';
+
 import {paceDay} from './tempo.js';
-import {serStats} from './erfolge.js';
+
 import {Statistik, spreadBook} from './statistik.js';
 import {beideTag} from './beides.js';
-import {lesetempo} from './praesenter.js';
+import {KARTEN, KartenPresenter, lesetempo} from './praesenter.js';
+import type {Kachel} from './praesenter.js';
 /* ---------- Hörkalender ---------- */
 export const dnDate = (d: number) => new Date(d * 864e5);
 /** Datum eines Tags (Zahl) in der gewählten Sprache, z. B. „1.12.2026“ @param d */
@@ -240,14 +222,16 @@ export function keyBars(B: Book[], Bp: Book[], kf: any, lf: any) {
     .join('');
 }
 /* ---------- Rückblick als Bild ---------- */
-export async function drawCard(o: Record<string, any>): Promise<Blob> {
+export async function drawCard(roh: Record<string, any>): Promise<Blob> {
+  /* Presenter: Kacheln mit Herkunft (gemessen/geschätzt), Fußzeile mit Hinweis bei geschätzten Werten */
+  const o = KartenPresenter.modell(roh);
   await Karte.schrift();
   const K = new Karte().hintergrund().kopf(o.title, o.sub),
     {x, W, H, F} = K,
     fit = (t: any, max: number) => K.fit(t, max);
   const bw = (W - 144 - 28) / 2,
     bh = 170;
-  o.kpis.slice(0, 4).forEach(([v, l]: any, i: number) => {
+  o.kpis.slice(0, 4).forEach(({wert: v, text: l}: Kachel, i: number) => {
     const bx = 72 + (i % 2) * (bw + 28),
       by = 320 + Math.floor(i / 2) * (bh + 28);
     x.fillStyle = 'rgba(255,255,255,.1)';
@@ -321,78 +305,9 @@ export async function drawCard(o: Record<string, any>): Promise<Blob> {
   x.fillText(fit(o.foot || '', W - 144), 72, H - 60);
   return K.blob();
 }
-export function monthCard(k: number) {
-  const bm = new Statistik(S.books).monate(),
-    v = bm[k] || {min: 0, n: 0},
-    d = paceDay().d,
-    exp = d * dimK(k) * facK(k),
-    rec = new Statistik(S.books).rekorde();
-  const plan = S.books.filter(b => kOf(b) === k),
-    pd = plan.filter(b => b.status === 'done').length;
-  const list = S.books
-    .filter(b => b.status === 'done' && b.done && ymi(+b.done.slice(0, 4), +b.done.slice(5, 7)) === k)
-    .sort((a, b) => a.done.localeCompare(b.done))
-    .map(b => b.title + (b.rating ? ' ' + sterne(b.rating) : ''));
-  return {
-    file: `buchzeit-${ymStr(k)}.png`,
-    title: `${MN[k % 12]} ${Math.floor(k / 12)}`,
-    sub: t('au.monat'),
-    kpis: [
-      [String(v.n), tn('au.fertig', v.n)],
-      [hrs(v.min), t('stn.done')],
-      [`${exp ? Math.round((v.min / exp) * 100) : 0} %`, t('au.vomTempo')],
-      [`${pd} / ${plan.length}`, t('au.planGeschafft')]
-    ],
-    badge: rec.month && rec.month.k === k && v.min > 0 ? t('au.bester') : '',
-    list,
-    foot: `${t('dk.fuss')} · ${fdate(today())}`
-  };
-}
-export function yearCard(y: any) {
-  const a = ymi(y, 1),
-    bm = new Statistik(S.books).monate(),
-    yb = S.books.filter(b => b.status === 'done' && b.done.startsWith(y + ''));
-  let min = 0;
-  const bars: any[] = [];
-  for (let i = 0; i < 12; i++) {
-    const v = (bm[a + i] || {min: 0}).min;
-    min += v;
-    bars.push([MS[i].slice(0, 1), v]);
-  }
-  const ser = Object.entries(serStats())
-    .filter(
-      ([s, v]) =>
-        v.total > 1 &&
-        v.done === v.total &&
-        S.books.some(b => serKey(b) === s && b.status === 'done' && b.done.startsWith(y + ''))
-    )
-    .map(([s]) => s);
-  const best: any = bars.reduce((m, b, i) => (b[1] > bars[m][1] ? i : m), 0),
-    au: Record<string, any> = {};
-  for (const b of yb) au[b.author] = (au[b.author] || 0) + b.umfang;
-  const ta = Object.entries(au).sort((p, q) => q[1] - p[1])[0];
-  return {
-    file: `buchzeit-${y}.png`,
-    title: t('au.jahr', {y}),
-    sub: ta ? t('au.meist', {x: ta[0]}) : t('au.rueckblick'),
-    kpis: [
-      [String(yb.length), tn('au.fertig', yb.length)],
-      [hrs(min), t('stn.done')],
-      [bars[best][1] ? MN[best] : '–', t('au.besterM')],
-      [String(ser.length), tn('au.reihe', ser.length)]
-    ],
-    bars,
-    barsTitle: t('au.stdMonat'),
-    list: ser.length
-      ? ser
-      : yb
-          .slice()
-          .sort((p, q) => (q.rating || 0) - (p.rating || 0))
-          .map(b => b.title),
-    listTitle: ser.length ? t('au.reihenAb') : t('au.gehoert'),
-    foot: `${t('dk.fuss')} · ${fdate(today())}`
-  };
-}
+/* OOP: Monats- und Jahreskarte baut der KartenPresenter (praesenter.ts); die Namen bleiben für die Aufrufer */
+export const monthCard = (k: number) => KARTEN.monat(k);
+export const yearCard = (y: number) => KARTEN.jahr(y);
 
 export async function showCard(o: Record<string, any>) {
   openSheet2(`<h3>${t('au.bild')}</h3><p><span class="spin"></span></p>`);

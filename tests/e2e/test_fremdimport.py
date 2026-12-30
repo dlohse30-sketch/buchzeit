@@ -36,6 +36,7 @@ def _import(pg, csv):
 
 def test_goodreads(app):
     pg = app()
+    pg.ev("bz.S.gam=false")   # keine Monatsaufgaben-Wahl dazwischen (z. B. am Monatsende)
     add_books(pg, [{'id': 'sd', 'title': 'Schon da', 'author': 'Dora D', 'medium': 'lese', 'umfang': 250,
                     'stand': 250, 'status': 'done', 'done': '2024-02-10', 'rating': 3, 'year': 2024, 'month': 2}])
     msg = _import(pg, GOODREADS)

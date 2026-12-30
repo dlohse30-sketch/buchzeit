@@ -9,7 +9,7 @@ type Aend = Record<string, Wert>;
 import {ask, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {wishEnd} from './merkliste.js';
-import {Isbn} from './werte.js';
+import {HeftCode, Isbn} from './werte.js';
 import {ImportVorschau} from './vorschau.js';
 
 export type Quelle = 'goodreads' | 'storygraph' | 'locg';
@@ -167,8 +167,9 @@ export function eintraegeAus(rows: string[][], q: Quelle): Eintrag[] {
       );
       const ow = kl(g(sp('owned', 'in collection', 'collection')));
       e.owned = ow ? /^(yes|true|1|x)$/.test(ow) : undefined;
-      e.isbn = ziffern(g(sp('upc', 'isbn')));
-      if (!/^\d{8,18}$/.test(e.isbn)) e.isbn = '';
+      /* eigene Heft-Regel (UPC, UPC mit Heft-Zusatz, ISBN); andere Codes wie bisher, nur ungeprüft */
+      const hc = HeftCode.aus(ziffern(g(sp('upc', 'isbn'))));
+      e.isbn = hc ? hc.text : '';
     }
     if (e.title) out.push(e);
   }

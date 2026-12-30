@@ -128,6 +128,7 @@ def test_beispieldaten_vollstaendig(app):
     assert pg.ev("bz.S.books.filter(b=>b.medium==='lese').length") == 6 and pg.ev("Object.keys(bz.S.leseLog).length") > 5
     assert pg.ev("bz.S.books.every(b=>!!bz.covOf(b.id))")                 # Beispiel-Cover …
     assert not pg.ev("bz.covOf('echt')")                                   # … im eigenen Speicher, getrennt von deinen
+    pg.wait_for_timeout(1500); pg.ev('bz.closeSheet2()')   # Monatsrückblick (je nach Datum, kommt verzögert)
     pg.click('#demoend'); pg.wait_for_timeout(1200); pg.wait_for_function('window.bz && bz.S')
     pg.wait_for_timeout(400)
     assert pg.ev("bz.covOf('echt')") and not pg.ev("bz.covOf('h0')")

@@ -2073,6 +2073,7 @@ export const de = {
   "fab.fortschritt": "Fortschritt",
   "stat.medium": "Medium",
   "bd.geschaetzt": "geschätzt",
+  "au.caHinweis": "ca. = geschätzt (Tempo noch nicht genug gemessen)",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

@@ -2073,4 +2073,5 @@ export const en: Sprachdatei = {
   "fab.fortschritt": "Progress",
   "stat.medium": "Format",
   "bd.geschaetzt": "estimated",
+  "au.caHinweis": "approx. = estimated (pace not measured enough yet)",
 };

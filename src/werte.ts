@@ -58,6 +58,39 @@ export class Isbn {
   }
 }
 
+/** Code eines Comic-Hefts (League of Comic Geeks): eigene Regel statt ISBN-Prüfung.
+ * upc = UPC-A (12 Ziffern, Prüfziffer) · upc-zusatz = UPC-A mit 2- oder 5-stelligem Heft-Zusatz (Prüfziffer
+ * der ersten 12) · isbn = ISBN-10/13 · sonstig = andere 8–18 Ziffern (wie bisher übernommen, nur ungeprüft) */
+export class HeftCode {
+  readonly text: string;
+  readonly art: 'upc' | 'upc-zusatz' | 'isbn' | 'sonstig';
+  private constructor(text: string, art: HeftCode['art']) {
+    this.text = text;
+    this.art = art;
+    Object.freeze(this);
+  }
+  /** Code oder null (keine 8–18 Ziffern) @param s */
+  static aus(s: unknown): HeftCode | null {
+    const x = Isbn.normal(s);
+    if (!/^\d{8,18}$/.test(x)) return null;
+    if (Isbn.gueltig(x)) return new HeftCode(x, 'isbn');
+    const u = Isbn.aus(x.slice(0, 12));
+    if (u && u.art === 'upc') {
+      if (x.length === 12) return new HeftCode(x, 'upc');
+      if (x.length === 14 || x.length === 17) return new HeftCode(x, 'upc-zusatz');
+    }
+    return new HeftCode(x, 'sonstig');
+  }
+  /** mit Prüfziffer bestätigt? */
+  get geprueft() {
+    return this.art !== 'sonstig';
+  }
+  /** der 12-stellige UPC ohne Zusatz ('' bei ISBN/sonstig) */
+  get upc() {
+    return this.art === 'upc' || this.art === 'upc-zusatz' ? this.text.slice(0, 12) : '';
+  }
+}
+
 /** ganze Zahl in [min, max]; keine Zahl → fallback */
 const ganz = (v: unknown, min: number, max: number, fallback = 0) => {
   const x = Math.round(+(v as number));

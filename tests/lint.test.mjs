@@ -92,6 +92,7 @@ const BROWSER = new Set([
   'arguments',
   'DOMException',
   'Uint8Array',
+  'Uint8ClampedArray',
   'ArrayBuffer',
   'FontFace',
   'OffscreenCanvas',
