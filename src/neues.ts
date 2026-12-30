@@ -10,6 +10,22 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2026.12.30.2',
+    d: '2026-12-30',
+    p: [
+      {
+        t: 'Buchsuche per ISBN findet mehr: Kennen Open Library und Google Books ein Buch nicht, fragt BuchZeit zusätzlich die Deutsche Nationalbibliothek. Hängt ein Dienst, bricht die Suche nach wenigen Sekunden ab, statt zu warten.',
+        en: 'ISBN search finds more: if Open Library and Google Books don’t know a book, BuchZeit also asks the German National Library. If a service hangs, the search stops after a few seconds instead of waiting.',
+        ru: 'Поиск по ISBN находит больше: если Open Library и Google Books не знают книгу, BuchZeit дополнительно спрашивает Немецкую национальную библиотеку. Если сервис зависает, поиск прекращается через несколько секунд, а не ждёт.'
+      },
+      {
+        t: 'Kein Cover gefunden? Bei Büchern zum Lesen – gedruckt, E-Book oder Kindle – kannst du direkt ein Foto aufnehmen oder einen Screenshot bzw. ein Bild wählen. Oder du speicherst ohne Cover.',
+        en: 'No cover found? For books to read – print, e-book or Kindle – you can take a photo right away or choose a screenshot or picture. Or save without a cover.',
+        ru: 'Обложка не найдена? Для книг для чтения – печатных, электронных или Kindle – можно сразу сделать фото или выбрать скриншот либо изображение. Или сохранить без обложки.'
+      }
+    ]
+  },
+  {
     v: '2026.12.30.1',
     d: '2026-12-30',
     intern: true,

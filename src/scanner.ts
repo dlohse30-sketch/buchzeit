@@ -1,6 +1,6 @@
 /* BuchZeit – scanner: Strichcode scannen, ISBN und Titel suchen (Etappe 14d).
    Erkennen: eingebauter BarcodeDetector (Android/Chrome), sonst zxing aus vendor/scan/ (iPhone).
-   Buchdaten: Open Library, ersatzweise Google Books. UPC-Codes (US-Comics) → Titelsuche + Links zu Metron/Comic Geeks. */
+   Buchdaten: QuellenKette in buchquellen.ts (Open Library → Google Books → DNB), Titelsuche Google Books / Open Library. UPC-Codes (US-Comics) → Titelsuche + Links zu Metron/Comic Geeks. */
 import {t} from './sprache.js';
 import {$, S, esc, endOrder, mk, view} from './grundlagen.js';
 import {WM, WY} from './modell.js';
@@ -11,9 +11,11 @@ import {glLists} from './wunsch.js';
 import {render, schonHTML} from './ansichten.js';
 import {PF} from './plattform.js';
 import {openSheet} from './bearbeiten.js';
-import {covAusUrl, covSet, covUrlOk} from './cover.js';
+import {covAusUrl, covCut, covFromFile, covSet, covUrlOk} from './cover.js';
 
-export type Treffer = {title: string; author: string; umfang: number; isbn: string; cover: string; jahr: string};
+import {GoogleBooksQuelle, KETTE, Treffer, holeMitFrist} from './buchquellen.js';
+import type {KettenErgebnis} from './buchquellen.js';
+export type {Treffer} from './buchquellen.js';
 export type Code = {art: 'isbn' | 'upc'; code: string};
 
 /** Prüfziffer ISBN-13/EAN-13 @param d12 die ersten 12 Ziffern */
@@ -46,84 +48,31 @@ export function codeAus(roh: string): Code | null {
 type Stub = {isbn?: (c: string) => Treffer | null; titel?: (q: string) => Treffer[]};
 const stub = (): Stub | null =>
   (typeof window !== 'undefined' && (window as unknown as {__bzSuche?: Stub}).__bzSuche) || null;
-async function holeJson(url: string) {
-  const r = await fetch(url, {headers: {Accept: 'application/json'}});
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
-}
-type OlBuch = {
-  title?: string;
-  subtitle?: string;
-  authors?: {name?: string}[];
-  number_of_pages?: number;
-  publish_date?: string;
-  cover?: {medium?: string};
-};
-type GbBuch = {
-  title?: string;
-  authors?: string[];
-  pageCount?: number;
-  publishedDate?: string;
-  imageLinks?: {thumbnail?: string};
-  industryIdentifiers?: {type?: string; identifier?: string}[];
-};
-const ausGb = (v: GbBuch): Treffer => ({
-  title: String(v.title || '').trim(),
-  author: (v.authors || [])[0] || '',
-  umfang: +v.pageCount || 0,
-  isbn: ((v.industryIdentifiers || []).find(i => i.type === 'ISBN_13') || {}).identifier || '',
-  cover: String((v.imageLinks || {}).thumbnail || '')
-    .replace(/^http:/, 'https:')
-    .replace(/&edge=curl/, ''),
-  jahr: String(v.publishedDate || '').slice(0, 4)
-});
-/** Buch zu einer ISBN: zuerst Open Library, dann Google Books @param isbn ISBN-13 */
+/** Buch zu einer ISBN über die QuellenKette (Open Library → Google Books → DNB) @param isbn ISBN-13 */
 export async function isbnSuche(isbn: string): Promise<Treffer | null> {
   const st = stub();
   if (st && st.isbn) return st.isbn(isbn);
-  try {
-    const j = await holeJson(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
-    const b: OlBuch = j[`ISBN:${isbn}`];
-    if (b && b.title && !(b.cover && b.cover.medium)) {
-      /* Open Library kennt das Buch, hat aber kein Cover: Google Books fragen (z. B. viele deutsche Ausgaben) */
-      let cv = '';
-      try {
-        const g = await holeJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`);
-        const v: GbBuch = g.items && g.items[0] && g.items[0].volumeInfo;
-        if (v) cv = ausGb(v).cover;
-      } catch (e) {}
-      b.cover = {medium: cv};
-    }
-    if (b && b.title)
-      return {
-        title: b.title + (b.subtitle ? ': ' + b.subtitle : ''),
-        author: ((b.authors || [])[0] || {}).name || '',
-        umfang: +b.number_of_pages || 0,
-        isbn,
-        cover: (b.cover && b.cover.medium) || '',
-        jahr: (String(b.publish_date || '').match(/\d{4}/) || [''])[0]
-      };
-  } catch (e) {}
-  try {
-    const j = await holeJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`);
-    const v: GbBuch = j.items && j.items[0] && j.items[0].volumeInfo;
-    if (v && v.title) return {...ausGb(v), isbn};
-  } catch (e) {}
-  return null;
+  const e = await KETTE.suche(isbn);
+  letzteSuche = e;
+  return e.treffer;
 }
-/** Titelsuche (Titel, Autor, Heft): Google Books, ersatzweise Open Library @param q Suchtext */
+/** Protokoll der letzten ISBN-Suche (welche Quelle was lieferte; für Tests und Fehlersuche) */
+export let letzteSuche: KettenErgebnis | null = null;
+/** Titelsuche (Titel, Autor, Heft): Google Books, ersatzweise Open Library (ohne DNB) @param q Suchtext */
 export async function titelSuche(q: string): Promise<Treffer[]> {
   const st = stub();
   if (st && st.titel) return st.titel(q);
   try {
-    const j = await holeJson(
+    const j = await holeMitFrist(
       `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=8&printType=books`
     );
-    const L = ((j.items || []) as {volumeInfo: GbBuch}[]).map(x => ausGb(x.volumeInfo)).filter(t => t.title);
+    const L = ((j.items || []) as {volumeInfo: unknown}[])
+      .map(x => GoogleBooksQuelle.treffer(x.volumeInfo))
+      .filter((t): t is Treffer => !!t);
     if (L.length) return L;
   } catch (e) {}
   try {
-    const j = await holeJson(
+    const j = await holeMitFrist(
       `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,number_of_pages_median,isbn,cover_i,first_publish_year`
     );
     return (
@@ -136,15 +85,17 @@ export async function titelSuche(q: string): Promise<Treffer[]> {
         first_publish_year?: number;
       }[]
     )
-      .map(d => ({
-        title: String(d.title || ''),
-        author: (d.author_name || [])[0] || '',
-        umfang: +d.number_of_pages_median || 0,
-        isbn: (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || '',
-        cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
-        jahr: d.first_publish_year ? String(d.first_publish_year) : ''
-      }))
-      .filter(t => t.title);
+      .map(d =>
+        Treffer.normal({
+          title: d.title,
+          author: (d.author_name || [])[0],
+          umfang: +d.number_of_pages_median || 0,
+          isbn: (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)),
+          cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+          jahr: d.first_publish_year
+        })
+      )
+      .filter((t): t is Treffer => !!t);
   } catch (e) {}
   return [];
 }
@@ -378,8 +329,40 @@ export function trefferAnlegen(t: Treffer, ziel: string, gl?: string) {
     S.books.push(b);
     if (ziel === 'wunsch' && gl && S.gl[gl]) S.gl[gl].add(b.id);
   });
-  coverUebernehmen(b.id, t);
+  coverUebernehmen(b.id, t).then(ok => {
+    if (!ok && b.medium === 'lese') coverFehlt(b.id, b.title);
+  });
   return b;
+}
+/* ---------- Cover-Rückfall (30.12.): keine Quelle hatte ein Cover → Foto oder Screenshot/Bild ----------
+   Nur Lesebücher (gedruckt, E-Book, Kindle); Hörbücher nicht. Das Buch ist schon gespeichert; das Bild läuft über
+   die Cover-Vorbereitung (covFromFile: Cover erkennen, sonst Standard-Ausschnitt). Nicht lesbar → ohne Cover. */
+let covFehltId = '';
+export function coverFehltHTML(titel: string) {
+  return `<h2>${t('sc.covFehlt')}</h2><p class="meta">${t('sc.covFehltInfo', {t: esc(titel)})}</p>
+  <div class="acts scovw"><span class="btn pri filebtn">${t('sc.covFoto')}<input type="file" id="scovfoto" accept="image/*" capture="environment" aria-label="${t('sc.covFoto')}"></span><span class="btn filebtn">${t('sc.covBild')}<input type="file" id="scovbild" accept="image/*" aria-label="${t('sc.covBild')}"></span><button type="button" class="btn" id="scovohne">${t('sc.covOhne')}</button></div>`;
+}
+export function coverFehlt(id: string, titel: string) {
+  covFehltId = id;
+  openSheet2(coverFehltHTML(titel));
+}
+/** gewähltes Foto/Bild als Cover des wartenden Buchs @param f Datei */
+export async function coverAusBild(f: File) {
+  const id = covFehltId;
+  covFehltId = '';
+  if (!id) return false;
+  try {
+    const c = await covFromFile(f);
+    await covSet(id, covCut(c.img, c.r));
+    render();
+    closeSheet2();
+    toast(t(c.auto ? 'sc.covOk' : 'm.covUnsicher'));
+    return true;
+  } catch (e) {
+    closeSheet2();
+    toast(t('sc.covNichtLesbar'));
+    return false;
+  }
 }
 export function init() {
   document.addEventListener('click', (e: MouseEvent) => {
@@ -387,6 +370,11 @@ export function init() {
     if (tg.id === 'fabsuch') {
       closeSheet2();
       openSuche();
+      return;
+    }
+    if (tg.id === 'scovohne') {
+      covFehltId = '';
+      closeSheet2();
       return;
     }
     if (!document.getElementById('sres')) return;
@@ -425,6 +413,12 @@ export function init() {
   });
   document.addEventListener('change', (e: Event) => {
     const t = e.target as HTMLInputElement;
+    if ((t.id === 'scovfoto' || t.id === 'scovbild') && t.files && t.files[0]) {
+      const f = t.files[0];
+      t.value = '';
+      coverAusBild(f);
+      return;
+    }
     if (t.id === 'scanf' && t.files && t.files[0]) {
       const f = t.files[0];
       t.value = '';

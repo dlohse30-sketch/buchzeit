@@ -5,6 +5,7 @@ import {t} from './sprache.js';
 import {DEMO, S} from './grundlagen.js';
 import {V} from './zustand.js';
 import {BildAblage} from './ablage.js';
+import {frist} from './buchquellen.js';
 
 export const CSIZE = 160,
   CQ = 0.78;
@@ -186,7 +187,9 @@ export const covDefault = (img: any) => ({x: img.width * 0.26, y: img.height * 0
  * Klappt das Laden nicht (kein CORS), null. @param url Bildadresse */
 export async function covAusUrl(url: string): Promise<string | null> {
   try {
-    const r = await fetch(url, {mode: 'cors'});
+    const ac = new AbortController(),
+      z = setTimeout(() => ac.abort(), frist()); /* 30.12.: auch das Cover-Laden hat eine Frist */
+    const r = await fetch(url, {mode: 'cors', signal: ac.signal}).finally(() => clearTimeout(z));
     if (!r.ok) return null;
     const bl = await r.blob();
     if (!/^image\//.test(bl.type) || bl.size < 800) return null; /* 1×1-Platzhalter u. ä. */

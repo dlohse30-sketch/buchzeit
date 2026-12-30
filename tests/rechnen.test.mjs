@@ -545,5 +545,65 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* 30.12.: Normalisierung der Treffer aus Open Library, Google Books und DNB */
+{
+  const {Treffer, DnbQuelle, QuellenKette} = await js('buchquellen.js');
+  test('Treffer.normal: Titel, Person, Seiten, Jahr, ISBN, Cover', () => {
+    assert.equal(
+      Treffer.titel('Die Lügen des Locke Lamora : Band 1 - Roman / Scott Lynch'),
+      'Die Lügen des Locke Lamora: Band 1 - Roman'
+    );
+    assert.equal(Treffer.titel('Der Astronaut', 'Roman'), 'Der Astronaut: Roman');
+    assert.equal(Treffer.titel('Der Astronaut: Roman', 'Roman'), 'Der Astronaut: Roman');
+    assert.equal(Treffer.person('Lynch, Scott [Verfasser]'), 'Scott Lynch');
+    assert.equal(Treffer.person('Herrmann-Nytko, Ingrid [Übersetzer]'), 'Ingrid Herrmann-Nytko');
+    assert.equal(Treffer.person('Martin Luther King, Jr.'), 'Martin Luther King, Jr.');
+    assert.equal(Treffer.person('Andy Weir'), 'Andy Weir');
+    assert.equal(Treffer.seiten('848 S.'), 848);
+    assert.equal(Treffer.seiten('XII, 412 Seiten : Illustrationen'), 412);
+    assert.equal(Treffer.seiten(512), 512);
+    assert.equal(Treffer.seiten('ca. 20 cm'), 0);
+    assert.equal(Treffer.jahr('Juni 2016'), '2016');
+    assert.equal(Treffer.jahr('[2016]'), '2016');
+    assert.equal(Treffer.jahr(''), '');
+    assert.equal(Treffer.isbn('978-3-453-31778-9 : EUR 9.99 (DE)'), '9783453317789');
+    assert.equal(Treffer.isbn('3-453-31778-5'), '9783453317789');
+    assert.equal(Treffer.isbn('978-3-453-31778-0'), '');
+    assert.equal(Treffer.isbn('036000291452'), '');
+    assert.equal(
+      Treffer.cover('http://books.google.com/books/content?id=x&edge=curl'),
+      'https://books.google.com/books/content?id=x'
+    );
+    assert.equal(Treffer.cover('javascript:alert(1)'), '');
+    assert.equal(Treffer.normal({title: ''}), null);
+    assert.deepEqual(Treffer.normal({title: 'A', umfang: '100 S.'}, '9783453317789'), {
+      title: 'A',
+      author: '',
+      umfang: 100,
+      isbn: '9783453317789',
+      cover: '',
+      jahr: ''
+    });
+  });
+  test('DNB SRU (oai_dc) lesen; leer → null; Fehlerarten der Kette', () => {
+    const xml = `<numberOfRecords>1</numberOfRecords><dc:title>T &amp; U : Roman / X</dc:title>
+      <dc:creator>Herrmann, Ina [Übersetzer]</dc:creator><dc:creator>Lynch, Scott [Verfasser]</dc:creator>
+      <dc:date>2016</dc:date><dc:identifier xsi:type="tel:ISBN">978-3-453-31778-9 : EUR 9.99</dc:identifier><dc:format>848 S.</dc:format>`;
+    const t = Treffer.normal(DnbQuelle.lesen(xml));
+    assert.deepEqual(t, {
+      title: 'T & U: Roman',
+      author: 'Scott Lynch',
+      umfang: 848,
+      isbn: '9783453317789',
+      cover: '',
+      jahr: '2016'
+    });
+    assert.equal(DnbQuelle.lesen('<numberOfRecords>0</numberOfRecords>'), null);
+    assert.equal(QuellenKette.fehler({name: 'AbortError'}), 'frist');
+    assert.equal(QuellenKette.fehler(new Error('HTTP 503')), 'http 503');
+    assert.equal(QuellenKette.fehler(new TypeError('Failed to fetch')), 'netz');
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

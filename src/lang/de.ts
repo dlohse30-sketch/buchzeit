@@ -2074,6 +2074,13 @@ export const de = {
   "stat.medium": "Medium",
   "bd.geschaetzt": "geschätzt",
   "au.caHinweis": "ca. = geschätzt (Tempo noch nicht genug gemessen)",
+  "sc.covFehlt": "Kein Cover gefunden",
+  "sc.covFehltInfo": "„{t}“ ist gespeichert. Fotografiere das Buch oder wähle ein Bild – bei Kindle und E-Books einen Screenshot des Covers.",
+  "sc.covFoto": "📷 Foto aufnehmen",
+  "sc.covBild": "🖼️ Screenshot oder Bild wählen",
+  "sc.covOhne": "Ohne Cover speichern",
+  "sc.covOk": "Cover gespeichert",
+  "sc.covNichtLesbar": "Bild nicht lesbar – das Buch bleibt ohne Cover gespeichert.",
 };
 export type Schluessel = keyof typeof de;
 /** jede Sprachdatei: alle Schlüssel, keiner zu viel (die Typprüfung meldet Fehlendes) */

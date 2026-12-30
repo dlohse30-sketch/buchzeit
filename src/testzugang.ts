@@ -2,6 +2,7 @@
    Die App selbst benutzt dieses Objekt nicht. */
 import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {icsText} from './kalender.js';
+import * as SCN from './scanner.js';
 import {codeAus, openSuche} from './scanner.js';
 import {erkennen, setzeSprache, sprache, t as tr} from './sprache.js';
 import {genreKey, genreName} from './grundlagen.js';
@@ -35,6 +36,7 @@ import {computePlan} from './tempo.js';
 import {ERKENNUNG, KontrastVorverarbeitung, VORBEREITUNG} from './erkennung.js';
 import {BeidesPresenter, KARTEN, KartenPresenter} from './praesenter.js';
 import {HeftCode} from './werte.js';
+import {DnbQuelle, KETTE, QuellenKette, Treffer} from './buchquellen.js';
 import {fromWish, toWish} from './merkliste.js';
 import {MN, WK, fmt, isWish, spoNeed, view, wishList} from './grundlagen.js';
 import {serSet, seriesList} from './reihen.js';
@@ -222,6 +224,14 @@ export function init() {
     KARTEN,
     KartenPresenter,
     HeftCode,
+    KETTE,
+    isbnSuche: SCN.isbnSuche,
+    letzteSuche: () => SCN.letzteSuche,
+    coverFehlt: SCN.coverFehlt,
+    trefferAnlegen: SCN.trefferAnlegen,
+    QuellenKette,
+    DnbQuelle,
+    Treffer,
     VORBEREITUNG,
     KontrastVorverarbeitung,
     monthCard,

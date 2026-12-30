@@ -2074,4 +2074,11 @@ export const en: Sprachdatei = {
   "stat.medium": "Format",
   "bd.geschaetzt": "estimated",
   "au.caHinweis": "approx. = estimated (pace not measured enough yet)",
+  "sc.covFehlt": "No cover found",
+  "sc.covFehltInfo": "“{t}” is saved. Take a photo of the book or choose a picture – for Kindle and e-books, a screenshot of the cover.",
+  "sc.covFoto": "📷 Take photo",
+  "sc.covBild": "🖼️ Choose screenshot or picture",
+  "sc.covOhne": "Save without cover",
+  "sc.covOk": "Cover saved",
+  "sc.covNichtLesbar": "Picture could not be read – the book stays saved without a cover.",
 };
