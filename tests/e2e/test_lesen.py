@@ -127,7 +127,7 @@ def test_monat_nur_lesen_zeigt_seiten(app):
     pg = app()
     add_books(pg, [{'id': 'l1', 'title': 'Roman', 'medium': 'lese', 'umfang': 400, 'stand': 100, 'status': 'run', **ym(pg, 0)}])
     pg.ev("bz.render()")
-    assert pg.ev("document.getElementById('rem').innerText") == '300 S.'
+    assert pg.ev("document.getElementById('rem').innerText") == 'noch 300 S. · 19 S. pro Tag'
     assert 'noch zu lesen' in pg.ev("document.getElementById('remsub').innerText")
 
 

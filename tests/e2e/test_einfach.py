@@ -134,7 +134,7 @@ def test_einfach_bleibt_ohne_reihen_und_geschenke(app):
     assert pg.ev("JSON.stringify(bz.S.books.map(b => JSON.parse(JSON.stringify(b))))") == vorher        # kein Datenverlust
     assert pg.ev(f"{VIS}('#tab-series')") and pg.ev(f"{VIS}('#tab-ach')")
     pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
-    assert pg.ev("document.querySelectorAll('#wmode .chip').length") == 4
+    assert pg.ev("document.querySelectorAll('#wmode .chip').length") == 5
     assert not pg.errors
 
 

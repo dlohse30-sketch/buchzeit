@@ -10,6 +10,30 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.3',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Das Menü ☰ unten rechts ersetzt ＋, „Stand“ und „Umplanen“ und ist jetzt in jedem Bereich da: „Stand aktualisieren“, „Buch hinzufügen“ und was zum Bereich passt.',
+        en: 'The ☰ menu at the bottom right replaces ＋, “Progress” and “Replan” and is now in every section: “Update progress”, “Add a book” and whatever fits the section.',
+        ru: 'Меню ☰ внизу справа заменяет ＋, «Прогресс» и «Перепланировать» и теперь есть в каждом разделе: «Обновить прогресс», «Добавить книгу» и то, что подходит разделу.',
+        go: {tab: 'plan', el: '#sd-stand'}
+      },
+      {
+        t: 'Ein Kopf für alle Bereiche: Der blaue Bereich oben ist jetzt schmal und zeigt das Wichtigste in einer Zeile, im Plan zum Beispiel „noch 12 Std. · 40 Min. pro Tag“. Mit ▾ klappst du mehr auf, dort blätterst du auch durch die Monate.',
+        en: 'One header for all sections: the blue area at the top is now slim and shows the essentials in one line, in the plan for example “12 hrs left · 40 min per day”. ▾ opens more, including moving through the months.',
+        ru: 'Единая шапка для всех разделов: синяя область вверху стала узкой и показывает главное одной строкой, в плане, например, «осталось 12 ч · 40 мин в день». ▾ раскрывает подробности, там же листаются месяцы.',
+        go: {tab: 'plan', el: '#hero'}
+      },
+      {
+        t: 'Buch hinzufügen mit Ziel: Vor dem Suchen oder Eintippen wählst du den Monat oder die Merkliste.',
+        en: 'Add a book with a target: before searching or typing you choose the month or the wishlist.',
+        ru: 'Добавление книги с выбором места: перед поиском или вводом вы выбираете месяц или отложенное.',
+        go: {tab: 'wish', el: '#sd-buch'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.2',
     d: '2027-01-02',
     p: [

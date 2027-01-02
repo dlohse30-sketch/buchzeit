@@ -18,9 +18,8 @@ def test_was_ist_neu_47_sichtbar_320px(app, lang):
     pg = app(width=320, height=700); pg.ev(f"bz.setzeSprache('{lang}')")
     add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2027, 'month': 1}])
     assert pg.ev("bz.newsUser(bz.NEWS.find(n => n.v === '2026.12.29.47'))")
-    # Update von .46: der .47-Eintrag erscheint
-    pg.ev("bz.S.gam=false;bz.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026.12.29.46')")
-    pg.reload(); pg.wait_for_function('window.bz && bz.S'); pg.wait_for_timeout(2600)
+    # der .47-Eintrag im Fenster „Was ist neu“ (nach einem Update zeigt es nur die zehn neuesten Versionen)
+    pg.ev("bz.S.gam=false;bz.change(()=>{},'');bz.openNews(bz.NEWS.filter(n => n.v === '2026.12.29.47'),'Neu')"); pg.wait_for_timeout(200)
     t = pg.ev("document.querySelector('#ov2').classList.contains('hide') ? '' : document.querySelector('#sh2').innerText")
     assert PUNKT[lang][0] in t and PUNKT[lang][1] in t and '29.47' in t, (lang, t[:300])
     r = pg.ev("""(() => ({breit: document.documentElement.scrollWidth,

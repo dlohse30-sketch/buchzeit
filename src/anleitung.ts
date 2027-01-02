@@ -141,8 +141,8 @@ export const GUIDE = [
     s: [
       'Auf der leeren Startseite „Jetzt einrichten“ tippen. Nach dem Willkommen fragt die Einrichtung auf einer Seite, ob du hörst, liest oder beides, wo du hörst (das Audible-Guthaben freiwillig) und wie viel pro Tag. Dann trägst du dein erstes Buch ein (beim Lesen mit Seiten) und entscheidest, ob du mit Google Drive sichern willst.',
       'Bücher per Screenshot holen oder direkt in der Einrichtung eintippen. Eine Vorschau zeigt, wie „Umplanen“ sie auf die Monate verteilt.',
-      'Nach der Einrichtung zeigt eine Tour einmal die wichtigsten Stellen. Öffnest du danach einen Bereich zum ersten Mal oder kommt eine neue Funktion dazu, erklärt eine kurze Tour in ein bis drei Schritten, wie er geht. In den Fenstern ＋, Buch, Stand, Umplanen und Import steht die ersten Male „💡 Zeig mir, wie es geht“ für eine kurze Tour im Fenster. Unter Mehr → Hilfe → Touren startest du die große Tour, schaltest die kurzen Touren aus oder setzt alle Touren zurück – das zeigt auch der letzte Schritt der großen Tour.',
-      'Jeder Schritt lässt sich überspringen, die Sicherung auch auf „Später“ legen. Oben auf der Startseite zeigt „Erste Schritte“, was noch fehlt (Buch eintragen, Stand eintragen, abhaken, sichern) – mit „Ausblenden“ verschwindet die Karte. Beim ersten Besuch von Listen, Statistik, Reihen und Erfolge erklärt ein kurzer Hinweis, was dort passiert.'
+      'Nach der Einrichtung zeigt eine Tour einmal die wichtigsten Stellen. Öffnest du danach einen Bereich zum ersten Mal oder kommt eine neue Funktion dazu, erklärt eine kurze Tour in ein bis drei Schritten, wie er geht. In den Fenstern „Buch hinzufügen“, Buch, Stand, Umplanen und Import steht die ersten Male „💡 Zeig mir, wie es geht“ für eine kurze Tour im Fenster. Unter Mehr → Hilfe → Touren startest du die große Tour, schaltest die kurzen Touren aus oder setzt alle Touren zurück – das zeigt auch der letzte Schritt der großen Tour.',
+      'Jeder Schritt lässt sich überspringen, die Sicherung auch auf „Später“ legen. Oben im Plan zeigt „Erste Schritte“, was noch fehlt (Buch eintragen, Stand eintragen, abhaken, sichern) – mit „Ausblenden“ verschwindet die Karte. Beim ersten Besuch von Listen, Statistik, Reihen und Erfolge erklärt ein kurzer Hinweis, was dort passiert.'
     ],
     tip: [
       'Schon auf einem anderen Gerät? In der Einrichtung „Mit Google Drive verbinden“ tippen – dein Plan kommt dann von dort.',
@@ -172,10 +172,10 @@ export const GUIDE = [
     go: {tab: 'plan', el: '#sd-buch'},
     s: [
       'In Audible Screenshots der Bibliothek, des Merkzettels oder einer Buchseite machen.',
-      'Unten rechts ＋ und dann „Aus Audible übernehmen“ tippen und die Bilder wählen – die Texterkennung läuft auf deinem Gerät.',
+      'Unten rechts ☰ → „Buch hinzufügen“ und dann „Aus Audible übernehmen“ tippen und die Bilder wählen – die Texterkennung läuft auf deinem Gerät.',
       'In der Vorschau prüfen, was übernommen wird, und bestätigen.',
-      'Mit ＋ unten rechts geht alles an einer Stelle: Buch suchen oder ISBN scannen, Buch eintippen, aus Audible übernehmen – und darunter unter „Fortschritt“ der Hörstand per Screenshot.',
-      '＋ → „Buch suchen oder ISBN scannen“: den Strichcode hinten auf dem Buch scannen (oder fotografieren) bzw. ISBN, Titel oder Autor eintippen. Beim Treffer „Lesen“ oder „Hörbuch“ wählen und mit einem Tippen in den Monat, auf die Merkliste oder eine Wunschliste legen.'
+      '☰ unten rechts gibt es in jedem Bereich: „Stand aktualisieren“, „Buch hinzufügen“ und was zum Bereich passt (im Plan „Umplanen“, in den Listen „Zufallsbuch“). Bei „Buch hinzufügen“ wählst du zuerst, wohin das Buch soll – in einen Monat oder auf die Merkliste.',
+      '☰ → „Buch hinzufügen“ → „Buch suchen oder ISBN scannen“: den Strichcode hinten auf dem Buch scannen (oder fotografieren) bzw. ISBN, Titel oder Autor eintippen. Beim Treffer „Lesen“ oder „Hörbuch“ wählen und mit einem Tippen in den Monat, auf die Merkliste oder eine Wunschliste legen.'
     ],
     tip: [
       'Spotify-Screenshots erkennt die App bisher nur experimentell – nicht immer verlässlich. Verlässlich geht der Spotify-Datenexport unter Mehr → Bücher holen.',
@@ -196,7 +196,7 @@ export const GUIDE = [
     k: 'Wie weit du bist – per Screenshot vom Player oder von Hand.',
     go: {tab: 'plan', el: '#sd-stand'},
     s: [
-      'Oben „Stand“ tippen (wer hört und liest: oben im Fenster „🎧 Hören“ wählen).',
+      'Unten rechts ☰ → „Stand aktualisieren“ tippen (wer hört und liest: oben im Fenster „🎧 Hören“ wählen).',
       'Einen Screenshot vom Player oder der Detailseite wählen: Die App liest die Restzeit und ordnet das Buch zu.',
       'Oder den Fortschritt im Buch selbst eintragen.'
     ],
@@ -213,7 +213,7 @@ export const GUIDE = [
     s: [
       'Beim Anlegen oben „📖 Lesen“ wählen. Statt der Länge in Stunden trägst du die Seitenzahl ein, statt Sprecher den Übersetzer.',
       'Bei E-Books „E-Book“ ankreuzen; wer im Reader nur Prozent sieht, wählt „Stand in Prozent eintragen“ – die App rechnet in Seiten um.',
-      'Weitergelesen? Oben „Stand“ (bei beidem „📖 Lesen“ wählen) oder ＋ → „Heute gelesen“ tippen und „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“ eintragen. Die Seiten landen im Lesetagebuch.'
+      'Weitergelesen? ☰ → „Stand aktualisieren“ tippen (bei beidem „📖 Lesen“ wählen) und „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“ eintragen. Die Seiten landen im Lesetagebuch.'
     ],
     tip: [
       'Bezug fürs Lesen: Gekauft, Kindle Unlimited, Abo, Bücherei, Geliehen oder Andere. Die Plattform (Kindle, Tolino …) steht beim E-Book unter „Ausgabe“; im Plan filtert „Kindle Unlimited“ deine KU-Bücher.',
@@ -234,14 +234,14 @@ export const GUIDE = [
     k: 'Monate, Tempo, Pensum pro Tag und Vorsprung oder Rückstand.',
     go: {tab: 'plan', el: '#sd-umplanen'},
     s: [
-      'Oben siehst du, wie viel in diesem Monat noch zu hören ist und wie viel das pro Tag bedeutet.',
-      '„Umplanen“ verteilt offene Bücher ab heute neu – nach gemessenem Tempo, einem eigenen Wert pro Tag oder einem Zieldatum.',
+      'Im blauen Kopf siehst du, wie viel in diesem Monat noch zu hören ist und wie viel das pro Tag bedeutet. ▾ klappt mehr auf; die Wahl gilt für alle Bereiche.',
+      '☰ → „Umplanen“ verteilt offene Bücher ab heute neu – nach gemessenem Tempo, einem eigenen Wert pro Tag oder einem Zieldatum.',
       'Erst die Vorschau ansehen, dann übernehmen.'
     ],
     tip: [
       'Bücher mit „Fest in diesem Monat“ bleiben beim Umplanen, wo sie sind.',
       'In der Vorschau kannst du einen Abstand zwischen Bänden einer Reihe verlangen (1 oder 2 andere Bücher dazwischen) und Lücken aus der Merkliste füllen lassen.',
-      'Mit ⋮⋮ ziehst du ein Buch an eine andere Stelle; mit ‹ › blätterst du durch die Monate.',
+      'Mit ⋮⋮ ziehst du ein Buch an eine andere Stelle; mit ‹ › im aufgeklappten Kopf blätterst du durch die Monate.',
       '„AUD ✓“ bzw. „SPO ✓“ heißt: Das Buch ist schon vorhanden. Links steht das Cover (ausschaltbar unter Mehr → Erinnerungen & Extras → Darstellung).',
       'Ein Sammelband mit mehreren Büchern? Beim Import „Sammelband – aufteilen“ anhaken oder im Buch „Aufteilen“ tippen. Die Liste der Bücher mit Längen kannst du per Screenshot oder als Text übernehmen (z. B. von einer Webseite). Jedes Buch wird einzeln geplant, die Restzeit aus Audible verteilt die App automatisch.',
       'Hörgeschwindigkeit, Audible-Guthaben (auch eine Abo-Pause), Spotify-Stunden und den Tag, an dem sie sich erneuern, stellst du unter Mehr → Für dich bzw. Mehr → Abos ein.',

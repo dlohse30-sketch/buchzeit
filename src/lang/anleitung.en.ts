@@ -61,8 +61,8 @@ export const GUIDE_EN = [
     s: [
       'Tap “Set up now” on the empty start page. After the welcome, the setup asks on one page whether you listen, read or both, where you listen (Audible credits optional) and how much per day. Then you add your first book (in pages when reading) and decide whether to back up with Google Drive.',
       'Add books from screenshots or type them in directly during setup. A preview shows how “Reschedule” spreads them over the months.',
-      'After the setup a tour shows the most important places once. When you then open an area for the first time or a new feature arrives, a quick tour of one to three steps explains how it works. The first few times, the ＋, book, progress, reschedule and import windows show “💡 Show me how it works” for a short tour inside the window. Under More → Help → Tours you start the big tour, switch quick tours off or reset all tours – the last step of the big tour shows this too.',
-      'Every step can be skipped, and the backup can be set to “Later”. At the top of the start page, “First steps” shows what’s still missing (add a book, record progress, tick off, back up) – “Hide” removes the card. On your first visit to Lists, Stats, Series and Rewards a short hint explains what happens there.'
+      'After the setup a tour shows the most important places once. When you then open an area for the first time or a new feature arrives, a quick tour of one to three steps explains how it works. The first few times, the add-book, book, progress, reschedule and import windows show “💡 Show me how it works” for a short tour inside the window. Under More → Help → Tours you start the big tour, switch quick tours off or reset all tours – the last step of the big tour shows this too.',
+      'Every step can be skipped, and the backup can be set to “Later”. At the top of the plan, “First steps” shows what’s still missing (add a book, record progress, tick off, back up) – “Hide” removes the card. On your first visit to Lists, Stats, Series and Rewards a short hint explains what happens there.'
     ],
     tip: [
       'Already on another device? Tap “Connect Google Drive” during setup – your plan then comes from there.',
@@ -90,10 +90,10 @@ export const GUIDE_EN = [
     k: 'From screenshots, pasted text, typed in or from Excel.',
     s: [
       'In Audible, take screenshots of your library, wishlist or a book page.',
-      'Tap ＋ at the bottom right, then “Import from Audible”, and choose the images – text recognition runs on your device.',
+      'Tap ☰ at the bottom right → “Add a book”, then “Import from Audible”, and choose the images – text recognition runs on your device.',
       'Check in the preview what will be applied, and confirm.',
-      'The ＋ at the bottom right has everything in one place: search for a book or scan an ISBN, type in a book, import from Audible – and below, under “Progress”, progress from a screenshot.',
-      '＋ → “Search for a book or scan ISBN”: scan (or photograph) the barcode on the back of the book, or type in the ISBN, title or author. For a hit, choose “Read” or “Audiobook” and put it into the month, on the wishlist or on a gift list with one tap.'
+      '☰ at the bottom right is in every section: “Update progress”, “Add a book” and whatever fits the section (“Replan” in the plan, “Random book” in the lists). With “Add a book” you first choose where the book goes – into a month or on the wishlist.',
+      '☰ → “Add a book” → “Search for a book or scan ISBN”: scan (or photograph) the barcode on the back of the book, or type in the ISBN, title or author. For a hit, choose “Read” or “Audiobook” and put it into the month, on the wishlist or on a gift list with one tap.'
     ],
     tip: [
       'Spotify screenshots are only recognised experimentally so far – not always reliably. The Spotify data export under More → Add books works reliably.',
@@ -113,7 +113,7 @@ export const GUIDE_EN = [
     t: 'Updating progress',
     k: 'How far you are – from a player screenshot or by hand.',
     s: [
-      'Tap “Progress” at the top (if you listen and read: choose “🎧 Listen” at the top of the window).',
+      'Tap ☰ at the bottom right → “Update progress” (if you listen and read: choose “🎧 Listen” at the top of the window).',
       'Choose a screenshot of the player or the details page: the app reads the time left and matches the book.',
       'Or enter the progress in the book yourself.'
     ],
@@ -129,7 +129,7 @@ export const GUIDE_EN = [
     s: [
       'When adding a book, choose “📖 Read” at the top. Instead of the length in hours you enter the number of pages, instead of the narrator the translator.',
       'For e-books tick “E-book”; if your reader only shows percent, choose “Enter progress in percent” – the app converts to pages.',
-      'Read on? Tap “Progress” at the top (with both, choose “📖 Read”) or ＋ → “Read today” and enter “up to page …”, “+ … pages” or for an e-book “up to … %”. The pages go into your reading log.'
+      'Read on? Tap ☰ → “Update progress” (with both, choose “📖 Read”) and enter “up to page …”, “+ … pages” or for an e-book “up to … %”. The pages go into your reading log.'
     ],
     tip: [
       'Source for reading: bought, Kindle Unlimited, subscription, library, borrowed or other. The platform (Kindle, Tolino …) is set for e-books under “Edition”; in the plan, “Kindle Unlimited” filters your KU books.',
@@ -156,7 +156,7 @@ export const GUIDE_EN = [
     tip: [
       'Books marked “Fixed in this month” stay where they are when rescheduling.',
       'In the preview you can require a gap between books of a series (1 or 2 other books in between) and let gaps be filled from the wishlist.',
-      'With ⋮⋮ you drag a book to another place; with ‹ › you move through the months.',
+      'With ⋮⋮ you drag a book to another place; with ‹ › in the expanded header you move through the months.',
       '“AUD ✓” or “SPO ✓” means: you already own the book. The cover is on the left (can be switched off under More → Reminders & extras → Display).',
       'An omnibus with several books? Tick “Omnibus – split” when importing or tap “Split” in the book. You can take the list of books with lengths from a screenshot or as text (e.g. from a web page). Each book is planned on its own, and the app spreads the time left from Audible automatically.',
       'Listening speed, Audible credits (also a membership pause), Spotify hours and the day they renew are set under More → For you and More → Subscriptions.',

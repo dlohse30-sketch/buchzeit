@@ -66,7 +66,7 @@ def test_fenster_sind_objekte(app):
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(100)
     assert pg.ev("bz.V.stand") is None
     pg.ev("bz.menue('buch')"); pg.wait_for_timeout(150)
-    assert pg.ev("bz.V.fab && bz.V.fab.constructor.name") == 'HinzufuegenFenster'
+    assert pg.ev("bz.V.fab && bz.V.fab.constructor.name") == 'BuchHinzufuegen'
     pg.ev("bz.closeSheet2()")
     pg.ev("bz.menue('umplanen')"); pg.wait_for_timeout(200)
     r = pg.ev("({k: bz.V.rp && bz.V.rp.constructor.name, ge: bz.V.rp.geaendert(), x: bz.V.rp.x instanceof Set})")

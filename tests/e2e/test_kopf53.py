@@ -11,9 +11,9 @@ HOCH = "document.getElementById('hero').getBoundingClientRect().height"
 
 
 def start(app, lang='de', **k):
-    pg = app(**k)
-    pg.ev(f"bz.setzeSprache('{lang}')"); pg.ev("bz.setMode('all')")
-    add_books(pg, B); pg.ev("bz.S.hint.tour=1;bz.closeSheet2()")
+    pg = app(ruhig=True, **k)
+    pg.ev(f"bz.setzeSprache('{lang}')"); pg.ev("bz.S.gam=false;bz.setMode('all')")
+    add_books(pg, B); pg.ev("bz.S.gam=false;bz.closeSheet2()")
     return pg
 
 
