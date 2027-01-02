@@ -309,7 +309,6 @@ export async function drawCard(roh: Record<string, any>): Promise<Blob> {
 }
 /* OOP: Monats- und Jahreskarte baut der KartenPresenter (praesenter.ts); die Namen bleiben für die Aufrufer */
 export const monthCard = (k: number) => KARTEN.monat(k);
-export const yearCard = (y: number) => KARTEN.jahr(y);
 
 export async function showCard(o: Record<string, any>) {
   openSheet2(`<h3>${t('au.bild')}</h3><p><span class="spin"></span></p>`);
@@ -393,15 +392,5 @@ export function init() {
         toast(err && err.code === 'declined' ? t('au.nichtGesp') : t('au.lange'));
       }
     }
-  });
-  $('#vstats').addEventListener('click', (e: any) => {
-    const y = e.target.closest('[data-ycard]');
-    if (y) showCard(yearCard(+y.dataset.ycard));
-    const m = e.target.closest('[data-mcard]');
-    if (m) showCard(monthCard(+m.dataset.mcard));
-  });
-  $('#sh2').addEventListener('click', (e: any) => {
-    const m = e.target.closest('[data-mcard]');
-    if (m) showCard(monthCard(+m.dataset.mcard));
   });
 }

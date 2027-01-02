@@ -655,3 +655,6 @@ body.simple:not(.advon) .setd.adv{display:none}
 /* Etappe 54: Gruppen im Buch-Fenster */
 .fgr{padding:0 12px;background:none;border:1px solid var(--line)}.stinfo{margin:2px 0 0}.fgr[open]{padding-bottom:12px}.fgr+.fgr{margin-top:8px}.fgr>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 0;list-style:none}.fgr>summary::-webkit-details-marker{display:none}.fgr>summary::after{content:'▾';margin-left:auto;flex:none}.fgr[open]>summary::after{content:'▴'}
 .fgt{flex:0 1 auto;min-width:0}.fgk{flex:1 1 0;min-width:0;font-weight:400;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fgr[open] .fgk{visibility:hidden}.fgh{margin:18px 0 0;font-size:15px}
+
+/* Etappe 60: Als Bild teilen */
+.exbild{min-height:120px;text-align:center}.exbild .cardimg{width:auto;max-width:100%;margin:8px auto}.exbild .ex-story{max-height:52vh}.exbild .ex-karte{max-height:42vh}#exf .chips{margin:8px 0}

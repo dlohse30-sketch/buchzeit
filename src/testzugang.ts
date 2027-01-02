@@ -77,6 +77,8 @@ import {dayMap, monthCard, showCard} from './auswertung.js';
 import {STATISTIK, setStatSub, statMedium} from './statistikansicht.js';
 import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
+import {EXPORT, STRATEGIEN, qrFeld} from './exportbild.js';
+import {exportFenster} from './exportfenster.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {MIGRATIONEN, SP, bkCheck, change, listenAbgleichen, undo} from './speichern.js';
@@ -308,6 +310,10 @@ export function init() {
     statMedium,
     StapelQuest,
     collageFenster,
+    EXPORT,
+    STRATEGIEN,
+    qrFeld,
+    exportFenster,
     sterne,
     isbnOk,
     Wunschliste,

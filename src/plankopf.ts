@@ -25,6 +25,7 @@ import {
   ymi
 } from './grundlagen.js';
 import {paceDay} from './tempo.js';
+import {exportKnopf} from './exportfenster.js';
 import {weekInfo} from './erfolge.js';
 import {anteil} from './heroheader.js';
 import type {HeroHeaderDaten} from './heroheader.js';
@@ -193,6 +194,8 @@ export function rueckHinweise(): string[] {
 export function planZusatz() {
   const hinweise = rueckHinweise(),
     det = weiteres();
+  if (S.books.some(b => b.year === view.y && b.month === view.m))
+    det.push(exportKnopf('plan', ymi(view.y, view.m), undefined, 'beide', 'btn sm'));
   $('#pace2').innerHTML = det.join('');
   $('#hdet').classList.toggle('hide', !det.length);
   const w = $('#rueckw');

@@ -177,7 +177,7 @@ export function recapHTML(k: number) {
   ${isRec ? `<p class="fc">${t('au.bester')}!</p>` : ''}
   <p class="meta">${t('ef.vormonat')} ${hrs(prev.min)}${prev.min ? ` (${cmp(x.min, prev.min)})` : ''} · ${t('ef.avg6')} ${hrs(avg)}${avg ? ` (${cmp(x.min, avg)})` : ''}</p>
   ${list.length ? `<ul class="dl">${list.map(b => `<li><span>${esc(b.title)}</span><small>${Book.prototype.laenge.call(b)}</small></li>`).join('')}</ul>` : ''}
-  <div class="acts"><button class="btn pri" data-close>${t('sh.schliessen')}</button><button class="btn" data-mcard="${k}">${t('allg.alsBild')}</button></div>`;
+  <div class="acts"><button class="btn pri" data-close>${t('sh.schliessen')}</button><button class="btn" data-export="monat|${k}|${k}|beide">${t('allg.alsBild')}</button></div>`;
 }
 export let recapChecked = false;
 export function maybeRecap() {

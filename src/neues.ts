@@ -11,6 +11,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.8',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Als Bild teilen: Monatsplan, Rückblicke und Statistik gibt es jetzt als Story oder Quadrat, auf Wunsch mit QR-Code zur App. Notizen und eigene Listen sind nur dabei, wenn du das Häkchen setzt.',
+        en: 'Share as image: your month plan, reviews and stats are now available as a story or a square, with a QR code to the app if you like. Notes and your own lists are only included if you tick the box.',
+        ru: 'Поделиться картинкой: план месяца, итоги и статистика теперь доступны в формате истории или квадрата, при желании с QR-кодом приложения. Заметки и свои списки попадают туда, только если поставить галочку.',
+        go: {tab: 'stats', el: '[data-export]'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.7',
     d: '2027-01-02',
     p: [

@@ -1,4 +1,5 @@
 /* BuchZeit – statistikansicht (.45): der Reiter Statistik (früher in ansichten.ts) */
+import {exportKnopf} from './exportfenster.js';
 import {mLabel, mShort, ymStr} from './grundlagen.js';
 import {locale, t, tn} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
@@ -290,6 +291,7 @@ export function renderStats() {
     body =
       beideUeberblick(BA, heardOf, formatZahlen(BA.filter(x => x.status === 'done')), few) +
       (few ? '' : ausgabenHTML(a, b, SM)) +
+      `<div class="acts">${exportKnopf('stat', a, b, SM)}</div>` +
       heatHTML(true);
   else if (STAT_Z.sub === 'ver' && SM === 'beide')
     body = beideVerlauf(
@@ -308,8 +310,9 @@ export function renderStats() {
     ${ausgabenHTML(a, b, SM)}
     ${Bp ? cmpHTML(B, Bp, pa, pb) : ''}
     <div class="fc">${esc(fc)}</div>
-    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button><button class="btn" data-mcard="${a}">${t('allg.alsBild')}</button>${!S.hat('statistik') ? '' : `<button class="btn" data-collage="${Math.floor(a / 12)}-${String((a % 12) + 1).padStart(2, '0')}">${t('cl.knopf')}</button>`}</div>` : ''}
-    ${m === 'year' ? `<div class="acts"><button class="btn" data-ycard="${Math.floor(a / 12)}">${t('stat.jahrBild')}</button></div>` : ''}
+    ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button>${exportKnopf('monat', a)}${!S.hat('statistik') ? '' : `<button class="btn" data-collage="${Math.floor(a / 12)}-${String((a % 12) + 1).padStart(2, '0')}">${t('cl.knopf')}</button>`}</div>` : ''}
+    ${m === 'year' ? `<div class="acts">${exportKnopf('jahr', a)}</div>` : ''}
+    ${m === 'month' || m === 'year' ? '' : `<div class="acts">${exportKnopf('stat', a, b, SM)}</div>`}
     ${heatHTML()}`;
   else if (STAT_Z.sub === 'ver')
     body = `<h2>${rt}</h2>${rows}
