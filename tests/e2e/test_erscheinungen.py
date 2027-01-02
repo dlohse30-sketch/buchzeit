@@ -73,8 +73,7 @@ def test_kalender_320px(app, lang):
 def test_was_ist_neu_30_8_sichtbar_320px(app, lang):
     pg = app(width=320, height=700); pg.ev(f"bz.setzeSprache('{lang}')")
     add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2026, 'month': 11}])
-    pg.ev("bz.S.gam=false;bz.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026.12.30.7')")
-    pg.reload(); pg.wait_for_function('window.bz && bz.S'); pg.wait_for_timeout(2600)
+    pg.ev("bz.S.gam=false;bz.openNews(bz.NEWS.filter(n => n.v === '2026.12.30.8'),'Neu')"); pg.wait_for_timeout(200)   # das Update-Fenster zeigt nur die zehn neuesten Versionen
     t = pg.ev("document.querySelector('#ov2').classList.contains('hide') ? '' : document.querySelector('#sh2').innerText")
     for i in range(3):
         soll = pg.ev(f"(() => {{ const p = bz.NEWS.find(n => n.v === '2026.12.30.8').p[{i}]; return ({{de: p.t, en: p.en, ru: p.ru}})['{lang}'] }})()")
@@ -84,6 +83,5 @@ def test_was_ist_neu_30_8_sichtbar_320px(app, lang):
         zeig: document.querySelectorAll('#sh2 [data-ngo]').length}))()""")
     # „Zeigen“-Knöpfe aller Versionen seit 30.7 (spätere Versionen kommen dazu), 30.8 selbst hat zwei
     assert pg.ev("bz.NEWS.find(n => n.v === '2026.12.30.8').p.filter(p => p.go).length") == 2
-    zeig = pg.ev("bz.NEWS.filter(n => bz.newsUser(n) && bz.vKey(n.v) > bz.vKey('2026.12.30.7')).flatMap(n => n.p).filter(p => p.go).length")
-    assert r == {'breit': 320, 'ueber': 0, 'zeig': zeig}, (lang, r)
+    assert r == {'breit': 320, 'ueber': 0, 'zeig': pg.ev("bz.NEWS.find(n => n.v === '2026.12.30.8').p.filter(x => x.go).length")}, (lang, r)
     assert not pg.errors
