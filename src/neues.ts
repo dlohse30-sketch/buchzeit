@@ -11,6 +11,17 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.7',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Neues Video und neue Infoseite: Beides zeigt jetzt den aktuellen Stand mit Menü ☰, „Alle Bücher“ und „Stand aktualisieren“. Auf der Infoseite steht auch, wie du Bücher aus Goodreads oder StoryGraph übernimmst.',
+        en: 'New video and info page: both now show the current app with the ☰ menu, “All books” and “Update progress”. The info page also explains how to bring books over from Goodreads or StoryGraph.',
+        ru: 'Новое видео и страница о приложении: теперь они показывают актуальную версию с меню ☰, разделом «Все книги» и окном «Обновить прогресс». На странице также описано, как перенести книги из Goodreads или StoryGraph.'
+      }
+    ]
+  },
+  {
     v: '2027.01.02.6',
     d: '2027-01-02',
     p: [
