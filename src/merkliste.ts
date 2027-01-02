@@ -127,6 +127,9 @@ const leiste = (k: FilterbareAnsicht) => {
   k.filter.setzen('q', V.wq || '');
   return k.leiste.html();
 };
+/** Einfach-Modus: nur das Suchfeld, ohne Filter */
+const sucheHTML = () =>
+  `<div class="tools wtools"><input type="search" id="wq" placeholder="${t('w.suchePh')}" aria-label="${t('w.suchen')}" autocomplete="off" value="${esc(V.wq || '')}"></div>`;
 const wCount = (n: number, all: number) => `<p class="meta wcnt">${tn('w.vonBuch', all, {n, m: all})}</p>`;
 export function wishRes() {
   if (V.wmode === 'got' || V.wmode === 'tell') {
@@ -215,7 +218,7 @@ export function renderWish() {
   el.innerHTML = `<h2 class="sr">${t('f.merkliste')}</h2>${seg}
   <p class="meta">${L.length ? `${tn('allg.buch', L.length, {n: L.length})} · ${laengeText(L)} · ${t('w.beiTempo', {x: mo < 1 ? t('w.einMonat') : t('w.monate', {n: mo.toLocaleString(locale(), {maximumFractionDigits: 1})})})}` : t('w.leer')}</p>
   <div class="acts"><button class="btn pri" id="wadd">＋ ${t('w.add')}</button>${!S.hat('entdecken') ? '' : `<button type="button" class="btn" id="zfknopf">${t('zb.knopf')}</button>`}</div>
-  ${L.length ? `${MERK.leiste.html()}<div class="chips" id="wfi">${WFI.map(([k, l]) => `<button class="chip" data-wf="${k}" aria-pressed="${k === (V.wf || 'all')}">${t(l as Schluessel)}</button>`).join('')}</div><div id="wres">${wishRes()}</div><p class="meta">${t('w.obenInfo')}</p>` : ''}
+  ${L.length ? `${alle ? MERK.leiste.html() : sucheHTML()}<div class="chips" id="wfi">${WFI.map(([k, l]) => `<button class="chip" data-wf="${k}" aria-pressed="${k === (V.wf || 'all')}">${t(l as Schluessel)}</button>`).join('')}</div><div id="wres">${wishRes()}</div><p class="meta">${t('w.obenInfo')}</p>` : ''}
   <details class="bcd"><summary><span class="bcn">${t('w.ausPlan')}</span></summary>
   <p class="meta">${t('w.ausPlanInfo')}</p>
   <div class="g2"><div><label class="f" for="wfrom">${t('w.ab')}</label><select id="wfrom" class="sel">${Array.from(

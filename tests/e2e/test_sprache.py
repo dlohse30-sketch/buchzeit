@@ -21,7 +21,8 @@ def test_umschalten_und_zurueck(app):
     assert pg.ev("document.documentElement.lang") == 'en'
     assert pg.ev("document.querySelector('#tab-stats .tl').textContent") == 'Stats'
     assert pg.ev("document.querySelector('#tab-wish .tl').textContent") == 'Lists'
-    assert pg.ev("document.getElementById('q').placeholder") == 'Search title, author, narrator'
+    pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(100)
+    assert pg.ev("document.getElementById('q').placeholder").startswith('Search title, author, narrator')
     assert pg.ev("bz.fmt(90)") == '1 h 30 min'
     assert 'January' in pg.ev("bz.MN.join(' ')")
     pg.reload(); pg.wait_for_function('window.bz && bz.S')

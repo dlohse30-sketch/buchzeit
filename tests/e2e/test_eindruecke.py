@@ -92,6 +92,8 @@ def test_einfach_ohne_filterzeile(app):
     _merk(pg)
     pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
     assert not pg.ev("!!document.getElementById('mf')") and not pg.ev("!!document.getElementById('lsov')")
+    pg.fill('#wq', 'gibt es nicht'); pg.wait_for_timeout(100)
+    assert pg.ev("document.querySelectorAll('#wres [data-wid]').length") == 0          # Suche geht auch ohne Filter
     assert not pg.errors
 
 
