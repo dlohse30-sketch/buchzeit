@@ -1,7 +1,7 @@
 /* BuchZeit – start: zuletzt geladen; öffnet die App, bei einem Kurzbefehl direkt im passenden Reiter */
 import {start} from './speichern.js';
 import {V} from './zustand.js';
-import {setTab} from './bearbeiten.js';
+import {setTab} from './reiter.js';
 import {DEMO} from './grundlagen.js';
 import {demoStart} from './probe.js';
 

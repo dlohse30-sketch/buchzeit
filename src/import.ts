@@ -1,9 +1,12 @@
 /* BuchZeit – import */
+import {toWish} from './grundlagen.js';
+import {norm} from './grundlagen.js';
+import {colKids} from './grundlagen.js';
 import {IMPORT_ZIEL} from './ziel.js';
 import {datum, t, tn} from './sprache.js';
 import {Book, str} from './modell.js';
 import {rem} from './grundlagen.js';
-import {toWish} from './merkliste.js';
+
 import {covCut, covOf, covPick, covSet} from './cover.js';
 import {isOpenW} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -30,14 +33,9 @@ import {
 } from './grundlagen.js';
 import {Fenster, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
-import {colApply, colByTitle, colIdOf, colKids, colNext, colOwned, colPos, colTot, colWhere} from './sammelband.js';
+import {colApply, colByTitle, colIdOf, colNext, colOwned, colPos, colTot, colWhere} from './sammelband.js';
 /* ---------- Import per Screenshot ---------- */
 
-export const norm = (x: string) =>
-  String(x || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9äöüß]+/g, ' ')
-    .trim();
 export async function runImport(files: string | any[]) {
   if (!files.length) return;
   const pics = [...files].slice(0, OCR_MAX);

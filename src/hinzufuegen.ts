@@ -1,11 +1,12 @@
 /* BuchZeit – hinzufuegen (Etappe 53): das Fenster „Buch hinzufügen“ aus dem ☰ – mit Ziel (Monat oder Merkliste).
    Suche und Eintippen nehmen das Ziel; beim Screenshot-Import wählt man den Monat weiter in der Vorschau. */
+import {openSheet} from './anschluss.js';
 import {t} from './sprache.js';
 import {sym} from './symbole.js';
 import {$, MN, curK, view, ymi} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {Fenster, closeSheet2} from './fenster.js';
-import {openSheet} from './bearbeiten.js';
+
 import {openSuche} from './scanner.js';
 import {IMPORT_ZIEL} from './ziel.js';
 import type {BuchZiel} from './ziel.js';

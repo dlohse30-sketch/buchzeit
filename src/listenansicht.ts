@@ -1,6 +1,7 @@
 /* BuchZeit – listenansicht: eigene Listen verwalten (hardcover-ideen, Teil 1b). Schlanke Ansicht im Reiter
    „📋 Listen“ (Merkliste): anlegen, umbenennen, sortieren, löschen, Bücher je Liste, Filter im Plan.
    Die Fachlogik steckt in listen.ts (Listenverzeichnis), die Zuordnung am Buch in buchextras.ts. */
+import {render} from './anschluss.js';
 import {t, tn} from './sprache.js';
 import {$, MN, S, esc, isWish} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
@@ -8,8 +9,8 @@ import {change} from './speichern.js';
 import {ABGLEICH} from './ablage.js';
 
 import {planReset} from './reihen.js';
-import {render} from './ansichten.js';
-import {setTab} from './bearbeiten.js';
+
+import {setTab} from './reiter.js';
 import {buchAuswahl} from './auswahlfenster.js';
 import type {Book} from './modell.js';
 

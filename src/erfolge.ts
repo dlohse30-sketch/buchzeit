@@ -1,7 +1,11 @@
+import {achEvents} from './anschluss.js';
+import {anschliessen} from './anschluss.js';
+import {dkey} from './grundlagen.js';
+import {mShort} from './grundlagen.js';
 import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – erfolge */
-import {ABGLEICH} from './ablage.js';
+
 import {Book} from './modell.js';
 import {isWish} from './grundlagen.js';
 import {V} from './zustand.js';
@@ -11,7 +15,6 @@ import {
   MN,
   S,
   curK,
-  dayNum,
   dimK,
   endOrder,
   esc,
@@ -27,14 +30,13 @@ import {
   serKey,
   store,
   sum,
-  today,
   ymi
 } from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {change} from './speichern.js';
-import {mShort} from './statistikansicht.js';
+
 import {paceDay} from './tempo.js';
-import {achEvents} from './spiel.js';
+
 /* ---------- Erfolge ---------- */
 export const MILES = [25, 50, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000];
 export function serStats(): Record<string, {total: number; done: number}> {
@@ -53,31 +55,11 @@ export function serStats(): Record<string, {total: number; done: number}> {
 serStats.c = null;
 export const qLabel = (k: number) => `Q${(k % 12) / 3 + 1} ${Math.floor(k / 12)}`;
 /* Hörprotokoll pro Tag */
-/* Erlaubte Tage fürs Nachtragen: heute bis 60 Tage zurück */
-export function okLogDay(k: string) {
-  if (typeof k !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(k)) return false;
-  const n = dayNum(k),
-    t = dayNum(today());
-  return n <= t && n >= t - 60;
-}
-export function logDelta(d: number, k?: string) {
-  if (!d) return;
-  if (!okLogDay(k)) k = today();
-  S.log[k] = Math.max(0, (S.log[k] || 0) + Math.round(d));
-  /* korrigierter Tag: die Korrektur wächst mit, damit spätere Hörstände nicht verloren gehen */
-  if (S.logFix[k]) S.logFix[k] = {v: S.log[k], t: Date.now()};
-  if (!S.log[k]) delete S.log[k];
-  const ks = Object.keys(S.log).sort();
-  while (ks.length > 420) delete S.log[ks.shift()];
-  ABGLEICH.offen = true;
-}
 export const monday = (dt: Date) => {
   const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
   x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
   return x;
 };
-export const dkey = (x: Date) =>
-  `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 export function weekInfo() {
   const d = paceDay().d,
     ks = Object.keys(S.log).sort(),
@@ -314,3 +296,4 @@ export function init() {
     }
   });
 }
+anschliessen({afterDone});

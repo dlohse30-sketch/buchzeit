@@ -1,10 +1,18 @@
+import {anschliessen} from './anschluss.js';
+import {umschalterHTML} from './standwahl.js';
+import {standCands} from './standwahl.js';
+import {leseBuecher} from './standwahl.js';
+import {norm} from './grundlagen.js';
+import {okLogDay} from './grundlagen.js';
+import {colKids} from './grundlagen.js';
+import {render} from './anschluss.js';
 import {DATEN} from './datenaustausch.js';
 import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – hoerstand */
-import {umschalterHTML} from './stand.js';
+
 import {Book, str} from './modell.js';
-import {fdate, isOpenW, isWish, persist} from './grundlagen.js';
+import {fdate, isOpenW, persist} from './grundlagen.js';
 import {V} from './zustand.js';
 import {ERKENNUNG} from './erkennung.js';
 import {
@@ -28,7 +36,7 @@ import {
   today
 } from './grundlagen.js';
 import {Fortschritt} from './werte.js';
-import {leseBuecher, leseSheet} from './lesetagebuch.js';
+import {leseSheet} from './lesetagebuch.js';
 import {felderAus, FELDER, naechsterTrack, restzeitAusTrack, zuletztAktualisiert} from './fortschrittsfelder.js';
 import type {FortschrittsFelder} from './fortschrittsfelder.js';
 import {PlausibilitaetsPruefer} from './screenshotextrakt.js';
@@ -38,25 +46,12 @@ import {kiLaden} from './kieinstellung.js';
 import type {Schluessel} from './lang/de.js';
 import {Fenster, ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
-import {render} from './ansichten.js';
-import {setTab} from './bearbeiten.js';
-import {norm} from './import.js';
-import {okLogDay} from './erfolge.js';
-import {colApply, colByTitle, colIdOf, colKids, colStart, colTot, colWhere} from './sammelband.js';
+
+import {setTab} from './reiter.js';
+
+import {colApply, colByTitle, colIdOf, colStart, colTot, colWhere} from './sammelband.js';
 /* ---------- Hörstand ---------- */
 
-export function standCands() {
-  const cur = curK(),
-    k = (b: Book | Buchartig) => kOf(b);
-  const open = S.books.filter(b => isOpen(b) && b.medium !== 'lese');
-  const run = open.filter(b => b.status === 'run').sort((a, b) => k(a) - k(b) || a.order - b.order);
-  const now = open.filter(b => b.status === 'open' && k(b) <= cur).sort((a, b) => k(a) - k(b) || a.order - b.order);
-  const rest = open
-    .concat(S.books.filter(b => isWish(b) && b.status === 'open' && b.medium !== 'lese'))
-    .filter(b => !run.includes(b) && !now.includes(b))
-    .sort((a, b) => a.title.localeCompare(b.title, 'de'));
-  return {run, now, rest};
-}
 /** aus dem Screenshot erkanntes, noch unbekanntes Buch (ggf. Teil eines Sammelbands: cid) */
 export type StandNeu = Buchartig & {cid?: string};
 /** Werte aus dem Screenshot: Eingabeart, Restzeit (null = nicht gelesen), Kapitel und Zeit im Track */
@@ -639,3 +634,4 @@ export function init() {
     hsSetDay(k);
   });
 }
+anschliessen({openStand});

@@ -12,7 +12,7 @@ import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {codeAusFoto} from './scanner.js';
 import {ERKENNUNG} from './erkennung.js';
 import {Ausgabe} from './ausgabe.js';
-import {BUCH} from './bearbeiten.js';
+import {BUCH} from './buchentwurf.js';
 
 /** Entwurf, wie ihn das Buch-Fenster bearbeitet (Felder wie Book) */
 export type Entwurf = {

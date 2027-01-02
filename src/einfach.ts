@@ -1,4 +1,6 @@
 /* BuchZeit – einfach: einfacher Modus, geführte Einrichtung, erste Schritte und einmalige Hinweise */
+import {openSheet} from './anschluss.js';
+import {render} from './anschluss.js';
 import type {Schluessel} from './lang/de.js';
 import {sprache, t, tn} from './sprache.js';
 import {V} from './zustand.js';
@@ -7,8 +9,8 @@ import type {Gruppe, Modus} from './profil.js';
 import {$, DEMO, MN, S, curK, esc, hm, hrs, isWish, mk, persist, serKey, simple, today} from './grundlagen.js';
 import {ask, close2Hooks, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
-import {render} from './ansichten.js';
-import {openSheet, setTab} from './bearbeiten.js';
+
+import {setTab} from './reiter.js';
 
 import {computePlan} from './tempo.js';
 import {DRV, driveOn} from './drive.js';

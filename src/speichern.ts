@@ -1,10 +1,16 @@
 /* BuchZeit – speichern */
+import {vName} from './versionen.js';
+import {logDelta} from './grundlagen.js';
+import {speedLog} from './grundlagen.js';
+import {anschliessen, driveAn, driveGeaendert, driveAbgleich} from './anschluss.js';
+import {bkDownload} from './anschluss.js';
+import {render} from './anschluss.js';
 import {EigeneListe, Listenverzeichnis, listenSchluessel} from './listen.js';
 import {BuchFertigEvent, EREIGNISSE} from './ereignisse.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {buchAenderungen, nachAenderungMeldung} from './aenderung.js';
 import {t, tn} from './sprache.js';
-import {speedLog} from './verlauf.js';
+
 import {DEMO, curK, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {Book} from './modell.js';
@@ -27,12 +33,7 @@ import {
   today
 } from './grundlagen.js';
 import {ask, toast} from './fenster.js';
-import {vName} from './neues.js';
-import {render} from './ansichten.js';
-import {logDelta} from './erfolge.js';
 
-import {DRV, driveSchedule, driveSync} from './drive.js';
-import {bkDownload} from './bearbeiten.js';
 /* ---------- Speichern ---------- */
 
 /* ---------- OOP 5: Migrationen an einer Stelle (jede prüft selbst, ob sie nötig ist, und läuft höchstens einmal) ---------- */
@@ -355,10 +356,7 @@ export class Speicher {
   }
   /* Gespeichert wird immer lokal (saveLocal); mit Google Drive wird zusätzlich abgeglichen */
   flush() {
-    if (typeof DRV !== 'undefined' && DRV.on) {
-      DRV.gen = (DRV.gen || 0) + 1;
-      driveSchedule();
-    }
+    driveGeaendert();
   }
 }
 export const SP = new Speicher();
@@ -381,7 +379,7 @@ export function bkCheck() {
     if (bar) bar.remove();
     return;
   }
-  const drv = !!(DRV && DRV.on),
+  const drv = driveAn(),
     n = SP.bk.n,
     tx = tn(drv ? 'sp2.bkD' : 'sp2.bk', n, {n});
   if (!bar) {
@@ -395,6 +393,7 @@ export function bkCheck() {
   bar.querySelector('span').textContent = tx;
 }
 export const schedule = () => SP.schedule();
+anschliessen({saveLocal: () => saveLocal(), schedule});
 export const flush = () => SP.flush();
 export function start() {
   store.mode = 'local';
@@ -415,7 +414,7 @@ export function init() {
       SP.spaeter();
       bkCheck();
     } else if (id === 'bkgo') {
-      if (DRV && DRV.on) driveSync(true);
+      if (driveAn()) driveAbgleich(true);
       else bkDownload();
     }
   });

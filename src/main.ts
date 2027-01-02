@@ -7,7 +7,11 @@ import './grundlagen.js'; /* wird nur geladen (kein init) */
 import './fenster.js'; /* wird nur geladen (kein init) */
 import * as m_speichern from './speichern.js';
 import * as m_ansichten from './ansichten.js';
-import * as m_bearbeiten from './bearbeiten.js';
+import * as m_buchfenster from './buchfenster.js';
+import * as m_planliste from './planliste.js';
+import * as m_reiter from './reiter.js';
+import * as m_sicherung from './sicherung.js';
+import * as m_bedienung from './bedienung.js';
 import * as m_tempo from './tempo.js';
 import * as m_import from './import.js';
 import * as m_erfolge from './erfolge.js';
@@ -52,13 +56,19 @@ import * as m_testzugang from './testzugang.js';
 import * as m_start from './start.js';
 import * as m_planansicht from './planansicht.js';
 import * as m_statistikansicht from './statistikansicht.js';
+/* die Ansichten melden sich an, bevor ein Teil den Reiter setzt */
+m_ansichten.ansichtenAnmelden();
 for (const m of [
   m_geraet,
   m_speichern,
   m_ansichten,
   m_planansicht,
   m_statistikansicht,
-  m_bearbeiten,
+  m_buchfenster,
+  m_planliste,
+  m_reiter,
+  m_sicherung,
+  m_bedienung,
   m_tempo,
   m_import,
   m_erfolge,

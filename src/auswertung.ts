@@ -1,13 +1,15 @@
+import {okLogDay} from './grundlagen.js';
+import {render} from './anschluss.js';
 import type {Schluessel} from './lang/de.js';
 
 import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
 /* BuchZeit – auswertung */
-import {okLogDay} from './erfolge.js';
+
 import {persist} from './grundlagen.js';
 import {TeilenFenster, closeSheet2} from './fenster.js';
-import {render} from './ansichten.js';
+
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
 import {Karte} from './karte.js';

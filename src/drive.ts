@@ -1,3 +1,7 @@
+import {anschliessen} from './anschluss.js';
+import {qMerge} from './anschluss.js';
+import {saveLocal} from './anschluss.js';
+import {render} from './anschluss.js';
 import {KOPF} from './heroheader.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {t} from './sprache.js';
@@ -16,10 +20,10 @@ import {Listenverzeichnis} from './listen.js';
 import {TierListe} from './tierliste.js';
 import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf, today} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
-import {SP, bkCheck, logMax, saveLocal} from './speichern.js';
-import {render} from './ansichten.js';
+import {SP, bkCheck, logMax} from './speichern.js';
+
 import {renderSet} from './mehransicht.js';
-import {qMerge} from './aufgaben.js';
+
 export const GCID = '535487701591-t4bm2dkoacmr5o3a8kpo2ur1td3tcq6c.apps.googleusercontent.com';
 export const DSCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 export const DFILE = 'buchzeit.json',
@@ -544,3 +548,12 @@ export function init() {
     if (DRV.on) driveSync(false);
   });
 }
+anschliessen({
+  driveAn: () => !!(DRV && DRV.on),
+  driveGeaendert: () => {
+    if (!DRV || !DRV.on) return;
+    DRV.gen = (DRV.gen || 0) + 1;
+    driveSchedule();
+  },
+  driveAbgleich: mit => void driveSync(mit)
+});

@@ -1,10 +1,11 @@
 /* BuchZeit – quellen */
+import {mLabel, mShort} from './grundlagen.js';
+import {render} from './anschluss.js';
 import {locale, t, tn} from './sprache.js';
 import {$, S, SRC, audBuy, curK, kOf, persist, spoNeed} from './grundlagen.js';
 import {int} from './modell.js';
 import {preisAus, preisFeld} from './ausgaben.js';
-import {render} from './ansichten.js';
-import {mLabel, mShort} from './statistikansicht.js';
+
 /* ---------- Quellen: Audible & Spotify ---------- */
 /* Audible-Abo pausiert: in diesen Monaten kommen keine neuen Guthaben */
 export const credPaused = (k: number) => S.cpz.a >= 0 && k >= S.cpz.a && k <= (S.cpz.b >= 0 ? S.cpz.b : S.cpz.a);

@@ -4,11 +4,12 @@
    Im Fenster „Buch suchen“: „🤖 Entwurf aus Bild“ mit Kamera oder Bild/Screenshot – nur bei Schalter an und
    vorhandenem Key. Das Netz (ki.js) wird erst beim Tippen nachgeladen; das Ergebnis öffnet das bestehende
    Buchformular vorausgefüllt, gespeichert wird erst dort und nur von dir. */
+import {openSheet} from './anschluss.js';
 import {sprache, t} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import {esc} from './grundlagen.js';
 import {closeSheet2, toast} from './fenster.js';
-import {openSheet} from './bearbeiten.js';
+
 import {KI_SCHLUESSEL, KiAntwort, KiFehler} from './kientwurf.js';
 import type {KiSchluessel, KiWebErgebnis} from './kientwurf.js';
 import {SUCHE_ZUSAETZE, suchMedium} from './scanner.js';

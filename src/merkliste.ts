@@ -1,3 +1,6 @@
+import {toWish, fromWish} from './grundlagen.js';
+import {mLabel} from './grundlagen.js';
+import {openSheet} from './anschluss.js';
 import type {Schluessel} from './lang/de.js';
 import {locale, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
@@ -39,30 +42,10 @@ import {
 } from './grundlagen.js';
 import {change} from './speichern.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
-import {openSheet} from './bearbeiten.js';
-import {mLabel} from './statistikansicht.js';
+
 import {lesePace, paceDay} from './tempo.js';
 
 /* ---------- Verschieben ---------- */
-export const wishEnd = () => {
-  const o = wishList().map(b => b.order);
-  return (o.length ? Math.max(...o) : 0) + 1000;
-};
-export function toWish(b: Book) {
-  b.year = WY;
-  b.month = WM;
-  b.order = wishEnd();
-  b.pinned = true;
-}
-export function fromWish(b: Book, k: number) {
-  const y = Math.floor(k / 12),
-    m = (k % 12) + 1,
-    o = S.books.filter(x => x.year === y && x.month === m && x !== b).map(x => x.order);
-  b.year = y;
-  b.month = m;
-  b.order = (o.length ? Math.max(...o) : 0) + 1000;
-  b.pinned = false;
-}
 /* Bücher, die ab Monat k noch nicht begonnen sind (laufende, pausierte und gehörte bleiben) */
 export const wishMovable = (k: number) =>
   S.books

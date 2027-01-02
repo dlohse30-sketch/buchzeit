@@ -1,5 +1,6 @@
 /* BuchZeit – fremdimport: Tabellen aus StoryGraph, Goodreads und League of Comic Geeks übernehmen (Etappe 14c).
    Erkennt das Format an den Spaltennamen, prüft auf Dubletten und zeigt vorher „x vorhanden · y neu · z geändert“. */
+import {wishEnd} from './grundlagen.js';
 import {t} from './sprache.js';
 import {S, mk, today} from './grundlagen.js';
 import {WM, WY} from './modell.js';
@@ -8,7 +9,7 @@ type Wert = string | number | boolean;
 type Aend = Record<string, Wert>;
 import {ask, toast} from './fenster.js';
 import {change} from './speichern.js';
-import {wishEnd} from './merkliste.js';
+
 import {HeftCode, Isbn} from './werte.js';
 import {ImportVorschau} from './vorschau.js';
 

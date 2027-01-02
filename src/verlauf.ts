@@ -1,23 +1,14 @@
 /* BuchZeit – verlauf: Hörtempo über 12 Monate, Wochentage und Highlights (Bücher ab 4 Sternen) */
+import {openSheet} from './anschluss.js';
 import type {Schluessel} from './lang/de.js';
 import {sterne} from './modell.js';
 import {t, tn} from './sprache.js';
 import {covImg, covOf} from './cover.js';
 import {$, MN, S, dayNum, esc, fdate, hm, hrs, today} from './grundlagen.js';
 import {renderStats} from './statistikansicht.js';
-import {openSheet} from './bearbeiten.js';
+
 import {dayMap, dnDate, dnLabel, showCard} from './auswertung.js';
 
-/* ---------- Geschwindigkeit mitschreiben ---------- */
-export function speedLog() {
-  const td = today(),
-    H = S.spdH,
-    last = H[H.length - 1];
-  if (last && last[1] === S.speed) return;
-  if (last && last[0] === td) last[1] = S.speed;
-  else H.push([td, S.speed]);
-  if (H.length > 400) H.splice(0, H.length - 400);
-}
 /* Geschwindigkeit an einem Tag (Tagesnummer); vor dem ersten Eintrag unbekannt */
 export function speedAt(d: number) {
   let v = null;

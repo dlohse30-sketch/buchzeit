@@ -1,17 +1,21 @@
 /* BuchZeit – scanner: Strichcode scannen, ISBN und Titel suchen (Etappe 14d).
    Erkennen: eingebauter BarcodeDetector (Android/Chrome), sonst zxing aus vendor/scan/ (iPhone).
    Buchdaten: QuellenKette in buchquellen.ts (Open Library → Google Books → DNB), Titelsuche Google Books / Open Library. UPC-Codes (US-Comics) → Titelsuche + Links zu Metron/Comic Geeks. */
+import {schonHTML} from './planhelfer.js';
+import {wishEnd} from './grundlagen.js';
+import {openSheet} from './anschluss.js';
+import {render} from './anschluss.js';
 import type {BuchZiel} from './ziel.js';
 import {t} from './sprache.js';
 import {MN, $, S, esc, endOrder, mk, view} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
-import {wishEnd} from './merkliste.js';
+
 import {glLists} from './wunsch.js';
-import {render, schonHTML} from './ansichten.js';
+
 import {PF} from './plattform.js';
-import {openSheet} from './bearbeiten.js';
+
 import {covAusUrl, covCut, covFromFile, covSet, covUrlOk} from './cover.js';
 
 import {GoogleBooksQuelle, KETTE, Treffer, holeMitFrist} from './buchquellen.js';

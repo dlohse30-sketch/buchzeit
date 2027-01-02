@@ -3,9 +3,10 @@
    Kontodaten oder Streaming_History_Audio_*.json aus dem erweiterten Verlauf) – einzeln oder als ZIP.
    Hörbücher: eigene Felder (audiobook_title …) oder Alben, deren Titel wie Kapitel aussehen („Kapitel 1.1 – …“).
    Musik wird übersprungen. Vorher zeigt die App „schon vorhanden · neu · geändert“ und die Hörtage. */
+import {dkey} from './grundlagen.js';
 import {t} from './sprache.js';
 import {S, today} from './grundlagen.js';
-import {dkey} from './erfolge.js';
+
 import {ask, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {buchAus, importPlan} from './fremdimport.js';

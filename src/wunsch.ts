@@ -1,5 +1,7 @@
 /* BuchZeit – wunsch: Wunschliste (🎁) aus allen noch nicht vorhandenen Büchern, Teilen als Bild und Text,
    „Geschenkt bekommen“. Die Reihenfolge einer Liste gilt nur hier, Plan und Merkliste bleiben unberührt. */
+import {splitNar} from './grundlagen.js';
+import {openSheet} from './anschluss.js';
 import {EREIGNISSE, BuchFertigEvent} from './ereignisse.js';
 import {datum, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
@@ -7,7 +9,7 @@ import {drawCard} from './auswertung.js';
 import {covImg} from './cover.js';
 import {ask} from './fenster.js';
 import {covDaten} from './cover.js';
-import {openSheet} from './bearbeiten.js';
+
 import {V} from './zustand.js';
 import {
   $,
@@ -31,7 +33,7 @@ import {change} from './speichern.js';
 import {Book, Geschenke, Wunschliste, sterne} from './modell.js';
 import {TeilenFenster, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {Karte} from './karte.js';
-import {splitNar} from './reihen.js';
+
 import {renderWish, wishPlanSheet} from './merkliste.js';
 
 /* ---------- Liste ---------- */

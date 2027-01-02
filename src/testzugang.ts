@@ -1,5 +1,13 @@
 /* BuchZeit – testzugang: Zugang für die automatischen Tests (tests/) und zur Fehlersuche in der Konsole.
    Die App selbst benutzt dieses Objekt nicht. */
+import {openStand} from './anschluss.js';
+import {schonHTML} from './planhelfer.js';
+import {toWish, fromWish} from './grundlagen.js';
+import {vKey, vName} from './versionen.js';
+import {logDelta} from './grundlagen.js';
+import {colKids} from './grundlagen.js';
+import {openSheet} from './anschluss.js';
+import {render} from './anschluss.js';
 import {leseEintragen, leseSheet, neuerStand} from './lesetagebuch.js';
 import {icsText} from './kalender.js';
 import * as SCN from './scanner.js';
@@ -19,13 +27,13 @@ import {ankunft, ankunftAusfuehren, baldListe, folgen, naechsterBand} from './pu
 import {anhalten, laufend, sitzungEintragen, sphAus, starten} from './lesetimer.js';
 import {ausgaben, euro, preisAus} from './ausgaben.js';
 import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
-import {schonHTML} from './ansichten.js';
+
 import {rueckHinweise} from './plankopf.js';
 import {MENUE} from './speeddial.js';
 import {MIGRATION, backupHinweis} from './migration.js';
 import {KOPF} from './heroheader.js';
 import {fertigAm, lesePace} from './tempo.js';
-import {NEWS, newsUser, openNews, vKey, vName} from './neues.js';
+import {NEWS, newsUser, openNews} from './neues.js';
 import {giftOrdered} from './wunsch.js';
 import {COV, covCut, covDaten, covDetect, covFromFile, covMerge, covOf, covSet, covUrlOk} from './cover.js';
 import {
@@ -46,7 +54,7 @@ import {ERKENNUNG, KontrastVorverarbeitung, VORBEREITUNG} from './erkennung.js';
 import {BeidesPresenter, KARTEN, KartenPresenter} from './praesenter.js';
 import {HeftCode} from './werte.js';
 import {DnbQuelle, KETTE, QuellenKette, Treffer} from './buchquellen.js';
-import {fromWish, toWish} from './merkliste.js';
+
 import {MN, WK, fmt, isWish, spoNeed, view, wishList} from './grundlagen.js';
 import {serSet, seriesList} from './reihen.js';
 import {pauseText, qState, setPause} from './aufgaben.js';
@@ -72,10 +80,14 @@ import {collageFenster} from './zitatkarte.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {MIGRATIONEN, SP, bkCheck, change, listenAbgleichen, undo} from './speichern.js';
-import {render} from './ansichten.js';
-import {BUCH, closeSheet, exportText, importText, openSheet, setTab, vorigerBand} from './bearbeiten.js';
+
+import {BUCH} from './buchentwurf.js';
+import {closeSheet} from './buchfenster.js';
+import {exportText, importText} from './sicherung.js';
+import {setTab} from './reiter.js';
+import {vorigerBand} from './buchformular.js';
 import {buildImport} from './import.js';
-import {logDelta} from './erfolge.js';
+
 import {credPlan} from './quellen.js';
 import {firstSteps, openOnboard, serCount, setMode, uiRender} from './einfach.js';
 import {FENSTER, MINIS, TOUR_FASSUNG, fensterTour, miniStart, tourAuto, tourSchritte, tourStart} from './tour.js';
@@ -86,7 +98,7 @@ import {EREIGNISSE} from './ereignisse.js';
 import {PLAN} from './planansicht.js';
 import {MEHR} from './mehransicht.js';
 import {einordnen, neueListe, tierBild} from './tiers.js';
-import {openStand, standHeard} from './hoerstand.js';
+import {standHeard} from './hoerstand.js';
 import {
   QT,
   Aufgabe,
@@ -112,7 +124,7 @@ import {coverFenster} from './coverfenster.js';
 import {covStand} from './cover.js';
 import {DRV, altHinweis, driveLine, driveOff, driveOn, driveSync} from './drive.js';
 import {demoEnd, demoStart, openReset} from './probe.js';
-import {colKids, colPseudo, colTot, openSplit} from './sammelband.js';
+import {colPseudo, colTot, openSplit} from './sammelband.js';
 
 export function init() {
   window.bz = {

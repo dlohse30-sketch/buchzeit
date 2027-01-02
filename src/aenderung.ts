@@ -1,13 +1,14 @@
 /* BuchZeit – aenderung (.46): was nach einer Änderung an Büchern fachlich passiert – getrennt vom Speicher.
    Start- und Pausentage, Hörprotokoll bzw. Lesetagebuch, neu fertige Bücher und die Meldung dazu
    (Erfolge, Aufgaben). Der Speicher ruft das nur auf; er selbst merkt sich, speichert und gleicht ab. */
+import {drawSheet} from './anschluss.js';
+import {achEvents} from './anschluss.js';
+import {afterDone} from './anschluss.js';
+import {okLogDay, logDelta} from './grundlagen.js';
 import {t} from './sprache.js';
 import {Book} from './modell.js';
 import {$, S, dayNum, heardOf, today} from './grundlagen.js';
 import {V} from './zustand.js';
-import {afterDone, logDelta, okLogDay} from './erfolge.js';
-import {achEvents} from './spiel.js';
-import {drawSheet} from './aufgaben.js';
 
 /** Bücher mit ihrem Stand vor der Änderung vergleichen und die Folgen eintragen
  * @param before id → JSON des Buchs vorher @returns IDs der Bücher, die jetzt neu fertig sind */

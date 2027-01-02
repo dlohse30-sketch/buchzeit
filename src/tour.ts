@@ -1,12 +1,13 @@
 /* BuchZeit – tour (.39, .42): geführte Tour durch die eingeschalteten Bereiche und Mini-Touren je Bereich.
    Startet einmal von selbst (nach „Was ist neu“ bzw. nach der Einrichtung, wenn kein Fenster offen ist),
    lässt sich überspringen und unter Mehr → Hilfe wiederholen. Gemerkt über S.hint.tour (mit Drive abgeglichen). */
+import {render} from './anschluss.js';
 import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
 import {STAT_Z, V} from './zustand.js';
 import {$, DEMO, S, persist, simple, store} from './grundlagen.js';
-import {setTab} from './bearbeiten.js';
-import {render} from './ansichten.js';
+import {setTab} from './reiter.js';
+
 import {ask, toast} from './fenster.js';
 import {EREIGNISSE, AnsichtGezeigtEvent, EinrichtungFertigEvent, ModusErweitertEvent} from './ereignisse.js';
 

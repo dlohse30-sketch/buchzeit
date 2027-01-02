@@ -1,5 +1,6 @@
 /* BuchZeit – einstellungen: Einstellungen aufgeräumt (Etappe 19).
    Profil mit Live-Vorschau, Hören/Lesen/beides, Ausblenden statt Löschen, Suchfeld, „Einrichtung wiederholen“. */
+import {render} from './anschluss.js';
 import {vertrauenZeigen} from './vertrauen.js';
 import type {Schluessel} from './lang/de.js';
 import {de} from './lang/de.js';
@@ -9,7 +10,7 @@ import {lesePace} from './tempo.js';
 import {SPRACHEN, SPRACHNAME, beiWechsel, domUebersetzen, setzeSprache, sprache, t} from './sprache.js';
 import type {Sprache} from './sprache.js';
 import {monateFuellen} from './grundlagen.js';
-import {render} from './ansichten.js';
+
 import {chipsZeigen} from './planansicht.js';
 
 const MED: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'h.beides'};

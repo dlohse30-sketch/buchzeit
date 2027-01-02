@@ -1,5 +1,7 @@
 /* BuchZeit – pullliste: Reihen folgen, „Bald erscheint“, neue Bände am Erscheinungstag auf Merkliste/Wunschliste (Etappe 16).
    Erscheinungsdaten kommen aus dem Buch („Erscheint am“) oder aus dem Import (League of Comic Geeks) – ohne Server. */
+import {wishEnd} from './grundlagen.js';
+import {openSheet} from './anschluss.js';
 import {Reihe} from './reihe.js';
 import {REIHEN_REGELN} from './reihen.js';
 import {t} from './sprache.js';
@@ -8,9 +10,8 @@ import {WM, WY} from './modell.js';
 import type {Book} from './modell.js';
 import {toast} from './fenster.js';
 import {change} from './speichern.js';
-import {wishEnd} from './merkliste.js';
+
 import {icsSpeichern} from './kalender.js';
-import {openSheet} from './bearbeiten.js';
 
 export type Abo = '' | 'merk' | 'wunsch';
 /** wie einer Reihe gefolgt wird ('' = nicht) @param k Reihenname ohne Bandnummer */

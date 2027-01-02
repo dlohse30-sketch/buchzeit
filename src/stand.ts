@@ -1,15 +1,14 @@
 /* BuchZeit – stand: „Stand aktualisieren“ im ☰ (Etappe 19, 53).
    Nur Hörbücher → Hörstand, nur Bücher zum Lesen → „Heute gelesen“, beides → Umschalter oben im Fenster,
    geöffnet wird das zuletzt benutzte Medium. */
+import {openStand} from './anschluss.js';
+import {hatHoer, hatLese} from './standwahl.js';
+
 import {GERAET} from './ablage.js';
-import {t} from './sprache.js';
-import {S, isOpen} from './grundlagen.js';
-import {openStand} from './hoerstand.js';
-import {leseBuecher, leseSheet} from './lesetagebuch.js';
+
+import {leseSheet} from './lesetagebuch.js';
 
 const KEY = 'buchzeit.standmed';
-export const hatHoer = () => S.books.some(b => b.medium !== 'lese' && isOpen(b) && !b.reOf);
-export const hatLese = () => leseBuecher().length > 0;
 export function zuletzt(): 'hoer' | 'lese' {
   try {
     return GERAET.text(KEY) === 'lese' ? 'lese' : 'hoer';
@@ -22,11 +21,6 @@ const merken = (m: 'hoer' | 'lese') => {
     GERAET.textSetzen(KEY, m);
   } catch (e) {}
 };
-/** Umschalter „🎧 Hören | 📖 Lesen“ – nur, wenn es beides gibt @param aktiv */
-export function umschalterHTML(aktiv: 'hoer' | 'lese') {
-  if (!hatHoer() || !hatLese()) return '';
-  return `<div class="seg stmed" role="group" aria-label="${t('f.medium')}"><button type="button" class="chip" data-stmed="hoer" aria-pressed="${aktiv === 'hoer'}">${t('h.hoeren')}</button><button type="button" class="chip" data-stmed="lese" aria-pressed="${aktiv === 'lese'}">${t('h.lesen')}</button></div>`;
-}
 /** Knopf „Stand“: passendes Fenster öffnen @param m Medium (sonst automatisch) */
 export function standOeffnen(m?: 'hoer' | 'lese') {
   const med = m || (hatHoer() && hatLese() ? zuletzt() : hatLese() && !hatHoer() ? 'lese' : 'hoer');

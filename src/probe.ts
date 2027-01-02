@@ -1,4 +1,6 @@
 /* BuchZeit – probe: Probemodus mit Beispieldaten und Zurücksetzen */
+import {saveLocal} from './anschluss.js';
+import {render} from './anschluss.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import type {Schluessel} from './lang/de.js';
 import {inAllenSprachen, sprache, t} from './sprache.js';
@@ -7,9 +9,8 @@ import {PF} from './plattform.js';
 import {$, DEMO, LS, S, markDel, today} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
-import {saveLocal} from './speichern.js';
-import {render} from './ansichten.js';
-import {exportText} from './bearbeiten.js';
+
+import {exportText} from './sicherung.js';
 import {DRV, driveOff, driveSync, dropToken, dset} from './drive.js';
 
 /* ---------- Probemodus ---------- */

@@ -1,5 +1,7 @@
 /* BuchZeit – datenaustausch (.46): Importe und Exporte gebündelt (Druckliste, Tabelle/Excel, Screenshots,
    Goodreads/StoryGraph/ComicGeeks, Spotify-Datenexport). Früher lag das mitten in bearbeiten.ts. */
+import {wishEnd, toWish} from './grundlagen.js';
+import {saveLocal} from './anschluss.js';
 import {ABGLEICH} from './ablage.js';
 import type {Schluessel} from './lang/de.js';
 import {datum, inAllenSprachen, sprache, t, tn} from './sprache.js';
@@ -10,13 +12,13 @@ import {Book, WM, WY, Wunschliste, sterne} from './modell.js';
 import {covSrc} from './cover.js';
 import {genreName} from './grundlagen.js';
 import {giftDetails, giftList, glGet, glLists, glNone} from './wunsch.js';
-import {toWish, wishEnd} from './merkliste.js';
+
 import {isWish, wishList} from './grundlagen.js';
 
 import {PF} from './plattform.js';
 import {$, MN, S, esc, hm, mk, persist, today} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
-import {change, saveLocal} from './speichern.js';
+import {change} from './speichern.js';
 import {runImport} from './import.js';
 import {ImportVorschau} from './vorschau.js';
 

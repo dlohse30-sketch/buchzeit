@@ -110,13 +110,21 @@ const files = [
         .map(f => 'lang/' + f)
     : [])
 ].sort();
-const exported = {};
+const exported = {},
+  anschluss = new Set();
 let fail = 0;
 const parsed = {};
 for (const f of files) {
   const src = fs.readFileSync(path.join(dir, f), 'utf8');
   const ast = acorn.parse(src, {ecmaVersion: 'latest', sourceType: 'module', ranges: true, locations: true});
   parsed[f] = {ast, src};
+  /* anschluss.js reicht Aufrufe unter demselben Namen weiter (Etappe 54) – maßgeblich bleibt das eigentliche Modul */
+  if (f === 'anschluss.js') {
+    for (const n of ast.body)
+      if (n.type === 'ExportNamedDeclaration' && n.declaration)
+        for (const x of n.declaration.declarations || [n.declaration]) anschluss.add(x.id.name);
+    continue;
+  }
   for (const n of ast.body)
     if (n.type === 'ExportNamedDeclaration' && n.declaration) {
       const d = n.declaration;
@@ -140,6 +148,9 @@ for (const f of files) {
     );
   }
   for (const [nm, src] of imported) {
+    if (src === './anschluss.js') {
+      if (anschluss.has(nm)) continue;
+    }
     const want = exported[nm];
     if (src.startsWith('./') && want && './' + want !== src) {
       fail++;

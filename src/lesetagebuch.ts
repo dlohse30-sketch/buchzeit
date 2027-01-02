@@ -1,25 +1,22 @@
 /* BuchZeit – lesetagebuch: Schnelltaste „Heute gelesen“ (Etappe 14a).
    Für laufende (oder begonnene) Bücher zum Lesen: „bis Seite …“, „+ … Seiten“ oder beim E-Book „bis … %“.
    Die gelesenen Seiten landen über change() im Lesetagebuch (S.leseLog, speichern.ts). */
+import {openStand} from './anschluss.js';
+import {umschalterHTML} from './standwahl.js';
+import {standCands} from './standwahl.js';
+import {leseBuecher} from './standwahl.js';
 import {t, tn} from './sprache.js';
 import {Book} from './modell.js';
-import {$, S, esc, find, isOpen, today} from './grundlagen.js';
+import {$, esc, find, today} from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {anhalten, anzeigen, sitzungEintragen, starten, timerHTML} from './lesetimer.js';
-import {umschalterHTML} from './stand.js';
-import {openStand, standCands} from './hoerstand.js';
+
 import {zuletztAktualisiert} from './fortschrittsfelder.js';
 
 /* nach „Timer anhalten“: Minuten, bis die Seite eingetragen ist */
 let stopp: {id: string; m: number} | null = null;
 
-/** Bücher zum Lesen, die gerade gelesen werden können (läuft, pausiert oder offen im Plan) – Laufende zuerst */
-export function leseBuecher(): Book[] {
-  return S.books
-    .filter(b => b.medium === 'lese' && isOpen(b) && !b.reOf)
-    .sort((a, b) => (a.status === 'run' ? 0 : 1) - (b.status === 'run' ? 0 : 1) || b.stand - a.stand);
-}
 /** neuer Stand aus einer Eingabe: bis Seite, plus Seiten oder bis Prozent */
 export function neuerStand(b: {umfang: number; stand: number}, art: 'bis' | 'plus' | 'pct', wert: number): number {
   const w = Math.max(0, Math.round(+wert || 0));

@@ -1,4 +1,6 @@
 /* BuchZeit – planansicht (.45): der Reiter Plan mit Filter, Liste und Monaten (früher in ansichten.ts) */
+import {mixText, schonHTML, QPS} from './planhelfer.js';
+import {render} from './anschluss.js';
 import {datum, locale, t, tn, zahl} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
@@ -35,7 +37,7 @@ import {serStats} from './erfolge.js';
 import {monthBadges} from './quellen.js';
 import {erinnerungHTML} from './entdecken.js';
 import {alleTags} from './buchextras.js';
-import {QPS, render, mixText, schonHTML} from './ansichten.js';
+
 export function match(b: Buchartig) {
   const q = PLAN_Z.query.trim().toLowerCase();
   if (PLAN_Z.medF && PLAN_Z.medF !== 'all' && (b.medium === 'lese' ? 'lese' : 'hoer') !== PLAN_Z.medF) return false;

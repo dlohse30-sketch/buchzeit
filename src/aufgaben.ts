@@ -1,3 +1,11 @@
+import {rulesBody} from './anschluss.js';
+import {dkey} from './grundlagen.js';
+import {splitNar} from './grundlagen.js';
+import {mLabel} from './grundlagen.js';
+import {anschliessen} from './anschluss.js';
+import {saveLocal, schedule} from './anschluss.js';
+import {openSheet} from './anschluss.js';
+import {render} from './anschluss.js';
 import {ABGLEICH, GERAET} from './ablage.js';
 import type {Schluessel} from './lang/de.js';
 import {t, tn} from './sprache.js';
@@ -28,14 +36,9 @@ import {
   today
 } from './grundlagen.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
-import {saveLocal, schedule} from './speichern.js';
-import {render} from './ansichten.js';
-import {mLabel} from './statistikansicht.js';
-import {openSheet} from './bearbeiten.js';
+
 import {computePlan} from './tempo.js';
-import {dkey} from './erfolge.js';
-import {splitNar} from './reihen.js';
-import {rulesBody} from './anleitung.js';
+
 export const QT: Record<string, {t: string; x: string; m?: number; lese?: number}> = {
   plan: {
     get t() {
@@ -1290,3 +1293,5 @@ export function init() {
     }
   });
 }
+anschliessen({qMerge});
+anschliessen({drawSheet});

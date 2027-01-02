@@ -1,3 +1,5 @@
+import {mLabel, mShort} from './grundlagen.js';
+import {render, renderHero} from './anschluss.js';
 import {locale, t, tn, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 import type {Book} from './modell.js';
@@ -33,8 +35,7 @@ import {
 } from './grundlagen.js';
 import {Fenster, ask, closeSheet2, openSheet2, sheetOnly} from './fenster.js';
 import {change} from './speichern.js';
-import {render, renderHero} from './ansichten.js';
-import {mLabel, mShort} from './statistikansicht.js';
+
 import {doneByMonth, leseTempoAus} from './statistik.js';
 import {PlanRechner} from './planer.js';
 import {TEMPO_STRATEGIEN, Zieldatum} from './tempostrategie.js';

@@ -1,19 +1,22 @@
 /* BuchZeit – naechsterbandfenster (30.12., „Nächster Band – Stufe 1“): Fenster zur Katalogsuche nach dem nächsten
    Band einer Reihe. Rechnen und Suchen machen die Fachklassen in naechsterband.ts; hier nur Anzeige und Übernehmen.
    Läuft nur auf Klick; übernommen wird nur, was du auswählst (Merkliste oder Wunschliste). */
+import {wishEnd} from './grundlagen.js';
+import {openSheet} from './anschluss.js';
+import {render} from './anschluss.js';
 import {t} from './sprache.js';
 import {S, esc, fdate, mk, serKey, today} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {Fenster, toast} from './fenster.js';
 import {change} from './speichern.js';
-import {wishEnd} from './merkliste.js';
+
 import {glLists} from './wunsch.js';
 import {Reihe} from './reihe.js';
 import {REIHEN_REGELN, REIHEN_ZUSAETZE} from './reihen.js';
 import {naechsterBand} from './pullliste.js';
-import {openSheet} from './bearbeiten.js';
+
 import {coverUebernehmen} from './scanner.js';
-import {render} from './ansichten.js';
+
 import {BAND_SUCHE, PRUEFUNGEN, ReihenAnfrage} from './naechsterband.js';
 import type {BandErgebnis, BandKandidat, NaechsterBandSuche, KatalogPruefungen} from './naechsterband.js';
 

@@ -1,6 +1,7 @@
 /* BuchZeit – neues: „Neu in dieser Version“ nach einem Update und „Was ist neu“ zum Nachlesen.
    Bei jedem Update oben einen Eintrag ergänzen (v = BZ_VERSION). Ohne Punkte (p: []) erscheint kein Fenster.
    intern: true = rein technisch: kein Fenster nach dem Update, nur unter „Was ist neu“ → Technische Änderungen. */
+import {vKey, vName} from './versionen.js';
 import {GERAET} from './ablage.js';
 import {sprache, t} from './sprache.js';
 import {$, DEMO, S, esc} from './grundlagen.js';
@@ -1399,13 +1400,6 @@ export const NEWS = [
 /* Versionsnummern vergleichbar machen.
    Neu (ab 28.12.2026): „2026.12.28.1“ – Datum, dann Nummer des Tages.
    Alt: „2026-12-23-11“ – Datum, dann laufende Nummer. Am selben Tag gilt die neue Form als jünger. */
-export const vKey = (v: string) => {
-  const s = String(v || ''),
-    n = s.match(/^(\d{4})\.(\d\d)\.(\d\d)\.(\d+)$/),
-    o = s.match(/^(\d{4}-\d\d-\d\d)-(\d+)$/);
-  if (n) return `${n[1]}-${n[2]}-${n[3]}-1-${n[4].padStart(4, '0')}`;
-  return o ? `${o[1]}-0-${o[2].padStart(4, '0')}` : '';
-};
 export const SEEN = 'buchzeit.seen',
   BASE = '2026-12-23-9'; /* wer vor dem Hinweisfenster schon Daten hatte, sieht alles danach */
 export const seenGet = () => {
@@ -1452,11 +1446,6 @@ export function newsHTML(L: any) {
 export const NEWS_GO: any = [];
 /** Text eines Punkts in der gewählten Sprache (Feld je Sprache, z. B. en; sonst der deutsche Text t) @param x */
 export const newsText = (x: any): string => x[sprache()] ?? (sprache() === 'de' ? null : x.en) ?? x.t;
-/* Anzeige: neue Nummern so, wie sie sind (2026.12.28.1), alte wie früher (23.12.2026-11) */
-export const vName = (v: string) => {
-  const m = String(v).match(/^(\d{4})-(\d\d)-(\d\d)-(\d+)$/);
-  return m ? `${m[3]}.${m[2]}.${m[1]}-${m[4]}` : String(v || '');
-};
 /* für dich sichtbare Neuerungen (ohne rein technische Versionen, intern: true) */
 export const newsUser = (n: any) => n.p.length && !n.intern;
 export function openNews(L: any, title: string, tech: any = []) {

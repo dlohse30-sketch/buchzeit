@@ -3,12 +3,13 @@
    jedem Wert, ob er gemessen oder geschätzt ist – die Ansicht zeichnet nur noch. Texte kommen aus der Sprachdatei.
    „Beides“: Hörzeit ist immer gemessen; Lesezeit ist geschätzt (Standard-Lesetempo), bis der Lese-Timer ein
    eigenes Tempo gemessen hat. */
+import {ymStr} from './grundlagen.js';
 import {locale, t, tn} from './sprache.js';
 import {MN, MS, S, dimK, esc, facK, fdate, hm, hrs, kOf, serKey, today, ymi} from './grundlagen.js';
 import {sterne} from './modell.js';
 import {paceDay} from './tempo.js';
 import {serStats} from './erfolge.js';
-import {ymStr} from './statistikansicht.js';
+
 import {Statistik} from './statistik.js';
 import type {Buchartig} from './typen.js';
 

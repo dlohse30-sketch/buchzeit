@@ -1,3 +1,7 @@
+import {showMonth} from './planhelfer.js';
+import {toWish} from './grundlagen.js';
+import {splitNar} from './grundlagen.js';
+import {render} from './anschluss.js';
 import {t, tn, zahl} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – reihen */
@@ -6,7 +10,7 @@ import {aboHTML, baldHTML} from './pullliste.js';
 import {serState} from './grundlagen.js';
 import {closeSheet2, openSheet2} from './fenster.js';
 import {change} from './speichern.js';
-import {toWish} from './merkliste.js';
+
 import {isWish} from './grundlagen.js';
 import {renderStats, setColSel} from './statistikansicht.js';
 import {V, PLAN_Z} from './zustand.js';
@@ -36,14 +40,9 @@ import {
   store,
   view
 } from './grundlagen.js';
-import {render, showMonth} from './ansichten.js';
-import {setTab} from './bearbeiten.js';
+
+import {setTab} from './reiter.js';
 /* ---------- Sprecher-Statistik ---------- */
-export const splitNar = (s: string) =>
-  String(s || '')
-    .split(/\s*(?:,|;|&|\bund\b|\/)\s*/)
-    .map(x => x.trim())
-    .filter(x => x && x.length > 1);
 export function narHTML(B: Buchartig[]) {
   const H = B.some((x: Buchartig) => heardOf(x) > 0),
     val = H ? heardOf : planOf,

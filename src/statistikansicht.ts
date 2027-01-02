@@ -1,4 +1,5 @@
 /* BuchZeit – statistikansicht (.45): der Reiter Statistik (früher in ansichten.ts) */
+import {mLabel, mShort, ymStr} from './grundlagen.js';
 import {locale, t, tn} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
@@ -60,14 +61,10 @@ export const MODES = [
   ['all', 'stat.gesamt'],
   ['custom', 'stat.zeitraum']
 ];
-/* OOP 1: Monatsfeld „JJJJ-MM“ ⇄ Schlüssel über MonatKey (ungültige Monate wie „2026-13“ ergeben null) */
-export const ymStr = (k: number) => MonatKey.von(k).text;
 export const ymParse = (s: unknown) => {
   const m = MonatKey.ausText(s);
   return m ? m.k : null;
 };
-export const mLabel = (k: number) => MS[k % 12] + ' ' + Math.floor(k / 12);
-export const mShort = (k: number) => MS[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2);
 /** Zeitraum der Statistik als [erster Monat, letzter Monat, Beschriftung] */
 export function range(): [number, number, string] {
   /* .46: die Grenzen rechnet die Fachklasse; hier kommt nur die Beschriftung dazu */

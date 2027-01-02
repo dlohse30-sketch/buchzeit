@@ -1,6 +1,8 @@
 /* BuchZeit – entdecken (Etappe 22): Zufallsbuch, Erinnerung an alte Gedanken, Jahresziel.
    Nur Oberfläche: Auswahl und Rechnen stecken in den Fachklassen (Bibliothek.zufall, Bibliothek.erinnerung,
    Statistik.jahresziel); hier wird gezeichnet und auf Klicks reagiert. */
+import {openSheet} from './anschluss.js';
+import {render} from './anschluss.js';
 import {locale, t, tn} from './sprache.js';
 import {$, S, esc, fdate, find, persist, serKey, serNum, today} from './grundlagen.js';
 import {StapelQuest} from './spiel.js';
@@ -11,8 +13,7 @@ import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {covImg} from './cover.js';
 import {Statistik} from './statistik.js';
 import {Book} from './modell.js';
-import {openSheet} from './bearbeiten.js';
-import {render} from './ansichten.js';
+
 import {renderList} from './planansicht.js';
 import {collageFenster} from './zitatkarte.js';
 

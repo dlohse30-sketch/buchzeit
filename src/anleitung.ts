@@ -1,13 +1,15 @@
 /* BuchZeit – anleitung: alle Erklärtexte an einer Stelle.
    Die Anleitung (Mehr → Hilfe → Anleitung) und die Spielregeln (Erfolge, Aufgabenwahl) lesen beide von hier.
    Zahlen stehen nicht im Text, sondern als {Platzhalter}: Die App setzt die Werte ein, mit denen sie auch rechnet. */
+import {anschliessen} from './anschluss.js';
+import {render} from './anschluss.js';
 import {MENUE} from './speeddial.js';
 import {setStatSub} from './statistikansicht.js';
 import {V} from './zustand.js';
 import {$} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
-import {render} from './ansichten.js';
-import {setTab} from './bearbeiten.js';
+
+import {setTab} from './reiter.js';
 import {JCAP, JODDS, QC, qValName} from './aufgaben.js';
 import {sprache, t} from './sprache.js';
 import type {Sprache} from './sprache.js';
@@ -477,3 +479,4 @@ export function init() {
     true
   );
 }
+anschliessen({rulesBody});

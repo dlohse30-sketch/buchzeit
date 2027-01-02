@@ -1,11 +1,11 @@
 /* BuchZeit – migration (Etappe 55): Bekommt die App neue abgeglichene Felder, bittet sie nach dem Update einmal um eine
    neue Sicherung. Alte Geräte bleiben durch den DriveSchutz abwärtskompatibel, umgestellt wird nichts. */
+import {bkDownload} from './anschluss.js';
 import {GERAET} from './ablage.js';
 import {KENNUNG} from './schutz.js';
 import {t} from './sprache.js';
 import {$, DEMO, S, store} from './grundlagen.js';
 import {ask} from './fenster.js';
-import {bkDownload} from './bearbeiten.js';
 
 const KEY = 'buchzeit.bkhv';
 export class SyncMigrationsDienst {

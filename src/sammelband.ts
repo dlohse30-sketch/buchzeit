@@ -1,3 +1,5 @@
+import {norm} from './grundlagen.js';
+import {colKids} from './grundlagen.js';
 import {t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – sammelband: ein Hörbuch, das mehrere Bücher enthält.
@@ -11,7 +13,6 @@ import {$, MN, MS, S, curK, endOrder, esc, find, hm, isOpen, kOf, mk, serNum, to
 import {Book, uid} from './modell.js';
 import {ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
-import {norm} from './import.js';
 
 /* Bekannte Aufteilungen (Längen im Sammelband, Minuten) */
 export const COL_KNOWN: {m: RegExp; short: string; items: [string, number, string?][]}[] = [
@@ -68,7 +69,6 @@ export function colRepl(b: Book, n: number) {
   return by.size >= 2 ? [...by.entries()].sort((a, z) => a[0] - z[0]) : [];
 }
 export const colKnown = (t: string) => COL_KNOWN.find(k => k.m.test(t || '')) || null;
-export const colKids = (cid: string) => S.books.filter(b => b.cid === cid).sort((a, b) => a.ci - b.ci);
 export const colTot = (cid: string) => colKids(cid).reduce((s, b) => s + b.umfang, 0);
 export const colStart = (b: Buchartig) =>
   colKids(b.cid)
@@ -85,11 +85,6 @@ export const colPos = (cid: string) => {
   }
   return p;
 };
-export function colBuyer(cid: string) {
-  const k = colKids(cid);
-  if (k.some(b => b.owned)) return null;
-  return k.filter(isOpen).sort((a: Buchartig, b: Buchartig) => kOf(a) - kOf(b) || a.ci - b.ci)[0] || null;
-}
 /* für Texterkennung und Import: jeder Sammelband als ein „Buch“ mit seinem Titel */
 export function colPseudo(openOnly: boolean) {
   const m = new Map(),

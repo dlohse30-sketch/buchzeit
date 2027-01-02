@@ -1,3 +1,7 @@
+import {anschliessen} from './anschluss.js';
+import {splitNar} from './grundlagen.js';
+import {saveLocal, schedule} from './anschluss.js';
+import {render} from './anschluss.js';
 import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
 import {datum, locale, t, tn} from './sprache.js';
@@ -10,14 +14,14 @@ import {Ansicht} from './ansicht.js';
 import {anteil} from './heroheader.js';
 import type {HeroHeaderDaten} from './heroheader.js';
 import {$, DEMO, S, esc, genreKey, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
-import {saveLocal, schedule} from './speichern.js';
+
 import {ask, toast} from './fenster.js';
-import {render} from './ansichten.js';
-import {setTab} from './bearbeiten.js';
+
+import {setTab} from './reiter.js';
 import {weekInfo} from './erfolge.js';
 import {serieAus, totalDone} from './statistik.js';
 import {jahreszielHTML, stapelHTML} from './entdecken.js';
-import {splitNar} from './reihen.js';
+
 import {qHist, questEvents, questHTML, questPopup, questTeaser, setPause} from './aufgaben.js';
 /** Stufen: ab Stunden, Name */
 export const LEVELS: [number, string][] = [
@@ -622,3 +626,4 @@ export function init() {
     render();
   });
 }
+anschliessen({achEvents});

@@ -1,4 +1,7 @@
 /* BuchZeit – grundlagen */
+import {MonatKey} from './werte.js';
+import {qMerge} from './anschluss.js';
+import {saveLocal, schedule} from './anschluss.js';
 import {ABGLEICH, GERAET} from './ablage.js';
 import type {Buchartig} from './typen.js';
 import {V} from './zustand.js';
@@ -6,9 +9,7 @@ import {inAllenSprachen, locale, t, tn, zahl} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import {Book, WY, WM} from './modell.js';
 import {Bibliothek} from './bibliothek.js';
-import {saveLocal, schedule} from './speichern.js';
-import {qMerge} from './aufgaben.js';
-import {colBuyer} from './sammelband.js';
+
 export const $ = (s: string) => document.querySelector(s);
 export const esc = (s: string) =>
   String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
@@ -357,3 +358,72 @@ export const laengeText = (L: Buchartig[]) => {
     p = L.filter(b => b.medium === 'lese').reduce((s, b) => s + (b.umfang || 0), 0);
   return [h ? hrs(h) : '', p ? p.toLocaleString(locale()) + ' ' + t('e.s') : ''].filter(Boolean).join(' + ') || hrs(0);
 };
+export const colKids = (cid: string) => S.books.filter(b => b.cid === cid).sort((a, b) => a.ci - b.ci);
+export function colBuyer(cid: string) {
+  const k = colKids(cid);
+  if (k.some(b => b.owned)) return null;
+  return k.filter(isOpen).sort((a: Buchartig, b: Buchartig) => kOf(a) - kOf(b) || a.ci - b.ci)[0] || null;
+}
+/* ---------- Geschwindigkeit mitschreiben ---------- */
+export function speedLog() {
+  const td = today(),
+    H = S.spdH,
+    last = H[H.length - 1];
+  if (last && last[1] === S.speed) return;
+  if (last && last[0] === td) last[1] = S.speed;
+  else H.push([td, S.speed]);
+  if (H.length > 400) H.splice(0, H.length - 400);
+}
+/* Erlaubte Tage fürs Nachtragen: heute bis 60 Tage zurück */
+export function okLogDay(k: string) {
+  if (typeof k !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(k)) return false;
+  const n = dayNum(k),
+    t = dayNum(today());
+  return n <= t && n >= t - 60;
+}
+export function logDelta(d: number, k?: string) {
+  if (!d) return;
+  if (!okLogDay(k)) k = today();
+  S.log[k] = Math.max(0, (S.log[k] || 0) + Math.round(d));
+  /* korrigierter Tag: die Korrektur wächst mit, damit spätere Hörstände nicht verloren gehen */
+  if (S.logFix[k]) S.logFix[k] = {v: S.log[k], t: Date.now()};
+  if (!S.log[k]) delete S.log[k];
+  const ks = Object.keys(S.log).sort();
+  while (ks.length > 420) delete S.log[ks.shift()];
+  ABGLEICH.offen = true;
+}
+export const mLabel = (k: number) => MS[k % 12] + ' ' + Math.floor(k / 12);
+export const mShort = (k: number) => MS[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2);
+/* OOP 1: Monatsfeld „JJJJ-MM“ ⇄ Schlüssel über MonatKey (ungültige Monate wie „2026-13“ ergeben null) */
+export const ymStr = (k: number) => MonatKey.von(k).text;
+export const splitNar = (s: string) =>
+  String(s || '')
+    .split(/\s*(?:,|;|&|\bund\b|\/)\s*/)
+    .map(x => x.trim())
+    .filter(x => x && x.length > 1);
+export const norm = (x: string) =>
+  String(x || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9äöüß]+/g, ' ')
+    .trim();
+export const wishEnd = () => {
+  const o = wishList().map(b => b.order);
+  return (o.length ? Math.max(...o) : 0) + 1000;
+};
+export function toWish(b: Book) {
+  b.year = WY;
+  b.month = WM;
+  b.order = wishEnd();
+  b.pinned = true;
+}
+export function fromWish(b: Book, k: number) {
+  const y = Math.floor(k / 12),
+    m = (k % 12) + 1,
+    o = S.books.filter(x => x.year === y && x.month === m && x !== b).map(x => x.order);
+  b.year = y;
+  b.month = m;
+  b.order = (o.length ? Math.max(...o) : 0) + 1000;
+  b.pinned = false;
+}
+export const dkey = (x: Date) =>
+  `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;

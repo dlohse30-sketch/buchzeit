@@ -1,10 +1,11 @@
 /* BuchZeit – coverfenster: Fenster „Cover suchen“ (Etappe 52) – Vorschau-Kacheln, ein Tipp übernimmt. Gesucht wird in
    freien Katalogen; nur wenn nichts passt, auf Tipp die KI nach anderen Auflagen; zuletzt ein Platzhalter ohne KI. */
+import {render} from './anschluss.js';
 import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
 import {$, esc} from './grundlagen.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
-import {render} from './ansichten.js';
+
 import {KiFehler} from './kientwurf.js';
 import {COVER_SERVICE} from './coverservice.js';
 import type {CoverKandidat} from './coverservice.js';
