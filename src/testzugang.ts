@@ -21,7 +21,7 @@ import {ausgaben, euro, preisAus} from './ausgaben.js';
 import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
 import {rueckHinweise, schonHTML} from './ansichten.js';
 import {fertigAm, lesePace} from './tempo.js';
-import {NEWS, newsUser, vKey, vName} from './neues.js';
+import {NEWS, newsUser, openNews, vKey, vName} from './neues.js';
 import {giftOrdered} from './wunsch.js';
 import {COV, covCut, covDaten, covDetect, covFromFile, covMerge, covOf, covSet, covUrlOk} from './cover.js';
 import {
@@ -168,6 +168,7 @@ export function init() {
     EV,
     DATEN,
     PLAN_Z,
+    openNews,
     STAT_Z,
     PLAN,
     STATISTIK,

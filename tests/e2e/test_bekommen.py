@@ -135,7 +135,7 @@ def test_erzaehlen_bekommen_und_aus(app):
 
 
 def test_merken_kacheln_nie_abgeschnitten_und_einheitlich(app):
-    """.33: Merkliste/Wünsche/Bekommen/Erzählen als 2×2-Kacheln, auf 320 px in allen Sprachen ganz sichtbar;
+    """.33: Merkliste/Wünsche/Bekommen/Erzählen (seit Etappe 52 auch Alle Bücher) als Kacheln, auf 320 px in allen Sprachen ganz sichtbar;
     Bekommen und Erzählen mit gleichem Kopf (ohne Punkt am Anfang) und gleicher Karte."""
     for lang in ('de', 'en', 'ru'):
         pg = app(width=320)
@@ -145,7 +145,7 @@ def test_merken_kacheln_nie_abgeschnitten_und_einheitlich(app):
             pg.click(f'[data-wm={wm}]'); pg.wait_for_timeout(150)
             r = pg.ev("""[...document.querySelectorAll('#wmode .chip')].map(c => {const r = c.getBoundingClientRect();
                 return [r.left >= 0 && r.right <= innerWidth + 0.5, c.scrollWidth <= c.clientWidth + 1]})""")
-            assert len(r) == 4 and all(a and b for a, b in r), (lang, wm, r)
+            assert len(r) == 5 and all(a and b for a, b in r), (lang, wm, r)
             assert pg.ev("document.documentElement.scrollWidth") <= 320, (lang, wm)
             assert pg.ev("document.querySelector('#vwish h2').classList.contains('sr')")
             ks = pg.ev("[...document.querySelectorAll('#vwish .gotk .meta')].map(e => e.textContent)")
