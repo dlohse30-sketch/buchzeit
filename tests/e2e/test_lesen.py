@@ -160,9 +160,9 @@ def test_filter_hoeren_lesen(app):
     pg = app()
     _plan_mit_lesen(pg)
     pg.ev("bz.render()")
-    assert pg.ev("!document.getElementById('medf').classList.contains('hide')")
-    pg.click('#fltb'); pg.click('#medf [data-mf=lese]')
+    assert pg.ev("!!document.querySelector('#pf_format')")
+    pg.click('#planfl [data-flauf]'); pg.select_option('#pf_format', 'lese')
     ids = pg.ev("[...document.querySelectorAll('#list [data-id]')].map(e => e.dataset.id)")
     assert set(ids) == {'l1', 'l2'}
-    pg.click('#medf [data-mf=hoer]')
+    pg.select_option('#pf_format', 'hoer')
     assert pg.ev("[...document.querySelectorAll('#list [data-id]')].map(e => e.dataset.id)") == ['h1']

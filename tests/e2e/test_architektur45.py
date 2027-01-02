@@ -29,9 +29,9 @@ def test_ansichten_sind_klassen_mit_eigenem_zustand(app):
 def test_filter_und_suche_im_planzustand(app):
     pg = app(); vorbereiten(pg)
     pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
-    pg.ev("document.querySelector('#fltb').click()"); pg.wait_for_timeout(100)
+    pg.ev("document.querySelector('#planfl [data-flauf]').click()"); pg.wait_for_timeout(100)
     assert pg.ev("bz.PLAN_Z.filterOffen") is True
-    pg.ev("document.querySelector('#chips [data-f=done]').click()"); pg.wait_for_timeout(150)
+    pg.select_option('#pf_stand', 'done'); pg.wait_for_timeout(150)
     assert pg.ev("bz.PLAN_Z.filter") == 'done'
     ids = pg.ev("[...document.querySelectorAll('#list .row[data-id]')].map(x => x.dataset.id)")
     assert 'c' not in ids
@@ -74,7 +74,7 @@ def test_hinzufuegen_aufgeraeumt_ohne_kamera_an_der_suche(app, lang):
     pg = app(width=320, height=640); pg.ev(f"bz.setzeSprache('{lang}')")
     pg.ev("bz.S.gam=false;bz.setMode('all')")
     assert pg.ev("!document.getElementById('impb') && !document.getElementById('impf')")
-    assert pg.ev("document.querySelectorAll('.trow > *').length") == 2          # Suche + Filter
+    assert pg.ev("document.querySelectorAll('#planfl .fl-kopf > *').length") == 2          # Suche + Filter
     pg.ev("bz.menue('buch')"); pg.wait_for_timeout(200)
     r = pg.ev("""(() => {
         const k = [...document.querySelectorAll('#sh2 .fabm > .btn')];

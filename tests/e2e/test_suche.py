@@ -25,7 +25,7 @@ def test_merkliste_suchen_und_filtern(app):
     assert '1 von 3' in pg.ev("document.querySelector('#wres').textContent")
     assert pg.ev("document.querySelector('#wres .wn').textContent") == '3'          # echter Platz
     assert not pg.ev("!!document.querySelector('#wres [data-wgrip]')")               # Ziehen aus beim Suchen
-    pg.click('[data-wqclr]'); pg.wait_for_timeout(100)
+    pg.fill('#wq', ''); pg.wait_for_timeout(100)
     assert pg.ev(IDS) == ['m1', 'm2', 'm3'] and pg.ev("!!document.querySelector('#wres [data-wgrip]')")
     for f, ids in [('own', ['m1']), ('nown', ['m2', 'm3']), ('gift', ['m2']), ('all', ['m1', 'm2', 'm3'])]:
         pg.click(f'[data-wf="{f}"]'); pg.wait_for_timeout(80)

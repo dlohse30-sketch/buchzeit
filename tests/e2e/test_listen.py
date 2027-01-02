@@ -48,7 +48,7 @@ def test_gate_alte_sicherung_verlustfrei_idempotent_filter_intakt(app):
     assert _ls(pg) == ls and _tags(pg) == tags
     # Plan-Filter über die Liste (unverändert über tags)
     pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
-    assert pg.ev("!!document.querySelector('#chips [data-f=\"tag:Urlaub\"]')")
+    assert pg.ev("!!document.querySelector('#pf_liste option[value=Urlaub]')")
     pg.ev("bz.PLAN_Z.filter='tag:Urlaub'; bz.render()")
     txt = pg.ev("document.getElementById('list').textContent")
     assert 'Sommerbuch' in txt and 'Kurzes' in txt and 'Ohne' not in txt

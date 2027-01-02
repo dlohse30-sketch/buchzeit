@@ -74,7 +74,7 @@ def test_tags_und_filter(app):
     assert pg.ev("bz.draft.tags") == ['Urlaub']
     pg.click('#f_save'); pg.wait_for_timeout(150)
     pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
-    assert pg.ev("!!document.querySelector('#chips [data-f=\"tag:Urlaub\"]')") and pg.ev("!!document.querySelector('#chips [data-f=ku]')")
+    assert pg.ev("!!document.querySelector('#pf_liste option[value=Urlaub]')") and pg.ev("!!document.querySelector('#pf_quelle option[value=ku]')")
     pg.ev("bz.PLAN_Z.filter='tag:Urlaub'; bz.render()")
     assert 'Gedruckt' in pg.ev("document.getElementById('list').textContent") and 'Digital' not in pg.ev("document.getElementById('list').textContent")
     pg.ev("bz.PLAN_Z.filter='ku'; bz.render()")

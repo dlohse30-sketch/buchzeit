@@ -121,7 +121,7 @@ def test_einfach_bleibt_ohne_reihen_und_geschenke(app):
                    {'id': 'g', 'title': 'Geschenk', 'umfang': 600, 'giftFrom': 'Oma', 'giftAt': '2026-12-24', 'owned': True, 'year': 2027, 'month': 2},
                    {'id': 'm', 'title': 'Merk', 'umfang': 600, 'year': 2199, 'month': 12, 'tags': ['Urlaub'], 'rating': 3.5}])
     assert not pg.ev(f"{VIS}('#tab-series')") and not pg.ev(f"{VIS}('#tab-ach')")
-    assert pg.ev("[...document.querySelectorAll('#chips .chip')].map(c => c.dataset.f)") == ['all', 'open', 'run', 'done']
+    assert pg.ev("[...document.querySelectorAll('#pf_stand option')].map(c => c.value || 'all')") == ['all', 'open', 'run', 'done']
     assert not pg.ev("document.querySelector('#list .mbs')")                                  # keine Abo-Hinweise im Plan
     assert pg.ev(f"{VIS}('#setq')") is not None
     pg.ev("bz.V.wmode = 'got'; bz.showTab('wish')"); pg.wait_for_timeout(150)

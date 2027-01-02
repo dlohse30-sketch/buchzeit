@@ -18,9 +18,10 @@ def test_bekommen_ansicht_und_danke(app):
     txt = pg.ev("document.querySelector('#vwish').textContent")
     assert 'Bekommen (3)' in txt and 'Christina' in txt and '2 Bücher' in txt and 'Oma' in txt
     assert txt.index('Christina') < txt.index('Oma')                       # meiste Geschenke zuerst
-    pg.click('[data-gy="2026"]'); pg.wait_for_timeout(150)
+    pg.click('#gef [data-flauf]'); pg.select_option('#gef_gjahr', '2026'); pg.wait_for_timeout(150)
     assert pg.ev("document.querySelectorAll('#vwish .gotg .wrow').length") == 2   # Sturmklänge war 2025
-    pg.click('[data-gthank="Christina"]'); pg.wait_for_timeout(1200)
+    assert not pg.ev("!!document.querySelector('[data-gthank]')")                # Danke hat seit Etappe 62 eine eigene Ansicht
+    pg.click('[data-wm=tell]'); pg.click('[data-gthank="Christina"]'); pg.wait_for_timeout(1200)
     assert 'Danke, Christina!' in pg.ev("document.querySelector('#sh2').textContent")
     assert pg.ev("!!document.querySelector('#sh2 .cardimg')")
 
@@ -82,7 +83,7 @@ def test_erzaehlen_nach_abhaken(app):
     pg.ev("bz.find('a').thought='die Magie der Aons'"); pg.ev("bz.find('a').rating=4")
     pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
     pg.click('#list .row[data-id="a"] [data-ck]'); pg.wait_for_timeout(2200)
-    assert 'Erzählen?' in pg.ev("document.querySelector('#cft').textContent")
+    assert 'Wie war’s?' in pg.ev("document.querySelector('#cft').textContent")
     assert 'Christina hat dir „Elantris“ geschenkt' in pg.ev("document.querySelector('#cfm').textContent")
     pg.click('#cfok'); pg.wait_for_timeout(800)
     # nur das gerade gehörte Buch gewählt, Sturmklänge (gehört, nicht erzählt) zum Dazunehmen
@@ -96,32 +97,32 @@ def test_erzaehlen_nach_abhaken(app):
     assert '„Elantris“ und „Sturmklänge“ fertig gehört' in pg.ev("document.querySelector('#etext').value")
     pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
     pg.click('#ecopy'); pg.wait_for_timeout(300)
-    assert 'Erzählt?' in pg.ev("document.querySelector('#cft').textContent")
+    assert 'Rückmeldung gegeben?' in pg.ev("document.querySelector('#cft').textContent")
     pg.click('#cfok'); pg.wait_for_timeout(300)
     assert pg.ev("[bz.find('a').toldAt,bz.find('b').toldAt]") == [pg.ev('bz.today()')] * 2
     assert 'Erzählt am' in pg.ev("bz.outCsv({w:'plan'})")
     pg.ev("bz.openSheet('a')"); pg.wait_for_timeout(150)
-    assert 'erzählt am' in pg.ev("document.querySelector('#shc').textContent")
+    assert 'Rückmeldung am' in pg.ev("document.querySelector('#shc').textContent")
 
 
 def test_erzaehlen_bekommen_und_aus(app):
     pg = app(); setup(pg)
     pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(100)
     pg.click('[data-wm=got]'); pg.wait_for_timeout(150)
-    assert 'Erzählen (1)' in pg.ev("document.querySelector('#wmode').textContent")
-    assert not pg.ev("!!document.querySelector('[data-gtell]')")                 # Erzählen nur in der eigenen Ansicht
+    assert 'Danke (3)' in pg.ev("document.querySelector('#wmode').textContent")
+    assert not pg.ev("!!document.querySelector('[data-gtell]')")                 # Rückmeldung nur unter „Danke“
     pg.click('[data-wm=tell]'); pg.wait_for_timeout(150)
     txt = pg.ev("document.querySelector('#vwish').textContent")
-    assert 'Sturmklänge' in txt and 'noch nicht erzählt' in txt and 'Elantris' not in txt and 'Noch nichts gehört: Oma (1 Geschenk)' in txt
+    assert 'Sturmklänge' in txt and 'Rückmeldung offen' in txt and 'Bei 3 Geschenken ist noch etwas offen' in txt and '2 ohne Danke · 1 ohne Rückmeldung' in txt
     assert pg.ev("!!document.querySelector('[data-gtell=\"Christina\"]')") and not pg.ev("!!document.querySelector('[data-gtell=\"Oma\"]')")
     pg.click('[data-gtell="Christina"]'); pg.wait_for_timeout(500)
     assert pg.ev("document.querySelector('#esel').classList.contains('hide')")     # nur ein Buch: keine Auswahl nötig
     assert '„Sturmklänge“ fertig gehört – ★★★★★.' in pg.ev("document.querySelector('#etext').value")
     pg.ev('bz.closeSheet2()')
-    pg.ev("bz.find('b').toldAt='2026-12-27'"); pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
+    pg.ev("bz.S.books.filter(b=>b.giftFrom).forEach(b=>b.thankAt='2026-12-25');bz.find('b').toldAt='2026-12-27'"); pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
     txt = pg.ev("document.querySelector('#vwish').textContent")
-    assert '💬 erzählt 27.12.' in txt and '1 von 1 erzählt' in txt and '· 1 Buch' not in txt and 'Alles Gehörte ist erzählt' in txt
-    pg.ev("bz.find('b').toldAt=''")
+    assert '💬 Rückmeldung 27.12.' in txt and 'alles erledigt' in txt and 'Bei allen Geschenken ist alles erledigt' in txt
+    pg.ev("bz.S.books.forEach(b=>b.thankAt='');bz.find('b').toldAt=''")
     # Erinnerung abgeschaltet: nach dem Abhaken keine Frage
     pg.ev("bz.S.tellAsk=false"); pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
     pg.click('#list .row[data-id="a"] [data-ck]'); pg.wait_for_timeout(2200)
@@ -135,7 +136,7 @@ def test_erzaehlen_bekommen_und_aus(app):
 
 
 def test_merken_kacheln_nie_abgeschnitten_und_einheitlich(app):
-    """.33: Merkliste/Wünsche/Bekommen/Erzählen (seit Etappe 52 auch Alle Bücher) als Kacheln, auf 320 px in allen Sprachen ganz sichtbar;
+    """.33: Merkliste/Wünsche/Bekommen/Danke (seit Etappe 52 auch Alle Bücher) als Kacheln, auf 320 px in allen Sprachen ganz sichtbar;
     Bekommen und Erzählen mit gleichem Kopf (ohne Punkt am Anfang) und gleicher Karte."""
     for lang in ('de', 'en', 'ru'):
         pg = app(width=320)
@@ -158,10 +159,10 @@ def test_merken_kacheln_nie_abgeschnitten_und_einheitlich(app):
     got = pg.ev("[...document.querySelectorAll('#vwish [data-wid=b] small')].map(e => e.textContent)")
     pg.click('[data-wm=tell]'); pg.wait_for_timeout(150)
     tell = pg.ev("[...document.querySelectorAll('#vwish [data-wid=b] small')].map(e => e.textContent)")
-    assert got == tell and got[0].startswith('Brandon Sanderson · ✓ gehört') and '★★★★★' in got[0], (got, tell)
-    assert '🎁 24.12.2025' in got[1] and '💬 noch nicht erzählt' in got[1]
-    assert pg.ev("document.querySelector('#vwish .gotk .meta').textContent") == '0 von 1 erzählt'
-    assert pg.ev("document.querySelectorAll('#vwish [data-gy]').length") == 3          # Jahresfilter auch hier
+    assert got == tell[:2] == tell[2:] and got[0].startswith('Brandon Sanderson · ✓ gehört') and '★★★★★' in got[0], (got, tell)
+    assert '🎁 24.12.2025' in got[1] and '💬 Rückmeldung offen' in got[1]
+    assert pg.ev("document.querySelector('#vwish .gotk .meta').textContent") == '2 ohne Danke · 1 ohne Rückmeldung'
+    assert pg.ev("document.querySelectorAll('#gef_gjahr option').length") == 3          # Jahresfilter auch hier
 
 
 def test_erneutes_abhaken_behaelt_das_fertig_datum(app):

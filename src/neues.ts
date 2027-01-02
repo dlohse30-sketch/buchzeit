@@ -11,6 +11,24 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.10',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Listen neu geordnet: oben „Alle Bücher“, darunter die Merkliste, dann Wünsche, Bekommen und Danke. Unter „Danke“ siehst du je Person, wo noch ein Danke oder eine Rückmeldung fehlt („Wie war’s?“, bisher „Erzählen“).',
+        en: 'Lists reordered: “All books” at the top, then the wishlist, then wishes, received and thanks. Under “Thanks” you see for each person where a thank-you or a reply is still missing (“How was it?”, formerly “Tell”).',
+        ru: 'Списки в новом порядке: сверху «Все книги», ниже отложенное, затем пожелания, полученное и «Спасибо». В разделе «Спасибо» видно по каждому человеку, кого ещё поблагодарить и кому рассказать, как вам книга.',
+        go: {tab: 'wish', el: '#wmode'}
+      },
+      {
+        t: 'Überall dieselben Filter: Alle Listen und der Plan haben jetzt Suche, „Filter“ und Knöpfe zum Entfernen. Filter lassen sich kombinieren, neu sind „Von wem“ und „Geschenkt im Jahr“.',
+        en: 'The same filters everywhere: all lists and the plan now have search, “Filter” and buttons to remove them. Filters can be combined; new are “From whom” and “Received in”.',
+        ru: 'Одинаковые фильтры везде: во всех списках и в плане теперь есть поиск, «Фильтр» и кнопки для сброса. Фильтры можно сочетать, новые – «От кого» и «Год подарка».',
+        go: {tab: 'plan', el: '#planfl'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.9',
     d: '2027-01-02',
     p: [

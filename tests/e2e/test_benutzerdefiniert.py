@@ -46,9 +46,9 @@ def test_schalter_wirken_einzeln_und_ohne_datenverlust(app):
         pg.ev("bz.showTab('set')"); pg.ev("document.getElementById('profd').open = true"); pg.ev("document.querySelector('#uigr [data-gr=geschenke]').click()"); pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(100)
         assert pg.ev("document.querySelectorAll('#wmode .chip').length") == 4
         pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(100)
-        assert 'chk' not in pg.ev("[...document.querySelectorAll('#chips .chip')].map(c => c.dataset.f)")
+        assert 'chk' not in pg.ev("[...document.querySelectorAll('#pf_nur option')].map(c => c.value)")
         pg.ev("bz.showTab('set')"); pg.ev("document.getElementById('profd').open = true"); pg.ev("document.querySelector('#uigr [data-gr=profi]').click()"); pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(100)
-        assert 'chk' in pg.ev("[...document.querySelectorAll('#chips .chip')].map(c => c.dataset.f)")
+        assert 'chk' in pg.ev("[...document.querySelectorAll('#pf_nur option')].map(c => c.value)")
         pg.ev("bz.showTab('set')"); pg.wait_for_timeout(100)
         aus = pg.ev("""[...document.querySelectorAll('#uibox .chip, #uigr .chk')].filter(c => {const r = c.getBoundingClientRect();
             return r.width && (r.right > innerWidth + 0.5 || c.scrollWidth > c.clientWidth + 1)}).length""")
