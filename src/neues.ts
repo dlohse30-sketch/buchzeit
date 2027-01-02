@@ -11,6 +11,24 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.13',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Hell oder dunkel: Unter Mehr → Darstellung wählst du Hell, Dunkel oder System. „System“ folgt wie bisher der Einstellung deines Handys.',
+        en: 'Light or dark: under More → Display, choose light, dark or system. “System” follows your phone’s setting, as before.',
+        ru: 'Светлая или тёмная тема: в разделе Ещё → Оформление выберите светлую, тёмную или системную. «Системная», как и раньше, следует настройкам телефона.',
+        go: {tab: 'set', el: '#anbox'}
+      },
+      {
+        t: 'Schriftgröße: vier Stufen mit 90, 100, 115 und 130 %. Die Wahl gilt nur auf diesem Gerät. Bilder zum Teilen bleiben unverändert.',
+        en: 'Text size: four steps, 90, 100, 115 and 130%. The choice applies to this device only. Images for sharing stay the same.',
+        ru: 'Размер шрифта: четыре ступени – 90, 100, 115 и 130 %. Выбор действует только на этом устройстве. Картинки для отправки не меняются.',
+        go: {tab: 'set', el: '#anbox'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.12',
     d: '2027-01-02',
     p: [

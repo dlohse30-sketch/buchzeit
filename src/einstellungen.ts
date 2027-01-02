@@ -10,6 +10,7 @@ import {lesePace} from './tempo.js';
 import {SPRACHEN, SPRACHNAME, beiWechsel, domUebersetzen, setzeSprache, sprache, t} from './sprache.js';
 import type {Sprache} from './sprache.js';
 import {monateFuellen} from './grundlagen.js';
+import {ANSICHT, SCHRIFTEN, THEMEN} from './ansichtszustand.js';
 
 const MED: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'h.beides'};
 const QM: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'pr.gemischt'};
@@ -62,8 +63,19 @@ export function spracheZeigen() {
       `<button type="button" class="chip" data-lang="${s}" aria-pressed="${s === a}" lang="${s}">${SPRACHNAME[s]}</button>`
   ).join('');
 }
+/** Hell/Dunkel und Schriftgröße (Etappe 65) */
+export function darstellungZeigen() {
+  const chip = (art: string, w: string | number, an: boolean, text: string) =>
+      `<button type="button" class="chip" data-${art}="${w}" aria-pressed="${an}">${text}</button>`,
+    a = document.getElementById('themaseg'),
+    b = document.getElementById('schriftseg');
+  if (!a || !b) return;
+  a.innerHTML = THEMEN.map(x => chip('thema', x, x === ANSICHT.thema, t(('az.' + x) as Schluessel))).join('');
+  b.innerHTML = SCHRIFTEN.map(x => chip('schrift', x, x === ANSICHT.schrift, x + ' %')).join('');
+}
 export function einstellungenZeigen() {
   spracheZeigen();
+  darstellungZeigen();
   vertrauenZeigen();
   const sv = document.getElementById('sv_prof');
   if (!sv) return;
@@ -106,6 +118,8 @@ export function sucheAnwenden() {
       delete d.dataset.qo;
     }
   }
+  const an = document.getElementById('anbox');
+  if (q && an && (an.textContent + ' ' + t('az.sq')).toLowerCase().includes(q)) n++;
   const nn = document.getElementById('setqn');
   if (nn) nn.classList.toggle('hide', !q || n > 0);
 }
@@ -122,6 +136,18 @@ export function init() {
     const lg = t.closest('[data-lang]') as HTMLElement;
     if (lg && (SPRACHEN as readonly string[]).includes(lg.dataset.lang || '')) {
       setzeSprache(lg.dataset.lang as Sprache);
+      return;
+    }
+    const az = t.closest('#anbox [data-thema],#anbox [data-schrift]') as HTMLElement;
+    if (az) {
+      const {thema, schrift} = az.dataset;
+      ANSICHT.setzen({thema, schrift: schrift ? +schrift : undefined});
+      ANSICHT.anwenden(document.documentElement);
+      darstellungZeigen();
+      const neu = document.querySelector(
+        thema ? `#themaseg [data-thema="${thema}"]` : `#schriftseg [data-schrift="${schrift}"]`
+      ) as HTMLElement | null;
+      if (neu) neu.focus();
       return;
     }
     const b = t.closest('[data-defmed]') as HTMLElement;

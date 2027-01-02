@@ -1,6 +1,6 @@
 /* BuchZeit – testzugang: Zugang für die automatischen Tests (tests/) und zur Fehlersuche in der Konsole.
    Die App selbst benutzt dieses Objekt nicht. */
-import {driveMerge} from './drive.js';
+import {driveMerge, driveState} from './drive.js';
 import {openStand} from './anschluss.js';
 import {schonHTML} from './planhelfer.js';
 import {toWish, fromWish} from './grundlagen.js';
@@ -33,6 +33,7 @@ import {rueckHinweise} from './plankopf.js';
 import {MENUE} from './speeddial.js';
 import {MIGRATION, backupHinweis} from './migration.js';
 import {KOPF} from './heroheader.js';
+import {ANSICHT, AnsichtsZustandSpeicher} from './ansichtszustand.js';
 import {fertigAm, lesePace} from './tempo.js';
 import {NEWS, newsUser, openNews} from './neues.js';
 import {giftOrdered} from './wunsch.js';
@@ -192,6 +193,8 @@ export function init() {
     DATEN,
     PLAN_Z,
     KOPF,
+    ANSICHT,
+    AnsichtsZustandSpeicher,
     MIGRATION,
     backupHinweis,
     /** Aktion aus dem ☰ ausführen, z. B. 'stand', 'buch', 'umplanen' */
@@ -324,6 +327,7 @@ export function init() {
     kostenProStunde,
     ausgabenSaeulen,
     driveMerge,
+    driveState,
     AEHNLICH,
     berechneTempo,
     sterne,

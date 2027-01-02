@@ -296,6 +296,7 @@ export const GUIDE_EN = [
       'Start over: bottom of More → “Reset” (achievements, plan or everything).',
       'Finding settings: More is grouped into six areas (For you, Add books, Data & backup, Subscriptions, Reminders & extras, Help); each shows its current state when collapsed. The search field at the top, e.g. “Spotify” or “backup”, opens the right place directly.',
       'Plan, wishlist or wishes for printing or Excel: More → Data & backup → Export.',
+      'Light or dark and the text size (90 to 130%): More → at the top → Display. The choice applies to this device only and is not part of the backup. Images for sharing always look the same.',
       'Language: More → at the very top → Deutsch, English or Русский. On first start the app uses your browser’s language. Tables from “Export” can be loaded again in any of these languages.'
     ]
   }

@@ -100,7 +100,7 @@ export function openStand(id?: string) {
   </details>
   <p class="meta" id="hsdl" style="margin:10px 0 0">${t('hs.gehoertAm')} <b id="hsdt">${t('hs.heute')}</b> · <button type="button" class="lnk" id="hsdch" aria-expanded="false" aria-controls="hsday">${t('f.aendern')}</button></p>
   <div class="seg hide" id="hsday" style="margin-top:6px">${[0, 1, 2].map(i => `<button type="button" class="chip" data-hd="${i}" aria-pressed="${i === 0}">${t((['hs.Heute', 'hs.Gestern', 'hs.Vorgestern'] as const)[i])}</button>`).join('')}<input type="date" id="hsdate" class="sel" style="width:auto;margin:0" max="${today()}" min="${dayKeyAgo(60)}" value="${today()}" aria-label="${t('hs.anderesDatum')}"></div>
-  <p class="big2" id="hsp" style="font-size:20px" aria-live="polite"></p>
+  <p class="big2 hsmin" id="hsp" aria-live="polite"></p>
   <div class="acts"><button class="btn pri" id="hssave">${t('allg.speichern')}</button><button class="btn" id="hsdone">${t('hs.fertig')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
   if (first) $('#hsb').value = first;
   felderLaden();

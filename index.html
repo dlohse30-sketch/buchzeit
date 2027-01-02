@@ -21,6 +21,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
+<script>/* Hell/Dunkel und Schriftgröße vor dem ersten Bild (siehe src/ansichtszustand.ts) */
+try{var a=JSON.parse(localStorage.getItem('buchzeit.ansicht'))||{},h=document.documentElement;if(a.thema==='light'||a.thema==='dark')h.dataset.theme=a.thema;if([90,115,130].indexOf(a.schrift)>=0)h.style.setProperty('--fs',a.schrift/100);if(a.schrift>100&&a.schrift<=130)h.dataset.gross=''}catch(e){}</script>
 </head>
 <body>
 
@@ -72,6 +74,7 @@
     <input type="search" id="setq" class="setq" placeholder="Einstellung suchen, z. B. Spotify" aria-label="Einstellungen durchsuchen" autocomplete="off" data-i18n-ph="h.setq_ph" data-i18n-al="h.setq_al">
     <p class="meta hide" id="setqn" data-i18n="h.setqn">Nichts gefunden.</p>
     <div class="box langbox" id="langbox"><b data-i18n="set.sprache">Sprache</b><div class="seg" id="langseg" role="group" aria-label="Sprache"></div><p class="meta" data-i18n="set.spracheInfo">Die App erkennt beim ersten Start die Sprache deines Browsers.</p></div>
+    <div class="box langbox" id="anbox"><b data-i18n="az.titel">Darstellung</b><span class="lbl" data-i18n="az.thema">Hell oder dunkel</span><div class="seg" id="themaseg" role="group" aria-label="Hell oder dunkel" data-i18n-al="az.thema"></div><span class="lbl" data-i18n="az.schrift">Schriftgröße</span><div class="seg" id="schriftseg" role="group" aria-label="Schriftgröße" data-i18n-al="az.schrift"></div><p class="meta" data-i18n="az.info">Gilt nur auf diesem Gerät. „System“ folgt der Einstellung deines Handys.</p></div>
     <details class="setd bereich" id="profd"><summary><span class="bi" aria-hidden="true">👤</span><span class="st" data-i18n="be.dich">Für dich</span><span class="sv" id="sv_prof"></span></summary><div class="sdb" data-sq="sq.profd">
     <div class="box uibox" id="uibox"><b data-i18n="h.ansicht">Ansicht</b><div class="seg" id="uiseg" role="group" aria-label="Ansicht" data-i18n-al="h.uiseg_al"><button type="button" class="chip" data-ui="simple" aria-pressed="false" data-i18n="h.einfach">Einfach</button><button type="button" class="chip" data-ui="custom" aria-pressed="false" data-i18n="ui.custom">Benutzerdefiniert</button><button type="button" class="chip" data-ui="all" aria-pressed="false" data-i18n="h.alle_funktionen">Alle Funktionen</button></div><p class="meta" id="uix"></p><div id="uigr" class="hide"></div></div>
     <div class="box" id="medbox"><b data-i18n="h.ich_hoere_und">Ich höre und lese</b><div class="seg" id="defmed" role="group" aria-label="Hören, Lesen oder beides" data-i18n-al="h.defmed_al"><button type="button" class="chip" data-defmed="hoer" aria-pressed="false" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-defmed="lese" aria-pressed="false" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-defmed="beide" aria-pressed="false" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.bestimmt_was_neue">Bestimmt, was neue Bücher sind und welche Einstellungen du siehst. Nichts wird gelöscht.</p></div>

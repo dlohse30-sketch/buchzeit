@@ -391,6 +391,7 @@ export const GUIDE = [
       'Neu anfangen: Mehr → ganz unten „Zurücksetzen“ (Erfolge, Plan oder alles).',
       'Einstellungen finden: Mehr ist in sechs Bereiche geordnet (Für dich, Bücher holen, Daten & Sicherung, Abos, Erinnerungen & Extras, Hilfe); jeder zeigt eingeklappt den aktuellen Stand. Das Suchfeld oben, z. B. „Spotify“ oder „Backup“, öffnet direkt die passende Stelle.',
       'Plan, Merkliste oder Wünsche zum Ausdrucken oder für Excel: Mehr → Daten & Sicherung → Ausgeben.',
+      'Hell oder dunkel und die Schriftgröße (90 bis 130 %): Mehr → oben → Darstellung. Die Wahl gilt nur auf diesem Gerät und steht nicht in der Sicherung. Bilder zum Teilen sehen immer gleich aus.',
       'Sprache: Mehr → ganz oben → Deutsch, English oder Русский. Beim ersten Start nimmt die App die Sprache deines Browsers. Tabellen aus „Ausgeben“ lassen sich in jeder dieser Sprachen wieder laden.'
     ]
   }

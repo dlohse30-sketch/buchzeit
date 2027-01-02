@@ -1561,5 +1561,67 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* Etappe 65: Hell/Dunkel und Schriftgröße, nur auf dem Gerät */
+{
+  const {AnsichtsZustandSpeicher, SCHRIFTEN, THEMEN} = await js('ansichtszustand.js'),
+    ablage = (start = null) => ({
+      wert: start,
+      lesen() {
+        return this.wert;
+      },
+      schreiben(k, w) {
+        this.wert = w;
+        return true;
+      },
+      entfernen() {
+        this.wert = null;
+      }
+    }),
+    wurzel = () => ({
+      dataset: {},
+      fs: '',
+      style: {
+        setProperty(k, v) {
+          this.w = v;
+        },
+        removeProperty() {
+          delete this.w;
+        }
+      }
+    });
+  test('AnsichtsZustandSpeicher: Standard, merken, Standard hinterlässt nichts', () => {
+    const a = ablage(),
+      z = new AnsichtsZustandSpeicher(a);
+    assert.deepEqual([z.thema, z.schrift, a.wert], ['system', 100, null]);
+    z.setzen({thema: 'dark'});
+    z.setzen({schrift: 130});
+    assert.deepEqual(a.wert, {thema: 'dark', schrift: 130});
+    assert.deepEqual([new AnsichtsZustandSpeicher(a).thema, new AnsichtsZustandSpeicher(a).schrift], ['dark', 130]);
+    z.setzen({thema: 'system', schrift: 100});
+    assert.equal(a.wert, null);
+    assert.deepEqual([...THEMEN, ...SCHRIFTEN], ['system', 'light', 'dark', 90, 100, 115, 130]);
+  });
+  test('AnsichtsZustandSpeicher: Unbekanntes wird ignoriert', () => {
+    const z = new AnsichtsZustandSpeicher(ablage({thema: 'rosa', schrift: 500}));
+    assert.deepEqual([z.thema, z.schrift], ['system', 100]);
+    z.setzen({thema: 'x', schrift: 99});
+    assert.deepEqual([z.thema, z.schrift], ['system', 100]);
+    assert.equal(new AnsichtsZustandSpeicher(ablage('kaputt')).schrift, 100);
+  });
+  test('AnsichtsZustandSpeicher: anwenden setzt und entfernt', () => {
+    const z = new AnsichtsZustandSpeicher(ablage()),
+      w = wurzel();
+    z.setzen({thema: 'light', schrift: 115});
+    z.anwenden(w);
+    assert.deepEqual([w.dataset.theme, 'gross' in w.dataset, w.style.w], ['light', true, '1.15']);
+    z.setzen({schrift: 90});
+    z.anwenden(w);
+    assert.deepEqual(['gross' in w.dataset, w.style.w], [false, '0.9']);
+    z.setzen({thema: 'system', schrift: 100});
+    z.anwenden(w);
+    assert.deepEqual([w.dataset, w.style.w], [{}, undefined]);
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);
