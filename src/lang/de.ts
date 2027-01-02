@@ -2315,7 +2315,7 @@ export const de = {
   "fc.fenster": "Tempo messen über",
   "bu.knopf": "＋ Weitere Ausgaben",
   "bu.titel": "Weitere Ausgaben",
-  "bu.info": "Für Käufe, die weder Abo noch Buchpreis sind. Steht der Preis schon beim Buch, wähle hier das Buch aus: Dann zählt er nur einmal.",
+  "bu.info": "Für Käufe, die weder Abo noch Buchpreis sind. Steht der Preis schon beim Buch, wähle hier das Buch aus: Dann zählt er nur einmal. Andere Käufe ohne Buch stehen in der Statistik unter „Beides“.",
   "bu.art_guthaben": "Nachkauf-Guthaben",
   "bu.art_audible": "Audible-Direktkauf",
   "bu.art_extern": "Anderer Kauf",

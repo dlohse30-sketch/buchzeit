@@ -2315,7 +2315,7 @@ export const en: Sprachdatei = {
   "fc.fenster": "Measure pace over",
   "bu.knopf": "＋ Other spending",
   "bu.titel": "Other spending",
-  "bu.info": "For purchases that are neither a subscription nor a book price. If the price is already entered in the book, choose the book here: then it counts only once.",
+  "bu.info": "For purchases that are neither a subscription nor a book price. If the price is already entered in the book, choose the book here: then it counts only once. Other purchases without a book appear in stats under “Both”.",
   "bu.art_guthaben": "Extra credits",
   "bu.art_audible": "Audible purchase",
   "bu.art_extern": "Other purchase",
