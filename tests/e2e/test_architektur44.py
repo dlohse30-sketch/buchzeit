@@ -79,6 +79,7 @@ def test_css_vorsaetze_tier_und_tour(app):
     pg.ev("document.querySelector('[data-ssub=tier]').click()"); pg.wait_for_timeout(200)
     assert pg.ev("!!document.querySelector('#vstats .tier-vorlagen .tier-vorlage')")
     pg.ev("document.querySelector('[data-tvl=gesamt]').click()"); pg.wait_for_timeout(300)
+    pg.click('#sh2 [data-tzeit=jahr]'); pg.wait_for_timeout(200)
     r = pg.ev("""(() => {
         const z = document.querySelector('.tier-raster .tier-zeile'), s = z && getComputedStyle(z);
         const alt = ['tzeile','tlab','tits','tit','tpick','tvl','tlists','fhint','tourbox','tourn']
