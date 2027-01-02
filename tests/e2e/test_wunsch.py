@@ -1,5 +1,5 @@
 """Wunschliste: markieren, Ansicht, Teilen (Bild, Text, Optionen, Reihenfolge), Geschenkt bekommen."""
-from conftest import add_books
+from conftest import add_books, gruppen_auf
 from test_merkliste import ym
 
 
@@ -20,7 +20,7 @@ def test_markieren_ansicht_teilen(app):
     pg.click('#f_cancel')
     for i in ('w1', 'w2', 'w3'):
         pg.ev(f"bz.openSheet('{i}')"); pg.wait_for_timeout(80)
-        pg.check('#f_gift'); pg.click('#f_save'); pg.wait_for_timeout(100)
+        gruppen_auf(pg); pg.check('#f_gift'); pg.click('#f_save'); pg.wait_for_timeout(100)
     # Grundordnung: Merkliste zuerst, dann nach Monat
     assert pg.ev('bz.giftList().map(b=>b.id)') == ['w3', 'w2', 'w1']
     assert pg.ev("document.querySelectorAll('#list .row .tag[title=\"auf der Wunschliste\"]').length") == 2

@@ -1,7 +1,7 @@
 """OOP-Etappe 1: Value Objects an den Rändern – Formular (ISBN, Preis, Stand), Import (Goodreads/StoryGraph nur
 gültige ISBN), Laden/Drive (säubern statt verwerfen). 320 px in DE/EN/RU, Verhalten sonst wie vorher."""
 import pytest
-from conftest import add_books
+from conftest import add_books, gruppen_auf
 
 GR = ('Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,'
       'Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,'
@@ -16,7 +16,7 @@ def test_formular_isbn_preis_320px(app, lang):
     pg.ev("bz.S.gam=false;bz.setMode('all')")
     add_books(pg, [{'id': 'a', 'title': 'Alpha', 'umfang': 300, 'medium': 'lese', 'year': 2027, 'month': 1}])
     pg.ev("bz.openSheet('a')"); pg.wait_for_timeout(200)
-    pg.ev("document.getElementById('f_ausg') && (document.getElementById('f_ausg').open = true)")
+    gruppen_auf(pg)
     pg.fill('#f_isbn', '978-3-453-31778-0'); pg.wait_for_timeout(80)          # falsche Prüfziffer
     assert pg.ev("!document.getElementById('f_isbnw').classList.contains('hide')")
     w = pg.ev("(() => { const e = document.getElementById('f_isbnw').getBoundingClientRect(); return [e.left >= 0, e.right <= innerWidth + .5]; })()")

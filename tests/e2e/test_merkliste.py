@@ -1,5 +1,5 @@
 """Merkliste, Lücken füllen, Reihen pausieren/beenden, Reihen-Abstand, Spotify-Art, Audible-Pause."""
-from conftest import add_books
+from conftest import add_books, gruppen_auf
 
 K = 'bz.curK()'
 
@@ -137,7 +137,7 @@ def test_spotify_art_und_audible_pause(app):
     assert pg.ev(f'bz.spoNeed({K}+1)') == 600
     pg.ev("bz.openSheet('p')"); pg.wait_for_timeout(100)
     assert pg.ev("!document.querySelector('#f_spw').classList.contains('hide')")
-    pg.click('[data-spt=album]'); pg.click('#f_save'); pg.wait_for_timeout(150)
+    gruppen_auf(pg); pg.click('[data-spt=album]'); pg.click('#f_save'); pg.wait_for_timeout(150)
     assert pg.ev("bz.find('p').spoT") == 'album' and pg.ev(f'bz.spoNeed({K}+1)') == 0
     pg.ev("bz.S.cred={n:0,per:1,k:bz.curK()};bz.S.cpz={a:bz.curK()+1,b:bz.curK()+2}")
     bal = [r['bal'] for r in pg.ev('bz.credPlan(5)')]

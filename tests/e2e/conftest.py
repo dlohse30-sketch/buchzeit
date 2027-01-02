@@ -248,6 +248,11 @@ def ocr_text(name):
     return (FIX / 'ocr' / name).read_text(encoding='utf8')
 
 
+def gruppen_auf(pg):
+    """Buch-Fenster (Etappe 54): alle Gruppen und Klappen aufklappen"""
+    pg.ev("document.querySelectorAll('#shc details').forEach(d => { d.open = true; })")
+
+
 def add_books(pg, books):
     """Bücher anlegen: Liste von dicts (Felder wie im Datenmodell)."""
     pg.evaluate("bs=>bz.change(()=>{for(const b of bs)bz.S.books.push(bz.mk(b))},'')", books)

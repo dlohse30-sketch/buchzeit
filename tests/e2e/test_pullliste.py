@@ -1,5 +1,5 @@
 """Etappe 16: Pull-List – Reihe folgen, „Bald erscheint“, am Erscheinungstag auf Merkliste/Wunschliste, Kalender, Erinnerung."""
-from conftest import add_books
+from conftest import add_books, gruppen_auf
 
 
 def _reihe(pg):
@@ -58,7 +58,7 @@ def test_naechster_band_und_feld(app):
     assert p['series'] == 'Saga 63' and p['medium'] == 'lese'
     pg.ev("bz.openSheet('b2')")
     assert pg.ev("document.getElementById('f_rel').value") == '2027-02-10'
-    pg.fill('#f_rel', '2027-02-17'); pg.click('#f_save'); pg.wait_for_timeout(150)
+    gruppen_auf(pg); pg.fill('#f_rel', '2027-02-17'); pg.click('#f_save'); pg.wait_for_timeout(150)
     assert pg.ev("bz.find('b2').rel") == '2027-02-17'
 
 
