@@ -26,6 +26,11 @@ export const NEWS = [
         go: {tab: 'stats', el: '.fc'}
       },
       {
+        t: 'Spotify-Stunden frei wählbar: Unter Mehr → Abos gibt es jetzt „nicht gebucht“, 12 und 15 Stunden, beides auch mit Hörbücher+, oder eine eigene Zahl.',
+        en: 'Spotify hours to choose freely: under More → Subscriptions there is now “not subscribed”, 12 and 15 hours, both also with Audiobooks+, or your own number.',
+        ru: 'Часы Spotify можно выбрать свободно: в разделе «Ещё» → «Подписки» теперь есть «не подключено», 12 и 15 часов, оба варианта также с Audiobooks+, или своё число.'
+      },
+      {
         t: 'Ähnliche Bücher: Beim Anlegen und beim Import weist die App darauf hin, wenn es ein Buch schon gibt, auch in der deutschen oder englischen Ausgabe. Gehört es zu einer deiner Reihen, schlägt sie Reihe und Band vor.',
         en: 'Similar books: when adding or importing, the app points out if you already have a book, including its German or English edition. If it belongs to one of your series, it suggests series and volume.',
         ru: 'Похожие книги: при добавлении и импорте приложение подсказывает, если книга уже есть, в том числе в немецком или английском издании. Если она относится к вашей серии, предлагаются серия и том.'

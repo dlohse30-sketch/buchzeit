@@ -28,7 +28,9 @@ export function monthBadges(k: number) {
   let tx = '';
   const sp = spoNeed(k);
   if (sp)
-    tx += `<span class="mb${sp > S.spoQ * 60 ? ' warn' : ''}">Spotify ${Math.round(sp / 60)}/${S.spoQ} ${t('e.std')}${k === curK() && S.spoDay ? ` · ${t('qu.neuAm', {d: S.spoDay})}` : ''}</span>`;
+    tx += !S.spoQ
+      ? `<span class="mb warn">Spotify: ${t('qu.nichtGebucht')}</span>`
+      : `<span class="mb${sp > S.spoQ * 60 ? ' warn' : ''}">Spotify ${Math.round(sp / 60)}/${S.spoQ} ${t('e.std')}${k === curK() && S.spoDay ? ` · ${t('qu.neuAm', {d: S.spoDay})}` : ''}</span>`;
   const need = S.books.filter(b => kOf(b) === k && audBuy(b)).length;
   if (need) {
     const r = credPlan(k - curK() + 1).find(x => x.k === k);
@@ -63,7 +65,7 @@ export function credSumHTML() {
       })
     );
   } else L.push(t('qu.sum12'));
-  if (c.spo) L.push(tn('qu.spo', c.spo, {n: c.spo, h: S.spoQ}));
+  if (c.spo) L.push(S.spoQ ? tn('qu.spo', c.spo, {n: c.spo, h: S.spoQ}) : t('qu.spoOhne'));
   return `<div class="box csum">${L.map(x => `<p>${x}</p>`).join('')}</div>`;
 }
 export const pzOpts = (sel: number, none: string, from?: number) => {
@@ -76,16 +78,20 @@ export const pzOpts = (sel: number, none: string, from?: number) => {
       .join('')
   );
 };
+/** übliche Kontingente: 0 = nicht gebucht, 12 bzw. 15 Std. in Premium (je nach Land), mit Hörbücher+ je 15 mehr */
+export const SPO_STUNDEN = [0, 12, 15, 27, 30];
+const spoText = (v: number) =>
+  v ? `${v} ${t('e.std')}${v >= 27 ? ` (${t('qu.mitPlus')})` : ' (Premium)'}` : t('qu.nichtGebucht');
 export function srcSetHTML() {
   const rows = credPlan(12).filter(r => r.need || r.spo);
-  return `<div class="g2"><div><label class="f" for="cq">${t('qu.cq')}</label><select id="cq" class="sel">${[12, 27]
-    .concat(S.spoQ !== 12 && S.spoQ !== 27 ? [S.spoQ] : [])
-    .map(
-      v =>
-        `<option value="${v}"${v === S.spoQ ? ' selected' : ''}>${v} ${t('e.std')}${v === 27 ? ` (${t('qu.mitPlus')})` : ''}</option>`
-    )
-    .join('')}</select></div>
-  <div><label class="f" for="cday">${t('qu.cday')}</label><select id="cday" class="sel"><option value="0">– ${t('qu.ohneAngabe')} –</option>${Array.from(
+  return `<div class="g2"><div><label class="f" for="cq">${t('qu.cq')}</label><select id="cq" class="sel">${SPO_STUNDEN.map(
+    v => `<option value="${v}"${v === S.spoQ ? ' selected' : ''}>${spoText(v)}</option>`
+  )
+    .concat(`<option value="frei"${SPO_STUNDEN.includes(S.spoQ) ? '' : ' selected'}>${t('qu.frei2')}</option>`)
+    .join(
+      ''
+    )}</select><input type="number" id="cqf" class="sel${SPO_STUNDEN.includes(S.spoQ) ? ' hide' : ''}" min="0" max="200" inputmode="numeric" value="${S.spoQ}" aria-label="${t('qu.cq')}"></div>
+  <div><label class="f" for="cday">${t('qu.cday')}</label><select id="cday" class="sel"><option value="0">${t('qu.ohneAngabe')}</option>${Array.from(
     {length: 31},
     (_, i) => i + 1
   )
@@ -108,11 +114,18 @@ export function srcSetHTML() {
 export function init() {
   $('#vset').addEventListener('change', (e: any) => {
     const id = e.target.id;
-    if (!['cq', 'cdef', 'cn', 'cp', 'cday', 'cpa', 'cpb', 'kaud', 'kspo', 'kku'].includes(id)) return;
+    if (!['cq', 'cqf', 'cdef', 'cn', 'cp', 'cday', 'cpa', 'cpb', 'kaud', 'kspo', 'kku'].includes(id)) return;
     if (id === 'kaud') S.kosten = {...S.kosten, aud: preisAus(e.target.value)};
     if (id === 'kspo') S.kosten = {...S.kosten, spo: preisAus(e.target.value)};
     if (id === 'kku') S.kosten = {...S.kosten, ku: preisAus(e.target.value)};
+    if (id === 'cq' && e.target.value === 'frei') {
+      /* eigene Zahl: Feld zeigen, gespeichert wird erst die Eingabe */
+      $('#cqf').classList.remove('hide');
+      $('#cqf').focus();
+      return;
+    }
     if (id === 'cq') S.spoQ = +e.target.value;
+    if (id === 'cqf') S.spoQ = int(e.target.value, 0, 200, 0);
     if (id === 'cday') S.spoDay = int(e.target.value, 0, 31, 0);
     if (id === 'cpa') {
       const a = +e.target.value;

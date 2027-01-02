@@ -161,7 +161,7 @@ export function openOnboard(st?: any) {
     day: 60,
     cp: 1,
     cn: 0,
-    spq: S.spoQ || 12,
+    spq: S.spoQ ?? 12,
     med: S.defMed || 'hoer',
     seiten: S.leseTempo.perDay || 30,
     add: false

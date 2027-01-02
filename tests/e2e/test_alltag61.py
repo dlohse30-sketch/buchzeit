@@ -76,3 +76,20 @@ def test_neues_buch_aehnlich_und_reihe(app, lang):
     pg.ev("bz.closeSheet()"); pg.wait_for_timeout(300)
     pg.ev("bz.openSheet('h')"); pg.wait_for_timeout(150); assert not pg.ev("!!document.querySelector('#f_aehn')")
     assert not pg.errors
+
+
+def test_spotify_stunden_frei(app):
+    pg = app(width=320, height=700, ruhig=True)
+    add_books(pg, [{'id': 's', 'title': 'Spotify-Buch', 'umfang': 600, 'src': 'spo', **ym(pg, 0)}])
+    pg.ev("bz.showTab('set')"); pg.ev("document.querySelectorAll('#vset details').forEach(d => { d.open = true; })"); pg.wait_for_timeout(200)
+    assert pg.ev("[...document.querySelectorAll('#cq option')].map(o => o.value)") == ['0', '12', '15', '27', '30', 'frei']
+    assert not pg.is_visible('#cqf')
+    pg.select_option('#cq', '0'); pg.wait_for_timeout(150)
+    pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(200)
+    assert pg.ev("bz.S.spoQ") == 0 and 'nicht gebucht' in pg.ev("[...document.querySelectorAll('#list .mb')].map(e => e.textContent).join()")
+    pg.ev("bz.showTab('set')"); pg.wait_for_timeout(200)
+    pg.select_option('#cq', 'frei'); assert pg.is_visible('#cqf') and pg.ev("bz.S.spoQ") == 0
+    pg.fill('#cqf', '22'); pg.ev("document.querySelector('#cqf').dispatchEvent(new Event('change', {bubbles: true}))"); pg.wait_for_timeout(150)
+    assert pg.ev("bz.S.spoQ") == 22 and pg.input_value('#cqf') == '22' and pg.input_value('#cq') == 'frei'
+    assert pg.ev("JSON.parse(bz.exportText()).set.spoQ") == 22
+    assert pg.ev("document.documentElement.scrollWidth") == 320 and not pg.errors
