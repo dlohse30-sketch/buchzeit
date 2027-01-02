@@ -1,5 +1,5 @@
 import {t} from './sprache.js';
-import {GERAET} from './ablage.js';
+import {QR_OPTION} from './bildoption.js';
 import {QR_N, qrFeld} from './qr.js';
 /* BuchZeit – karte: Grundlage für alle Teilen-Bilder (Etappe 7).
    Hintergrund, Kopfzeile „BUCHZEIT“, Überschrift, Fußzeile, Cover und gekürzte Texte an einer Stelle –
@@ -19,13 +19,6 @@ export class Karte {
     this.c.height = h;
     this.x = this.c.getContext('2d') as CanvasRenderingContext2D;
     this.F = 'Manrope, system-ui, sans-serif';
-  }
-  /** QR-Code auf allen Teilen-Bildern? Gilt für alle Fenster, gemerkt auf dem Gerät */
-  static get qrAn() {
-    return GERAET.text('buchzeit.qr') === '1';
-  }
-  static qrSetzen(an: boolean) {
-    GERAET.textSetzen('buchzeit.qr', an ? '1' : '0');
   }
   /** QR-Code oben rechts neben der Überschrift: Dort ist auf jedem Bild frei, er nimmt dem Inhalt nichts weg */
   qr(y0 = 52, g = 184) {
@@ -98,7 +91,7 @@ export class Karte {
   }
   /** „BUCHZEIT“, Überschrift (erst kleiner, dann gekürzt) und Unterzeile
    * @param titel @param unter @param o */
-  kopf(titel: string, unter: string = '', {gross = 92, klein = 64, qr = Karte.qrAn} = {}) {
+  kopf(titel: string, unter: string = '', {gross = 92, klein = 64, qr = QR_OPTION.an} = {}) {
     const {x} = this,
       W = this.W - (qr ? 184 + 20 : 0);
     if (qr) {

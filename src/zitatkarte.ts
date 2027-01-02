@@ -3,6 +3,8 @@
 import {locale, t, tn} from './sprache.js';
 import {$, S, esc, fdate, today} from './grundlagen.js';
 import {Karte} from './karte.js';
+import {QR_OPTION, TITEL_OPTION} from './bildoption.js';
+import {CoverKachel, CoverRaster} from './coverraster.js';
 import {TeilenFenster} from './fenster.js';
 import {covDaten} from './cover.js';
 import {Statistik} from './statistik.js';
@@ -44,7 +46,7 @@ export async function zitatKarte(z: Zitat, titel: string, autor = '') {
   x.fillStyle = '#ff6a4d';
   K.schrift(34, 800);
   x.fillText('BUCHZEIT', 72, 110);
-  if (Karte.qrAn) K.qr();
+  if (QR_OPTION.an) K.qr();
   x.fillStyle = 'rgba(255,106,77,.9)';
   K.schrift(220, 800);
   x.fillText('❝', 60, 360);
@@ -97,46 +99,24 @@ export async function collageBild(ym: string) {
   const L = new Statistik(S.books).fertigImMonat(ym),
     [y, m] = ym.split('-').map(Number),
     name = new Date(y, m - 1, 1).toLocaleDateString(locale(), {month: 'long', year: 'numeric'});
-  const K = new Karte(1080, 1350)
+  const r = new CoverRaster(L.length, TITEL_OPTION.an),
+    K = new Karte(1080, r.hoehe)
       .hintergrund()
       .kopf(name, tn('cl.fertig', L.length, {n: L.length}), {gross: 76, klein: 56}),
-    {x, W} = K,
-    n = Math.max(1, L.length),
-    sp = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4,
-    gap = 24,
-    /* Reihen müssen auch in der Höhe passen: unten bleibt Platz für die Fußzeile */
-    reihen = Math.ceil(Math.min(n, 16) / sp),
-    frei = K.H - 320 - 130 - (L.length > 16 ? 50 : 0),
-    sz = Math.floor(Math.min((W - 144 - gap * (sp - 1)) / sp, (frei - gap * (reihen - 1)) / reihen)),
-    imgs = await Promise.all(L.slice(0, 16).map(b => (covDaten(b.id) ? bildLaden(covDaten(b.id) as string) : null)));
-  L.slice(0, 16).forEach((b, i) => {
-    const cx = 72 + (i % sp) * (sz + gap),
-      cy = 320 + Math.floor(i / sp) * (sz + gap);
-    if (imgs[i]) K.cover(imgs[i], cx, cy, sz);
-    else {
-      /* ohne Cover (oder nur als Adresse gespeichert): Kachel mit dem Titel */
-      x.save();
-      x.fillStyle = 'rgba(255,255,255,.12)';
-      x.beginPath();
-      x.roundRect ? x.roundRect(cx, cy, sz, sz, 24) : x.rect(cx, cy, sz, sz);
-      x.fill();
-      x.fillStyle = '#fff';
-      K.schrift(Math.max(22, Math.round(sz / 9)), 800);
-      zeilen(K, b.title, sz - 32, 4).forEach((l, j) =>
-        x.fillText(l, cx + 16, cy + 16 + (j + 1) * Math.round(sz / 7.5))
-      );
-      x.restore();
-    }
-  });
+    {x} = K,
+    zeigen = L.slice(0, CoverRaster.MAX),
+    kachel = new CoverKachel(K, r),
+    imgs = await Promise.all(zeigen.map(b => (covDaten(b.id) ? bildLaden(covDaten(b.id) as string) : null)));
+  zeigen.forEach((b, i) => kachel.zeichne(i, b, imgs[i]));
   if (!L.length) {
     x.fillStyle = 'rgba(255,255,255,.75)';
     K.schrift(40, 600);
     x.fillText(t('cl.leer'), 72, 420);
   }
-  if (L.length > 16) {
+  if (L.length > CoverRaster.MAX) {
     x.fillStyle = 'rgba(255,255,255,.75)';
     K.schrift(34, 600);
-    x.fillText(t('au.weitere', {n: L.length - 16}), 72, 320 + 4 * (sz + gap) + 10);
+    x.fillText(t('au.weitere', {n: L.length - CoverRaster.MAX}), 72, r.ende + 10);
   }
   K.fuss();
   return {blob: await K.blob(), n: L.length};
@@ -145,7 +125,7 @@ let clYm = '';
 /** Fenster „Monats-Collage“ (Statistik) @param ym JJJJ-MM, ohne: dieser Monat */
 export async function collageFenster(ym?: string) {
   clYm = ym || today().slice(0, 7);
-  const f = new TeilenFenster('csh');
+  const f = new TeilenFenster('csh', [TITEL_OPTION, QR_OPTION]);
   f.oeffnen(`<h3>🖼️ ${t('cl.titel')}</h3>
   <div class="mnav"><button type="button" class="btn sm" data-clm="-1" aria-label="${t('cl.vor')}">‹</button><b id="clname"></b><button type="button" class="btn sm" data-clm="1" aria-label="${t('cl.nach')}">›</button></div>
   <div id="climg" class="gimgs"><p><span class="spin"></span></p></div>

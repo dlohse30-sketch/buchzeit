@@ -21,9 +21,9 @@ export const NEWS = [
         go: {tab: 'wish', el: '[data-wkauf]'}
       },
       {
-        t: 'QR-Code auf jedem Bild: Das Häkchen gibt es jetzt in allen Teilen-Fenstern, auch bei Collage, Danke und Wunschliste. Der Code steht oben rechts und nimmt den Büchern keinen Platz mehr weg.',
-        en: 'QR code on every image: the tick is now in all share windows, including collage, thanks and gift list. The code sits at the top right and no longer takes space from the books.',
-        ru: 'QR-код на каждой картинке: галочка теперь есть во всех окнах «Поделиться», в том числе для коллажа, благодарности и списка пожеланий. Код находится справа вверху и больше не отнимает место у книг.'
+        t: 'QR-Code auf jedem Bild: Das Häkchen gibt es jetzt in allen Teilen-Fenstern, auch bei Collage, Danke und Wunschliste. Der Code steht oben rechts und nimmt den Büchern keinen Platz mehr weg. Die Monats-Collage zeigt auf Wunsch Titel und Autor unter den Covern.',
+        en: 'QR code on every image: the tick is now in all share windows, including collage, thanks and gift list. The code sits at the top right and no longer takes space from the books. The monthly collage can show title and author below the covers.',
+        ru: 'QR-код на каждой картинке: галочка теперь есть во всех окнах «Поделиться», в том числе для коллажа, благодарности и списка пожеланий. Код находится справа вверху и больше не отнимает место у книг. В коллаже месяца под обложками можно показать название и автора.'
       },
       {
         t: 'Ausgaben auswerten: In der Statistik zeigt „Auswertung“ die Ausgaben je Monat, die Kosten pro gehörter Stunde und was ein Guthaben im Schnitt kostet.',

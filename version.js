@@ -60,6 +60,8 @@ self.BZ_FILES = [
   'js/buchungen.js',
   'js/buchungsfenster.js',
   'js/qr.js',
+  'js/bildoption.js',
+  'js/coverraster.js',
   'js/exportbild.js',
   'js/exportfenster.js',
   'js/filterkontext.js',

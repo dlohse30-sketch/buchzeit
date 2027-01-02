@@ -1850,6 +1850,7 @@ export const en: Sprachdatei = {
   "zt.stellePh": "e.g. p. 214",
   "zt.karte": "Quote card",
   "zt.weg": "Remove",
+  "cl.mitTitel": "Show title and author",
   "cl.titel": "Monthly collage",
   "cl.knopf": "🖼️ Monthly collage",
   "cl.fertig#one": "{n} book finished",

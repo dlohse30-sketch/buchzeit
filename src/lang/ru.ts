@@ -1950,6 +1950,7 @@ export const ru: Sprachdatei = {
   "zt.stellePh": "напр. с. 214",
   "zt.karte": "Карточка с цитатой",
   "zt.weg": "Удалить",
+  "cl.mitTitel": "Показать название и автора",
   "cl.titel": "Коллаж месяца",
   "cl.knopf": "🖼️ Коллаж месяца",
   "cl.fertig#one": "{n} книга завершена",

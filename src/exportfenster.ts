@@ -4,7 +4,7 @@ import {t} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import {$, MN, S, curK, esc, isWish, kOf} from './grundlagen.js';
 import {GERAET} from './ablage.js';
-import {Karte} from './karte.js';
+import {QR_OPTION} from './bildoption.js';
 import {TeilenFenster, toast} from './fenster.js';
 import {EXPORT, STRATEGIEN} from './exportbild.js';
 import type {ExportArt, ExportAuftrag, ExportMedium} from './exportbild.js';
@@ -43,7 +43,7 @@ export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
   <div id="exbild" class="exbild"><p><span class="spin"></span></p></div>
   <label class="chk"><input type="checkbox" id="exper"${o.persoenlich ? ' checked' : ''}> ${t('ex.persoenlich')}</label>
   <p class="meta">${t('ex.persInfo')}</p>
-  ${TeilenFenster.qrFeld()}
+  ${f.optionenHTML()}
   <div class="acts"><button type="button" class="btn pri" data-exakt="teilen" disabled>${t('sh.teilen')}</button><button type="button" class="btn" data-exakt="speichern" disabled>${t('sh.speichern')}</button><button type="button" class="btn" data-close>${t('sh.schliessen')}</button></div>`;
   const zeichnen = async () => {
     const nr = ++lauf;
@@ -51,7 +51,7 @@ export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
     const leer = !EXPORT.inhalt(o).liste.length && o.art !== 'stat';
     let r: {blob: Blob | null; datei: string} = {blob: null, datei: ''};
     try {
-      r = await EXPORT.bild(o, form, Karte.qrAn);
+      r = await EXPORT.bild(o, form, QR_OPTION.an);
     } catch (e) {}
     const el = $('#exbild');
     /* inzwischen etwas anderes gewählt oder Fenster zu: dieses Bild verwerfen */
@@ -90,15 +90,12 @@ export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
       o.persoenlich = ($('#exper') as HTMLInputElement).checked;
       zeichnen();
     });
-    je('#exqr', () => {
-      Karte.qrSetzen(($('#exqr') as HTMLInputElement).checked);
-      zeichnen();
-    });
     je('[data-exakt]', async b => {
       const art = b.dataset.exakt as 'teilen' | 'speichern';
       if ((await f.aktion(art, '')) && art === 'speichern') toast(t('au.bildGesp'));
     });
   };
+  f.neuZeichnen = zeichnen;
   f.oeffnen(`<div id="exf">${html()}</div>`);
   verbinden();
   await zeichnen();

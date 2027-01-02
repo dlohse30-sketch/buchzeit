@@ -1475,5 +1475,23 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+{
+  const {CoverRaster} = await js('coverraster.js');
+  test('CoverRaster: alles im Bild, Cover nie überlappend, Autor nur bei breiten Spalten', () => {
+    for (let n = 0; n <= 20; n++)
+      for (const text of [false, true]) {
+        const r = new CoverRaster(n, text),
+          m = Math.min(16, Math.max(1, n)),
+          P = Array.from({length: m}, (_, i) => r.platz(i));
+        for (const p of P) assert.ok(p.x + r.cover <= 1080 - 72 + 1, `rechts ${n}`);
+        assert.ok(P[m - 1].y + r.cover + r.text <= r.hoehe - 110, `unten ${n} ${text}`);
+        if (m > r.spalten) assert.ok(P[r.spalten].y >= P[0].y + r.cover + r.text);
+        assert.equal(r.mitAutor, text && m <= 9);
+        assert.ok(r.cover >= 160, `zu klein ${n}`);
+      }
+    assert.equal(new CoverRaster(7, false).hoehe, 1350);
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

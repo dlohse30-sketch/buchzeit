@@ -1850,6 +1850,7 @@ export const de = {
   "zt.stellePh": "z. B. S. 214",
   "zt.karte": "Zitat-Karte",
   "zt.weg": "Entfernen",
+  "cl.mitTitel": "Titel und Autor zeigen",
   "cl.titel": "Monats-Collage",
   "cl.knopf": "🖼️ Monats-Collage",
   "cl.fertig#one": "{n} Buch fertig",

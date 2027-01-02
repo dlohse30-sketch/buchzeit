@@ -80,11 +80,11 @@ def test_qr_in_jedem_teilen_fenster_ohne_platzverlust(app):
     pg.ev("bz.change(() => { bz.find('b').gift = true; bz.find('b').giftFrom = ''; bz.find('a').zitate = [{t: 'Ein Satz'}]; }, '')")
     for i, js in enumerate(("bz.collageFenster()", "bz.thankShare('GEHEIMOMA')", "bz.tellShare('GEHEIMOMA')", "bz.showCard(bz.monthCard(bz.curK()))",
                             "bz.exportFenster({art: 'plan', a: bz.curK(), b: bz.curK(), medium: 'beide'})")):
-        pg.ev("void " + js); pg.wait_for_selector('#sh2 img.cardimg'); assert pg.ev("document.querySelectorAll('#sh2 [data-qr]').length") == 1, js
+        pg.ev("void " + js); pg.wait_for_selector('#sh2 img.cardimg'); assert pg.ev("document.querySelectorAll('#sh2 #exqr').length") == 1, js
         alt = pg.ev("document.querySelector('#sh2 img.cardimg').src")
-        assert pg.is_checked('#sh2 [data-qr]') == (i > 0), js                      # einmal gewählt gilt überall
+        assert pg.is_checked('#sh2 #exqr') == (i > 0), js                      # einmal gewählt gilt überall
         if not i:
-            pg.check('#sh2 [data-qr]')
+            pg.check('#sh2 #exqr')
             pg.wait_for_function("a => { const i = document.querySelector('#sh2 img.cardimg'); return i && i.src !== a; }", arg=alt)
         pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(500)
     zeichen = """async q => { const k = bz.curK(), x = CanvasRenderingContext2D.prototype, f = x.fillText, L = []; x.fillText = function (t) { L.push(t); return f.apply(this, arguments); };
@@ -92,3 +92,19 @@ def test_qr_in_jedem_teilen_fenster_ohne_platzverlust(app):
     add_books(pg, [{'id': f'x{i}', 'title': f'Buch {i}', 'umfang': 100, **ym(pg, 0)} for i in range(7)])
     assert pg.ev(zeichen, True) == pg.ev(zeichen, False)                           # mit QR-Code steht genau dasselbe im Bild
     assert not pg.errors
+
+
+@pytest.mark.parametrize('n', [1, 4, 7, 12])
+def test_collage_titel_und_autor(app, n):
+    pg = app(ruhig=True); d = pg.ev("bz.today()")
+    add_books(pg, [{'id': f'c{i}', 'title': f'Ein ganz besonders langer Buchtitel Nummer {i}', 'author': f'Autorin {i}', 'umfang': 100, 'status': 'done', 'stand': 100, 'done': d, **ym(pg, 0)} for i in range(n)])
+    pg.ev("""(() => { const x = CanvasRenderingContext2D.prototype, f = x.fillText; window.T = []; x.fillText = function (t, a, b) { window.T.push([t, b, this.canvas.height]); return f.apply(this, arguments); }; })()""")
+    pg.ev("void bz.collageFenster()"); pg.wait_for_selector('#climg img')
+    assert pg.is_checked('#cltitel')
+    T = pg.ev("window.T"); autoren = [t for t in T if t[0].startswith('Autorin')]
+    assert len(autoren) == (0 if n > 9 else n)                                      # vier Spalten: nur Titel
+    fuss = [t for t in T if 'BuchZeit' in t[0]][-1]
+    assert all(t[1] < fuss[1] - 30 for t in T if t is not fuss)                     # nichts ragt in die Fußzeile
+    pg.ev("window.T = []"); pg.uncheck('#cltitel'); pg.wait_for_function("window.T.some(t => t[0].includes('BuchZeit'))")
+    assert not [t for t in pg.ev("window.T") if t[0].startswith('Autorin')]
+    assert pg.ev("localStorage.getItem('buchzeit.collage')") == '0' and not pg.errors

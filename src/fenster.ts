@@ -1,7 +1,8 @@
 /* BuchZeit – fenster: Zusatzfenster öffnen/schließen, Meldungen (toast) und Rückfragen (ask).
    Etappe 7: Klasse Fenster (ein Zusatzfenster mit eigenem Zustand) und TeilenFenster
    (Bild + Text mit „Kopieren / Teilen / Speichern“ an einer Stelle). Ältere Fenster nutzen noch openSheet2/sheetOnly. */
-import {Karte} from './karte.js';
+import {QR_OPTION} from './bildoption.js';
+import type {BildOption} from './bildoption.js';
 import {t} from './sprache.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
@@ -102,27 +103,33 @@ export class Fenster {
 /* Fenster mit Bild(ern) und Text zum Kopieren, Teilen und Speichern */
 export class TeilenFenster extends Fenster {
   bilder: {blob: Blob; file: string; url: string}[];
-  constructor(key: string) {
+  constructor(
+    key: string,
+    /** Häkchen fürs Bild; der QR-Code gehört zu jedem */ readonly optionen: readonly BildOption[] = [QR_OPTION]
+  ) {
     super(key);
     this.bilder = [];
   }
-  /** Bild neu zeichnen, z. B. nachdem der QR-Code an- oder abgeschaltet wurde */ neuZeichnen?: () => void;
-  /** Häkchen „QR-Code zur App“, in jedem Teilen-Fenster gleich */
-  static qrFeld() {
-    return `<label class="chk"><input type="checkbox" id="exqr" data-qr${Karte.qrAn ? ' checked' : ''}> ${t('ex.qr')}</label>`;
+  /** Bild neu zeichnen, nachdem eine Option geändert wurde */ neuZeichnen?: () => void;
+  /** Häkchen aller Optionen dieses Fensters */
+  optionenHTML() {
+    return this.optionen.map(o => o.feld()).join('');
   }
+  /** öffnen; die Häkchen kommen vor die Knöpfe, wenn das Fenster sie nicht selbst einbaut */
   oeffnen(html: string) {
     super.oeffnen(
-      html.includes('data-qr')
+      html.includes('data-bildoption')
         ? html
-        : html.replace(/<div class="acts"><button class="btn pri"/, x => TeilenFenster.qrFeld() + x)
+        : html.replace(/<div class="acts"><button class="btn pri"/, x => this.optionenHTML() + x)
     );
-    const q = document.querySelector('#sh2 [data-qr]') as HTMLInputElement | null;
-    if (q)
-      q.onchange = () => {
-        Karte.qrSetzen(q.checked);
-        if (this.neuZeichnen) this.neuZeichnen();
-      };
+    /* am festen Rahmen lauschen: gilt auch, wenn das Fenster seinen Inhalt neu schreibt */
+    $('#sh2').onchange = (e: Event) => {
+      const el = e.target as HTMLInputElement,
+        o = this.offen() && this.optionen.find(x => x.id === el.id);
+      if (!o) return;
+      o.an = el.checked;
+      this.neuZeichnen?.();
+    };
     return this;
   }
   /** erstes Bild (für Fenster mit nur einem Bild) */
