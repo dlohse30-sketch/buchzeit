@@ -7,13 +7,16 @@ import {
   KI_AUFLAGEN_SCHEMA,
   KI_PROMPT,
   KI_SCHEMA,
+  KI_STAND_PROMPT,
+  KI_STAND_SCHEMA,
   KI_WEB_PROMPT,
   KiAntwort,
   KiAuflagenAntwort,
   KiFehler,
+  KiStandAntwort,
   KiWebAntwort
 } from './kientwurf.js';
-import type {KiAuflagen, KiErgebnis, KiWebErgebnis} from './kientwurf.js';
+import type {KiAuflagen, KiErgebnis, KiStand, KiWebErgebnis} from './kientwurf.js';
 
 export const KI_MODELL = 'gemini-flash-lite-latest';
 const BASIS = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -98,6 +101,16 @@ export class GeminiDienst {
       generationConfig: {responseMimeType: 'application/json', responseSchema: KI_SCHEMA, temperature: 0}
     });
     return KiAntwort.aus(j);
+  }
+  /** Stand aus einem Player-Screenshot (Etappe 57), wenn die Texterkennung auf dem Gerät scheitert @param bild @param key */
+  async stand(bild: {mime: string; b64: string}, key: string): Promise<KiStand> {
+    const j = await this.anfrage(`${BASIS}${encodeURIComponent(this.modell)}:generateContent`, key, {
+      contents: [
+        {role: 'user', parts: [{text: KI_STAND_PROMPT}, {inline_data: {mime_type: bild.mime, data: bild.b64}}]}
+      ],
+      generationConfig: {responseMimeType: 'application/json', responseSchema: KI_STAND_SCHEMA, temperature: 0}
+    });
+    return KiStandAntwort.aus(j);
   }
   /** andere Auflagen eines Buchs (Etappe 52): nur ISBNs und Titel, kein Bild @param title @param author @param key */
   async auflagen(title: string, author: string, key: string): Promise<KiAuflagen> {

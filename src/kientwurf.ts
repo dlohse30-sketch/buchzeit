@@ -4,6 +4,7 @@
    KiAntwort: Antwort der API → strenger JSON-Entwurf (Titel, Autor, ISBN, Seiten, Reihe, Band, Jahr), geprüft.
    KiFehler: HTTP-Status und Netzfehler → Fehlerart (für verständliche Meldungen, kein Endlos-Wiederholen).
    Keine Oberflächentexte; das Netz steckt in ki.ts, das nur bei Bedarf nachgeladen wird. */
+import type {ScreenshotExtrakt} from './screenshotextrakt.js';
 import {Treffer} from './buchquellen.js';
 
 /** kleinster gemeinsamer Nenner von localStorage/sessionStorage (für Tests ersetzbar) */
@@ -391,6 +392,60 @@ export class KiFehler extends Error {
 }
 
 export const KI_SCHLUESSEL = new KiSchluessel();
+
+/* ---------- Stand aus einem Player-Screenshot (Etappe 57): nur Rückfall, nur auf Tipp ---------- */
+export type KiStand = {
+  title: string;
+  remainingMin: number | null;
+  lengthMin: number | null;
+  extrakt: ScreenshotExtrakt;
+};
+export const KI_STAND_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    titel: {type: 'STRING', nullable: true},
+    restMinuten: {type: 'INTEGER', nullable: true},
+    laengeMinuten: {type: 'INTEGER', nullable: true},
+    kapitel: {type: 'INTEGER', nullable: true},
+    kapitelGesamt: {type: 'INTEGER', nullable: true},
+    minutenImKapitel: {type: 'INTEGER', nullable: true}
+  }
+};
+export const KI_STAND_PROMPT =
+  'This is a screenshot of an audiobook player (Audible or Spotify). Read only what is visible and answer with JSON that ' +
+  'matches the schema: titel = book title, restMinuten = minutes left in the whole book, laengeMinuten = total length, ' +
+  'kapitel = number of the current chapter or track, kapitelGesamt = number of chapters, minutenImKapitel = elapsed ' +
+  'minutes in the current chapter. Use null for everything that is not visible. Do not guess.';
+export class KiStandAntwort {
+  static aus(j: unknown): KiStand {
+    const r = KiAntwort.text(j);
+    if ('fehler' in r) throw new KiFehler(r.fehler);
+    let o: Record<string, unknown> | null;
+    try {
+      o = JSON.parse(r.text.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+    } catch (e) {
+      throw new KiFehler('antwort');
+    }
+    const z = (x: unknown, max: number) =>
+        typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= max ? Math.round(x) : null,
+      rest = z(o && o.restMinuten, 20000),
+      e: ScreenshotExtrakt = {},
+      k = z(o && o.kapitel, 9999),
+      g = z(o && o.kapitelGesamt, 9999),
+      m = z(o && o.minutenImKapitel, 6000);
+    if (k) e.kapitel = k;
+    if (g) e.tracksGesamt = g;
+    if (m !== null) e.trackMinuten = m;
+    if (rest !== null) e.restMinuten = rest;
+    if (rest === null && !k) throw new KiFehler('leer');
+    return {
+      title: o && typeof o.titel === 'string' ? o.titel.replace(/\s+/g, ' ').trim().slice(0, 200) : '',
+      remainingMin: rest,
+      lengthMin: z(o && o.laengeMinuten, 20000) || null,
+      extrakt: e
+    };
+  }
+}
 
 /* ---------- andere Auflagen für die Cover-Suche (Etappe 52) ---------- */
 export type KiAuflagen = {isbns: string[]; titel: string[]};

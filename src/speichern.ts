@@ -197,10 +197,23 @@ export class Speicher {
     this.bk.later = Date.now() + 24 * 3600e3;
     this.bkSave();
   }
+  /** Etappe 58: an die Sicherung erinnern (abschaltbar, je Gerät) */
+  get bkErinnern() {
+    try {
+      return GERAET.text('buchzeit.bkaus') !== '1';
+    } catch (e) {
+      return true;
+    }
+  }
+  set bkErinnern(an: boolean) {
+    try {
+      GERAET.textSetzen('buchzeit.bkaus', an ? '0' : '1');
+    } catch (e) {}
+  }
   /** Warnung fällig? @param now */
   bkDue(now: number = Date.now()) {
     const b = this.bk;
-    if (!b.n || now < b.later) return false;
+    if (!this.bkErinnern || !b.n || now < b.later) return false;
     return b.n >= BK_N || now - b.first >= BK_H * 3600e3;
   }
   /* ---------- Speichern und Ändern ---------- */

@@ -650,3 +650,5 @@ body.simple:not(.advon) .setd.adv{display:none}
 .hsz{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.fdd{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.fdd>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.fdd[open]{padding-bottom:12px}
 .fdd .g2{align-items:end;margin-bottom:10px}.fdd .g2>*{min-width:0}.fdd .g2 input{width:100%;min-width:0}.fdk{min-height:46px;display:flex;align-items:center}#hsvor p{margin:4px 0}#hsvor .acts{margin-top:8px}.tag.trk{max-width:100%;overflow-wrap:anywhere}
 .fdd>summary::after{content:'▾';margin-left:auto}.fdd[open]>summary::after{content:'▴'}
+/* Etappe 58 */
+.offb{margin:0;padding:8px 16px;text-align:center;font-size:14px;font-weight:700;background:var(--soft);border-bottom:1px solid var(--line)}.fb-box{margin-bottom:12px}#hsmsg small{display:block;margin-top:4px}

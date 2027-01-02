@@ -1387,5 +1387,30 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* Etappe 57: Kapitel und Zeiten aus Player-Screenshots */
+{
+  const {extrakt, FortschrittNormalisierer, PlausibilitaetsPruefer} = await import('../dist/js/screenshotextrakt.js'),
+    fs = await import('node:fs'),
+    bild = f => fs.readFileSync(new URL(`./fixtures/ocr/${f}.txt`, import.meta.url), 'utf8');
+  test('ScreenshotExtrakt: echte Player-Texte und Schreibweisen', () => {
+    assert.deepEqual(extrakt(bild('player-redrising-neu'), 848), {kapitel: 12, trackMinuten: 12, restMinuten: 848});
+    assert.deepEqual(extrakt(bild('player-held'), 1446), {kapitel: 39, trackMinuten: 5, restMinuten: 1446});
+    assert.deepEqual(extrakt(bild('player-narnia-2'), 1983), {kapitel: 3, trackMinuten: 7, restMinuten: 1983});
+    assert.deepEqual(extrakt('Mein Buch\nTrack 5 von 40\n3:21 -2:10'), {kapitel: 5, tracksGesamt: 40, trackMinuten: 3});
+    assert.deepEqual(extrakt('Глава 7 из 31\n1:02:10 -0:10'), {kapitel: 7, tracksGesamt: 31, trackMinuten: 62});
+    /* keine Uhrzeit vom oberen Rand, keine Dauer als Kapitel */
+    assert.deepEqual(extrakt('09:25\nKapitelliste\n5 Std. 2 Min.'), {});
+    assert.equal(FortschrittNormalisierer.uhr('12:75'), null);
+  });
+  test('PlausibilitaetsPruefer: nur Hinweise', () => {
+    const P = (e, b) => PlausibilitaetsPruefer.pruefen(e, b);
+    assert.deepEqual(P({restMinuten: 500}, {umfang: 600, stand: 50}), []);
+    assert.deepEqual(P({restMinuten: 700}, {umfang: 600, stand: 50}), ['restZuLang']);
+    assert.deepEqual(P({restMinuten: 580}, {umfang: 600, stand: 50}), ['rueckwaerts']);
+    assert.deepEqual(P({restMinuten: 10}, {umfang: 1200, stand: 50}), ['sprung']);
+    assert.deepEqual(P({kapitel: 41, tracksGesamt: 40}, {umfang: 0, stand: 0}), ['kapitelZuHoch']);
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);

@@ -201,6 +201,7 @@ export const GUIDE = [
       'Oder den Fortschritt im Buch selbst eintragen.'
     ],
     tip: [
+      'Aus Audible- und Spotify-Screenshots liest die App auch Kapitel und Minuten im Track. Passt etwas nicht zum Buch, steht ein Hinweis dabei. Kann sie ein Bild nicht lesen und hast du die KI-Hilfe eingerichtet, gibt es „Mit KI lesen“ – nur auf Tipp.',
       'Unter „Kapitel, Track und Merkhilfe“ hältst du fest, wo du gerade bist. Steht dort eine reine Zahl, gibt es „+1 Kapitel“; mit der Gesamtzahl schätzt die App die Restzeit („~ ca.“). In den Hörkalender kommt eine Schätzung nur, wenn du sie übernimmst.',
       'Aus dem Hörstand entsteht dein Hörkalender. Einen Tag vergessen? Im Hörstand-Fenster bei „Gehört am“ den Tag wählen, bis zu 60 Tage zurück.',
       'Auf einer Detailseite gehört die Restzeit in der Player-Leiste unten nur zu dem Buch, das in der Leiste steht. Ist der Titel dort nicht lesbar, fragt die Vorschau, zu welchem laufenden Buch sie gehört – oder zu keinem.',

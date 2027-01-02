@@ -31,6 +31,11 @@ import {Fortschritt} from './werte.js';
 import {leseBuecher, leseSheet} from './lesetagebuch.js';
 import {felderAus, FELDER, naechsterTrack, restzeitAusTrack, zuletztAktualisiert} from './fortschrittsfelder.js';
 import type {FortschrittsFelder} from './fortschrittsfelder.js';
+import {PlausibilitaetsPruefer} from './screenshotextrakt.js';
+import type {ScreenshotExtrakt} from './screenshotextrakt.js';
+import {KI_SCHLUESSEL, KiFehler} from './kientwurf.js';
+import {kiLaden} from './kieinstellung.js';
+import type {Schluessel} from './lang/de.js';
 import {Fenster, ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {render} from './ansichten.js';
@@ -54,13 +59,16 @@ export function standCands() {
 }
 /** aus dem Screenshot erkanntes, noch unbekanntes Buch (ggf. Teil eines Sammelbands: cid) */
 export type StandNeu = Buchartig & {cid?: string};
+/** Werte aus dem Screenshot: Eingabeart, Restzeit (null = nicht gelesen), Kapitel und Zeit im Track */
+export type Vorschlag = {mode: string; rest: number | null; x?: ScreenshotExtrakt};
 /** .46, Etappe 56: der FortschrittDialog „Stand aktualisieren“ – gewähltes Buch, Eingabeart, ggf. neues Buch aus dem Screenshot, Tag */
 export class FortschrittDialog extends Fenster {
   id: string;
   /** rem = Restzeit, heard = gehört, pct = Prozent, crem = Rest im Sammelband */ mode = 'rem';
   /** aus dem Screenshot erkanntes Buch, das es noch nicht gibt */ neu: StandNeu | null = null;
   /** Tag, für den der Stand gilt */ day: string;
-  /** Werte aus dem Screenshot, bis man sie übernimmt */ vorschlag: {mode: string; rest: number} | null = null;
+  /** Werte aus dem Screenshot, bis man sie übernimmt */ vorschlag: Vorschlag | null = null;
+  /** Bild, das die Texterkennung nicht lesen konnte (für „Mit KI lesen“ auf Tipp) */ bild: File | null = null;
   /** @param id Buch */
   constructor(id: string) {
     super('stand');
@@ -135,7 +143,7 @@ function trackZeigen() {
   if (r && r.art === 'geschaetzt') z.querySelector('span').textContent = t('fd.geschaetzt', {x: fmt(r.minuten)});
 }
 /** Werte aus dem Screenshot erst zeigen (vorher → nachher), eingetragen wird auf Tipp @param v null = ausblenden */
-function vorschlagZeigen(v: {mode: string; rest: number} | null) {
+function vorschlagZeigen(v: Vorschlag | null) {
   const el = $('#hsvor'),
     b = standBook();
   V.stand.vorschlag = v;
@@ -144,7 +152,14 @@ function vorschlagZeigen(v: {mode: string; rest: number} | null) {
   const sammel = v.mode === 'crem',
     ganz = sammel ? colTot(b.cid) : b.umfang,
     vorher = sammel ? colStart(b) + b.stand : b.stand;
-  el.innerHTML = `<b>${t('fd.vorschlag')}</b><p>${ganz ? t('fd.vorherNachher', {a: hm(vorher), b: hm(Math.max(0, ganz - v.rest))}) : t('hs.noch', {x: hm(v.rest)})}</p><div class="acts"><button type="button" class="btn pri" id="hsvok">${t('allg.uebernehmen')}</button><button type="button" class="btn" id="hsvno">${t('fd.verwerfen')}</button></div>`;
+  const x = v.x || {},
+    kap = [
+      x.kapitel ? `${t('fd.kapN', {n: x.kapitel})}${x.tracksGesamt ? '/' + x.tracksGesamt : ''}` : '',
+      x.trackMinuten ? t('fd.minImTrack', {n: x.trackMinuten}) : ''
+    ].filter(Boolean),
+    /* im Sammelband gilt die Restzeit für alle Bücher zusammen */
+    warn = sammel ? [] : PlausibilitaetsPruefer.pruefen(x, b as Book);
+  el.innerHTML = `<b>${t('fd.vorschlag')}</b>${v.rest === null ? '' : `<p>${ganz ? t('fd.vorherNachher', {a: hm(vorher), b: hm(Math.max(0, ganz - v.rest))}) : t('hs.noch', {x: hm(v.rest)})}</p>`}${kap.length ? `<p>📍 ${kap.join(' · ')}</p>` : ''}${warn.map(w => `<p class="w2">${t(('fd.w.' + w) as Schluessel)}</p>`).join('')}<div class="acts"><button type="button" class="btn pri" id="hsvok">${t('allg.uebernehmen')}</button><button type="button" class="btn" id="hsvno">${t('fd.verwerfen')}</button></div>`;
 }
 /** gehörte Minuten in die Felder der gewählten Eingabeart schreiben */
 function standSetzen(h: number) {
@@ -361,10 +376,55 @@ export async function standShot(file: File) {
     d = await ERKENNUNG.stand.lauf([file]);
   } catch (e) {
     if (!$('#hsmsg')) return;
-    msg.textContent = t('hs.nichtGelesen');
+    gescheitert(file, 'hs.nichtGelesen');
     return;
   }
-  if (!V.stand || !$('#hsmsg')) return;
+  standAuswerten(d, file);
+}
+/** Texterkennung gescheitert: von Hand eintippen – oder auf Tipp mit der eigenen KI lesen (ab 18, eigener Schlüssel) */
+function gescheitert(file: File, k: Schluessel) {
+  const msg = $('#hsmsg');
+  msg.textContent = t(k);
+  V.stand.bild = null;
+  if (!KI_SCHLUESSEL.bereit) return;
+  V.stand.bild = file;
+  msg.insertAdjacentHTML(
+    'beforeend',
+    `<br><button type="button" class="btn sm" id="hski">🤖 ${t('fd.ki')}</button> <small>${t('fd.kiInfo')}</small>`
+  );
+}
+/** „Mit KI lesen“: genau eine Anfrage je Tipp, das Ergebnis ist wieder nur ein Vorschlag */
+async function standKi() {
+  const f = V.stand && V.stand.bild,
+    msg = $('#hsmsg');
+  if (!f || !KI_SCHLUESSEL.bereit) return;
+  if (!navigator.onLine) {
+    toast(t('ki.offline'));
+    return;
+  }
+  V.stand.bild = null; /* kein zweiter Tipp, solange die Anfrage läuft */
+  msg.innerHTML = `<span class="spin"></span>${t('ki.liest')}`;
+  try {
+    const m = await kiLaden(),
+      d = await m.GEMINI.stand(await m.KiBild.vorbereiten(f), KI_SCHLUESSEL.key);
+    if (V.stand && $('#hsmsg')) standAuswerten({...d, author: null, matchId: null}, null);
+  } catch (e) {
+    if (V.stand && $('#hsmsg')) $('#hsmsg').textContent = t(KiFehler.text(KiFehler.aus(e).art) as Schluessel);
+  }
+}
+type StandErkannt = {
+  title: string | null;
+  author?: string | null;
+  lengthMin: number | null;
+  remainingMin: number | null;
+  matchId: string | null;
+  extrakt?: ScreenshotExtrakt;
+};
+/** Erkanntes dem Buch zuordnen und als Vorschlag zeigen @param file Bild für den KI-Rückfall (null: kommt schon von dort) */
+function standAuswerten(d: StandErkannt, file: File | null) {
+  const msg = $('#hsmsg');
+  if (!V.stand || !msg) return;
+  const x = (d && d.extrakt) || {};
   if (!d || typeof d !== 'object' || !d.title) {
     const R0 = d && Number.isFinite(+d.remainingMin) && d.remainingMin !== null ? Math.round(+d.remainingMin) : null;
     if (R0 !== null && standBook()) {
@@ -373,10 +433,16 @@ export async function standShot(file: File) {
       msg.textContent = t('hs.nurRest', {x: hm(R0), t: sb.title});
       V.stand.mode = 'rem';
       standInputs();
-      vorschlagZeigen({mode: 'rem', rest: Math.min(R0, sb.umfang || R0)});
+      vorschlagZeigen({mode: 'rem', rest: Math.min(R0, sb.umfang || R0), x});
       return;
     }
-    msg.textContent = t('hs.keinPlayer');
+    if (x.kapitel && standBook()) {
+      msg.textContent = t('fd.nurKapitel', {t: standBook().title});
+      vorschlagZeigen({mode: V.stand.mode, rest: null, x});
+      return;
+    }
+    if (file) gescheitert(file, 'hs.keinPlayer');
+    else msg.textContent = t('hs.keinPlayer');
     return;
   }
   {
@@ -399,7 +465,7 @@ export async function standShot(file: File) {
       V.stand.mode = 'crem';
       felderLaden();
       standInputs();
-      if (R !== null) vorschlagZeigen({mode: 'crem', rest: R});
+      if (R !== null) vorschlagZeigen({mode: 'crem', rest: R, x});
       return;
     }
   }
@@ -449,7 +515,7 @@ export async function standShot(file: File) {
   felderLaden();
   /* neues Buch: es gibt kein „vorher“, die Restzeit steht gleich in den Feldern */
   standInputs(b ? undefined : rest);
-  if (b && rest !== undefined) vorschlagZeigen({mode: 'rem', rest});
+  if (b && (rest !== undefined || x.kapitel)) vorschlagZeigen({mode: 'rem', rest: rest ?? null, x});
 }
 
 /* Gehört am: Tag wählen */
@@ -522,11 +588,20 @@ export function init() {
       const r = restzeitAusTrack({umfang: b.umfang, ...felderEingabe()});
       if (r.art === 'geschaetzt') standSetzen(b.umfang - r.minuten);
     }
+    if (id === 'hski') standKi();
     if (id === 'hsvno') vorschlagZeigen(null);
     if (id === 'hsvok' && V.stand.vorschlag) {
       const v = V.stand.vorschlag;
       V.stand.mode = v.mode;
-      standInputs(v.rest);
+      if (v.rest !== null) standInputs(v.rest);
+      const x = v.x || {};
+      if (x.kapitel) {
+        $('#fdtr').value = String(x.kapitel);
+        $('#fdpo').value = x.trackMinuten || '';
+        if (x.tracksGesamt) $('#fdge').value = x.tracksGesamt;
+        $('#fdd').open = true;
+        trackZeigen();
+      }
       vorschlagZeigen(null);
     }
     if (e.target.id === 'hssave') standSave(false);

@@ -10,6 +10,30 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.5',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Screenshots vom Player: Die App liest jetzt auch Kapitel und Minuten im Track und weist darauf hin, wenn etwas nicht zum Buch passt. Klappt es nicht, hilft auf Tipp die eigene KI.',
+        en: 'Player screenshots: the app now also reads the chapter and minutes into the track and points out when something doesn’t fit the book. If that fails, your own AI can help when you tap it.',
+        ru: 'Скриншоты плеера: приложение теперь считывает также главу и минуты в треке и подсказывает, если что-то не подходит к книге. Если не получилось, по нажатию поможет ваш ИИ.',
+        go: {tab: 'plan', el: '#sd-stand'}
+      },
+      {
+        t: 'Feedback geben: Unter Mehr → Hilfe gibt es jetzt ein kurzes Formular. Die App sendet dabei keine Buch- oder Listendaten mit.',
+        en: 'Give feedback: under More → Help there is now a short form. The app sends no book or list data with it.',
+        ru: 'Оставить отзыв: в разделе «Ещё» → «Помощь» появилась короткая форма. Приложение не передаёт при этом данных о книгах и списках.',
+        go: {tab: 'set', el: '#fbl'}
+      },
+      {
+        t: 'Mehr Überblick: Ohne Internet steht oben, was gerade pausiert. Bei der Sicherung siehst du, wie alt sie ist, und kannst die Erinnerung abschalten.',
+        en: 'A clearer picture: without internet, a line at the top shows what is paused. Next to the backup you see how old it is, and you can switch the reminder off.',
+        ru: 'Больше ясности: без интернета строка вверху показывает, что на паузе. У резервной копии видно, сколько ей дней, и напоминание можно отключить.',
+        go: {tab: 'set', el: '#bkerin'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.4',
     d: '2027-01-02',
     p: [

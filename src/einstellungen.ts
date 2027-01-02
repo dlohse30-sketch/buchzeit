@@ -1,5 +1,6 @@
 /* BuchZeit – einstellungen: Einstellungen aufgeräumt (Etappe 19).
    Profil mit Live-Vorschau, Hören/Lesen/beides, Ausblenden statt Löschen, Suchfeld, „Einrichtung wiederholen“. */
+import {vertrauenZeigen} from './vertrauen.js';
 import type {Schluessel} from './lang/de.js';
 import {de} from './lang/de.js';
 import {$, S, hrs, persist} from './grundlagen.js';
@@ -64,6 +65,7 @@ export function spracheZeigen() {
 }
 export function einstellungenZeigen() {
   spracheZeigen();
+  vertrauenZeigen();
   const sv = document.getElementById('sv_prof');
   if (!sv) return;
   sv.textContent = profilText();

@@ -2,6 +2,8 @@
    BildVorverarbeitung (Bild vorbereiten) → TexterkennungAdapter (Bild → Text, auf dem Gerät) → QuellParser
    (Text → Bücher, Hörstand, Sammelband-Teile oder Zitat). So lässt sich z. B. der Parser für eine neue Quelle
    ergänzen oder die Texterkennung tauschen, ohne die anderen Teile anzufassen. Kein Bildschirmtext. */
+import {extrakt} from './screenshotextrakt.js';
+import type {ScreenshotExtrakt} from './screenshotextrakt.js';
 import {ocrImage, ocrPlan} from './ocr.js';
 import {parseBooksParts, parseBooksText, parseColText, parseCredits, parseStandText} from './text.js';
 import {covFromFile} from './cover.js';
@@ -130,10 +132,12 @@ export class AudibleListenParser implements QuellParser<BuecherErgebnis> {
   }
 }
 /** Player-Screenshot (Audible; Spotify experimentell): Buch und Restzeit für den Hörstand */
-export class PlayerParser implements QuellParser<ReturnType<typeof parseStandText>> {
+export class PlayerParser implements QuellParser<ReturnType<typeof parseStandText> & {extrakt: ScreenshotExtrakt}> {
   art = 'player';
   auswerten(texte: string[]) {
-    return parseStandText('\n' + texte.join('\n'), ocrPlan(true));
+    const text = '\n' + texte.join('\n'),
+      d = parseStandText(text, ocrPlan(true));
+    return {...d, extrakt: extrakt(text, d.remainingMin)};
   }
 }
 /** Sammelband: Einzelbücher mit Längen aus dem Inhaltsverzeichnis */

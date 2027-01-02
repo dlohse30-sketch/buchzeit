@@ -118,6 +118,7 @@ export const GUIDE_EN = [
       'Or enter the progress in the book yourself.'
     ],
     tip: [
+      'From Audible and Spotify screenshots the app also reads the chapter and minutes into the track. If something doesn’t fit the book, a note appears. If it can’t read an image and you have set up AI help, “Read with AI” is offered – only when you tap it.',
       'Under “Chapter, track and memory aid” you note where you are. If it is a plain number, “+1 chapter” appears; with the total the app estimates the time left (“~ approx.”). An estimate only goes into the listening calendar if you use it as progress.',
       'Your listening calendar is built from your progress. Forgot a day? In the progress window choose the day under “Listened:”, up to 60 days back.',
       'On a details page, the time left in the player bar at the bottom only belongs to the book shown in the bar. If the title there isn’t readable, the preview asks which book in progress it belongs to – or none.',
