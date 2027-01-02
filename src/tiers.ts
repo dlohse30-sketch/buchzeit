@@ -297,6 +297,7 @@ export async function tierBild(L: TierListe) {
 }
 async function teilen(L: TierListe) {
   const f = new TeilenFenster('trsh');
+  f.neuZeichnen = () => teilen(L);
   f.oeffnen(`<h3>🏅 ${esc(L.name)}</h3><div id="trimg" class="gimgs"><p><span class="spin"></span></p></div>
   <div class="acts"><button class="btn pri" data-trakt="teilen">${t('sh.teilen')}</button><button class="btn" data-trakt="speichern">${t('sh.speichern')}</button><button class="btn" data-close>${t('sh.schliessen')}</button></div>`);
   let b: Blob | null = null;

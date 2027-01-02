@@ -2294,7 +2294,6 @@ export const en: Sprachdatei = {
   "ex.qr": "QR code to the app (without your data)",
   "ex.al": "Preview of the image",
   "ex.leer": "There is no book in this period yet.",
-  "ex.ausprobieren": "Try it for free",
   "ex.meinPlan": "My plan",
   "ex.hoeren": "planned listening",
   "ex.lesen": "planned reading",

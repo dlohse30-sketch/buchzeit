@@ -287,6 +287,7 @@ export function giftShare(lid?: string) {
     return;
   }
   const f = new TeilenFenster('gsh');
+  f.neuZeichnen = () => giftRefresh();
   V.glEdit = lid === '__new' || !glLists().length ? 'new' : null;
   if (lid && glGet(lid)) {
     S.glCur = lid;
@@ -494,6 +495,7 @@ export function thankShare(name: string) {
   if (!g) return;
   const open = g.L.filter((b: Buchartig) => !b.thankAt);
   const f = new TeilenFenster('tsh');
+  f.neuZeichnen = () => thankRefresh();
   Object.assign(f, {
     n: g.n,
     sel: new Set((open.length ? open : g.L).map((b: Buchartig) => b.id)),
@@ -714,6 +716,7 @@ export function tellShare(name: string, id = '') {
   if (!C.length) return toast(t('tl.keinGehoert'));
   const g = gotGroups(0).find(x => x.n.toLowerCase() === String(name).toLowerCase());
   const f = new TeilenFenster('tel');
+  f.neuZeichnen = () => tellRefresh(false);
   Object.assign(f, {
     n: g.n,
     sel: id && C.some((b: Buchartig) => b.id === id) ? first : new Set([C[0].id]),

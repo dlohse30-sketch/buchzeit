@@ -2294,7 +2294,6 @@ export const de = {
   "ex.qr": "QR-Code zur App (ohne deine Daten)",
   "ex.al": "Vorschau des Bilds",
   "ex.leer": "In diesem Zeitraum steht noch kein Buch.",
-  "ex.ausprobieren": "Kostenlos ausprobieren",
   "ex.meinPlan": "Mein Plan",
   "ex.hoeren": "zum Hören geplant",
   "ex.lesen": "zum Lesen geplant",

@@ -1,9 +1,10 @@
 /* BuchZeit – exportfenster (Etappe 60): „Als Bild teilen“ – Inhalt, Form und Zeitraum wählen, Vorschau, teilen.
-   Gemerkt werden nur Form und QR-Code (auf dem Gerät). „Notizen und eigene Listen“ ist jedes Mal erst aus. */
+   Gemerkt werden nur Form und QR-Code (auf dem Gerät, der QR-Code für alle Teilen-Fenster gemeinsam). „Notizen und eigene Listen“ ist jedes Mal erst aus. */
 import {t} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import {$, MN, S, curK, esc, isWish, kOf} from './grundlagen.js';
 import {GERAET} from './ablage.js';
+import {Karte} from './karte.js';
 import {TeilenFenster, toast} from './fenster.js';
 import {EXPORT, STRATEGIEN} from './exportbild.js';
 import type {ExportArt, ExportAuftrag, ExportMedium} from './exportbild.js';
@@ -18,12 +19,11 @@ const chips = (name: string, L: [string, string][], an: string) =>
   `<div class="chips wrap" role="group" aria-label="${esc(t(('ex.' + name) as Schluessel))}">${L.map(([k, l]) => `<button type="button" class="chip" data-ex${name}="${k}" aria-pressed="${k === an}">${esc(l)}</button>`).join('')}</div>`;
 
 export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
-  const gem = (GERAET.text(MERK) || '').split('|'),
+  const gem = GERAET.text(MERK) || '',
     o: ExportAuftrag = {...start, persoenlich: false},
     /* Zeitraum der Statistik bleibt, wenn man zwischen den Inhalten wechselt */
     stat = {a: start.a, b: start.b};
-  let form = STRATEGIEN[gem[0]] ? gem[0] : 'story',
-    qr = gem[1] === '1',
+  let form = STRATEGIEN[gem] ? gem : 'story',
     lauf = 0,
     k = start.art === 'stat' ? Math.min(Math.max(curK(), start.a), start.b) : start.a;
   const f = new TeilenFenster('exb'),
@@ -43,7 +43,7 @@ export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
   <div id="exbild" class="exbild"><p><span class="spin"></span></p></div>
   <label class="chk"><input type="checkbox" id="exper"${o.persoenlich ? ' checked' : ''}> ${t('ex.persoenlich')}</label>
   <p class="meta">${t('ex.persInfo')}</p>
-  <label class="chk"><input type="checkbox" id="exqr"${qr ? ' checked' : ''}> ${t('ex.qr')}</label>
+  ${TeilenFenster.qrFeld()}
   <div class="acts"><button type="button" class="btn pri" data-exakt="teilen" disabled>${t('sh.teilen')}</button><button type="button" class="btn" data-exakt="speichern" disabled>${t('sh.speichern')}</button><button type="button" class="btn" data-close>${t('sh.schliessen')}</button></div>`;
   const zeichnen = async () => {
     const nr = ++lauf;
@@ -51,7 +51,7 @@ export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
     const leer = !EXPORT.inhalt(o).liste.length && o.art !== 'stat';
     let r: {blob: Blob | null; datei: string} = {blob: null, datei: ''};
     try {
-      r = await EXPORT.bild(o, form, qr);
+      r = await EXPORT.bild(o, form, Karte.qrAn);
     } catch (e) {}
     const el = $('#exbild');
     /* inzwischen etwas anderes gewählt oder Fenster zu: dieses Bild verwerfen */
@@ -68,7 +68,7 @@ export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
     if (fokus) ($(fokus) as HTMLElement | null)?.focus();
     return zeichnen();
   };
-  const merken = () => GERAET.textSetzen(MERK, `${form}|${qr ? 1 : 0}`);
+  const merken = () => GERAET.textSetzen(MERK, form);
   const je = (sel: string, tun: (b: HTMLElement) => void) => {
     for (const b of document.querySelectorAll('#sh2 ' + sel)) (b as HTMLElement).onclick = () => tun(b as HTMLElement);
   };
@@ -91,8 +91,7 @@ export async function exportFenster(start: Omit<ExportAuftrag, 'persoenlich'>) {
       zeichnen();
     });
     je('#exqr', () => {
-      qr = ($('#exqr') as HTMLInputElement).checked;
-      merken();
+      Karte.qrSetzen(($('#exqr') as HTMLInputElement).checked);
       zeichnen();
     });
     je('[data-exakt]', async b => {

@@ -1,4 +1,6 @@
 import {t} from './sprache.js';
+import {GERAET} from './ablage.js';
+import {QR_N, qrFeld} from './qr.js';
 /* BuchZeit – karte: Grundlage für alle Teilen-Bilder (Etappe 7).
    Hintergrund, Kopfzeile „BUCHZEIT“, Überschrift, Fußzeile, Cover und gekürzte Texte an einer Stelle –
    jedes Bild (Monat, Jahr, Danke, Erzählen, Wunschliste …) beschreibt nur noch seinen Inhalt. */
@@ -17,6 +19,27 @@ export class Karte {
     this.c.height = h;
     this.x = this.c.getContext('2d') as CanvasRenderingContext2D;
     this.F = 'Manrope, system-ui, sans-serif';
+  }
+  /** QR-Code auf allen Teilen-Bildern? Gilt für alle Fenster, gemerkt auf dem Gerät */
+  static get qrAn() {
+    return GERAET.text('buchzeit.qr') === '1';
+  }
+  static qrSetzen(an: boolean) {
+    GERAET.textSetzen('buchzeit.qr', an ? '1' : '0');
+  }
+  /** QR-Code oben rechts neben der Überschrift: Dort ist auf jedem Bild frei, er nimmt dem Inhalt nichts weg */
+  qr(y0 = 52, g = 184) {
+    const m = Math.floor((g - 18) / QR_N),
+      x0 = this.W - 72 - g,
+      r = Math.floor((g - m * QR_N) / 2);
+    this.x.fillStyle = '#fff';
+    this.x.beginPath();
+    this.x.roundRect(x0, y0, g, g, 16);
+    this.x.fill();
+    this.x.fillStyle = '#17183f';
+    for (let z = 0; z < QR_N; z++)
+      for (let s = 0; s < QR_N; s++) if (qrFeld(z, s)) this.x.fillRect(x0 + r + s * m, y0 + r + z * m, m, m);
+    return this;
   }
   /** Schriften laden, bevor gezeichnet wird */
   static async schrift() {
@@ -75,8 +98,13 @@ export class Karte {
   }
   /** „BUCHZEIT“, Überschrift (erst kleiner, dann gekürzt) und Unterzeile
    * @param titel @param unter @param o */
-  kopf(titel: string, unter: string = '', {gross = 92, klein = 64} = {}) {
-    const {x, W} = this;
+  kopf(titel: string, unter: string = '', {gross = 92, klein = 64, qr = Karte.qrAn} = {}) {
+    const {x} = this,
+      W = this.W - (qr ? 184 + 20 : 0);
+    if (qr) {
+      this.qr();
+      klein = Math.min(klein, 48);
+    }
     x.fillStyle = '#ff6a4d';
     this.schrift(34, 800);
     x.fillText('BUCHZEIT', 72, 110);

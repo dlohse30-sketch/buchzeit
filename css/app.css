@@ -669,3 +669,4 @@ body.simple:not(.advon) .setd.adv{display:none}
 /* Etappe 63: Gekauft, Auswertung der Ausgaben */
 /* Merkliste: Knöpfe unter dem Text, damit Titel und Autor die ganze Breite haben */
 #wlist .wrow{flex-wrap:wrap}.wakt{display:flex;flex-basis:100%;justify-content:flex-end;gap:6px;padding:0 2px 8px}.wakt .btn{white-space:nowrap}.ka .col{cursor:default}.ka .dl li{flex-wrap:wrap;gap:2px 10px}.ka .dl b{white-space:normal;overflow-wrap:anywhere}.ka .lbl{margin:8px 0 0}
+#sh2 h3+.mnav{margin-top:20px}

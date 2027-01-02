@@ -325,6 +325,7 @@ export async function showCard(o: Record<string, any>) {
     return;
   }
   const f = new TeilenFenster('card');
+  f.neuZeichnen = () => showCard(o);
   f.setzeBilder([{blob, file: o.file}]);
   const url = f.url;
   const canShare = PF.kannDateienTeilen([PF.bildDatei(blob, o.file)]);

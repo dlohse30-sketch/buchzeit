@@ -1,6 +1,7 @@
 /* BuchZeit – fenster: Zusatzfenster öffnen/schließen, Meldungen (toast) und Rückfragen (ask).
    Etappe 7: Klasse Fenster (ein Zusatzfenster mit eigenem Zustand) und TeilenFenster
    (Bild + Text mit „Kopieren / Teilen / Speichern“ an einer Stelle). Ältere Fenster nutzen noch openSheet2/sheetOnly. */
+import {Karte} from './karte.js';
 import {t} from './sprache.js';
 import {V} from './zustand.js';
 import {PF} from './plattform.js';
@@ -104,6 +105,25 @@ export class TeilenFenster extends Fenster {
   constructor(key: string) {
     super(key);
     this.bilder = [];
+  }
+  /** Bild neu zeichnen, z. B. nachdem der QR-Code an- oder abgeschaltet wurde */ neuZeichnen?: () => void;
+  /** Häkchen „QR-Code zur App“, in jedem Teilen-Fenster gleich */
+  static qrFeld() {
+    return `<label class="chk"><input type="checkbox" id="exqr" data-qr${Karte.qrAn ? ' checked' : ''}> ${t('ex.qr')}</label>`;
+  }
+  oeffnen(html: string) {
+    super.oeffnen(
+      html.includes('data-qr')
+        ? html
+        : html.replace(/<div class="acts"><button class="btn pri"/, x => TeilenFenster.qrFeld() + x)
+    );
+    const q = document.querySelector('#sh2 [data-qr]') as HTMLInputElement | null;
+    if (q)
+      q.onchange = () => {
+        Karte.qrSetzen(q.checked);
+        if (this.neuZeichnen) this.neuZeichnen();
+      };
+    return this;
   }
   /** erstes Bild (für Fenster mit nur einem Bild) */
   get blob() {

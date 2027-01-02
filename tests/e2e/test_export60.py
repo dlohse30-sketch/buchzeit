@@ -72,3 +72,23 @@ def test_knoepfe_in_der_statistik(app):
         pg.ev("document.querySelector('#vstats [data-export]').click()"); pg.wait_for_selector('#exbild img')
         pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(500)
     assert not pg.errors
+
+
+def test_qr_in_jedem_teilen_fenster_ohne_platzverlust(app):
+    """Etappe 63: QR-Code oben rechts – die Liste wird nicht kürzer – und dasselbe Häkchen in allen Fenstern"""
+    pg = app(ruhig=True); setup(pg)
+    pg.ev("bz.change(() => { bz.find('b').gift = true; bz.find('b').giftFrom = ''; bz.find('a').zitate = [{t: 'Ein Satz'}]; }, '')")
+    for i, js in enumerate(("bz.collageFenster()", "bz.thankShare('GEHEIMOMA')", "bz.tellShare('GEHEIMOMA')", "bz.showCard(bz.monthCard(bz.curK()))",
+                            "bz.exportFenster({art: 'plan', a: bz.curK(), b: bz.curK(), medium: 'beide'})")):
+        pg.ev("void " + js); pg.wait_for_selector('#sh2 img.cardimg'); assert pg.ev("document.querySelectorAll('#sh2 [data-qr]').length") == 1, js
+        alt = pg.ev("document.querySelector('#sh2 img.cardimg').src")
+        assert pg.is_checked('#sh2 [data-qr]') == (i > 0), js                      # einmal gewählt gilt überall
+        if not i:
+            pg.check('#sh2 [data-qr]')
+            pg.wait_for_function("a => { const i = document.querySelector('#sh2 img.cardimg'); return i && i.src !== a; }", arg=alt)
+        pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(500)
+    zeichen = """async q => { const k = bz.curK(), x = CanvasRenderingContext2D.prototype, f = x.fillText, L = []; x.fillText = function (t) { L.push(t); return f.apply(this, arguments); };
+      await bz.EXPORT.bild({art: 'plan', a: k, b: k, medium: 'beide', persoenlich: false}, 'story', q); x.fillText = f; return L; }"""
+    add_books(pg, [{'id': f'x{i}', 'title': f'Buch {i}', 'umfang': 100, **ym(pg, 0)} for i in range(7)])
+    assert pg.ev(zeichen, True) == pg.ev(zeichen, False)                           # mit QR-Code steht genau dasselbe im Bild
+    assert not pg.errors

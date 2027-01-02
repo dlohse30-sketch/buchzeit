@@ -44,6 +44,7 @@ export async function zitatKarte(z: Zitat, titel: string, autor = '') {
   x.fillStyle = '#ff6a4d';
   K.schrift(34, 800);
   x.fillText('BUCHZEIT', 72, 110);
+  if (Karte.qrAn) K.qr();
   x.fillStyle = 'rgba(255,106,77,.9)';
   K.schrift(220, 800);
   x.fillText('❝', 60, 360);
@@ -72,6 +73,7 @@ export async function zitatKarteTeilen(d: {title?: string; author?: string; zita
   if (!z) return;
   const f = new TeilenFenster('zsh'),
     text = `„${z.t}“\n— ${d.title || ''}${d.author ? ', ' + d.author : ''}`;
+  f.neuZeichnen = () => zitatKarteTeilen(d, i);
   f.oeffnen(`<h3>❝ ${t('zt.karte')}</h3><div id="zimg" class="gimgs"><p><span class="spin"></span></p></div>
   <div class="acts"><button class="btn pri" data-zakt="teilen">${t('sh.teilen')}</button><button class="btn" data-zakt="kopieren">${t('sh.kopieren')}</button><button class="btn" data-zakt="speichern">${t('sh.speichern')}</button><button class="btn" data-close>${t('sh.schliessen')}</button></div>`);
   let blob: Blob | null = null;
@@ -102,7 +104,10 @@ export async function collageBild(ym: string) {
     n = Math.max(1, L.length),
     sp = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4,
     gap = 24,
-    sz = Math.floor((W - 144 - gap * (sp - 1)) / sp),
+    /* Reihen müssen auch in der Höhe passen: unten bleibt Platz für die Fußzeile */
+    reihen = Math.ceil(Math.min(n, 16) / sp),
+    frei = K.H - 320 - 130 - (L.length > 16 ? 50 : 0),
+    sz = Math.floor(Math.min((W - 144 - gap * (sp - 1)) / sp, (frei - gap * (reihen - 1)) / reihen)),
     imgs = await Promise.all(L.slice(0, 16).map(b => (covDaten(b.id) ? bildLaden(covDaten(b.id) as string) : null)));
   L.slice(0, 16).forEach((b, i) => {
     const cx = 72 + (i % sp) * (sz + gap),
@@ -160,6 +165,7 @@ export async function collageFenster(ym?: string) {
         ? `<img src="${f.url}" alt="${esc(t('cl.titel'))}" class="cardimg">`
         : `<p class="meta">${t('sh.keinBild')}</p>`;
   };
+  f.neuZeichnen = zeichnen;
   for (const b of document.querySelectorAll('[data-clm]'))
     (b as HTMLElement).onclick = () => {
       const [y, m] = clYm.split('-').map(Number),

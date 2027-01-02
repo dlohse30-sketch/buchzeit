@@ -41,17 +41,6 @@ export interface ExportInhalt {
   fuss: string;
 }
 
-/** QR-Code der Basis-Adresse (fest, ohne Bücher- oder Nutzerdaten), Zeilen als Hexzahl */
-export const QR_ADRESSE = 'https://dlohse30-sketch.github.io/buchzeit/';
-const QR_N = 33,
-  QR =
-    '1fdcccc7f 105ed7041 175ae3b5d 17465555d 175e38e5d 1045b6141 1fd55557f df0600 13f509697 206eea1c 1fd5a071d 80495f67 ac28a940 8b14f1a8 1ec1a7478 13929528d 12c7e51f8 52aef055 146bbee6d 16151165d 1b70b4f2b 1ea988334 12efc3bdb 15302f617 1bc4c17f2 127c916 1fd76b354 105fdff1c 175698ff2 17525cfa5 1743a28b7 1040036bf 1fd9fb330'.split(
-      ' '
-    );
-export const qrFeld = (z: number, s: number) =>
-  /* 33 Felder = 9 Hexziffern mit 3 führenden Nullen */
-  ((parseInt(QR[z].padStart(9, '0')[(s + 3) >> 2], 16) >> (3 - ((s + 3) % 4))) & 1) === 1;
-
 const bildLaden = (src: string) =>
   new Promise<HTMLImageElement | null>(ok => {
     const i = new Image();
@@ -73,9 +62,6 @@ export abstract class BildStrategie {
   protected abstract readonly zeileH: number;
   /** Balken und Liste zusammen? Sonst nur das Wichtigere */
   protected abstract readonly beides: boolean;
-  protected abstract readonly qrGroesse: number;
-  /** QR-Code rechts neben der Liste (spart Höhe) statt in einer eigenen Zeile */
-  protected abstract readonly qrNeben: boolean;
 
   async zeichne(o: ExportInhalt, mitQrCode: boolean): Promise<Blob> {
     await Karte.schrift();
@@ -83,7 +69,7 @@ export abstract class BildStrategie {
       {x, W, H} = K;
     x.save();
     x.translate(0, this.oben);
-    K.kopf(o.titel, o.unter, {gross: 80, klein: 52});
+    K.kopf(o.titel, o.unter, {gross: 80, klein: 52, qr: mitQrCode});
     x.restore();
     let y = this.oben + 300;
     y = this.kacheln(K, o.kacheln, y);
@@ -96,10 +82,9 @@ export abstract class BildStrategie {
       x.fillText(K.fit(s, w - 52), 98, y + 42);
       y += 92;
     }
-    const ende = H - this.unten - 100 - (mitQrCode && !this.qrNeben ? this.qrGroesse + 10 : 0);
+    const ende = H - this.unten - 100;
     if (o.balken.length && (this.beides || !o.liste.length)) y = this.balken(K, o, y);
-    if (o.liste.length) await this.liste(K, o, y, ende, mitQrCode && this.qrNeben ? this.qrGroesse + 30 : 0);
-    if (mitQrCode) this.qr(K, W - 72 - this.qrGroesse, H - this.unten - 90 - this.qrGroesse);
+    if (o.liste.length) await this.liste(K, o, y, ende);
     x.fillStyle = 'rgba(255,255,255,.6)';
     K.schrift(26);
     x.fillText(K.fit(o.fuss, W - 144), 72, H - this.unten - 40);
@@ -158,7 +143,7 @@ export abstract class BildStrategie {
     });
     return y + 264;
   }
-  protected async liste(K: Karte, o: ExportInhalt, y: number, ende: number, rechts: number) {
+  protected async liste(K: Karte, o: ExportInhalt, y: number, ende: number) {
     const {x, W} = K;
     if (o.listenTitel) {
       x.fillStyle = 'rgba(255,255,255,.78)';
@@ -178,7 +163,7 @@ export abstract class BildStrategie {
       ),
       sz = zh - 18,
       tx = mitBild ? 72 + sz + 24 : 72,
-      breite = W - 72 - tx - rechts;
+      breite = W - 72 - tx;
     zeigen.forEach((e, i) => {
       const cy = y + i * zh;
       if (mitBild) {
@@ -207,23 +192,6 @@ export abstract class BildStrategie {
       x.fillText(t('au.weitere', {n: o.liste.length - zeigen.length}), tx, y + zeigen.length * zh + 36);
     }
   }
-  protected qr(K: Karte, x0: number, y0: number) {
-    const g = this.qrGroesse,
-      m = Math.floor((g - 32) / QR_N),
-      r = Math.floor((g - m * QR_N) / 2),
-      {x} = K;
-    this.kasten(K, x0, y0, g, g, 16, '#fff');
-    x.fillStyle = '#17183f';
-    for (let z = 0; z < QR_N; z++)
-      for (let s = 0; s < QR_N; s++) if (qrFeld(z, s)) x.fillRect(x0 + r + s * m, y0 + r + z * m, m, m);
-    if (this.qrNeben) return;
-    x.fillStyle = '#fff';
-    K.schrift(28, 700);
-    x.fillText(K.fit(t('ex.ausprobieren'), x0 - 72 - 30), 72, y0 + g / 2);
-    x.fillStyle = 'rgba(255,255,255,.72)';
-    K.schrift(24);
-    x.fillText(K.fit(QR_ADRESSE.replace(/^https:\/\/|\/$/g, ''), x0 - 72 - 30), 72, y0 + g / 2 + 38);
-  }
 }
 export class StoryBildStrategie extends BildStrategie {
   readonly name = 'story';
@@ -234,8 +202,6 @@ export class StoryBildStrategie extends BildStrategie {
   protected readonly kachelH = 160;
   protected readonly zeileH = 104;
   protected readonly beides = true;
-  protected readonly qrGroesse = 190;
-  protected readonly qrNeben = false;
 }
 export class KartenExportStrategie extends BildStrategie {
   readonly name = 'karte';
@@ -246,8 +212,6 @@ export class KartenExportStrategie extends BildStrategie {
   protected readonly kachelH = 124;
   protected readonly zeileH = 98;
   protected readonly beides = false;
-  protected readonly qrGroesse = 190;
-  protected readonly qrNeben = true;
 }
 export const STRATEGIEN: Record<string, BildStrategie> = {
   story: new StoryBildStrategie(),
