@@ -107,7 +107,7 @@ def test_bestehender_nutzer_alle_funktionen(app):
     assert not pg.ev("document.body.classList.contains('simple')")
     assert pg.ev(f"{VIS}('#tab-ach')") and pg.ev(f"{VIS}('#tab-series')")
     pg.ev("bz.openSheet('a')"); pg.wait_for_timeout(100)
-    assert not pg.ev("!!document.querySelector('#shc .fmore')")
+    assert pg.ev("document.querySelectorAll('#shc .fmore.fgr').length") == 4
 
 
 def test_einfach_bleibt_ohne_reihen_und_geschenke(app):

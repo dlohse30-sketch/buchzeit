@@ -9,6 +9,7 @@ node tests/lint.test.mjs || exit 1
 node tests/parser.test.mjs || exit 1
 node tests/rechnen.test.mjs || exit 1
 node tests/typen.test.mjs || exit 1
+node tests/zyklen.test.mjs || exit 1
 node tests/store.test.mjs || exit 1
 node tests/neues.test.mjs || exit 1
 node tests/schatten.test.cjs || exit 1

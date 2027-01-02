@@ -250,6 +250,8 @@ export function isbnAusFeld(d: Entwurf) {
     if (w) w.classList.remove('hide');
     const det = $('#f_ausg') as HTMLDetailsElement | null;
     if (det) det.open = true;
+    const gr = i.closest('.fmore') as HTMLDetailsElement | null;
+    if (gr) gr.open = true;
     i.focus();
     toast(t('f.isbnFalsch'));
     return false;

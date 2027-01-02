@@ -11,6 +11,18 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.6',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Übersichtlicheres Buch-Fenster: Oben steht, was du fast immer brauchst. Der Rest liegt in vier Gruppen zum Aufklappen, die zugeklappt schon zeigen, was drinsteht. Die App merkt sich, welche du offen lässt.',
+        en: 'A clearer book window: the things you almost always need are at the top. The rest sits in four groups you can open; even when closed they show what is inside. The app remembers which ones you leave open.',
+        ru: 'Более понятное окно книги: вверху то, что нужно почти всегда. Остальное собрано в четырёх раскрывающихся группах, которые и в свёрнутом виде показывают содержимое. Приложение запоминает, какие из них открыты.',
+        go: {tab: 'plan', el: '#list .row'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.5',
     d: '2027-01-02',
     p: [

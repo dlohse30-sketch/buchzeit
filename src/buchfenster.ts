@@ -6,7 +6,17 @@ import {anschliessen} from './anschluss.js';
 import {preisAus} from './ausgaben.js';
 import {BUCH} from './buchentwurf.js';
 import {extrasAufraeumen, extrasKlick, isbnAusFeld, isbnFoto, tagAusFeld, zitatFenster} from './buchextras.js';
-import {extrasNeu, fillMonths, paint, readHM, sheetZeichnen, sptOf, syncProg, wishUI} from './buchformular.js';
+import {
+  extrasNeu,
+  fillMonths,
+  paint,
+  readHM,
+  sheetZeichnen,
+  sptOf,
+  syncProg,
+  wishUI,
+  gruppeMerken
+} from './buchformular.js';
 import {covCut, covFromFile, covSet, covSliders} from './cover.js';
 import {openAgain} from './erfolge.js';
 import {ask, toast} from './fenster.js';
@@ -139,6 +149,15 @@ export async function saveSheet() {
   closeSheet();
 }
 export function init() {
+  /* offene Gruppen merken (toggle steigt nicht auf, deshalb in der Fangphase) */
+  $('#shc').addEventListener(
+    'toggle',
+    (e: Event) => {
+      const g = e.target as HTMLDetailsElement;
+      if (g.dataset && g.dataset.fg) gruppeMerken(g.dataset.fg, g.open);
+    },
+    true
+  );
   $('#shc').addEventListener('click', (e: any) => {
     if (BUCH.entwurf && extrasKlick(e.target, BUCH.entwurf, extrasNeu)) return;
     if (e.target.closest('#f_ztneu')) return zitatFenster(BUCH.entwurf, extrasNeu);
