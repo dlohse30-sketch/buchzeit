@@ -11,6 +11,28 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.9',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Weitere Ausgaben: Nachkauf-Guthaben, Audible-Direktkäufe und andere Käufe lassen sich jetzt eintragen. Gehört ein Kauf zu einem Buch mit Preis, zählt er nur einmal.',
+        en: 'Other spending: you can now enter extra credits, direct Audible purchases and other purchases. If a purchase belongs to a book with a price, it counts only once.',
+        ru: 'Другие расходы: теперь можно вносить дополнительные кредиты, покупки в Audible и другие покупки. Если покупка относится к книге с ценой, она учитывается один раз.'
+      },
+      {
+        t: 'Ehrlichere Prognose: Die Statistik rechnet jetzt mit deinem Tempo der letzten 14 oder 30 Tage, auch über den Jahreswechsel. Bei zu wenig Daten nennt sie kein Datum.',
+        en: 'A more honest forecast: stats now use your pace over the last 14 or 30 days, across the turn of the year too. With too little data, no date is given.',
+        ru: 'Более честный прогноз: статистика учитывает ваш темп за последние 14 или 30 дней, в том числе через Новый год. Если данных мало, дата не называется.',
+        go: {tab: 'stats', el: '.fc'}
+      },
+      {
+        t: 'Ähnliche Bücher: Beim Anlegen und beim Import weist die App darauf hin, wenn es ein Buch schon gibt, auch in der deutschen oder englischen Ausgabe. Gehört es zu einer deiner Reihen, schlägt sie Reihe und Band vor.',
+        en: 'Similar books: when adding or importing, the app points out if you already have a book, including its German or English edition. If it belongs to one of your series, it suggests series and volume.',
+        ru: 'Похожие книги: при добавлении и импорте приложение подсказывает, если книга уже есть, в том числе в немецком или английском издании. Если она относится к вашей серии, предлагаются серия и том.'
+      }
+    ]
+  },
+  {
     v: '2027.01.02.8',
     d: '2027-01-02',
     p: [

@@ -1373,7 +1373,7 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(F.restzeitAusTrack({umfang: 600, trackFreitext: '11', tracksGesamt: 10}).art, 'unbekannt');
   });
   test('Drive-Schutz 3: ältere Version verliert weder Kapitel noch Merkhilfe', () => {
-    assert.equal(KENNUNG, 3);
+    assert.equal(KENNUNG, 4);
     const hier = {stand: 100, trackFreitext: '4', tracksGesamt: 9, merkhilfe: 'Turm'};
     assert.deepEqual(new DriveSchutz({k: 2}).buch({stand: 100}, hier, []), hier);
     /* dort weitergehört: das Kapitel passt nicht mehr */
@@ -1409,6 +1409,63 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.deepEqual(P({restMinuten: 580}, {umfang: 600, stand: 50}), ['rueckwaerts']);
     assert.deepEqual(P({restMinuten: 10}, {umfang: 1200, stand: 50}), ['sprung']);
     assert.deepEqual(P({kapitel: 41, tracksGesamt: 40}, {umfang: 0, stand: 0}), ['kapitelZuHoch']);
+  });
+}
+
+{
+  const {AehnlichPruefer, gleicheReihe} = await js('aehnlich.js'),
+    {berechneTempo, terminAus} = await js('tempofenster.js'),
+    {buchungAus, buchungenZusammen, buchungsSumme} = await js('buchungen.js');
+  const P = new AehnlichPruefer({
+    reihe: b => (b.series || '').replace(/\s*\d+$/, ''),
+    band: b => parseFloat(((b.series || '').match(/(\d+)$/) || [])[1]),
+    nachname: a => (a || '').toLowerCase().split(' ').pop()
+  });
+  test('Ähnliche Bücher: deutsch/englisch über Titel und Band, sonst kein Fehlalarm', () => {
+    const B = [
+      {id: '1', title: 'Der Hobbit', author: 'J. R. R. Tolkien'},
+      {id: '2', title: 'Der König von Narnia', author: 'C. S. Lewis', series: 'Die Chroniken von Narnia 2'},
+      {id: '3', title: 'Scythe – Die Hüter des Todes', author: 'Neal Shusterman', series: 'Scythe 1'}
+    ];
+    const f = (title, author, series) => P.finde({title, author, series}, B);
+    assert.equal(f('The Hobbit', 'JRR Tolkien').buch.id, '1');
+    assert.equal(f('The Lion, the Witch and the Wardrobe', 'C. S. Lewis', 'The Chronicles of Narnia 2').art, 'band');
+    assert.equal(f('Prince Caspian', 'C. S. Lewis', 'The Chronicles of Narnia 4'), null);
+    assert.equal(f('The Hobbit', ''), null);
+    assert.equal(f('Thunderhead', 'Neal Shusterman', 'Scythe 2'), null);
+    assert.equal(f('The Hobbit', 'Anna Muster'), null);
+    assert.ok(!gleicheReihe('Die Chroniken von Narnia', 'Die Sturmlicht-Chroniken'));
+    const nr = (t, r) => parseFloat((t.match(/(\d+)/) || [])[1]);
+    assert.equal(P.reiheAus('Scythe, Band 3', 'Neal Shusterman', B, nr), 'Scythe 3');
+    assert.equal(P.reiheAus('Scythe', 'Neal Shusterman', B, nr), '');
+  });
+  test('Tempo-Fenster: über den Jahreswechsel, mit Kaltstart-Schutz', () => {
+    const h = Date.UTC(2027, 0, 2) / 864e5,
+      logs = Object.fromEntries(Array.from({length: 40}, (_, i) => [h - i, 60]));
+    const f = berechneTempo(logs, h, {fensterTage: 30});
+    assert.deepEqual([f.jeTag, f.tage, f.genug], [60, 30, true]);
+    assert.equal(terminAus(f, 600, h), h + 10);
+    const kurz = berechneTempo({[h]: 300, [h - 2]: 300}, h, {fensterTage: 30});
+    assert.deepEqual([kurz.tage, kurz.genug, terminAus(kurz, 600, h)], [3, false, null]);
+    assert.equal(berechneTempo({[h - 10]: 60}, h, {fensterTage: 14}).genug, false); // zu wenig Menge
+    assert.equal(berechneTempo({}, h, {fensterTage: 14}).jeTag, 0);
+    assert.equal(berechneTempo({[h + 1]: 999}, h, {fensterTage: 14}).summe, 0); // Zukunft zählt nicht
+  });
+  test('Weitere Ausgaben: Prüfung, Abgleich, keine Doppelzählung', () => {
+    const a = {id: 'a', art: 'guthaben', d: '2026-12-30', c: 2495, n: 3, t: 1},
+      b = {id: 'b', art: 'audible', d: '2027-01-02', c: 795, buch: 'x', t: 1};
+    assert.equal(buchungAus({...a, c: 0}), null);
+    assert.equal(buchungAus({...a, d: 'gestern'}), null);
+    assert.equal(buchungAus({...a, art: 'abo'}), null);
+    const L = buchungenZusammen([a, b], [{...a, c: 2000, t: 2}]);
+    assert.equal(L.find(x => x.id === 'a').c, 2000);
+    const weg = buchungenZusammen(L, [{id: 'a', t: 3, weg: true}]);
+    assert.ok(buchungenZusammen(weg, [a]).find(x => x.id === 'a').weg, 'Gelöschtes kommt nicht zurück');
+    const jan = 2027 * 12,
+      s = buchungsSumme(L, jan, jan, () => false);
+    assert.deepEqual([s.summe, s.jeArt.audible.n, s.jeArt.guthaben.n], [795, 1, 0]);
+    const d = buchungsSumme(L, jan - 1, jan, id => id === 'x');
+    assert.deepEqual([d.summe, d.beimBuch], [2000, 1]);
   });
 }
 

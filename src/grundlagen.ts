@@ -1,4 +1,5 @@
 /* BuchZeit – grundlagen */
+import {AehnlichPruefer} from './aehnlich.js';
 import {MonatKey} from './werte.js';
 import {qMerge} from './anschluss.js';
 import {saveLocal, schedule} from './anschluss.js';
@@ -307,7 +308,17 @@ export function findDup(c: Buchartig, exId?: string) {
   return best;
 }
 export const dupText = (x: Buchartig) =>
-  `„${x.title}“ steht schon im Plan (${MN[x.month - 1]} ${x.year}, ${x.status === 'done' ? 'gehört' + (x.done ? ' am ' + x.done.split('-').reverse().join('.') : '') : x.status === 'dnf' ? 'abgebrochen' : x.status === 'run' ? 'läuft' : 'offen'})`;
+  isWish(x)
+    ? t('dup.merk', {t: x.title})
+    : t('dup.plan', {
+        t: x.title,
+        m: mLabel(kOf(x)),
+        s:
+          t((x.status === 'done' && x.medium === 'lese' ? 'stn.doneL' : 'stn.' + x.status) as Schluessel) +
+          (x.status === 'done' && x.done ? ' ' + fdate(x.done) : '')
+      });
+/** ähnliches Buch, auch deutsch/englisch (Etappe 61) */
+export const AEHNLICH = new AehnlichPruefer<Buchartig>({reihe: serKey, band: serNum, nachname: lastName});
 
 export const dayKeyAgo = (n: number) => {
   const t = new Date();

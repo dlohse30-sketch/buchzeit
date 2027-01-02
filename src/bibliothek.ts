@@ -2,6 +2,8 @@
    Etappe 3 der Objektorientierung: Der frühere Zustand S ist jetzt ein Objekt der Klasse Bibliothek.
    Die Felder heißen wie bisher (S.books, S.speed …), Laden und Zusammenführen sind Methoden.
    Dieses Modul hängt nur von modell.js ab, damit es keine Kreis-Abhängigkeiten gibt. */
+import {buchungenZusammen} from './buchungen.js';
+import type {Buchung} from './buchungen.js';
 import {Book, MEDIEN, Wunschliste, int, isWishB} from './modell.js';
 import {TierListe} from './tierliste.js';
 import {Listenverzeichnis} from './listen.js';
@@ -75,6 +77,7 @@ export class Bibliothek {
   /** .37: zuletzt gewählte Statistik-Ansicht (hoer/lese/beide) */ statMed: string;
   /** Stapel-Quest (.34) */ stq: {ids: string[]; n: number; von: string; bis: string} | null;
   /** Tier-Listen (.41), gelöschte als weg: true (für Drive) */ tiers: TierListe[];
+  /** weitere Ausgaben (Etappe 61), gelöschte als weg: true (für Drive) */ buchungen: Buchung[];
   /** eigene Listen (hardcover-ideen 1b): Verzeichnis, Zuordnung steckt in book.tags */ ls: Record<string, EigeneListe>;
   logFix: Record<string, {v: number; t: number}>;
   /** Lese-Timer-Sitzungen (Etappe 17): Tag, Seiten, Minuten */ leseSitz: {d: string; s: number; m: number}[];
@@ -147,6 +150,7 @@ export class Bibliothek {
     this.statMed = '';
     this.stq = null;
     this.tiers = [];
+    this.buchungen = [];
     this.ls = {};
     /* von Hand korrigierte Hörtage: {Datum: {v: Minuten, t}} – haben beim Abgleich Vorrang */
     this.logFix = {} as Record<string, {v: number; t: number}>;
@@ -398,6 +402,7 @@ export class Bibliothek {
         this.tiers.map(x => x.json()),
         d.tiers
       );
+    if (Array.isArray(d.buchungen)) this.buchungen = buchungenZusammen(this.buchungen, d.buchungen);
     /* eigene Listen – je Liste gewinnt die neuere; fehlt ls (alte Sicherung), entsteht das Verzeichnis aus den Tags */
     if (d.ls) this.ls = Listenverzeichnis.zusammen(Listenverzeichnis.json(this.ls), d.ls);
     if (d.stq === null) this.stq = null;
@@ -603,6 +608,7 @@ export class Bibliothek {
       ...(this.gedT ? {gedT: this.gedT} : {}),
       ...(this.statMed ? {statMed: this.statMed} : {}),
       ...(this.stq ? {stq: this.stq} : {}),
+      ...(this.buchungen.length ? {buchungen: this.buchungen} : {}),
       ...(this.tiers.length ? {tiers: this.tiers.map(x => x.json())} : {}),
       ...(Object.keys(this.ls).length ? {ls: Listenverzeichnis.json(this.ls)} : {}),
       logFix: this.logFix,

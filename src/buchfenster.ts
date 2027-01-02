@@ -20,7 +20,8 @@ import {
 import {covCut, covFromFile, covSet, covSliders} from './cover.js';
 import {openAgain} from './erfolge.js';
 import {ask, toast} from './fenster.js';
-import {$, S, dupText, endOrder, find, findDup, mk, srcListe, today} from './grundlagen.js';
+import {BandErkennung} from './naechsterband.js';
+import {$, AEHNLICH, S, esc, dupText, serKey, endOrder, find, findDup, mk, srcListe, today} from './grundlagen.js';
 import {icsSpeichern} from './kalender.js';
 import {wishPlanSheet} from './merkliste.js';
 import {Book, EINDRUECKE, WM, WY, isbnOk} from './modell.js';
@@ -126,8 +127,11 @@ export async function saveSheet() {
     c = {...d} as Book,
     ii = BUCH.einfuegen;
   if (!ex) {
-    const dup = findDup(c);
-    if (dup && !(await ask(t('m.doppelt'), `${dupText(dup)}. ${t('m.doppeltText')}`, t('m.doppeltOk')))) return;
+    /* Etappe 61: auch die deutsche bzw. englische Ausgabe */
+    const aehn = findDup(c) ? null : AEHNLICH.finde(c, S.books),
+      dup = findDup(c) || aehn?.buch,
+      was = dup ? (aehn ? t('dup.aehnlich', {x: dupText(dup)}) : dupText(dup)) : '';
+    if (dup && !(await ask(t('m.doppelt'), `${was}. ${t('m.doppeltText')}`, t('m.doppeltOk')))) return;
   }
   change(
     () => {
@@ -148,6 +152,22 @@ export async function saveSheet() {
   );
   closeSheet();
 }
+/** Etappe 61: unter dem Titel eines neuen Buchs – gibt es das schon ähnlich, gehört es zu einer Reihe? Nur Hinweise */
+function aehnlichZeigen() {
+  const w = $('#f_aehn') as HTMLElement | null;
+  if (!w) return;
+  const title = $('#f_t').value.trim(),
+    author = $('#f_a').value.trim(),
+    reihe = $('#f_s') as HTMLInputElement | null,
+    c = {title, author, series: reihe ? reihe.value.trim() : ''},
+    a = title && author ? AEHNLICH.finde(c, S.books) : null,
+    r = title && author && reihe && !c.series ? AEHNLICH.reiheAus(title, author, S.books, BandErkennung.nummer) : '';
+  w.innerHTML =
+    (a ? `<p class="meta aehn">⚠️ ${esc(t('dup.aehnlich', {x: dupText(a.buch)}))}</p>` : '') +
+    (r
+      ? `<p class="meta aehn">📚 ${esc(t('dup.reihe', {r: serKey({series: r}), n: r.replace(/^.* /, '')}))} <button type="button" class="lnk" data-reihe="${esc(r)}">${t('allg.uebernehmen')}</button></p>`
+      : '');
+}
 export function init() {
   /* offene Gruppen merken (toggle steigt nicht auf, deshalb in der Fangphase) */
   $('#shc').addEventListener(
@@ -160,6 +180,13 @@ export function init() {
   );
   $('#shc').addEventListener('click', (e: any) => {
     if (BUCH.entwurf && extrasKlick(e.target, BUCH.entwurf, extrasNeu)) return;
+    const rb = e.target.closest('[data-reihe]');
+    if (rb) {
+      $('#f_s').value = rb.dataset.reihe;
+      aehnlichZeigen();
+      $('#f_s').dispatchEvent(new Event('change', {bubbles: true}));
+      return;
+    }
     if (e.target.closest('#f_ztneu')) return zitatFenster(BUCH.entwurf, extrasNeu);
     const zk = e.target.closest('[data-ztkarte]');
     if (zk) return zitatKarteTeilen(BUCH.entwurf, +zk.dataset.ztkarte);
@@ -290,6 +317,7 @@ export function init() {
       if (w) w.classList.toggle('hide', !(x.length >= 10 && !isbnOk(x)));
     }
     if (id === 'f_t') e.target.removeAttribute('aria-invalid');
+    if (id === 'f_t' || id === 'f_a' || id === 'f_s') aehnlichZeigen();
     if (id === 'f_dh' || id === 'f_dm' || id === 'f_dp') syncProg('d');
     if (id === 'f_sp') syncProg('h');
     if (id === 'f_rp') syncProg('r');

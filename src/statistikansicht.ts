@@ -1,6 +1,8 @@
 /* BuchZeit – statistikansicht (.45): der Reiter Statistik (früher in ansichten.ts) */
+import {TEMPO_TAGE, MIN_MENGE, berechneTempo, terminAus} from './tempofenster.js';
 import {exportKnopf} from './exportfenster.js';
-import {mLabel, mShort, ymStr} from './grundlagen.js';
+import {dayNum, mLabel, mShort, today, ymStr} from './grundlagen.js';
+import {GERAET} from './ablage.js';
 import {locale, t, tn} from './sprache.js';
 import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
@@ -33,7 +35,7 @@ import {
   ymi
 } from './grundlagen.js';
 import {achHTML} from './erfolge.js';
-import {dayMap, genreBars, heatHTML, keyBars} from './auswertung.js';
+import {dayMap, dnDate, genreBars, heatHTML, keyBars} from './auswertung.js';
 import {narHTML} from './reihen.js';
 import {Statistik} from './statistik.js';
 import {beideUeberblick, beideVerlauf, beideVerteilung} from './beides.js';
@@ -140,6 +142,32 @@ export function formatZahlen(fertig: Buchartig[]) {
     hoer: fertig.filter(x => x.medium !== 'lese').length
   };
 }
+/** Tempo-Fenster (14 oder 30 Tage), auf dem Gerät gemerkt */
+const tempoTage = () => (GERAET.text('buchzeit.tempofenster') === '14' ? 14 : 30);
+const fensterWahl = () =>
+  `<span class="tfw" role="group" aria-label="${esc(t('fc.fenster'))}">${TEMPO_TAGE.map(n => `<button type="button" class="chip" data-tf="${n}" aria-pressed="${n === tempoTage()}">${esc(t('fc.tage', {n}))}</button>`).join('')}</span>`;
+/** „Ø letzte 30 Tage …“: Termin aus dem gleitenden Fenster, bei zu wenig Daten ohne Datum */
+function tempoSatz(L: boolean, rest: number, ende: Date, ZF: (x: number) => string, spd: number) {
+  const heute = dayNum(today()),
+    logs: Record<string, number> = L
+      ? Object.fromEntries(Object.entries(S.leseLog).map(([k, v]) => [dayNum(k), v]))
+      : dayMap().o,
+    f = berechneTempo(logs, heute, {fensterTage: tempoTage(), minMenge: L ? MIN_MENGE.lese : MIN_MENGE.hoer}),
+    n = f.tage && f.tage < tempoTage() ? f.tage : tempoTage(),
+    d = terminAus(f, rest, heute);
+  if (d === null) return t('fc.zuWenig', {n});
+  const tag = dnDate(d);
+  return t(
+    d <= dayNum(ymStr(ende.getFullYear() * 12 + ende.getMonth()) + '-' + String(ende.getDate()).padStart(2, '0'))
+      ? 'fc.fensterOk'
+      : 'fc.fensterSpaet',
+    {
+      n,
+      x: ZF(f.jeTag / spd),
+      d: tag.toLocaleDateString(locale(), {timeZone: 'UTC'})
+    }
+  );
+}
 export function renderStats() {
   const el = $('#vstats');
   if (!S.books.some(b => !isWish(b))) {
@@ -229,13 +257,7 @@ export function renderStats() {
   else if (pg.art === 'vorbei') fc = t('fc.vorbei', {x: ZF(pg.offen)});
   else {
     fc = t('fc.bis', {d: end.toLocaleDateString(locale()), x: ZF(pg.noetig)});
-    if (pg.fertig)
-      fc +=
-        ' ' +
-        t(pg.fertig <= end ? 'fc.tempoOk' : 'fc.tempoSpaet', {
-          x: ZF(pg.tempo),
-          d: pg.fertig.toLocaleDateString(locale())
-        });
+    fc += ' ' + tempoSatz(L, R, end, ZF, spd);
   }
   const span = b - a + 1;
   let rows = '',
@@ -309,7 +331,7 @@ export function renderStats() {
     <div><b>${avg ? avg.toLocaleString(locale(), {maximumFractionDigits: 1}) + ' ★' : '–'}</b><span>${t('kp.bewertung')}${rated.length ? ` ${t('kp.aus', {n: rated.length})}` : ''}</span></div></div>
     ${ausgabenHTML(a, b, SM)}
     ${Bp ? cmpHTML(B, Bp, pa, pb) : ''}
-    <div class="fc">${esc(fc)}</div>
+    <div class="fc">${esc(fc)}${pg.art === 'laeuft' ? fensterWahl() : ''}</div>
     ${m === 'month' ? `<div class="acts"><button class="btn" data-recap="${a}">${t('stat.rueckblick')}</button>${exportKnopf('monat', a)}${!S.hat('statistik') ? '' : `<button class="btn" data-collage="${Math.floor(a / 12)}-${String((a % 12) + 1).padStart(2, '0')}">${t('cl.knopf')}</button>`}</div>` : ''}
     ${m === 'year' ? `<div class="acts">${exportKnopf('jahr', a)}</div>` : ''}
     ${m === 'month' || m === 'year' ? '' : `<div class="acts">${exportKnopf('stat', a, b, SM)}</div>`}
@@ -469,4 +491,11 @@ export class StatistikAnsicht extends Ansicht {
 export const STATISTIK = new StatistikAnsicht();
 export function init() {
   STATISTIK.zeitraumStart();
+  $('#vstats').addEventListener('click', (e: Event) => {
+    const b = (e.target as HTMLElement).closest('[data-tf]') as HTMLElement | null;
+    if (!b) return;
+    GERAET.textSetzen('buchzeit.tempofenster', b.dataset.tf as string);
+    renderStats();
+    ($(`[data-tf="${b.dataset.tf}"]`) as HTMLElement | null)?.focus();
+  });
 }

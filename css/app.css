@@ -658,3 +658,6 @@ body.simple:not(.advon) .setd.adv{display:none}
 
 /* Etappe 60: Als Bild teilen */
 .exbild{min-height:120px;text-align:center}.exbild .cardimg{width:auto;max-width:100%;margin:8px auto}.exbild .ex-story{max-height:52vh}.exbild .ex-karte{max-height:42vh}#exf .chips{margin:8px 0}
+
+/* Etappe 61: weitere Ausgaben, Tempo-Fenster, Hinweis „ähnlich“ */
+.tfw{display:flex;gap:6px;margin-top:8px}.tfw .chip{height:36px}.aehn{display:block;color:var(--ink,inherit)}.bul{list-style:none;padding:0;margin:12px 0}.bul li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.bul li>span{flex:1;min-width:0;overflow-wrap:anywhere}.bul small{display:block}

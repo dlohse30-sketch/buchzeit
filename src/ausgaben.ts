@@ -5,6 +5,9 @@ import {S, curK, esc, isWish, kOf} from './grundlagen.js';
 import type {Buchartig} from './typen.js';
 import {credPaused} from './quellen.js';
 import {GeldBetrag} from './werte.js';
+import {BUCHUNGS_ARTEN, buchungsSumme} from './buchungen.js';
+import type {Buchung} from './buchungen.js';
+import type {Schluessel} from './lang/de.js';
 
 /** „12,99“, „12.99 €“, „€ 9“ → Cent; 0 bei leer oder ungültig (OOP 1: rechnet GeldBetrag) @param v */
 export const preisAus = (v: string | number) => GeldBetrag.ausText(v).cent;
@@ -48,7 +51,23 @@ export function ausgaben(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
   const fertig = S.books.filter(
     x => x.status === 'done' && !isWish(x) && passt(x) && kOf(x) >= a && kOf(x) <= b
   ).length;
-  const summe = buecher + aud + spo + ku;
+  /* weitere Ausgaben: Guthaben und Audible gehören zum Hören; externe Käufe zum Medium ihres Buchs, ohne Buch zu „Beides“
+     (bzw. zum einzigen Medium, das es gibt) */
+  const nurEins = new Set(S.books.map(x => x.medium === 'lese')).size < 2;
+  const medium = (x: Buchung) => {
+    if (x.art !== 'extern') return sm !== 'lese';
+    if (sm === 'beide') return true;
+    const bu = x.buch ? S.books.find(y => y.id === x.buch) : undefined;
+    return bu ? passt(bu) : nurEins;
+  };
+  const weitere = buchungsSumme(
+    S.buchungen,
+    a,
+    b,
+    id => S.books.some(x => x.id === id && !x.reOf && x.preis > 0),
+    medium
+  );
+  const summe = buecher + aud + spo + ku + weitere.summe;
   return {
     buecher,
     nB: B.length,
@@ -58,6 +77,7 @@ export function ausgaben(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
     nSpo,
     ku,
     nKu,
+    weitere,
     summe,
     fertig,
     proBuch: fertig ? Math.round(summe / fertig) : 0
@@ -66,12 +86,18 @@ export function ausgaben(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
 /** Kachel für die Statistik (leer, solange weder Preise noch Abo-Kosten eingetragen sind) */
 export function ausgabenHTML(a: number, b: number, sm: 'hoer' | 'lese' | 'beide') {
   const z = ausgaben(a, b, sm);
-  if (!z.summe) return '';
+  const knopf = `<button type="button" class="lnk" data-buchungen>${t('bu.knopf')}</button>`;
+  if (!z.summe) return S.buchungen.some(x => !x.weg) ? `<div class="box ausg">${knopf}</div>` : '';
   const teile = [
     z.nB ? `${t('ag2.buecher')} ${euro(z.buecher)} (${z.nB})` : '',
     z.nAud ? `${t('ag2.abo')} ${euro(S.kosten.aud)} × ${z.nAud} = ${euro(z.aud)}` : '',
     z.nSpo ? `Spotify ${euro(S.kosten.spo)} × ${z.nSpo} = ${euro(z.spo)}` : '',
-    z.nKu ? `Kindle Unlimited ${euro(S.kosten.ku || 0)} × ${z.nKu} = ${euro(z.ku)}` : ''
+    z.nKu ? `Kindle Unlimited ${euro(S.kosten.ku || 0)} × ${z.nKu} = ${euro(z.ku)}` : '',
+    ...BUCHUNGS_ARTEN.map(k =>
+      z.weitere.jeArt[k].n
+        ? `${t(('bu.art_' + k) as Schluessel)} ${euro(z.weitere.jeArt[k].c)} (${z.weitere.jeArt[k].n})`
+        : ''
+    )
   ].filter(Boolean);
-  return `<div class="box ausg"><b>💶 ${t('ag2.titel', {x: euro(z.summe)})}</b><p class="meta">${esc(teile.join(' · '))}${z.proBuch ? ` · ${t('ag2.schnitt', {x: euro(z.proBuch)})}` : ''}</p></div>`;
+  return `<div class="box ausg"><b>💶 ${t('ag2.titel', {x: euro(z.summe)})}</b><p class="meta">${esc(teile.join(' · '))}${z.proBuch ? ` · ${t('ag2.schnitt', {x: euro(z.proBuch)})}` : ''}</p>${knopf}</div>`;
 }

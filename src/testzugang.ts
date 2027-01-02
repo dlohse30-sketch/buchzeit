@@ -1,5 +1,6 @@
 /* BuchZeit – testzugang: Zugang für die automatischen Tests (tests/) und zur Fehlersuche in der Konsole.
    Die App selbst benutzt dieses Objekt nicht. */
+import {driveMerge} from './drive.js';
 import {openStand} from './anschluss.js';
 import {schonHTML} from './planhelfer.js';
 import {toWish, fromWish} from './grundlagen.js';
@@ -79,6 +80,9 @@ import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
 import {EXPORT, STRATEGIEN, qrFeld} from './exportbild.js';
 import {exportFenster} from './exportfenster.js';
+import {buchungsFenster} from './buchungsfenster.js';
+import {AEHNLICH} from './grundlagen.js';
+import {berechneTempo} from './tempofenster.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
 import {closeSheet2} from './fenster.js';
 import {MIGRATIONEN, SP, bkCheck, change, listenAbgleichen, undo} from './speichern.js';
@@ -314,6 +318,10 @@ export function init() {
     STRATEGIEN,
     qrFeld,
     exportFenster,
+    buchungsFenster,
+    driveMerge,
+    AEHNLICH,
+    berechneTempo,
     sterne,
     isbnOk,
     Wunschliste,

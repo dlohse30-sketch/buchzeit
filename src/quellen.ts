@@ -101,6 +101,7 @@ export function srcSetHTML() {
   <div><label class="f" for="kspo">${t('qu.kspo')} <small>(${t('qu.frei')})</small></label><input type="text" id="kspo" class="sel" inputmode="decimal" placeholder="${t('qu.kspoPh')}" value="${preisFeld(S.kosten.spo)}"></div></div>
   ${S.books.some(b => b.medium === 'lese') ? `<div class="g2"><div><label class="f" for="kku">${t('qu.kku')} <small>(${t('qu.frei')})</small></label><input type="text" id="kku" class="sel" inputmode="decimal" placeholder="11,99" value="${preisFeld(S.kosten.ku || 0)}"></div></div>` : ''}
   <p class="meta">${t('qu.kostenInfo')}</p>
+  <div class="acts"><button type="button" class="btn" data-buchungen>${t('bu.knopf')}</button></div>
   ${credSumHTML()}${rows.length ? `<details class="bcd"><summary><span class="bcn">${t('qu.monate')}</span><span class="meta">${rows.length}</span></summary><ul class="dl">${rows.map(r => `<li><span>${mLabel(r.k)}</span><small>${r.need ? `<span class="${r.bal < 0 ? 'w2' : ''}">${t('qu.kaufen', {n: r.need})} · ${t('sv.guthaben', {n: r.bal})}</span>` : ''}${r.need && r.spo ? ' · ' : ''}${r.spo ? `<span class="${r.spo > S.spoQ * 60 ? 'w2' : ''}">Spotify ${Math.round(r.spo / 60)}/${S.spoQ} ${t('e.std')}</span>` : ''}</small></li>`).join('')}</ul></details>` : `<p class="meta">${t('qu.nichts')}</p>`}`;
 }
 

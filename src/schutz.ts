@@ -8,8 +8,9 @@ import {felderRetten} from './fortschrittsfelder.js';
 import type {FortschrittsFelder} from './fortschrittsfelder.js';
 
 /** 1: Etappe 51 (freie Eindrücke, Listen mit früheren Namen, Cover-Zusätze) · 2: Etappe 52 (feste Auswahl der Tier-Listen)
- * 3: Etappe 55 (Kapitel/Track, Merkhilfe) */
-export const KENNUNG = 3;
+ * 3: Etappe 55 (Kapitel/Track, Merkhilfe) · 4: Etappe 61 (weitere Ausgaben; fehlen sie in der Datei, bleiben die
+ * eigenen stehen und werden gleich wieder geschrieben) */
+export const KENNUNG = 4;
 
 type Datei = {k?: unknown; settings?: unknown} | null | undefined;
 type SchutzBuch = {eindr?: string[]; stand?: number} & FortschrittsFelder;

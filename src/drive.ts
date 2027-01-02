@@ -6,6 +6,7 @@ import {KOPF} from './heroheader.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {t} from './sprache.js';
 import {tagesWerte} from './bibliothek.js';
+import {buchungenZusammen} from './buchungen.js';
 import type {Buchartig} from './typen.js';
 /* BuchZeit – drive: Abgleich über Google Drive (versteckter App-Ordner).
    Die Daten liegen als eine Datei „buchzeit.json“ im App-Ordner des eigenen Drive.
@@ -253,6 +254,8 @@ export function driveMerge(rem: any) {
       st.tiers
     );
   schutz.tiers(S.tiers, nurVorher);
+  /* weitere Ausgaben immer zusammenführen (je Eintrag der neuere) */
+  if (Array.isArray(st.buchungen)) S.buchungen = buchungenZusammen(S.buchungen, st.buchungen);
   /* eigene Listen ebenso (je Liste die neuere; Löschung gewinnt, siehe listen.ts) */
   if (st.ls) S.ls = Listenverzeichnis.zusammen(Listenverzeichnis.json(S.ls), st.ls);
 }
@@ -269,6 +272,7 @@ export function driveAdopt(rem: any) {
   S.col = {};
   S.dismissed = -1;
   S.tiers = [];
+  S.buchungen = [];
   S.ls = {};
   const sp = +st.speed;
   if (sp >= 0.5 && sp <= 4) S.speed = sp;

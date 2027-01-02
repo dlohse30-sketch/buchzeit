@@ -22,6 +22,8 @@ import {
   esc,
   find,
   findDup,
+  AEHNLICH,
+  dupText,
   hm,
   isEst,
   isOpen,
@@ -229,6 +231,12 @@ export function buildImport(items: any) {
       });
     }
   }
+  /* Etappe 61: neue Bücher, die es ähnlich schon gibt (auch deutsch/englisch) – nur ein Hinweis */
+  for (const r of rows)
+    if (r.kind === 'new') {
+      const a = AEHNLICH.finde(r.n, S.books);
+      if (a) r.aehn = t('dup.aehnlich', {x: dupText(a.buch)});
+    }
   sheetOnly('imp');
   V.imp = new ImportFenster(rows);
   const act = rows.filter(r => r.kind !== 'same'),
@@ -250,7 +258,7 @@ export function buildImport(items: any) {
             .join('')}</select></span></li>`
         : r.kind === 'same'
           ? ''
-          : `<li><input type="checkbox" checked data-i="${i}" aria-label="${t('allg.uebernehmen')}"><span><b><span class="k${r.kind === 'new' ? ' n' : ''}">${t(r.kind === 'new' ? 'im.neu' : 'im.aendern')}</span>${esc(r.title)}</b><span class="meta">${r.d.map(esc).join(' · ')}</span>${r.kind === 'new' ? `<label class="colchk"><input type="checkbox" data-col="${i}"> ${t('im.aufteilen')}</label>` : ''}${r.cov ? covPick(i, r.cov) : ''}</span></li>`
+          : `<li><input type="checkbox" checked data-i="${i}" aria-label="${t('allg.uebernehmen')}"><span><b><span class="k${r.kind === 'new' ? ' n' : ''}">${t(r.kind === 'new' ? 'im.neu' : 'im.aendern')}</span>${esc(r.title)}</b><span class="meta">${r.d.map(esc).join(' · ')}</span>${r.aehn ? `<span class="meta aehn">⚠️ ${esc(r.aehn)}</span>` : ''}${r.kind === 'new' ? `<label class="colchk"><input type="checkbox" data-col="${i}"> ${t('im.aufteilen')}</label>` : ''}${r.cov ? covPick(i, r.cov) : ''}</span></li>`
     )
     .join('');
   const hasNew = rows.some(r => r.kind === 'new' && r.n.status !== 'done');
