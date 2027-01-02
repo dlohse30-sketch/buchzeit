@@ -10,7 +10,10 @@
       wird so nie von selbst wiederbelebt; nur „Anlegen“ mit demselben Namen holt sie bewusst zurück.
    3. Zwei aktive Listen mit gleichem Namen (z. B. auf zwei Geräten neu angelegt) → die mit der kleineren ID bleibt,
       die andere wird gelöscht markiert (die Bücher tragen ja denselben Namen).
-   Zusammenführen (Drive, Import): je Liste gewinnt die jüngere Änderung. */
+   4. Umbenennung gewinnt (Etappe 51): Jede Liste merkt sich ihre früheren Namen (a). Bringt ein anderes Gerät ein Buch
+      mit einem früheren Namen, wandert es in die umbenannte Liste – außer es gibt inzwischen eine Liste mit dem Namen.
+   Zusammenführen (Drive, Import): je Liste gewinnt die jüngere Änderung, Löschen aber immer, unabhängig von der Zeit.
+   Nur bewusstes Neuanlegen oder ↶ (neu) nach dem Löschen holt eine Liste zurück. */
 
 export interface ListenBuch {
   id: string;
@@ -24,20 +27,46 @@ export const listenName = (v: unknown) =>
 /** Vergleichsschlüssel: Groß/klein egal */
 export const listenSchluessel = (n: string) => listenName(n).toLowerCase();
 
+/** frühere Namen säubern: ohne den heutigen, ohne Doppelte, die letzten zehn */
+function fruehere(a: unknown[], heute: string) {
+  const o = new Map<string, string>();
+  for (const x of a) {
+    const n = listenName(x),
+      k = listenSchluessel(n);
+    if (k && k !== listenSchluessel(heute)) o.set(k, n);
+  }
+  return [...o.values()].slice(-10);
+}
+
 export class EigeneListe {
   /** Name */ n: string;
   /** Position (kleiner = weiter oben) */ p: number;
   /** letzte Änderung (0 = nur aus vorhandenen Tags angelegt) */ t: number;
   /** gelöscht */ del?: boolean;
+  /** frühere Namen (Umbenennungen) */ a?: string[];
+  /** Zeit des letzten bewussten Anlegens bzw. Zurückholens */ neu?: number;
+  /** nur als Doppel gelöscht: die Bücher gehören zur gleichnamigen Liste */ dop?: boolean;
   constructor(v?: Partial<EigeneListe> & Record<string, any>) {
     v = v || {};
     this.n = listenName(v.n) || '?';
     this.p = Number.isFinite(+(v.p as number)) ? Math.round(+(v.p as number)) : 0;
     this.t = +(v.t as number) > 0 ? +(v.t as number) : 0;
     if (v.del) this.del = true;
+    const a = fruehere(Array.isArray(v.a) ? v.a : [], this.n);
+    if (a.length) this.a = a;
+    if (+(v.neu as number) > 0) this.neu = +(v.neu as number);
+    if (v.del && v.dop) this.dop = true;
   }
   json() {
-    return {n: this.n, p: this.p, t: this.t, ...(this.del ? {del: true} : {})};
+    return {
+      n: this.n,
+      p: this.p,
+      t: this.t,
+      ...(this.del ? {del: true} : {}),
+      ...(this.a ? {a: this.a} : {}),
+      ...(this.neu ? {neu: this.neu} : {}),
+      ...(this.dop ? {dop: true} : {})
+    };
   }
 }
 
@@ -70,13 +99,26 @@ export class Listenverzeichnis {
         if (/^[a-z0-9-]{1,24}$/.test(k) && x && typeof x === 'object' && listenName(x.n)) o[k] = new EigeneListe(x);
     return o;
   }
-  /** zwei Stände zusammenführen: je Liste gewinnt die jüngere Änderung (bei Gleichstand die Löschung) */
+  /** zwei Stände derselben Liste: Löschen gewinnt, außer sie wurde danach bewusst neu angelegt; sonst die jüngere.
+   * Der Name der unterlegenen Fassung und alle früheren Namen bleiben gemerkt. @param y hier @param x dort */
+  static eine(y: EigeneListe, x: EigeneListe) {
+    let w = x.t > y.t ? x : y;
+    if (!x.del !== !y.del) {
+      const tot = x.del ? x : y,
+        lebt = x.del ? y : x;
+      w = (lebt.neu || 0) > tot.t ? lebt : tot;
+    }
+    const v = w === x ? y : x,
+      neu = Math.max(x.neu || 0, y.neu || 0);
+    return new EigeneListe({...w.json(), a: [...(v.a || []), v.n, ...(w.a || [])], ...(neu ? {neu} : {})});
+  }
+  /** zwei Stände zusammenführen (Regeln oben) */
   static zusammen(a: unknown, b: unknown) {
     const A = Listenverzeichnis.aus(a),
       B = Listenverzeichnis.aus(b);
     for (const [k, x] of Object.entries(B)) {
       const y = A[k];
-      if (!y || x.t > y.t || (x.t === y.t && x.del && !y.del)) A[k] = x;
+      A[k] = y ? Listenverzeichnis.eine(y, x) : x;
     }
     return A;
   }
@@ -141,18 +183,26 @@ export class Listenverzeichnis {
         e = erst.get(k);
       if (e === undefined) erst.set(k, id);
       else {
-        this.ls[id] = new EigeneListe({...l.json(), del: true, t: Math.max(this.jetzt(), l.t + 1)});
+        this.ls[id] = new EigeneListe({...l.json(), del: true, dop: true, t: Math.max(this.jetzt(), l.t + 1)});
         out.doppelt++;
       }
     }
     /* 2. gelöschte Liste gewinnt (sofern es keine aktive mit gleichem Namen gibt) */
     const tot = new Set<string>();
-    for (const l of Object.values(this.ls))
-      if (l.del && !erst.has(listenSchluessel(l.n))) tot.add(listenSchluessel(l.n));
+    const um = this.umbenannt();
+    for (const l of Object.values(this.ls)) {
+      if (!l.del) continue;
+      const k = listenSchluessel(l.n);
+      if (!erst.has(k) && !(l.dop && um.has(k))) tot.add(k);
+      for (const x of (l.a || []).map(listenSchluessel)) if (!erst.has(x) && !um.has(x)) tot.add(x);
+    }
     for (const k of tot) {
       const name = this.buecher.flatMap(b => b.tags || []).find(x => listenSchluessel(x) === k);
       if (name) for (const b of this.tagsAendern(name, null)) if (!out.buecher.includes(b)) out.buecher.push(b);
     }
+    /* 4. früherer Name → umbenannte Liste */
+    for (const [k, n] of um)
+      if (!tot.has(k)) for (const b of this.tagsAendern(k, n)) if (!out.buecher.includes(b)) out.buecher.push(b);
     /* 1. Tags ohne Eintrag → Liste (t = 0) */
     const bekannt = new Set(Object.values(this.ls).map(l => listenSchluessel(l.n)));
     for (const b of this.buecher)
@@ -165,6 +215,14 @@ export class Listenverzeichnis {
       }
     return out;
   }
+  /** frühere Namen aktiver Listen → heutiger Name (Schlüssel klein; nicht, wenn eine aktive Liste so heißt) */
+  umbenannt() {
+    const o = new Map<string, string>();
+    const L = this.aktive().sort((a, b) => a[1].t - b[1].t);
+    for (const [, l] of L) for (const x of l.a || []) o.set(listenSchluessel(x), l.n);
+    for (const [, l] of L) o.delete(listenSchluessel(l.n));
+    return o;
+  }
   /** Liste anlegen; gibt es sie schon, wird sie zurückgegeben, ist sie gelöscht, bewusst zurückgeholt @param name */
   anlegen(name: string): string | null {
     const n = listenName(name);
@@ -173,7 +231,8 @@ export class Listenverzeichnis {
     if (a) return a[0];
     const tot = Object.entries(this.ls).find(([, l]) => l.del && listenSchluessel(l.n) === listenSchluessel(n));
     const id = tot ? tot[0] : this.freieId(n);
-    this.ls[id] = new EigeneListe({n, p: this.naechstePos(), t: this.jetzt()});
+    const t = this.jetzt();
+    this.ls[id] = new EigeneListe({n, p: this.naechstePos(), t, neu: t});
     return id;
   }
   /** wie anlegen, aber nur, wenn es keine aktive Liste mit dem Namen gibt (Zuordnung im Buch) @param name */
@@ -189,7 +248,7 @@ export class Listenverzeichnis {
     const a = this.aktivVon(n);
     if (a && a[0] !== id) return 'doppelt';
     const B = this.tagsAendern(l.n, n);
-    this.ls[id] = new EigeneListe({...l.json(), n, t: this.jetzt()});
+    this.ls[id] = new EigeneListe({...l.json(), n, a: [...(l.a || []), l.n], t: this.jetzt()});
     return B;
   }
   /** löschen: Eintrag bleibt als gelöscht (für den Abgleich), der Tag verschwindet von allen Büchern */

@@ -609,13 +609,14 @@ body.reiter-stats #hero .wrap>:not(.bar1),body.reiter-stats #hero .bar1>:not(h1)
 
 /* hardcover-ideen Teil 3: Erscheinungskalender */
 .ekm{margin:14px 0 4px}
-.dl.ek li{overflow-wrap:anywhere}
+.dl.ek li{display:block;overflow-wrap:anywhere}.ek .bd{padding:0;white-space:nowrap}
 /* hardcover-ideen Teil 1b: eigene Listen */
 .lsl>li{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px}
 .lsl .lsb{flex:1 1 160px;min-width:0}
 .lsl .lsb summary{overflow-wrap:anywhere}
 .lsl .lsk{flex:0 0 auto;gap:2px}
-.lsbl li{overflow-wrap:anywhere}
+.lsl .lsb[open]{flex-basis:100%}
+.lsbl li{display:block;overflow-wrap:anywhere}
 /* hardcover-ideen Teil 2b: Filter Eindruck · Format · Länge in der Merkliste */
 .eifil{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .eifil .sel{flex:1 1 120px;min-width:0;max-width:100%}

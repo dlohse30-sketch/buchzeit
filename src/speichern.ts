@@ -1,5 +1,5 @@
 /* BuchZeit – speichern */
-import {EigeneListe, Listenverzeichnis} from './listen.js';
+import {EigeneListe, Listenverzeichnis, listenSchluessel} from './listen.js';
 import {BuchFertigEvent, EREIGNISSE} from './ereignisse.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {buchAenderungen, nachAenderungMeldung} from './aenderung.js';
@@ -51,7 +51,17 @@ export function listenAbgleichen() {
   const vor = JSON.stringify(Listenverzeichnis.json(S.ls));
   const r = S.listen().abgleichen();
   for (const b of r.buecher) markUpd(b.id, ['tags']);
-  if (!r.buecher.length && JSON.stringify(Listenverzeichnis.json(S.ls)) === vor) return false;
+  /* Etappe 51: Tier-Listen-Filter wandern mit. Ohne neue Zeit – jedes Gerät leitet das selbst ab, so verdrängt die
+     Anpassung keine jüngeren Plätze von einem anderen Gerät */
+  const um = S.listen().umbenannt();
+  let tiers = false;
+  for (const T of S.tiers) {
+    const n = T.filter && T.filter.tag ? um.get(listenSchluessel(T.filter.tag)) : undefined;
+    if (!n) continue;
+    T.filter.tag = n;
+    tiers = true;
+  }
+  if (!tiers && !r.buecher.length && JSON.stringify(Listenverzeichnis.json(S.ls)) === vor) return false;
   ABGLEICH.offen = true;
   saveLocal();
   schedule();
@@ -286,7 +296,17 @@ export class Speicher {
         const a = alt[k],
           j = S.ls[k];
         if (JSON.stringify(a ? a.json() : null) === JSON.stringify(j ? j.json() : null)) continue;
-        n[k] = new EigeneListe(a ? {...a.json(), t} : {...(j as EigeneListe).json(), del: true, t});
+        /* ↶ ist bewusst: eine gelöschte Liste kommt zurück (neu), ein zurückgenommener Name bleibt als früherer gemerkt */
+        n[k] = new EigeneListe(
+          a
+            ? {
+                ...a.json(),
+                t,
+                a: [...(a.a || []), ...(j ? [...(j.a || []), j.n] : [])],
+                ...(j && j.del && !a.del ? {neu: t} : {})
+              }
+            : {...(j as EigeneListe).json(), del: true, t}
+        );
       }
       S.ls = n;
       ABGLEICH.offen = true;

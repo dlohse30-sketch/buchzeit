@@ -1123,6 +1123,70 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     V2.zuordnen(B2[2], u, true);
     assert.equal(V2.abgleichen().buecher.length, 0);
   });
+  test('Listen (Etappe 51): Umbenennung gewinnt, Nachzügler mit altem Namen wandern mit', () => {
+    const A = {},
+      BA = buecher(),
+      VA = new Listenverzeichnis(A, BA, () => 50);
+    VA.abgleichen();
+    const u = listenId('Urlaub'),
+      alt = Listenverzeichnis.json(A);
+    VA.umbenennen(u, 'Reise');
+    // anderes Gerät: alte Liste, ein neues Buch mit dem alten Namen – Reihenfolge des Zusammenführens egal
+    for (const M of [
+      Listenverzeichnis.zusammen(Listenverzeichnis.json(A), alt),
+      Listenverzeichnis.zusammen(alt, Listenverzeichnis.json(A))
+    ]) {
+      const B = [...buecher(), {id: 'z', tags: ['URLAUB']}],
+        V = new Listenverzeichnis(M, B, () => 60);
+      V.abgleichen();
+      assert.equal(M[u].n, 'Reise');
+      assert.deepEqual(B.at(-1).tags, ['Reise']);
+      assert.ok(!V.aktive().some(([, l]) => l.n === 'Urlaub'));
+      assert.deepEqual(V.abgleichen(), {neu: 0, buecher: [], doppelt: 0});
+      assert.equal(V.umbenannt().get('urlaub'), 'Reise');
+      // bewusst neue Liste mit dem alten Namen: bleibt eigenständig
+      const n = V.anlegen('Urlaub');
+      assert.notEqual(n, u);
+      V.zuordnen(B[3], n, true);
+      assert.equal(V.abgleichen().buecher.length, 0);
+      assert.ok(B[3].tags.includes('Urlaub'));
+    }
+  });
+  test('Listen (Etappe 51): Löschen gewinnt unabhängig von der Zeit, bewusstes Neuanlegen danach holt zurück', () => {
+    const u = listenId('Urlaub'),
+      tot = {[u]: {n: 'Urlaub', p: 0, t: 10, del: true}},
+      um = {[u]: {n: 'Reise', p: 0, t: 99, a: ['Urlaub']}};
+    for (const M of [Listenverzeichnis.zusammen(tot, um), Listenverzeichnis.zusammen(um, tot)]) {
+      assert.equal(M[u].del, true);
+      const B = [
+        {id: 'a', tags: ['Reise', 'X']},
+        {id: 'b', tags: ['urlaub']}
+      ];
+      new Listenverzeichnis(M, B, () => 100).abgleichen();
+      assert.deepEqual([B[0].tags, B[1].tags], [['X'], undefined]);
+      assert.equal(Listenverzeichnis.zusammen(M, um)[u].del, true); // dauerhaft
+    }
+    const neu = Listenverzeichnis.aus(tot);
+    new Listenverzeichnis(neu, [], () => 20).anlegen('Urlaub');
+    for (const M of [Listenverzeichnis.zusammen(tot, neu), Listenverzeichnis.zusammen(neu, tot)]) assert.ok(!M[u].del);
+    // erneut gelöscht: gewinnt wieder
+    const weg = Listenverzeichnis.aus(Listenverzeichnis.json(neu));
+    new Listenverzeichnis(weg, [], () => 30).loeschen(u);
+    assert.equal(Listenverzeichnis.zusammen(neu, weg)[u].del, true);
+  });
+  test('Listen (Etappe 51): ein als Doppel gelöschter Name folgt der umbenannten Liste', () => {
+    const L = Listenverzeichnis.aus({x1: {n: 'Neu', p: 0, t: 5}, x2: {n: 'neu', p: 1, t: 6}}),
+      B = [{id: 'a', tags: ['Neu']}],
+      V = new Listenverzeichnis(L, B, () => 70);
+    V.abgleichen();
+    V.umbenennen('x1', 'Später');
+    B.push({id: 'b', tags: ['neu']});
+    V.abgleichen();
+    assert.deepEqual(
+      B.map(b => b.tags),
+      [['Später'], ['Später']]
+    );
+  });
   test('Listen: zwei Geräte legen dieselbe Liste neu an, Daten aus dem Speicher werden geprüft', () => {
     const ls = {x1: {n: 'Neu', p: 0, t: 5}, x2: {n: 'neu', p: 1, t: 6}, BÖSE: {n: 'x'}, y: {n: ''}};
     const L = Listenverzeichnis.aus(ls);

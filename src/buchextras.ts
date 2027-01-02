@@ -270,6 +270,9 @@ export async function isbnFoto(f: File) {
 /** Felder passend zum Format aufräumen: Plattform nur bei E-Books, Einband/Besonderheiten nur gedruckt */
 export function extrasAufraeumen(d: Entwurf) {
   Ausgabe.von(d).anwenden(d); /* OOP 5: die Regel steht in der Ausgabe */
+  /* Etappe 51: ein eingetipptes, noch nicht hinzugefügtes Wort geht beim Speichern nicht verloren */
+  eindrAusFeld(d);
+  eindrNeu(d);
   if (d.tags && !d.tags.length) delete d.tags;
   /* hardcover-ideen 1b: neue Listennamen anlegen, gelöschte bewusst zurückholen (sonst entfernt der Abgleich sie) */
   for (const x of d.tags || []) if (S.listen().anlegenFallsNeu(x)) ABGLEICH.offen = true;
