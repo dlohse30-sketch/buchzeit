@@ -44,8 +44,9 @@ export const covOf = (id: string) => {
   const v = COV.get(id);
   return v && v.d ? v.d : '';
 };
-export async function covSet(id: string, d: string) {
-  await covPut(id, {d: d || '', t: Date.now()});
+/** Cover setzen @param zusatz kurze Zusatzangaben: ba = Cover der Buchausgabe, ph = Platzhalter (siehe schutz.ts) */
+export async function covSet(id: string, d: string, zusatz: Record<string, string | number | boolean> = {}) {
+  await covPut(id, {...(d ? coverZusatz(zusatz) : {}), d: d || '', t: Date.now()});
   covDirty = true;
   try {
     const m = await import('./drive.js');
@@ -252,6 +253,9 @@ export const covDaten = (id: string) => {
   const d = covOf(id);
   return d && /^data:image\//.test(d) ? d : '';
 };
+/** Cover-Stand: echtes Bild, selbst gezeichneter Platzhalter (ph) oder keins (Etappe 52) */
+export const covStand = (id: string): 'echt' | 'platzhalter' | '' =>
+  !covSrc(id) ? '' : (COV.get(id) || {}).ph ? 'platzhalter' : 'echt';
 export const covImg = (id: string, cls = '') => {
   const d = covOf(id);
   if (!d || (!/^data:image\//.test(d) && !covUrlOk(d))) return '';

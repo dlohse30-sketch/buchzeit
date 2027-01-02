@@ -1206,7 +1206,8 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
 
 /* ---------- Eindrücke als freie Tags (hardcover-ideen, Teil 2b) ---------- */
 {
-  const {eindrAus, EindruckFilter} = await js('eindruecke.js');
+  const {eindrAus, freieEindruecke} = await js('eindruecke.js'),
+    {BuchFilter} = await js('buchfilter.js');
   const F = ['spannend', 'duester', 'gemuetlich'];
   test('Eindrücke: feste Schlüssel zuerst, freie Wörter gesäubert, ohne Doppelte, alte Daten unverändert', () => {
     assert.deepEqual(eindrAus(['duester', 'spannend'], F), ['spannend', 'duester']); // altes Format
@@ -1233,15 +1234,115 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
       {id: 'l2', medium: 'lese', umfang: 600, eindr: ['ruhig']},
       {id: 'x', medium: 'hoer', umfang: 0}
     ];
-    const ids = a => B.filter(b => new EindruckFilter(a).passt(b)).map(b => b.id);
+    const ids = a => B.filter(b => new BuchFilter({merkliste: () => false}, a).passt(b)).map(b => b.id);
     assert.deepEqual(ids({}), ['h1', 'h2', 'l1', 'l2', 'x']);
     assert.deepEqual(ids({ei: 'schnell'}), ['h1', 'h2', 'l1']);
     assert.deepEqual(ids({ei: 'schnell', laenge: 'kurz'}), ['h1', 'l1']);
     assert.deepEqual(ids({ei: 'schnell', format: 'hoer', laenge: 'lang'}), ['h2']);
     assert.deepEqual(ids({format: 'ebook'}), ['l1']);
     assert.deepEqual(ids({laenge: 'lang'}), ['h2', 'l2']);
-    assert.equal(new EindruckFilter({}).aktiv, false);
-    assert.deepEqual(EindruckFilter.freie(B, F), ['schnell', 'ruhig']);
+    assert.equal(new BuchFilter({merkliste: () => false}).aktiv, false);
+    assert.deepEqual(freieEindruecke(B, F), ['schnell', 'ruhig']);
+  });
+}
+
+/* ---------- Etappe 52: BuchFilter, FehlendeAngaben, Auswahl ---------- */
+{
+  const {BuchFilter} = await js('buchfilter.js'),
+    {FehlendeAngaben} = await js('fehlendeangaben.js'),
+    {Auswahl} = await js('auswahl.js');
+  const B = [
+    {
+      id: 'g',
+      title: 'Gelesen',
+      author: 'Ann Bo',
+      status: 'done',
+      done: '2026-02-03',
+      year: 2025,
+      genre: 'Krimi',
+      tags: ['Sommer'],
+      rating: 4,
+      umfang: 300
+    },
+    {
+      id: 'g2',
+      title: 'Gelesen',
+      author: 'Ann Bo',
+      status: 'done',
+      done: '2027-01-01',
+      year: 2027,
+      genre: 'krimi',
+      reOf: 'g',
+      umfang: 300
+    },
+    {id: 'l', title: 'Läuft', status: 'run', year: 2027, umfang: 0, medium: 'hoer'},
+    {id: 'p', title: 'Pause', status: 'pause', year: 2027, umfang: 100, medium: 'lese'},
+    {id: 'o', title: 'Offen', status: 'open', year: 2026, umfang: 0, medium: 'lese', pct: true},
+    {id: 'm', title: 'Gemerkt', status: 'open', year: 2199, umfang: 0, medium: 'lese'},
+    {id: 'x', title: 'Ab', status: 'dnf', done: '2026-05-05', year: 2024, umfang: 10}
+  ];
+  const fehl = new FehlendeAngaben(id => (id === 'g' ? 'echt' : id === 'l' ? 'platzhalter' : '')),
+    regeln = {merkliste: b => b.year === 2199, fehlt: b => fehl.fuer(b)};
+  const ids = a =>
+    new BuchFilter(regeln, a)
+      .anwenden(B)
+      .map(b => b.id)
+      .join(' ');
+  test('BuchFilter: Status (offen umfasst laufend und pausiert, abgebrochen eigener), Jahr je Status, Wiederholungen einzeln', () => {
+    assert.equal(ids({status: ['gelesen']}), 'g g2');
+    assert.equal(ids({status: ['offen']}), 'l p o');
+    assert.equal(ids({status: ['merkliste', 'abgebrochen']}), 'm x');
+    assert.equal(ids({jahr: '2026'}), 'g o x');
+    assert.equal(ids({jahr: '2199'}), '');
+    assert.equal(ids({jahr: '2027', status: ['gelesen']}), 'g2');
+    assert.equal(ids({genre: 'KRIMI', liste: 'sommer'}), 'g');
+    assert.equal(ids({q: ' ann  b'}), 'g g2');
+    assert.deepEqual(new BuchFilter(regeln).werte('jahr', B), ['2027', '2026']);
+    assert.deepEqual(new BuchFilter(regeln).werte('genre', B), ['Krimi']);
+  });
+  test('BuchFilter: Chips einzeln entfernen, Status umschalten, leeren', () => {
+    const f = new BuchFilter(regeln);
+    assert.equal(f.aktiv, false);
+    f.statusUmschalten('offen');
+    f.statusUmschalten('gelesen');
+    f.setzen('jahr', '2026');
+    assert.deepEqual(f.aktive(), [
+      {feld: 'status', wert: 'gelesen'},
+      {feld: 'status', wert: 'offen'},
+      {feld: 'jahr', wert: '2026'}
+    ]);
+    f.entfernen('status', 'offen');
+    f.entfernen('jahr');
+    assert.deepEqual(f.auswahl, {status: ['gelesen']});
+    f.leeren();
+    f.setzen('q', '  ');
+    assert.equal(f.aktiv, false);
+  });
+  test('Fehlende Angaben: je Format, Prozent-Bücher, abgebrochene ohne Bewertung, Platzhalter zählt als fehlend', () => {
+    const je = Object.fromEntries(B.map(b => [b.id, fehl.fuer(b).join(' ')]));
+    assert.deepEqual(je, {
+      g: '',
+      g2: 'cover bewertung',
+      l: 'dauer genre cover',
+      p: 'genre cover',
+      o: 'genre cover',
+      m: 'seiten genre cover',
+      x: 'genre cover'
+    });
+    assert.equal(fehl.platzhalter({id: 'l'}), true);
+    assert.deepEqual(fehl.zaehlen(B), {je: {dauer: 1, seiten: 1, genre: 5, cover: 6, bewertung: 1}, buecher: 6});
+    assert.equal(ids({fehlt: 'bewertung'}), 'g2');
+    assert.equal(ids({fehlt: 'alle', status: ['gelesen']}), 'g2');
+  });
+  test('Auswahl: bleibt beim Filtern erhalten, alle sichtbaren an und aus', () => {
+    const a = new Auswahl(['x']);
+    assert.equal(a.alle(['a', 'b']), true);
+    assert.deepEqual(a.ids, ['x', 'a', 'b']);
+    assert.equal(a.alle(['a', 'b']), false);
+    assert.deepEqual(a.ids, ['x']);
+    a.umschalten('x');
+    assert.equal(a.anzahl, 0);
+    assert.equal(a.alleGewaehlt([]), false);
   });
 }
 

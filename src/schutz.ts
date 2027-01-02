@@ -5,10 +5,12 @@
    Kommen neue abgeglichene Felder dazu: KENNUNG erhöhen und hier ergänzen, was bei einer kleineren zu retten ist. */
 import {eindrAus} from './eindruecke.js';
 
-export const KENNUNG = 1;
+/** 1: Etappe 51 (freie Eindrücke, Listen mit früheren Namen, Cover-Zusätze) · 2: Etappe 52 (feste Auswahl der Tier-Listen) */
+export const KENNUNG = 2;
 
 type Datei = {k?: unknown; settings?: unknown} | null | undefined;
 type SchutzBuch = {eindr?: string[]};
+type SchutzTier = {id: string; weg?: boolean; nur?: {an: string[]; aus: string[]}};
 
 export class DriveSchutz {
   /** Kennung der gelesenen Datei (0 = ohne) */ readonly k: number;
@@ -30,6 +32,15 @@ export class DriveSchutz {
     const frei = (hier.eindr || []).filter(x => !feste.includes(x));
     if (frei.length) fern.eindr = eindrAus([...(fern.eindr || []), ...frei], feste);
     return fern;
+  }
+  /** feste Auswahl der Tier-Listen zurückholen, die eine ältere Version verworfen hat
+   * @param nachher zusammengeführte Listen (werden ergänzt) @param vorher Auswahl je Liste vor dem Abgleich */
+  tiers(nachher: SchutzTier[], vorher: Map<string, SchutzTier['nur']>) {
+    if (this.k >= 2) return;
+    for (const T of nachher) {
+      const n = vorher.get(T.id);
+      if (n && !T.nur && !T.weg) T.nur = n;
+    }
   }
 }
 

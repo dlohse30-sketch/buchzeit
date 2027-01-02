@@ -10,6 +10,8 @@ import {Karte} from './karte.js';
 import {TIER_MAX, TIER_MIN, TIER_VORLAGEN, TierListe} from './tierliste.js';
 import {EREIGNISSE, BuchAbgehaktEvent} from './ereignisse.js';
 import type {TierBuch, TierEintrag} from './tierliste.js';
+import type {Book} from './modell.js';
+import {buchAuswahl} from './auswahlfenster.js';
 
 /** Farben der Reihen (App-Palette; ab der 6. Reihe ruhige Töne) */
 export const TIER_FARBEN = ['#ff6a4d', '#ff9f6b', '#ffd166', '#9fd8a6', '#9ab8ff', '#c7b8f0', '#d6d4e4'];
@@ -75,7 +77,7 @@ export function tierHTML() {
       (es, i) =>
         `<div class="tier-zeile" data-tr="${i}"><span class="tier-stufe" style="background:${TIER_FARBEN[i]}"><b>${esc(L.reihen[i])}</b></span><div class="tier-feld">${es.map(e => eintragHTML(L, e)).join('')}</div></div>`
     ).join('') +
-    `<div class="tier-zeile tier-offen" data-tr="-1"><span class="tier-stufe"><b>${t('tr.offenKurz')}</b></span><div class="tier-feld">${offen.length ? offen.map(e => eintragHTML(L, e)).join('') : `<span class="meta">${t(E.length ? 'tr.alleDrin' : 'tr.leer')}</span>`}</div></div>`;
+    `<div class="tier-zeile tier-offen" data-tr="-1"><span class="tier-stufe"><b>${t('tr.offenKurz')}</b></span><div class="tier-feld">${offen.length ? offen.map(e => eintragHTML(L, e)).join('') : `<span class="meta">${t(E.length ? (L.nur ? 'tr.nurLeer' : 'tr.alleDrin') : 'tr.leer')}</span>`}</div></div>`;
   const pick = sel
     ? `<div class="tier-wahl" role="group" aria-label="${esc(t('tr.einordnenX', {x: sel.name}))}"><b>${esc(t('tr.einordnenX', {x: sel.name}))}</b><div class="tier-reihen">${L.reihen
         .map(
@@ -86,15 +88,40 @@ export function tierHTML() {
           ''
         )}</div><div class="acts"><button type="button" class="btn sm" data-tset="-1">${t('tr.zurueckOffen')}</button><button type="button" class="btn sm" data-traus>${t('tr.raus')}</button><button type="button" class="lnk" data-tselx>${t('sh.schliessen')}</button></div></div>`
     : '';
+  const neu = L.neue(E).length,
+    hinweis = L.fw
+      ? `<div class="box" id="trfw"><p class="meta">${esc(t('tr.filterWeg', {n: L.fw}))}</p><div class="acts"><button type="button" class="btn sm" data-tfwok>${t('allg.ok')}</button></div></div>`
+      : '',
+    wahl =
+      L.art === 'buch' && E.length
+        ? `<p class="meta" id="trnur">${L.nur ? tn('tr.nurN', L.nur.an.length, {n: L.nur.an.length}) : t('tr.nurAlle')} · <button type="button" class="lnk" data-tauswahl>${t('tr.nurWaehlen')}</button>${neu ? `<br><span id="trneu">${tn('tr.nurNeu', neu, {n: neu})}</span>` : ''}</p>`
+        : '';
   const sternOffen = offen.some(e => e.sterne > 0);
   return `${chips}<h2 class="tier-titel">${VICON[L.vorlage] || '🏅'} ${esc(L.name)}</h2>
   <p class="meta">${esc(t('tr.meta', {n: tn('tr.eintraege', E.length, {n: E.length}), a: t(('tr.art.' + L.art) as Schluessel)}))}${E.length ? ' · ' + t('tr.bedienen') : ''}</p>
-  <div class="tier-raster" data-tl="${L.id}">${rows}</div>${pick}
+  ${hinweis}<div class="tier-raster" data-tl="${L.id}">${rows}</div>${wahl}${pick}
   <div class="acts"><button type="button" class="btn pri" data-tshare>${t('tr.teilen')}</button><button type="button" class="btn" data-tedit>${t('tr.bearbeiten')}</button>${sternOffen ? `<button type="button" class="btn" data-tstern>${t('tr.ausSternen')}</button>` : ''}</div>`;
 }
 function vorlagenHTML() {
   const y = new Date().getFullYear();
   return `<div class="tier-vorlagen">${TIER_VORLAGEN.map(v => `<button type="button" class="btn tier-vorlage" data-tvl="${v.k}"><span aria-hidden="true">${VICON[v.k]}</span><b>${esc(vorlageName(v.k, y))}</b><small>${t(('tr.vi.' + v.k) as Schluessel)}</small></button>`).join('')}</div>`;
+}
+/** feste Auswahl (Etappe 52): nur beendete Bücher, die zur Liste passen; begrenzt nur „noch einordnen“ */
+function auswaehlen(L: TierListe) {
+  const E = L.eintraege(buecher(), reiheVon),
+    B = E.map(e => find(e.key)).filter((b): b is Book => !!b);
+  buchAuswahl({
+    titel: t('tr.nurTitel', {x: L.name}),
+    info: t('tr.nurInfo'),
+    buecher: B,
+    felder: ['jahr', 'format', 'genre', 'liste', 'reihe', 'autor', 'ei'],
+    vor: L.nur ? L.nur.an : E.map(e => e.key),
+    fertig: ids => {
+      L.waehlen(E, ids);
+      persist();
+      zeichnen();
+    }
+  });
 }
 /** neue Liste aus einer Vorlage anlegen und zeigen */
 export function neueListe(k: string) {
@@ -472,6 +499,14 @@ export function init() {
       persist();
       zeichnen();
       toast(tn('tr.vorgeschlagen', n, {n}));
+      return;
+    }
+    if (x.closest('[data-tauswahl]')) return auswaehlen(L);
+    if (x.closest('[data-tfwok]')) {
+      delete L.fw;
+      L.t = Date.now();
+      persist();
+      zeichnen();
       return;
     }
     if (x.closest('[data-tshare]')) return teilen(L);

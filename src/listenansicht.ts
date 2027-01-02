@@ -10,6 +10,8 @@ import {ABGLEICH} from './ablage.js';
 import {planReset} from './reihen.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
+import {buchAuswahl} from './auswahlfenster.js';
+import type {Book} from './modell.js';
 
 export class ListenAnsicht {
   /** Liste, deren Name gerade bearbeitet wird */ private umbenennen = '';
@@ -22,12 +24,13 @@ export class ListenAnsicht {
       B = V.buecherVon(id);
     if (this.umbenennen === id)
       return `<li data-lsid="${esc(id)}"><div class="glrow"><input type="text" id="lstren" maxlength="30" value="${esc(n)}" aria-label="${esc(t('ls.umbenennen', {n}))}"><button type="button" class="btn sm pri" data-lsrenok>${t('allg.speichern')}</button></div></li>`;
+    const dazu = `<button type="button" class="btn sm" data-lsbuch>${t('ls.buecherDazu')}</button>`;
     const knopf = (a: string, z: string, k: string, aus = false) =>
       `<button type="button" class="ib2" ${a} aria-label="${esc(t(k as any, {n}))}"${aus ? ' disabled' : ''}>${z}</button>`;
     return `<li data-lsid="${esc(id)}"><details class="lsb"><summary><b>${esc(n)}</b> <span class="meta">· ${esc(tn('allg.buch', B.length, {n: B.length}))}</span></summary>${
       B.length
-        ? `<ul class="dl lsbl">${B.map(b => `<li>${esc((b as any).title)} <span class="meta">· ${esc(this.wo(b))}</span></li>`).join('')}</ul><div class="acts"><button type="button" class="btn sm" data-lsfilter>🏷 ${t('ls.filter')}</button></div>`
-        : `<p class="meta">${t('ls.keineBuecher')}</p>`
+        ? `<ul class="dl lsbl">${B.map(b => `<li>${esc((b as any).title)} <span class="meta">· ${esc(this.wo(b))}</span></li>`).join('')}</ul><div class="acts">${dazu}<button type="button" class="btn sm" data-lsfilter>🏷 ${t('ls.filter')}</button></div>`
+        : `<p class="meta">${t('ls.keineBuecher')}</p><div class="acts">${dazu}</div>`
     }</details><span class="acts lsk">${knopf('data-lshoch', '↑', 'ls.hoch', i === 0)}${knopf('data-lsrunter', '↓', 'ls.runter', i === max - 1)}${knopf('data-lsren', '✎', 'ls.umbenennen')}${knopf('data-lsdel', '🗑', 'ls.loeschen')}</span></li>`;
   }
   html() {
@@ -89,6 +92,29 @@ export class ListenAnsicht {
     this.aendern(() => S.listen().loeschen(id), t('ls.geloescht', {n: l.n}));
     return true;
   }
+  /** Bücher einer Liste auswählen (Etappe 52): Häkchen dazu = aufnehmen, weg = herausnehmen; Wiederholungen bleiben */
+  buecherWaehlen(id: string) {
+    const l = S.ls[id];
+    if (!l || l.del) return;
+    const B = S.books.filter(b => !b.reOf) as Book[];
+    buchAuswahl({
+      titel: t('ls.buecherFuer', {n: l.n}),
+      info: t('ls.buecherInfo'),
+      buecher: B,
+      felder: ['jahr', 'format', 'genre', 'reihe', 'autor', 'ei'],
+      mitStatus: true,
+      vor: S.listen()
+        .buecherVon(id)
+        .map(b => b.id),
+      fertig: ids => {
+        const an = new Set(ids);
+        this.aendern(
+          () => B.forEach(b => S.listen().zuordnen(b, id, an.has(b.id))),
+          t('ls.buecherGespeichert', {n: l.n})
+        );
+      }
+    });
+  }
   verschieben(id: string, r: -1 | 1) {
     this.aendern(() => S.listen().verschieben(id, r), t('ls.verschoben'));
   }
@@ -122,6 +148,7 @@ export function init() {
       const i = $('#lstren') as HTMLInputElement | null;
       if (i) LISTEN_ANSICHT.umbenennenOk(id, i.value);
     } else if (el.closest('[data-lsdel]')) LISTEN_ANSICHT.loeschen(id);
+    else if (el.closest('[data-lsbuch]')) LISTEN_ANSICHT.buecherWaehlen(id);
     else if (el.closest('[data-lsfilter]')) {
       const l = S.ls[id];
       if (l) {

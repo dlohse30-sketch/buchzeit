@@ -101,6 +101,11 @@ import {
   questEvents
 } from './aufgaben.js';
 import {Abzeichen, LESE_STUFEN, STUFEN, Stufen, achAll} from './spiel.js';
+import {MERK} from './merkliste.js';
+import {ALLE_BUECHER} from './allebuecher.js';
+import {COVER_SERVICE} from './coverservice.js';
+import {coverFenster} from './coverfenster.js';
+import {covStand} from './cover.js';
 import {DRV, altHinweis, driveLine, driveOff, driveOn, driveSync} from './drive.js';
 import {demoEnd, demoStart, openReset} from './probe.js';
 import {colKids, colPseudo, colTot, openSplit} from './sammelband.js';
@@ -210,6 +215,11 @@ export function init() {
     driveOff,
     driveSync,
     altHinweis,
+    MERK,
+    ALLE_BUECHER,
+    COVER_SERVICE,
+    coverFenster,
+    covStand,
     driveLine,
     SP,
     bkCheck,

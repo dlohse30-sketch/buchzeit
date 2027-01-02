@@ -41,6 +41,9 @@ import * as m_stand from './stand.js';
 import * as m_einstellungen from './einstellungen.js';
 import * as m_tour from './tour.js';
 import * as m_tiers from './tiers.js';
+import * as m_filterleiste from './filterleiste.js';
+import * as m_coverfenster from './coverfenster.js';
+import * as m_auswahlfenster from './auswahlfenster.js';
 import * as m_testzugang from './testzugang.js';
 import * as m_start from './start.js';
 import * as m_planansicht from './planansicht.js';
@@ -85,6 +88,9 @@ for (const m of [
   m_einstellungen,
   m_tour,
   m_tiers,
+  m_filterleiste,
+  m_coverfenster,
+  m_auswahlfenster,
   m_testzugang,
   m_start
 ])

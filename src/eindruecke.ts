@@ -37,50 +37,16 @@ export interface EindruckBuch {
   fmt?: string;
   umfang?: number;
 }
-/** Merkliste-Filter: Eindruck, Format, Länge – alle drei kombinierbar ('' = egal) */
-export interface EindruckAuswahl {
-  /** fester Schlüssel oder freies Wort */ ei?: string;
-  /** 'hoer' | 'lese' | 'ebook' */ format?: string;
-  /** 'kurz' | 'lang' */ laenge?: string;
-}
-/** Grenze „kurz“: Hörbuch unter 6 Std., Buch unter 250 Seiten */
-export const KURZ_MIN = 360,
-  KURZ_SEITEN = 250;
-
-export class EindruckFilter {
-  constructor(public auswahl: EindruckAuswahl = {}) {}
-  get aktiv() {
-    const a = this.auswahl;
-    return !!(a.ei || a.format || a.laenge);
-  }
-  static kurz(b: EindruckBuch) {
-    const u = +(b.umfang || 0);
-    return u > 0 && u < (b.medium === 'lese' ? KURZ_SEITEN : KURZ_MIN);
-  }
-  passt(b: EindruckBuch) {
-    const a = this.auswahl;
-    if (a.ei) {
-      const k = a.ei.toLowerCase();
-      if (!(b.eindr || []).some(x => x.toLowerCase() === k)) return false;
+/** freie Eindrücke aller Bücher, häufigste zuerst (für Vorschläge und Filter) @param B @param feste */
+export function freieEindruecke(B: EindruckBuch[], feste: readonly string[]) {
+  const n = new Map<string, {t: string; n: number}>();
+  for (const b of B)
+    for (const x of b.eindr || []) {
+      if (feste.includes(x)) continue;
+      const k = x.toLowerCase(),
+        e = n.get(k);
+      if (e) e.n++;
+      else n.set(k, {t: x, n: 1});
     }
-    if (a.format === 'hoer' && b.medium === 'lese') return false;
-    if (a.format === 'lese' && b.medium !== 'lese') return false;
-    if (a.format === 'ebook' && !(b.medium === 'lese' && b.fmt === 'ebook')) return false;
-    if (a.laenge === 'kurz' && !EindruckFilter.kurz(b)) return false;
-    if (a.laenge === 'lang' && (EindruckFilter.kurz(b) || !(b.umfang || 0))) return false;
-    return true;
-  }
-  /** freie Eindrücke aller Bücher, häufigste zuerst (für Vorschläge und Filter) @param B @param feste */
-  static freie(B: EindruckBuch[], feste: readonly string[]) {
-    const n = new Map<string, {t: string; n: number}>();
-    for (const b of B)
-      for (const x of b.eindr || []) {
-        if (feste.includes(x)) continue;
-        const k = x.toLowerCase(),
-          e = n.get(k);
-        if (e) e.n++;
-        else n.set(k, {t: x, n: 1});
-      }
-    return [...n.values()].sort((a, b) => b.n - a.n || a.t.localeCompare(b.t, 'de')).map(x => x.t);
-  }
+  return [...n.values()].sort((a, b) => b.n - a.n || a.t.localeCompare(b.t, 'de')).map(x => x.t);
 }

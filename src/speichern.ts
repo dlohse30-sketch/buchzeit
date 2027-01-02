@@ -53,9 +53,21 @@ export function listenAbgleichen() {
   for (const b of r.buecher) markUpd(b.id, ['tags']);
   /* Etappe 51: Tier-Listen-Filter wandern mit. Ohne neue Zeit – jedes Gerät leitet das selbst ab, so verdrängt die
      Anpassung keine jüngeren Plätze von einem anderen Gerät */
-  const um = S.listen().umbenannt();
+  const um = S.listen().umbenannt(),
+    tot = S.listen().geloescht();
   let tiers = false;
   for (const T of S.tiers) {
+    /* Etappe 52: Liste gelöscht → der Filter entfällt mit Hinweis, die Plätze bleiben; kommt sie zurück, gilt er wieder */
+    if (T.fw && !T.filter.tag && !tot.has(listenSchluessel(T.fw))) {
+      if (S.listen().gibtEs(T.fw)) T.filter.tag = T.fw;
+      delete T.fw;
+      tiers = true;
+    }
+    if (T.filter.tag && tot.has(listenSchluessel(T.filter.tag))) {
+      T.fw = T.filter.tag;
+      delete T.filter.tag;
+      tiers = true;
+    }
     const n = T.filter && T.filter.tag ? um.get(listenSchluessel(T.filter.tag)) : undefined;
     if (!n) continue;
     T.filter.tag = n;

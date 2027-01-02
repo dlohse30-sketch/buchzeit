@@ -97,6 +97,7 @@ export const GUIDE_EN = [
     ],
     tip: [
       'Spotify screenshots are only recognised experimentally so far – not always reliably. The Spotify data export under More → Add books works reliably.',
+      '“All books” in the Lists tab shows everything at once, with search and “Filter” (status, year, genre, list …). “Missing details” finds books without length, genre, cover or rating; “Find cover” gets the picture from free catalogues.',
       'Comic issues often have a UPC code instead of an ISBN. The app then keeps searching by title and shows “View on Metron” and “View on Comic Geeks”. If it finds nothing, type in title and issue number (e.g. “Batman 125”).',
       'AI help (optional, from the age of 18, with your own Gemini key): More → Settings → “AI help” (right after “Data & backup”). Then the “Find a book” window shows “🤖 Draft from picture” with “📷 Camera” or “🖼️ Picture/screenshot”: cover, spine or blurb – the AI fills in the book form, you check and save it yourself. Without a key everything works as before.',
       'The book search asks Open Library or Google Books – only with the ISBN or your search term. The camera image stays on your device.',

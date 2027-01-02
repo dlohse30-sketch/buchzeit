@@ -391,3 +391,49 @@ export class KiFehler extends Error {
 }
 
 export const KI_SCHLUESSEL = new KiSchluessel();
+
+/* ---------- andere Auflagen für die Cover-Suche (Etappe 52) ---------- */
+export type KiAuflagen = {isbns: string[]; titel: string[]};
+export const KI_AUFLAGEN_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    isbns: {type: 'ARRAY', items: {type: 'STRING'}},
+    titel: {type: 'ARRAY', items: {type: 'STRING'}}
+  },
+  required: ['isbns', 'titel']
+};
+export const KI_AUFLAGEN_PROMPT = (title: string, author: string) =>
+  `Book: "${title.slice(0, 200)}"${author ? ` by ${author.slice(0, 120)}` : ''}. ` +
+  'List ISBN-13 numbers of other editions of exactly this book (any publisher, print or e-book) and alternative titles ' +
+  '(original title, translated titles). Answer only with JSON that matches the schema. ' +
+  'At most 6 ISBNs and 3 titles. Leave a list empty if you are not sure. Do not invent numbers.';
+/** Antwort prüfen: nur ISBNs mit gültiger Prüfziffer, kurze Titel – alles wird danach in den Katalogen nachgeschlagen */
+export class KiAuflagenAntwort {
+  static aus(j: unknown): KiAuflagen {
+    const r = KiAntwort.text(j);
+    if ('fehler' in r) throw new KiFehler(r.fehler);
+    let o: any;
+    try {
+      o = JSON.parse(r.text.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+    } catch (e) {
+      throw new KiFehler('antwort');
+    }
+    const L = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string') : []);
+    return {
+      isbns: [
+        ...new Set(
+          L(o && o.isbns)
+            .map(x => Treffer.isbn(x))
+            .filter(Boolean)
+        )
+      ].slice(0, 6),
+      titel: [
+        ...new Set(
+          L(o && o.titel)
+            .map(x => x.replace(/\s+/g, ' ').trim().slice(0, 200))
+            .filter(Boolean)
+        )
+      ].slice(0, 3)
+    };
+  }
+}

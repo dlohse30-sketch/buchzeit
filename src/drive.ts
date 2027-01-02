@@ -189,7 +189,8 @@ export function driveState() {
 }
 export function driveMerge(rem: any) {
   const local = new Map(S.books.map(b => [b.id, b])),
-    schutz = new DriveSchutz(rem);
+    schutz = new DriveSchutz(rem),
+    nurVorher = new Map(S.tiers.map(x => [x.id, x.nur] as const));
   const rb = Array.isArray(rem.books) ? rem.books.filter((b: Buchartig) => b && typeof b.id === 'string').map(mk) : [];
   const out = [],
     seen = new Set();
@@ -246,6 +247,7 @@ export function driveMerge(rem: any) {
       S.tiers.map(x => x.json()),
       st.tiers
     );
+  schutz.tiers(S.tiers, nurVorher);
   /* eigene Listen ebenso (je Liste die neuere; Löschung gewinnt, siehe listen.ts) */
   if (st.ls) S.ls = Listenverzeichnis.zusammen(Listenverzeichnis.json(S.ls), st.ls);
 }

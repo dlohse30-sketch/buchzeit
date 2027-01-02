@@ -6,7 +6,7 @@ import {t} from './sprache.js';
 import {$, S, esc, today} from './grundlagen.js';
 import {ABGLEICH} from './ablage.js';
 import {BESONDERHEITEN, EINBAENDE, EINDRUECKE, PLATTFORMEN, isbnOk, tagsAus, zitateAus} from './modell.js';
-import {EindruckFilter, eindrAus} from './eindruecke.js';
+import {eindrAus, freieEindruecke} from './eindruecke.js';
 import type {Zitat} from './modell.js';
 import {closeSheet2, openSheet2, toast} from './fenster.js';
 import {codeAusFoto} from './scanner.js';
@@ -87,7 +87,7 @@ export function eindrFreiChips(d: Entwurf) {
 /** Vorschläge aus anderen Büchern und Feld für ein neues Wort */
 export function eindrFreiFeld(d: Entwurf) {
   const mein = new Set((d.eindr || []).map(x => x.toLowerCase())),
-    vor = EindruckFilter.freie(S.books, EINDRUECKE)
+    vor = freieEindruecke(S.books, EINDRUECKE)
       .filter(x => !mein.has(x.toLowerCase()))
       .slice(0, 8);
   return `${vor.length ? `<div class="chips wrap" id="f_eivor">${vor.map(x => chip('data-einew', x, false, '＋ ' + x)).join('')}</div>` : ''}<div class="row2"><input type="text" id="f_eii" maxlength="24" autocomplete="off" placeholder="${t('ei.ph')}" aria-label="${t('ei.neu')}"><button type="button" class="btn" id="f_eiok">${t('tg.add')}</button></div>`;

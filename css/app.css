@@ -620,3 +620,13 @@ body.reiter-stats #hero .wrap>:not(.bar1),body.reiter-stats #hero .bar1>:not(h1)
 /* hardcover-ideen Teil 2b: Filter Eindruck · Format · Länge in der Merkliste */
 .eifil{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .eifil .sel{flex:1 1 120px;min-width:0;max-width:100%}
+
+/* Etappe 52: Filterleiste, Alle Bücher, Auswahl, Cover-Suche */
+.fl{margin:10px 0 6px}.fl-kopf{display:flex;gap:8px;align-items:stretch}.fl-kopf input{flex:1;min-width:0}.fl-kopf .btn{flex:none}
+.fl-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fl-chips:not(:empty){margin-top:8px}.fl-chip{max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.fl-klapp{margin-top:10px}.fl-status{border:0;margin:0 0 8px;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:4px 16px}.fl-status .chk{margin:0}
+.fl-dds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.fl-dd{min-width:0;font-size:13px;color:var(--mute)}.fl-dd .sel{width:100%;min-width:0;margin-top:2px}
+.abrow .rb{min-width:0}.abrow .rb small{overflow-wrap:anywhere}.abrow .rb .w2{display:block;margin-top:2px}.abrow .btn.sm{flex:none;max-width:34%;white-space:normal}
+.aw-s{margin:8px 0}.aw-z{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line)}.aw-z input{flex:none;width:22px;height:22px}.aw-z span{min-width:0;overflow-wrap:anywhere}.aw-z small{display:block;color:var(--mute)}
+.aw-f{position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0;margin-bottom:0}
+.cs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:10px 0}.cs-k{border:1px solid var(--line);border-radius:12px;background:none;padding:6px;font:inherit;color:inherit;text-align:center;min-width:0}.cs-k img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}.cs-k small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;margin-top:4px;overflow-wrap:anywhere}.cs-k i{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--mute)}

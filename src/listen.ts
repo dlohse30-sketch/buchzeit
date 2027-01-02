@@ -135,6 +135,10 @@ export class Listenverzeichnis {
     const k = listenSchluessel(n);
     return this.aktive().find(([, l]) => listenSchluessel(l.n) === k);
   }
+  /** gibt es eine aktive Liste mit diesem (oder früherem) Namen? */
+  gibtEs(n: string) {
+    return !!this.aktivVon(n) || this.umbenannt().has(listenSchluessel(n));
+  }
   private naechstePos() {
     return Object.values(this.ls).reduce((m, l) => Math.max(m, l.p), -1) + 1;
   }
@@ -214,6 +218,14 @@ export class Listenverzeichnis {
         out.neu++;
       }
     return out;
+  }
+  /** Namen gelöschter Listen (Schlüssel klein), die keine aktive Liste mehr trägt oder trug */
+  geloescht() {
+    const o = new Set<string>();
+    for (const l of Object.values(this.ls))
+      if (l.del && !l.dop) for (const x of [l.n, ...(l.a || [])]) o.add(listenSchluessel(x));
+    for (const [, l] of this.aktive()) for (const x of [l.n, ...(l.a || [])]) o.delete(listenSchluessel(x));
+    return o;
   }
   /** frühere Namen aktiver Listen → heutiger Name (Schlüssel klein; nicht, wenn eine aktive Liste so heißt) */
   umbenannt() {

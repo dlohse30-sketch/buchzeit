@@ -51,6 +51,8 @@ type TierRoh = {
   reihen?: unknown[];
   platz?: Record<string, unknown>;
   plus?: unknown;
+  nur?: unknown;
+  fw?: unknown;
   minus?: unknown;
   t?: unknown;
   weg?: unknown;
@@ -73,6 +75,10 @@ export class TierListe {
   /** von Hand dazu / herausgenommen */
   plus: string[];
   minus: string[];
+  /** Etappe 52: feste Auswahl – begrenzt nur „noch einordnen“; aus = beim Wählen bewusst weggelassene Bücher */
+  nur?: {an: string[]; aus: string[]};
+  /** Name einer gelöschten Liste, deren Filter entfallen ist (Hinweis) */
+  fw?: string;
   /** Zeitpunkt der letzten Änderung (Drive: neuere Liste gewinnt); weg = gelöscht */
   t: number;
   weg?: boolean;
@@ -104,6 +110,10 @@ export class TierListe {
       Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string').slice(0, 2000) : [];
     this.plus = L(o.plus);
     this.minus = L(o.minus);
+    const nur = o.nur as {an?: unknown; aus?: unknown} | undefined;
+    if (this.art === 'buch' && nur && typeof nur === 'object' && Array.isArray(nur.an))
+      this.nur = {an: L(nur.an), aus: L(nur.aus)};
+    if (txt(o.fw, 30)) this.fw = txt(o.fw, 30);
     this.t = +(o.t || 0) || Date.now();
     if (o.weg) this.weg = true;
   }
@@ -172,9 +182,23 @@ export class TierListe {
     for (const e of E) {
       const p = this.platz[e.key];
       if (p !== undefined && p < R.length) R[p].push(e);
-      else offen.push(e);
+      else if (!this.nur || this.nur.an.includes(e.key)) offen.push(e);
     }
     return {R, offen};
+  }
+  /** feste Auswahl setzen; sind alle gewählt, gilt keine Begrenzung @param E alle Einträge @param ids gewählte */
+  waehlen(E: TierEintrag[], ids: readonly string[]) {
+    const s = new Set(ids),
+      an = E.filter(e => s.has(e.key)).map(e => e.key),
+      aus = E.filter(e => !s.has(e.key)).map(e => e.key);
+    if (aus.length) this.nur = {an, aus};
+    else delete this.nur;
+    this.t = Date.now();
+  }
+  /** passende Bücher, die es beim Wählen noch nicht gab (nur Hinweis, sie kommen nicht von selbst dazu) */
+  neue(E: TierEintrag[]) {
+    const n = this.nur;
+    return n ? E.filter(e => this.platz[e.key] === undefined && !n.an.includes(e.key) && !n.aus.includes(e.key)) : [];
   }
   /** Reihe für einen Sternwert (5 Reihen: 5 → S, 4,5 → A, 4 → B, 3–3,5 → C, darunter D; sonst anteilig) */
   reiheFuerSterne(s: number) {
@@ -187,7 +211,7 @@ export class TierListe {
   ausSternen(E: TierEintrag[], alle = false) {
     let n = 0;
     for (const e of E) {
-      if (!alle && this.platz[e.key] !== undefined) continue;
+      if (!alle && (this.platz[e.key] !== undefined || (this.nur && !this.nur.an.includes(e.key)))) continue;
       const r = this.reiheFuerSterne(e.sterne);
       if (r < 0) continue;
       this.platz[e.key] = r;
@@ -254,6 +278,8 @@ export class TierListe {
       platz: this.platz,
       ...(this.plus.length ? {plus: this.plus} : {}),
       ...(this.minus.length ? {minus: this.minus} : {}),
+      ...(this.nur ? {nur: this.nur} : {}),
+      ...(this.fw ? {fw: this.fw} : {}),
       t: this.t
     };
   }

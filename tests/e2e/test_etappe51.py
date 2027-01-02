@@ -97,7 +97,7 @@ def test_loeschen_gewinnt_auch_gegen_spaeteres_umbenennen_und_undo_holt_zurueck(
 def _alt_schreiben(drive, name='buchzeit.json', listen_weg=True):
     """Drive-Datei so zurücklassen, wie eine alte Version sie schreibt (ohne Kennung, ohne unbekannte Felder)."""
     fid = drive._id(name)
-    d = json.loads(drive.files[fid]); assert d.pop('k') == 1, 'Kennung fehlt'
+    d = json.loads(drive.files[fid]); assert d.pop('k') >= 1, 'Kennung fehlt'
     if name == 'buchzeit.json':
         if listen_weg:                                    # bis 30.7: freie Eindrücke und Listenverzeichnis unbekannt
             d['settings'].pop('ls', None)
@@ -111,7 +111,7 @@ def _alt_schreiben(drive, name='buchzeit.json', listen_weg=True):
 
 def test_drive_schutz_alte_version_freie_eindruecke_und_listen_bleiben(app, drive):
     A, B = _zwei(app)
-    assert drive.data()['k'] == 1
+    assert drive.data()['k'] >= 1
     _sync(A)
     assert A.ev("localStorage.getItem('bzDriveAlt')") is None          # bisher kein Hinweis
     _alt_schreiben(drive)
@@ -119,7 +119,7 @@ def test_drive_schutz_alte_version_freie_eindruecke_und_listen_bleiben(app, driv
     assert A.ev("bz.find('a').eindr") == ['spannend', 'episch']
     assert A.ev("bz.find('b').note") == 'vom alten Geraet'             # Änderungen des alten Geräts zählen trotzdem
     d = drive.data()
-    assert d['k'] == 1 and d['books'][0]['eindr'] == ['spannend', 'episch'] and d['settings']['ls'], d['settings'].get('ls')
+    assert d['k'] >= 1 and d['books'][0]['eindr'] == ['spannend', 'episch'] and d['settings']['ls'], d['settings'].get('ls')
     # Hinweis: einmal, beim zweiten Mal am selben Tag nicht noch einmal
     txt = A.ev("bz.tr('dr.altGeraet')")
     assert A.ev("document.getElementById('tmsg').textContent") == txt
@@ -143,7 +143,7 @@ def test_drive_schutz_30_9_darf_freie_woerter_entfernen_und_erster_abgleich_ohne
     _sync(A)
     assert A.ev("bz.find('a').eindr") == ['spannend']
     assert A.ev("localStorage.getItem('bzDriveAlt')") is None
-    assert drive.data()['k'] == 1
+    assert drive.data()['k'] >= 1
     assert not A.errors
 
 
@@ -157,7 +157,7 @@ def test_drive_schutz_cover_zusatzangaben(app, drive):
     _alt_schreiben(drive, 'buchzeit-cover.json')
     _sync(A)
     c = json.loads(drive.files[drive._id('buchzeit-cover.json')])
-    assert c['k'] == 1 and c['c']['a']['q'] == 'buch' and c['c']['a']['ph'] is True, c['c']['a']
+    assert c['k'] >= 1 and c['c']['a']['q'] == 'buch' and c['c']['a']['ph'] is True, c['c']['a']
     B.reload(); B.wait_for_function('window.bz && bz.S'); B.wait_for_timeout(1200)   # bleibt auch im Bildspeicher
     assert B.ev("bz.COV.get('a').q") == 'buch'
     # neues Bild: alte Zusatzangaben gelten nicht weiter

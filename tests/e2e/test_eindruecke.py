@@ -66,22 +66,23 @@ def test_merkliste_filter_eindruck_format_laenge_kombiniert(app):
     _merk(pg)
     pg.ev("bz.change(() => { bz.find('h2').eindr = ['schnell']; bz.find('l1').eindr = ['schnell']; bz.find('l1').gift = true }, '')")
     pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
+    pg.click('#mf [data-flauf]')
     ids = lambda: pg.ev("[...document.querySelectorAll('#wlist [data-wid]')].map(r => r.dataset.wid)")
     assert sorted(ids()) == ['h1', 'h2', 'l1', 'l2']
-    opts = pg.ev("[...document.querySelectorAll('#wei_e option')].map(o => o.value)")
-    assert opts == ['', 'spannend', 'duester', 'schnell'], opts
-    pg.select_option('#wei_e', 'schnell'); pg.wait_for_timeout(100)
+    opts = pg.ev("[...document.querySelectorAll('#mf_ei option')].map(o => o.value)")
+    assert sorted(opts) == ['', 'duester', 'schnell', 'spannend'], opts
+    pg.select_option('#mf_ei', 'schnell'); pg.wait_for_timeout(100)
     assert sorted(ids()) == ['h2', 'l1']
-    pg.select_option('#wei_l', 'kurz'); pg.wait_for_timeout(100)
+    pg.select_option('#mf_laenge', 'kurz'); pg.wait_for_timeout(100)
     assert ids() == ['l1']
-    pg.select_option('#wei_f', 'hoer'); pg.wait_for_timeout(100)
+    pg.select_option('#mf_format', 'hoer'); pg.wait_for_timeout(100)
     assert ids() == [] and pg.ev("!!document.querySelector('#wres .wcnt')")
-    pg.select_option('#wei_l', 'lang'); pg.wait_for_timeout(100)
+    pg.select_option('#mf_laenge', 'lang'); pg.wait_for_timeout(100)
     assert ids() == ['h2']
-    pg.select_option('#wei_e', ''); pg.select_option('#wei_f', 'lese'); pg.wait_for_timeout(100)
+    pg.select_option('#mf_ei', ''); pg.select_option('#mf_format', 'lese'); pg.wait_for_timeout(100)
     assert ids() == ['l2']
     # mit den Chips oben kombinierbar
-    pg.select_option('#wei_l', ''); pg.click('#wfi [data-wf="gift"]'); pg.wait_for_timeout(100)
+    pg.select_option('#mf_laenge', ''); pg.click('#wfi [data-wf="gift"]'); pg.wait_for_timeout(100)
     assert ids() == ['l1']
     assert not pg.errors
 
@@ -90,7 +91,7 @@ def test_einfach_ohne_filterzeile(app):
     pg = app(ruhig=True); pg.ev("bz.setMode('simple')")
     _merk(pg)
     pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
-    assert not pg.ev("!!document.getElementById('weifil')") and not pg.ev("!!document.getElementById('lsov')")
+    assert not pg.ev("!!document.getElementById('mf')") and not pg.ev("!!document.getElementById('lsov')")
     assert not pg.errors
 
 
@@ -102,7 +103,8 @@ def test_eindruecke_320px(app, lang):
     pg.ev("bz.change(() => { bz.find('h1').eindr = ['spannend', 'sehr schnell erzählt', 'episch'] }, '')")
     pg.ev("bz.showTab('wish')"); pg.wait_for_timeout(150)
     ueber = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().right > innerWidth + .5).length"""
-    assert pg.evaluate(ueber, '#weifil select') == 0, lang
+    pg.click('#mf [data-flauf]')
+    assert pg.evaluate(ueber, '#mf select') == 0, lang
     assert pg.ev("document.documentElement.scrollWidth") == 320
     pg.ev("bz.openSheet('h2')"); pg.ev(MEHR); pg.wait_for_timeout(100)
     assert pg.evaluate(ueber, '#f_ei .chip, #f_eiw .chip, #f_eiw input, #f_eiw .btn') == 0, lang

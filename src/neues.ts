@@ -10,6 +10,30 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.2',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Alle Bücher: Im Tab Listen siehst du unter „📚 Alle Bücher“ alles auf einmal – mit Suche und Filter nach Status, Jahr, Format, Genre, Liste, Reihe, Autor und Eindruck. Die Merkliste nutzt dieselbe Filterleiste.',
+        en: 'All books: in the Lists tab, “📚 All books” shows everything at once – with search and filters for status, year, format, genre, list, series, author and impression. The wishlist uses the same filter bar.',
+        ru: 'Все книги: во вкладке «Списки» раздел «📚 Все книги» показывает всё сразу – с поиском и фильтрами по статусу, году, формату, жанру, списку, серии, автору и впечатлению. Отложенное использует ту же панель фильтров.',
+        go: {tab: 'wish', wm: 'all'}
+      },
+      {
+        t: 'Fehlende Angaben und Cover: Ein Tipp zeigt Bücher ohne Länge, Genre, Cover oder Bewertung. „Cover suchen“ holt Bilder aus freien Katalogen, ein Tipp übernimmt. Gibt es keins, zeichnet die App einen Platzhalter.',
+        en: 'Missing details and covers: one tap shows books without length, genre, cover or rating. “Find cover” gets pictures from free catalogues, one tap applies them. If there is none, the app draws a placeholder.',
+        ru: 'Недостающие данные и обложки: одно нажатие показывает книги без длительности, жанра, обложки или оценки. «Найти обложку» берёт изображения из свободных каталогов, одно нажатие – и обложка на месте. Если её нет, приложение рисует заглушку.',
+        go: {tab: 'wish', wm: 'all'}
+      },
+      {
+        t: 'Bücher auswählen: Für Tier-Listen legst du fest, welche Bücher noch einzuordnen sind, und in „Meine Listen“ füllst du eine Liste mit Häkchen.',
+        en: 'Select books: for tier lists you decide which books are still to be placed, and in “My lists” you fill a list by ticking books.',
+        ru: 'Выбор книг: для тир-листов вы решаете, какие книги ещё распределить, а в «Моих списках» наполняете список галочками.',
+        go: {tab: 'wish', el: '#lsov'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.1',
     d: '2027-01-02',
     p: [
