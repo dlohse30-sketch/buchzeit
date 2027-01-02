@@ -101,7 +101,7 @@ import {
   questEvents
 } from './aufgaben.js';
 import {Abzeichen, LESE_STUFEN, STUFEN, Stufen, achAll} from './spiel.js';
-import {DRV, driveLine, driveOff, driveOn, driveSync} from './drive.js';
+import {DRV, altHinweis, driveLine, driveOff, driveOn, driveSync} from './drive.js';
 import {demoEnd, demoStart, openReset} from './probe.js';
 import {colKids, colPseudo, colTot, openSplit} from './sammelband.js';
 
@@ -209,6 +209,7 @@ export function init() {
     driveOn,
     driveOff,
     driveSync,
+    altHinweis,
     driveLine,
     SP,
     bkCheck,

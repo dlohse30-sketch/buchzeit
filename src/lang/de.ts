@@ -1412,6 +1412,7 @@ export const de = {
   "dr.probeInfo": "Im Probemodus ist der Abgleich aus – die Beispieldaten landen nicht in deinem Drive.",
   "dr.info": "Deine Daten als Datei im versteckten App-Ordner deines Google Drive – so sind Handy, Tablet und PC auf demselben Stand. Die App sieht nur diesen Ordner, nichts sonst in deinem Drive.",
   "dr.verbundenT": "Google Drive verbunden",
+  "dr.altGeraet": "Ein anderes Gerät nutzt noch eine alte BuchZeit-Version. Bitte dort unter „Mehr“ nach Updates suchen, damit keine Angaben verloren gehen.",
   "dr.gleicheAb": "Gleiche gerade ab …",
   "dr.zuletzt": "Zuletzt abgeglichen um {x} Uhr.",
   "dr.anmelden": "Bei Google anmelden",

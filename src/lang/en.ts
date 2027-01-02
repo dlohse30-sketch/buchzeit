@@ -1412,6 +1412,7 @@ export const en: Sprachdatei = {
   "dr.probeInfo": "In demo mode syncing is off – the sample data doesn’t go to your Drive.",
   "dr.info": "Your data as a file in the hidden app folder of your Google Drive – so phone, tablet and PC are in sync. The app only sees this folder, nothing else in your Drive.",
   "dr.verbundenT": "Google Drive connected",
+  "dr.altGeraet": "Another device still uses an old BuchZeit version. Please check for updates there under “More”, so that no details get lost.",
   "dr.gleicheAb": "Syncing right now …",
   "dr.zuletzt": "Last synced at {x}.",
   "dr.anmelden": "Sign in with Google",

@@ -5,14 +5,15 @@ import type {Buchartig} from './typen.js';
 /* BuchZeit – drive: Abgleich über Google Drive (versteckter App-Ordner).
    Die Daten liegen als eine Datei „buchzeit.json“ im App-Ordner des eigenen Drive.
    Jedes Gerät liest die Datei, führt sie mit seinen eigenen Änderungen zusammen und schreibt sie zurück. */
-import {Book} from './modell.js';
+import {Book, EINDRUECKE} from './modell.js';
 import {logFixMerge} from './grundlagen.js';
-import {covClean, covCount, covDirty, covMerge, covOut} from './cover.js';
+import {covClean, covCount, covDirty, covDirtySet, covMerge, covMitZusatz, covOut} from './cover.js';
+import {DriveSchutz, KENNUNG} from './schutz.js';
 
 import {PF} from './plattform.js';
 import {Listenverzeichnis} from './listen.js';
 import {TierListe} from './tierliste.js';
-import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf} from './grundlagen.js';
+import {$, DEMO, S, esc, extraOut, loadExtra, loadPace, mk, paceOut, pending, pf, today} from './grundlagen.js';
 import {ask, toast} from './fenster.js';
 import {SP, bkCheck, logMax, saveLocal} from './speichern.js';
 import {render} from './ansichten.js';
@@ -155,11 +156,15 @@ export async function covSync() {
     try {
       d = JSON.parse(await r.text());
     } catch (e) {}
-    if (d && d.c && typeof d.c === 'object') changed = await covMerge(d.c);
+    if (d && d.c && typeof d.c === 'object') {
+      changed = await covMerge(d.c);
+      /* Etappe 51: eine ältere Version hat zuletzt geschrieben – Zusatzangaben gleich wieder hochladen */
+      if (new DriveSchutz(d).alt && covMitZusatz()) covDirtySet();
+    }
     ver = String(meta.version);
   }
   if (covDirty || (!meta && covCount())) {
-    const body = JSON.stringify({app: 'buchzeit-cover', v: 1, c: covOut()}),
+    const body = JSON.stringify({app: 'buchzeit-cover', v: 1, k: KENNUNG, c: covOut()}),
       r = id ? await dWrite(id, body) : await dCreate(body, CFILE);
     id = r.id;
     ver = String(r.version);
@@ -175,6 +180,7 @@ export function driveState() {
   return {
     app: 'buchzeit',
     v: 4 /* Format 4: Bücher mit umfang und stand (vorher min und heard) */,
+    k: KENNUNG /* Etappe 51: Drive-Schutz, siehe schutz.ts */,
     ts: Date.now(),
     rst: DRV.rst || 0,
     books: S.books,
@@ -182,7 +188,8 @@ export function driveState() {
   };
 }
 export function driveMerge(rem: any) {
-  const local = new Map(S.books.map(b => [b.id, b]));
+  const local = new Map(S.books.map(b => [b.id, b])),
+    schutz = new DriveSchutz(rem);
   const rb = Array.isArray(rem.books) ? rem.books.filter((b: Buchartig) => b && typeof b.id === 'string').map(mk) : [];
   const out = [],
     seen = new Set();
@@ -196,12 +203,12 @@ export function driveMerge(rem: any) {
       continue;
     }
     if (p === 'upd' && l) {
-      const o = {...r};
+      const o = schutz.buch({...r}, l, EINDRUECKE);
       for (const f of pf.get(r.id) || []) o[f] = (l as any)[f];
       out.push(mk(o));
       continue;
     }
-    out.push(r);
+    out.push(schutz.buch(r, l, EINDRUECKE));
   }
   for (const l of S.books) {
     if (seen.has(l.id)) continue;
@@ -268,6 +275,15 @@ export function driveAdopt(rem: any) {
   VERLAUF.leeren();
 }
 
+/* ---------- Hinweis: ein anderes Gerät nutzt noch eine alte Version (Etappe 51) ---------- */
+/** nur, wenn Drive schon einmal die Kennung trug (sonst ist es bloß der erste Abgleich nach dem eigenen Update);
+ * höchstens einmal am Tag */
+export function altHinweis() {
+  if (dget('bzDriveK') !== '1' || dget('bzDriveAlt') === today()) return;
+  dset('bzDriveAlt', today());
+  toast(t('dr.altGeraet'));
+}
+
 /* ---------- Abgleich ---------- */
 export function driveSchedule(ms?: number) {
   if (!DRV.on) return;
@@ -326,7 +342,11 @@ export async function driveSync(interactive: boolean) {
       /* zurückschreiben, wenn dieses Gerät etwas beigesteuert hat */
       const mine =
         JSON.stringify(driveState().books) !== JSON.stringify((rem.books || []).map(mk)) || localDirty || !DRV.init;
-      write = adopted ? false : mine;
+      /* Etappe 51: hat zuletzt eine ältere Version geschrieben, die Datei gleich wieder vollständig hochladen */
+      const alt = new DriveSchutz(rem).alt;
+      write = adopted ? false : mine || alt;
+      if (alt) altHinweis();
+      else dset('bzDriveK', '1');
     }
     if (write) {
       const body = JSON.stringify(driveState());
@@ -334,6 +354,7 @@ export async function driveSync(interactive: boolean) {
       DRV.fid = r.id;
       DRV.ver = String(r.version);
       dset('bzDriveId', r.id);
+      dset('bzDriveK', '1');
       DRV.force = false;
     }
     dset('bzDriveVer', DRV.ver);
@@ -409,6 +430,7 @@ export function driveOff() {
   dset('bzDriveId', null);
   dset('bzDriveVer', null);
   dset('bzDriveInit', null);
+  dset('bzDriveK', null);
   DRV.fid = null;
   DRV.ver = null;
   DRV.init = false;
@@ -449,7 +471,7 @@ export function renderDrive() {
     else if (!DRV.on)
       box.innerHTML = `<div class="box"><b>Google Drive</b><p class="meta">${t('dr.info')}</p><div class="acts"><button class="btn pri" id="drvon">${t('ob.driveVerbinden')}</button></div></div>`;
     else
-      box.innerHTML = `<div class="box"><b>${t('dr.verbundenT')}</b><p class="meta">${esc(DRV.msg || (DRV.st === 'sync' ? t('dr.gleicheAb') : DRV.last ? t('dr.zuletzt', {x: hhmm(DRV.last)}) : ''))}</p><div class="acts"><button class="btn${DRV.st === 'auth' ? ' pri' : ''}" id="drvsync">${t(DRV.st === 'auth' ? 'dr.anmelden' : 'sp2.abgleichen')}</button>${DRV.st === 'bad' ? `<button class="btn" id="drvup">${t('dr.hochladen')}</button>` : ''}<button class="btn" id="drvoff">${t('dr.trennen')}</button></div></div>`;
+      box.innerHTML = `<div class="box"><b>${t('dr.verbundenT')}</b><p class="meta">${esc(DRV.msg || (DRV.st === 'sync' ? t('dr.gleicheAb') : DRV.last ? t('dr.zuletzt', {x: hhmm(DRV.last)}) : ''))}</p>${dget('bzDriveAlt') === today() ? `<p class="meta" id="drvalt">${t('dr.altGeraet')}</p>` : ''}<div class="acts"><button class="btn${DRV.st === 'auth' ? ' pri' : ''}" id="drvsync">${t(DRV.st === 'auth' ? 'dr.anmelden' : 'sp2.abgleichen')}</button>${DRV.st === 'bad' ? `<button class="btn" id="drvup">${t('dr.hochladen')}</button>` : ''}<button class="btn" id="drvoff">${t('dr.trennen')}</button></div></div>`;
   }
   /* keine Anmelde-Leiste mehr: Anmelden nur bei Bedarf (Jetzt abgleichen, Hinweis „noch nicht gesichert“) */
 }

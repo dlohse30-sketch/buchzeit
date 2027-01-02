@@ -6,6 +6,7 @@ import {DEMO, S} from './grundlagen.js';
 import {V} from './zustand.js';
 import {BildAblage} from './ablage.js';
 import {frist} from './buchquellen.js';
+import {coverZusatz} from './schutz.js';
 
 export const CSIZE = 160,
   CQ = 0.78;
@@ -26,7 +27,7 @@ export const BILDER = () =>
 export async function covLoad() {
   try {
     await BILDER().alle((k, v: any) => {
-      if (v && typeof v.d === 'string') COV.set(k, {d: v.d, t: +v.t || 0});
+      if (v && typeof v.d === 'string') COV.set(k, {...coverZusatz(v), d: v.d, t: +v.t || 0});
     });
   } catch (e) {}
 }
@@ -66,7 +67,7 @@ export async function covMerge(o: Record<string, any>) {
       continue;
     const l = COV.get(id);
     if (!l || (+v.t || 0) > l.t) {
-      await covPut(id, {d: v.d, t: +v.t || 0});
+      await covPut(id, {...coverZusatz(v), d: v.d, t: +v.t || 0});
       ch = true;
     }
   }
@@ -79,6 +80,8 @@ export function covOut() {
   for (const [id, v] of COV) if (ids.has(id) || !v.d) o[id] = v;
   return o;
 }
+/** gibt es Cover mit Zusatzangaben? (Drive-Schutz: eine ältere Version hätte sie beim Schreiben verworfen) */
+export const covMitZusatz = () => [...COV.values()].some(v => Object.keys(coverZusatz(v)).length > 0);
 export const covCount = () => [...COV.values()].filter(v => v.d).length;
 
 /* ---------- Ausschneiden ---------- */

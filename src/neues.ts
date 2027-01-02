@@ -10,6 +10,29 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.1',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Bitte alle Geräte aktualisieren: Der Abgleich über Google Drive schützt jetzt eigene Eindrücke, Listen und Cover vor Geräten mit einer alten Version. Schreibt noch ein altes Gerät mit, sagt BuchZeit dir Bescheid.',
+        en: 'Please update all your devices: syncing via Google Drive now protects your own impressions, lists and covers from devices with an old version. If an old device still writes along, BuchZeit tells you.',
+        ru: 'Обновите, пожалуйста, все устройства: синхронизация через Google Drive теперь защищает ваши впечатления, списки и обложки от устройств со старой версией. Если старое устройство ещё что-то записывает, BuchZeit сообщит вам.',
+        go: {tab: 'set', el: '#datd'}
+      },
+      {
+        t: 'Meine Listen: Benennst du eine Liste um, folgen auch Bücher von anderen Geräten, die noch den alten Namen tragen, und der Filter deiner Tier-Listen wandert mit. Gelöschte Listen bleiben gelöscht, bis du sie neu anlegst oder ↶ tippst.',
+        en: 'My lists: when you rename a list, books from other devices that still carry the old name follow too, and the filter of your tier lists moves along. Deleted lists stay deleted until you create them again or tap ↶.',
+        ru: 'Мои списки: если переименовать список, за ним последуют и книги с других устройств со старым названием, а фильтр тир-листов обновится сам. Удалённые списки остаются удалёнными, пока вы не создадите их заново или не нажмёте ↶.',
+        go: {tab: 'wish', el: '#lsov'}
+      },
+      {
+        t: 'Behoben: Ein eingetipptes eigenes Eindruck-Wort geht beim Speichern nicht mehr verloren. Im Erscheinungskalender bricht das Datum nicht mehr um, aufgeklappte Listen nutzen die volle Breite.',
+        en: 'Fixed: an impression word you typed in is no longer lost when saving. Dates in the release calendar no longer break across lines, and opened lists use the full width.',
+        ru: 'Исправлено: введённое слово-впечатление больше не теряется при сохранении. Даты в календаре выходов не переносятся по буквам, а раскрытые списки занимают всю ширину.'
+      }
+    ]
+  },
+  {
     v: '2026.12.30.9',
     d: '2026-12-30',
     p: [
