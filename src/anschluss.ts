@@ -5,6 +5,7 @@
 export interface Anschluesse {
   /** sichtbare Ansicht und Kopf neu zeichnen (ansichten) */ render: () => void;
   /** nur den Kopf (ansichten) */ renderHero: () => void;
+  /** nur die Liste im Plan (planansicht) */ renderList: () => void;
   /** auf dem Gerät speichern (speichern) */ saveLocal: () => void;
   /** Drive-Abgleich vormerken (speichern) */ schedule: () => void;
   /** Monatsaufgaben zusammenführen (aufgaben) */ qMerge: (o: Record<string, unknown>) => void;
@@ -26,6 +27,7 @@ export function anschliessen(x: Partial<Anschluesse>) {
 }
 export const render = () => A.render?.();
 export const renderHero = () => A.renderHero?.();
+export const renderList = () => A.renderList?.();
 export const saveLocal = () => A.saveLocal?.();
 export const schedule = () => A.schedule?.();
 export const qMerge = (o: Record<string, unknown>) => A.qMerge?.(o);

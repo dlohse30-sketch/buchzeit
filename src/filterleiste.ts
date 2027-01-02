@@ -5,7 +5,7 @@
    Ein Zuhörer am Dokument leitet Eingaben an die Leiste mit der passenden Kennung weiter. */
 import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
-import {BUCH_STATUS, BuchFilter} from './buchfilter.js';
+import {BUCH_STATUS, BuchFilter, GESCHENK_STAND} from './buchfilter.js';
 import type {BuchStatus, FilterBuch, FilterFeld} from './buchfilter.js';
 import {FEHL_ARTEN} from './fehlendeangaben.js';
 
@@ -17,6 +17,9 @@ const esc = (s: unknown) =>
 
 export interface LeistenTexte {
   /** Beschriftung eines Werts (z. B. fester Eindruck, Genre) */ wert?(feld: FilterFeld, wert: string): string;
+  /** eigene Werteliste eines Felds (z. B. Status im Plan); undefined = wie üblich */ werte?(
+    feld: FilterFeld
+  ): string[] | undefined;
 }
 export class FilterSteuerung<B extends FilterBuch = FilterBuch> {
   offen = false;
@@ -53,6 +56,10 @@ export class FilterSteuerung<B extends FilterBuch = FilterBuch> {
   }
   /** Werte eines Dropdowns; feste Listen für Format, Länge und fehlende Angaben */
   optionen(f: FilterFeld): string[] {
+    const eigene = this.texte.werte && this.texte.werte(f);
+    if (eigene) return eigene;
+    if (f === 'geschenk') return [...GESCHENK_STAND];
+    if (f === 'nur') return ['owned', 'chk'];
     if (f === 'format') return ['hoer', 'lese', 'ebook'];
     if (f === 'laenge') return ['kurz', 'lang'];
     if (f === 'fehlt') return ['alle', ...FEHL_ARTEN];
@@ -69,13 +76,23 @@ const FELD_TEXT: Record<FilterFeld, Schluessel> = {
   reihe: 'tr.reihe',
   autor: 'tr.autor',
   ei: 'ei.filter',
-  fehlt: 'fl.fehlt'
+  fehlt: 'fl.fehlt',
+  stand: 'fl.status',
+  quelle: 'fl.quelle',
+  nur: 'fl.nur',
+  wl: 'fl.wl',
+  von: 'fl.von',
+  gjahr: 'fl.gjahr',
+  geschenk: 'fl.geschenk'
 };
 /** Beschriftung eines Filterwerts */
 export function wertText(s: {texte: LeistenTexte}, f: FilterFeld | 'status', w: string): string {
   if (f === 'status') return t(('fl.st.' + w) as Schluessel);
   if (f === 'format') return w === 'hoer' ? '🎧 ' + t('csv.hoerbuch') : t(w === 'lese' ? 'h.lesen' : 'ei.ebook');
   if (f === 'laenge') return t(w === 'kurz' ? 'ei.kurz' : 'ei.lang');
+  if (f === 'geschenk') return t(('fl.g.' + w) as Schluessel);
+  if (f === 'nur') return t(w === 'chk' ? 'chip.pruefen' : 'fi.owned');
+  if (f === 'stand') return t(('st.' + w) as Schluessel);
   if (f === 'fehlt') return t(('fl.f.' + w) as Schluessel);
   return s.texte.wert ? s.texte.wert(f, w) : w;
 }
@@ -112,6 +129,11 @@ export function klappHTML<B extends FilterBuch>(s: FilterSteuerung<B>, id: strin
   }<div class="fl-dds">${s.felder.map(f => dropdownHTML(s, f, id)).join('')}</div>`;
 }
 
+/** Aufschrift des Knopfs mit der Zahl der aktiven Filter */
+const knopfHTML = <B extends FilterBuch>(s: FilterSteuerung<B>) => {
+  const n = s.filter.aktive().length;
+  return `${t('fl.filter')}${n ? ` <b class="fl-n">${n}</b>` : ''}`;
+};
 const LEISTEN = new Map<string, FilterLeiste<any>>();
 export class FilterLeiste<B extends FilterBuch = FilterBuch> {
   /** @param id Kennung (auch Vorsatz der Feld-IDs) @param qId eigene ID des Suchfelds */
@@ -124,7 +146,7 @@ export class FilterLeiste<B extends FilterBuch = FilterBuch> {
   }
   html() {
     const s = this.steuerung;
-    return `<div class="fl" data-fl="${this.id}" id="${this.id}"><div class="fl-kopf"><input type="search" id="${this.qId}" data-flq autocomplete="off" placeholder="${t('w.suchePh')}" aria-label="${t('w.suchen')}" value="${esc(s.filter.auswahl.q || '')}"><button type="button" class="btn sm" data-flauf aria-expanded="${s.offen}" aria-controls="${this.id}_k">${t('fl.filter')}</button></div><div class="fl-chips" aria-live="polite">${chipsHTML(s)}</div><div class="fl-klapp${s.offen ? '' : ' hide'}" id="${this.id}_k">${klappHTML(s, this.id)}</div></div>`;
+    return `<div class="fl" data-fl="${this.id}" id="${this.id}"><div class="fl-kopf"><input type="search" id="${this.qId}" data-flq autocomplete="off" placeholder="${t('w.suchePh')}" aria-label="${t('w.suchen')}" value="${esc(s.filter.auswahl.q || '')}"><button type="button" class="btn sm" data-flauf aria-expanded="${s.offen}" aria-controls="${this.id}_k">${knopfHTML(s)}</button></div><div class="fl-chips" aria-live="polite">${chipsHTML(s)}</div><div class="fl-klapp${s.offen ? '' : ' hide'}" id="${this.id}_k">${klappHTML(s, this.id)}</div></div>`;
   }
   render(container: HTMLElement) {
     container.innerHTML = this.html();
@@ -144,7 +166,9 @@ export class FilterLeiste<B extends FilterBuch = FilterBuch> {
     const k = el.querySelector('.fl-klapp') as HTMLElement;
     k.innerHTML = klappHTML(this.steuerung, this.id);
     k.classList.toggle('hide', !this.steuerung.offen);
-    (el.querySelector('[data-flauf]') as HTMLElement).setAttribute('aria-expanded', String(this.steuerung.offen));
+    const auf = el.querySelector('[data-flauf]') as HTMLElement;
+    auf.setAttribute('aria-expanded', String(this.steuerung.offen));
+    auf.innerHTML = knopfHTML(this.steuerung);
     const z = fid
       ? document.getElementById(fid)
       : fst

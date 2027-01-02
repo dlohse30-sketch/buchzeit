@@ -174,18 +174,6 @@ export function init() {
   });
   list.addEventListener('pointerup', endDrag);
   list.addEventListener('pointercancel', endDrag);
-  $('#chips').addEventListener('click', (e: any) => {
-    const c = e.target.closest('[data-f]');
-    if (!c) return;
-    PLAN_Z.filter = c.dataset.f;
-    for (const x of document.querySelectorAll('#chips [data-f]'))
-      x.setAttribute('aria-pressed', String(x.dataset.f === PLAN_Z.filter));
-    renderList();
-  });
-  $('#q').addEventListener('input', (e: any) => {
-    PLAN_Z.query = e.target.value;
-    renderList();
-  });
   $('#prev').addEventListener('click', () => goMonth(ymi(view.y, view.m) - 1));
   $('#next').addEventListener('click', () => goMonth(ymi(view.y, view.m) + 1));
   $('#mname').addEventListener('click', showMonth);

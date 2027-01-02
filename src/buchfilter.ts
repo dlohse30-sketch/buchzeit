@@ -21,14 +21,43 @@ export interface FilterBuch {
   done?: string;
   year?: number;
   month?: number;
+  src?: string;
+  owned?: boolean;
+  giftFrom?: string;
+  giftAt?: string;
+  thankAt?: string;
+  toldAt?: string;
 }
 export type BuchStatus = 'gelesen' | 'offen' | 'merkliste' | 'abgebrochen';
 export const BUCH_STATUS: readonly BuchStatus[] = ['gelesen', 'offen', 'merkliste', 'abgebrochen'];
 /** einwertige Felder; '' bzw. fehlend = egal */
-export const FILTER_FELDER = ['jahr', 'format', 'laenge', 'genre', 'liste', 'reihe', 'autor', 'ei', 'fehlt'] as const;
+export const FILTER_FELDER = [
+  'jahr',
+  'format',
+  'laenge',
+  'genre',
+  'liste',
+  'reihe',
+  'autor',
+  'ei',
+  'fehlt',
+  /* Etappe 62: Plan und Geschenke */ 'stand',
+  'quelle',
+  'nur',
+  'wl',
+  'von',
+  'gjahr',
+  'geschenk'
+] as const;
 export type FilterFeld = (typeof FILTER_FELDER)[number];
 export type FilterAuswahl = Partial<Record<FilterFeld, string>> & {q?: string; status?: BuchStatus[]};
 
+/** was bei einem Geschenk noch offen ist: bedanken, Rückmeldung (erst nach dem Hören/Lesen) oder nichts */
+export const GESCHENK_STAND = ['danke', 'rueck', 'fertig'] as const;
+export function geschenkOffen(b: FilterBuch) {
+  const von = !!(b.giftFrom || '').trim();
+  return {danke: von && !b.thankAt, rueck: von && b.status === 'done' && !b.toldAt};
+}
 /** Grenze „kurz“: Hörbuch unter 6 Std., Buch unter 250 Seiten */
 export const KURZ_MIN = 360,
   KURZ_SEITEN = 250;
@@ -44,6 +73,8 @@ export interface FilterRegeln<B extends FilterBuch = FilterBuch> {
   reihe?(b: B): string;
   suche?(b: B, q: string): boolean;
   fehlt?(b: B): FehlArt[];
+  /** Hinweis „prüfen“ (Plan) */ pruefen?(b: B): boolean;
+  /** Namen der Wunschlisten, auf denen das Buch steht */ wunschlisten?(b: B): string[];
 }
 
 export class BuchFilter<B extends FilterBuch = FilterBuch> {
@@ -86,6 +117,21 @@ export class BuchFilter<B extends FilterBuch = FilterBuch> {
     if (a.fehlt) {
       const F = this.regeln.fehlt ? this.regeln.fehlt(b) : [];
       if (a.fehlt === 'alle' ? !F.length : !F.includes(a.fehlt as FehlArt)) return false;
+    }
+    if (a.stand && b.status !== a.stand) return false;
+    if (a.quelle && b.src !== a.quelle) return false;
+    if (a.nur === 'owned' && !b.owned) return false;
+    if (a.nur === 'chk' && !(this.regeln.pruefen && this.regeln.pruefen(b))) return false;
+    if (a.wl && !(this.regeln.wunschlisten ? this.regeln.wunschlisten(b) : []).some(x => norm(x) === norm(a.wl)))
+      return false;
+    if (a.von && norm(b.giftFrom) !== norm(a.von)) return false;
+    if (a.gjahr && (b.giftAt || '').slice(0, 4) !== a.gjahr) return false;
+    if (a.geschenk) {
+      const o = geschenkOffen(b);
+      if (
+        a.geschenk === 'fertig' ? o.danke || o.rueck || !(b.giftFrom || '').trim() : !o[a.geschenk as 'danke' | 'rueck']
+      )
+        return false;
     }
     const q = norm(a.q);
     if (!q) return true;
@@ -142,8 +188,12 @@ export class BuchFilter<B extends FilterBuch = FilterBuch> {
       else if (feld === 'reihe') dazu(this.reihe(b));
       else if (feld === 'autor') dazu(b.author);
       else if (feld === 'ei') (b.eindr || []).forEach(dazu);
+      else if (feld === 'quelle') dazu(b.src);
+      else if (feld === 'wl') (this.regeln.wunschlisten ? this.regeln.wunschlisten(b) : []).forEach(dazu);
+      else if (feld === 'von') dazu(b.giftFrom);
+      else if (feld === 'gjahr') dazu((b.giftAt || '').slice(0, 4));
     }
     const L = [...M.values()];
-    return feld === 'jahr' ? L.sort().reverse() : L.sort((a, b) => a.localeCompare(b, 'de'));
+    return feld === 'jahr' || feld === 'gjahr' ? L.sort().reverse() : L.sort((a, b) => a.localeCompare(b, 'de'));
   }
 }

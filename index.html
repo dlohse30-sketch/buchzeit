@@ -40,7 +40,7 @@
 
 <nav class="tabs"><div class="wrap" role="tablist">
   <button role="tab" id="tab-plan" aria-controls="vplan" data-tab="plan" aria-selected="true"><span class="ti" aria-hidden="true">🗓️</span><span class="tl" data-i18n="h.tab_plan">Plan</span></button>
-  <button role="tab" id="tab-wish" aria-controls="vwish" data-tab="wish" aria-selected="false" title="Listen: Merkliste, Wünsche, Bekommen, Erzählen" data-i18n-ti="h.tab_wish_al"><span class="ti" aria-hidden="true">📋</span><span class="tl" data-i18n="h.tab_wish">Listen</span></button>
+  <button role="tab" id="tab-wish" aria-controls="vwish" data-tab="wish" aria-selected="false" title="Listen: Alle Bücher, Merkliste, Wünsche, Bekommen, Danke" data-i18n-ti="h.tab_wish_al"><span class="ti" aria-hidden="true">📋</span><span class="tl" data-i18n="h.tab_wish">Listen</span></button>
   <button role="tab" id="tab-stats" aria-controls="vstats" data-tab="stats" aria-selected="false"><span class="ti" aria-hidden="true">📊</span><span class="tl" data-i18n="h.tab_stats">Statistik</span></button>
   <button role="tab" id="tab-series" aria-controls="vser" data-tab="series" aria-selected="false"><span class="ti" aria-hidden="true">📚</span><span class="tl" data-i18n="h.tab_series">Reihen</span></button>
   <button role="tab" id="tab-ach" aria-controls="vach" data-tab="ach" aria-selected="false"><span class="ti" aria-hidden="true">🏆</span><span class="tl" data-i18n="h.tab_ach">Erfolge</span></button>
@@ -58,13 +58,7 @@
       <div class="nxtrow"><button class="nxt hide" id="nextb"></button><button class="nxt achb hide" id="achb"></button></div>
       <details id="hdet" class="hdet hide"><summary data-i18n="h.details">Details</summary><div class="pace" id="pace2"></div></details>
     </div>
-    <div class="tools">
-      <div class="trow"><input type="search" id="q" placeholder="Titel, Autor, Sprecher suchen" aria-label="Suchen" data-i18n-ph="h.q_ph" data-i18n-al="h.q_al"><button type="button" class="btn tbtn" id="fltb" aria-expanded="false" aria-controls="fltp" title="Filter" data-i18n-ti="h.filter"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 5h18l-7 8v6l-4-2v-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="sr" data-i18n="h.filter">Filter</span><b id="fltn" class="hide"></b></button></div>
-      <div id="fltp" class="fltp hide">
-      <div class="seg hide" id="medf" role="group" aria-label="Medium" data-i18n-al="h.medf_al"><button type="button" class="chip" data-mf="all" aria-pressed="true" data-i18n="h.alle">Alle</button><button type="button" class="chip" data-mf="hoer" aria-pressed="false" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-mf="lese" aria-pressed="false" data-i18n="h.lesen">📖 Lesen</button></div>
-      <div class="chips" id="chips"></div>
-      </div>
-    </div>
+    <div id="planfl"></div>
     <div id="list"></div>
   </section>
 
@@ -158,9 +152,9 @@
     <div id="qmedw" class="hide"><span class="lbl" data-i18n="h.monatsaufgaben_fuer">Monatsaufgaben für</span><div class="seg" id="qmed" role="group" aria-label="Monatsaufgaben für" data-i18n-al="h.qmed_al"><button type="button" class="chip" data-qmed="hoer" data-i18n="h.hoeren">🎧 Hören</button><button type="button" class="chip" data-qmed="lese" data-i18n="h.lesen">📖 Lesen</button><button type="button" class="chip" data-qmed="beide" data-i18n="h.beides">Beides</button></div><p class="meta" data-i18n="h.eine_aenderung_gilt">Eine Änderung gilt ab dem nächsten Monat – die Aufgaben des laufenden Monats bleiben, wie sie sind.</p></div>
     <p class="meta" data-i18n="h.ausschalten_pausiert_die">Ausschalten pausiert die Erfolge: Pausierte Monate zählen nicht – keine Aufgaben, keine Ziehung, die Serie wächst nicht und reißt nicht, Joker bleiben im Lager. Die Pause gilt ab dem nächsten Monat, in den ersten 7 Tagen eines Monats auch für den laufenden. Fortsetzen funktioniert genauso. Stufen und Abzeichen laufen weiter.</p>
     </div></details>
-    <details class="setd adv"><summary><span class="st" data-i18n="h.darstellung">Darstellung</span><span class="sv" data-i18n="h.cover_erzaehlen_genres">Cover, Erzählen, Genres</span></summary><div class="sdb">
+    <details class="setd adv"><summary><span class="st" data-i18n="h.darstellung">Darstellung</span><span class="sv" data-i18n="h.cover_erzaehlen_genres">Cover, Rückmeldung, Genres</span></summary><div class="sdb">
     <label class="chk"><input type="checkbox" id="pcov"> <span data-i18n="h.pcov">Cover im Plan zeigen</span></label>
-    <label class="chk"><input type="checkbox" id="tellask"> <span data-i18n="h.tellask">Nach einem geschenkten Buch ans Erzählen erinnern</span></label>
+    <label class="chk"><input type="checkbox" id="tellask"> <span data-i18n="h.tellask">Nach einem geschenkten Buch an die Rückmeldung erinnern</span></label>
     <label class="chk"><input type="checkbox" id="gedan"> <span data-i18n="ge.einst">Erinnerung an alte Gedanken</span></label>
     <p class="meta" data-i18n="ge.einstInfo">Ab und zu zeigt der Plan einen Gedanken, den du zu einem fertigen Buch notiert hast.</p>
     <p class="meta" data-i18n="h.cover_uebernimmt_die">Cover übernimmt die App beim Import einer Detailseite oder im Buch mit „Cover aus Screenshot“. Ohne Cover steht ein Platzhalter da.</p>

@@ -1,5 +1,7 @@
 /* BuchZeit – wunsch: Wunschliste (🎁) aus allen noch nicht vorhandenen Büchern, Teilen als Bild und Text,
    „Geschenkt bekommen“. Die Reihenfolge einer Liste gilt nur hier, Plan und Merkliste bleiben unberührt. */
+import {geschenkOffen} from './buchfilter.js';
+import type {BuchFilter} from './buchfilter.js';
 import {splitNar} from './grundlagen.js';
 import {openSheet} from './anschluss.js';
 import {EREIGNISSE, BuchFertigEvent} from './ereignisse.js';
@@ -25,7 +27,6 @@ import {
   laengeText,
   medienArt,
   persist,
-  qHit,
   store,
   today
 } from './grundlagen.js';
@@ -412,15 +413,6 @@ export function gotNames() {
     .sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0], 'de'))
     .map(x => x[0]);
 }
-export const gotYears = () =>
-  [
-    ...new Set(
-      S.books
-        .filter(isGot)
-        .map(b => +(b.giftAt || '').slice(0, 4))
-        .filter(Boolean)
-    )
-  ].sort((a, b) => b - a);
 /* Gruppen nach Person (Groß-/Kleinschreibung egal), meiste Geschenke zuerst; y = 0: alle Jahre */
 export function gotGroups(y = 0) {
   const g = new Map();
@@ -447,23 +439,19 @@ const gKarte = (b: Buchartig) => {
   const k = Geschenke.karte(b, today());
   return `<div class="row wrow" data-wid="${esc(b.id)}">${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || t('w.ohneTitel'))}</b><small>${esc(k.z2)}</small>${k.z3 ? `<small class="gz3">${esc(k.z3)}</small>` : ''}</button></div>`;
 };
-/* Jahres-Auswahl (gilt für „Bekommen“ und „Erzählen“) */
-const gJahre = (ys: number[], y: number) =>
-  ys.length
-    ? `<div class="chips">${[0, ...ys].map(v => `<button class="chip" data-gy="${v}" aria-pressed="${v === y}">${v || t('got.alleJahre')}</button>`).join('')}</div>`
-    : '';
-export function gotHTML(q = '') {
-  const ys = gotYears(),
-    y = ys.includes(V.gotY) ? V.gotY : 0,
-    G = gotGroups(y)
-      .map(g => ({...g, all: g.L, L: g.L.filter((b: Buchartig) => qHit(b, q) || g.n.toLowerCase().includes(q))}))
-      .filter(g => g.L.length),
-    n = G.reduce((s, g) => s + g.L.length, 0);
+/** Gruppen nach Person, auf den Filter eingeschränkt */
+const gGruppen = (F: BuchFilter<Book>) =>
+  gotGroups(0)
+    .map(g => ({n: g.n as string, L: F.anwenden(g.L) as Book[]}))
+    .filter(g => g.L.length);
+/* Ansicht „Bekommen“: was habe ich von wem? Bedanken und Rückmeldung stehen seit Etappe 62 unter „Danke“ */
+export function gotHTML(F: BuchFilter<Book>) {
   if (!S.books.some(isGot)) return `<p class="meta">${t('got.keine')}</p>`;
-  return `<p class="meta">${tn('got.n', n, {n})}${y ? ' ' + y : ''}${q ? ` – ${t('got.passend')} · <button type="button" class="lnk" data-wqclr>${t('w.leeren')}</button>` : ''}.</p>
-  ${gJahre(ys, y)}
+  const G = gGruppen(F),
+    n = G.reduce((s, g) => s + g.L.length, 0);
+  return `<p class="meta">${tn('got.n', n, {n})}${F.aktiv ? ` – ${t('got.passend')}` : ''}.</p>
   ${G.map(
-    g => `<div class="gotg">${gKopf(g.n, Geschenke.kopfBekommen(g.L, laengeText(g.L), g.n !== GOT_NONE), g.n === GOT_NONE ? '' : `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 ${t('got.danke')}</button>`)}
+    g => `<div class="gotg">${gKopf(g.n, Geschenke.kopfBekommen(g.L, laengeText(g.L), g.n !== GOT_NONE), '')}
     <div class="wl">${g.L.map(gKarte).join('')}</div></div>`
   ).join('')}
   <p class="meta">${t('got.aendernInfo')}</p>`;
@@ -596,40 +584,52 @@ export function tellCands(name: string, sel = new Set()) {
     (p: any, q: any) => (q.done || '').localeCompare(p.done || '') || p.title.localeCompare(q.title, 'de')
   );
 }
-/* Ansicht „Erzählen“: gehörte Geschenke je Person, Offenes zuerst */
+/* Ansicht „Danke“ (Etappe 62): je Person erst, was offen ist – bedanken, dann „Wie war’s?“ –, Erledigtes zugeklappt */
 export const tellOpen = () => S.books.filter(b => Book.prototype.canTell.call(b));
-export function tellHTML(q = '') {
-  const ys = gotYears(),
-    y = ys.includes(V.gotY) ? V.gotY : 0,
-    all = gotGroups(y).filter(g => g.n !== GOT_NONE),
-    G = all
-      .map(g => {
-        const H = g.L.filter((b: Buchartig) => b.status === 'done' && (qHit(b, q) || g.n.toLowerCase().includes(q)));
-        const ord = (p: any, r: any) =>
-          (r.done || '').localeCompare(p.done || '') || p.title.localeCompare(r.title, 'de');
-        return {
-          n: g.n,
-          open: H.filter((b: Buchartig) => !b.toldAt).sort(ord),
-          told: H.filter((b: Buchartig) => b.toldAt).sort(
-            (p: any, r: any) => r.toldAt.localeCompare(p.toldAt) || ord(p, r)
-          ),
-          rest: g.L.length,
-          gehoert: g.L.filter((b: Buchartig) => b.status === 'done')
-        };
-      })
-      .filter(g => g.open.length || g.told.length)
-      .sort((p, r) => r.open.length - p.open.length || p.n.localeCompare(r.n, 'de')),
-    none = q ? [] : all.filter(g => !g.L.some((b: Buchartig) => b.status === 'done')),
-    nOpen = tellOpen().length;
-  if (!all.length) return `<p class="meta">${t('tl.keine')}</p>`;
-  return `<p class="meta">${nOpen ? tn('tl.offen', nOpen, {n: nOpen}) : t('tl.alles')}${q ? ` · <button type="button" class="lnk" data-wqclr>${t('w.leeren')}</button>` : ''}</p>
-  ${gJahre(ys, y)}
-  ${G.length ? '' : q ? `<p class="meta">${t('w.keine')}</p>` : ''}
+/** Geschenke, bei denen das Danke oder die Rückmeldung fehlt */
+export const dankeOffen = () =>
+  S.books.filter(b => {
+    const o = geschenkOffen(b);
+    return isGot(b) && (o.danke || o.rueck);
+  });
+export function dankeHTML(F: BuchFilter<Book>) {
+  const alle = gotGroups(0).filter(g => g.n !== GOT_NONE);
+  if (!alle.length) return `<p class="meta">${t('tl.keine')}</p>`;
+  const spaet = (p: Book, r: Book) =>
+    (r.done || r.giftAt || '').localeCompare(p.done || p.giftAt || '') || p.title.localeCompare(r.title, 'de');
+  const G = gGruppen(F)
+      .filter(g => g.n !== GOT_NONE)
+      .map(g => ({
+        n: g.n,
+        danke: g.L.filter(b => geschenkOffen(b).danke).sort(spaet),
+        rueck: g.L.filter(b => geschenkOffen(b).rueck).sort(spaet),
+        fertig: g.L.filter(b => !geschenkOffen(b).danke && !geschenkOffen(b).rueck).sort(spaet)
+      }))
+      .sort(
+        (p, r) =>
+          Number(!p.danke.length && !p.rueck.length) - Number(!r.danke.length && !r.rueck.length) ||
+          p.n.localeCompare(r.n, 'de')
+      ),
+    teil = (titel: string, L: Book[], knopf: string) =>
+      L.length ? `<div class="dkt"><b>${titel}</b>${knopf}</div><div class="wl">${L.map(gKarte).join('')}</div>` : '',
+    offen = dankeOffen().length;
+  return `<p class="meta">${offen ? tn('dn.offen', offen, {n: offen}) : t('dn.alles')}</p>
+  ${G.length ? '' : `<p class="meta">${t('w.keine')}</p>`}
   ${G.map(
-    g => `<div class="gotg">${gKopf(g.n, Geschenke.kopfErzaehlen(g.gehoert), g.open.length ? `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 ${t('w.erzaehlen')}</button>` : '')}
-    <div class="wl">${[...g.open, ...g.told].map(gKarte).join('')}</div></div>`
+    g => `<div class="gotg">${gKopf(
+      g.n,
+      [
+        g.danke.length ? t('dn.dankeOffen', {n: g.danke.length}) : '',
+        g.rueck.length ? t('dn.rueckOffen', {n: g.rueck.length}) : ''
+      ]
+        .filter(Boolean)
+        .join(' · ') || t('dn.erledigt'),
+      ''
+    )}
+    ${teil(t('dn.danke'), g.danke, `<button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 ${t('w.danke')}</button>`)}
+    ${teil(t('dn.wie'), g.rueck, `<button type="button" class="btn sm" data-gtell="${esc(g.n)}">💬 ${t('w.erzaehlen')}</button>`)}
+    ${g.fertig.length ? `<details class="bcd"${g.danke.length || g.rueck.length || G.length > 1 ? '' : ' open'}><summary><span class="bcn">${t('dn.fertig')}</span><span class="meta">${g.fertig.length}</span></summary><div class="wl">${g.fertig.map(gKarte).join('')}</div><div class="acts"><button type="button" class="btn sm" data-gthank="${esc(g.n)}">💝 ${t('dn.nochmal')}</button></div></details>` : ''}</div>`
   ).join('')}
-  ${none.length ? `<p class="meta">${t('tl.nochNichts', {x: getan(none.flatMap((g: {L: Buchartig[]}) => g.L))})}: ${none.map(g => `${esc(g.n)} (${tn('tl.geschenk', g.L.length, {n: g.L.length})})`).join(', ')}.</p>` : ''}
   <p class="meta">${t('tl.info')}</p>`;
 }
 export function tellText(name: string, L: any, stars = true) {

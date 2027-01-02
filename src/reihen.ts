@@ -75,9 +75,6 @@ export function showInPlan(q: any) {
   V.tab = 'plan';
   PLAN_Z.filter = 'all';
   PLAN_Z.query = q;
-  $('#q').value = q;
-  for (const x of document.querySelectorAll('#chips [data-f]'))
-    x.setAttribute('aria-pressed', String(x.dataset.f === 'all'));
   setTab();
   render();
   window.scrollTo({top: document.querySelector('nav.tabs').offsetTop, behavior: 'smooth'});
@@ -86,9 +83,6 @@ export function planReset(f?: string) {
   V.tab = 'plan';
   PLAN_Z.filter = f || 'all';
   PLAN_Z.query = '';
-  $('#q').value = '';
-  for (const x of document.querySelectorAll('#chips [data-f]'))
-    x.setAttribute('aria-pressed', String(x.dataset.f === PLAN_Z.filter));
 }
 export function goBook(id: string) {
   const b = find(id);
@@ -376,9 +370,6 @@ export function init() {
       V.tab = 'plan';
       PLAN_Z.filter = 'all';
       PLAN_Z.query = '';
-      $('#q').value = '';
-      for (const x of document.querySelectorAll('#chips [data-f]'))
-        x.setAttribute('aria-pressed', String(x.dataset.f === 'all'));
       setTab();
       render();
     }

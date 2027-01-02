@@ -18,7 +18,7 @@ export class AlleBuecher implements FilterbareAnsicht {
   constructor() {
     const k = erstelleFilterKontext({
       id: 'ab',
-      felder: ['jahr', 'format', 'genre', 'liste', 'reihe', 'autor', 'ei', 'laenge', 'fehlt'],
+      felder: ['jahr', 'format', 'genre', 'liste', 'reihe', 'autor', 'ei', 'laenge', 'von', 'fehlt'],
       mitStatus: true,
       buecher: () => S.books,
       beiAenderung: () => {

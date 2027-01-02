@@ -9,10 +9,11 @@ import type {Buchartig} from './typen.js';
 import {Book, WM, WY} from './modell.js';
 import {ALLE_BUECHER} from './allebuecher.js';
 import {erstelleFilterKontext} from './filterkontext.js';
+import type {FilterbareAnsicht} from './filterkontext.js';
 import {LISTEN_ANSICHT} from './listenansicht.js';
-import {glLists, gotHTML, isGot, tellHTML, tellOpen, tellShare, thankShare} from './wunsch.js';
+import {glLists, gotHTML, isGot, dankeHTML, dankeOffen, tellShare, thankShare} from './wunsch.js';
 import {giftOrdered, glDup, glNone} from './wunsch.js';
-import {fdate, laengeText, qHit} from './grundlagen.js';
+import {fdate, laengeText} from './grundlagen.js';
 import {covImg} from './cover.js';
 import {giftDetails} from './wunsch.js';
 import {giftList, giftShare, giftWhere} from './wunsch.js';
@@ -102,18 +103,41 @@ const wfOk = (b: Book) => {
     (f === 'all' || (f === 'gift' ? b.gift && !b.owned : f === 'own' ? b.owned : !b.owned)) && MERK.filter.passt(b)
   );
 };
-const wqBox = () =>
-  `<div class="tools wtools"><input type="search" id="wq" placeholder="${t('w.suchePh')}" aria-label="${t('w.suchen')}" autocomplete="off" value="${esc(V.wq || '')}"></div>`;
-const wCount = (n: number, all: number) =>
-  `<p class="meta wcnt">${tn('w.vonBuch', all, {n, m: all})}${V.wq && V.wq.trim() ? ` · <button type="button" class="lnk" data-wqclr>${t('w.leeren')}</button>` : ''}</p>`;
+/** Wünsche und Geschenke mit derselben Filterleiste (Etappe 62); die Suche gilt für alle Listen gemeinsam */
+const neuZeichnen = (k: FilterbareAnsicht) => {
+  V.wq = k.filter.auswahl.q || '';
+  const el = $('#wres');
+  if (el) el.innerHTML = wishRes();
+};
+export const WUNSCH: FilterbareAnsicht = erstelleFilterKontext({
+  id: 'wuf',
+  qId: 'wq',
+  felder: ['wl', 'format', 'laenge', 'genre'],
+  buecher: () => giftOrdered(),
+  beiAenderung: () => neuZeichnen(WUNSCH)
+});
+export const GESCHENK: FilterbareAnsicht = erstelleFilterKontext({
+  id: 'gef',
+  qId: 'wq',
+  felder: ['von', 'gjahr', 'geschenk', 'format'],
+  buecher: () => S.books.filter(isGot),
+  beiAenderung: () => neuZeichnen(GESCHENK)
+});
+const leiste = (k: FilterbareAnsicht) => {
+  k.filter.setzen('q', V.wq || '');
+  return k.leiste.html();
+};
+const wCount = (n: number, all: number) => `<p class="meta wcnt">${tn('w.vonBuch', all, {n, m: all})}</p>`;
 export function wishRes() {
-  const q = (V.wq || '').trim().toLowerCase();
-  if (V.wmode === 'got') return gotHTML(q);
-  if (V.wmode === 'tell') return tellHTML(q);
+  if (V.wmode === 'got' || V.wmode === 'tell') {
+    GESCHENK.filter.setzen('q', V.wq || '');
+    return V.wmode === 'got' ? gotHTML(GESCHENK.filter) : dankeHTML(GESCHENK.filter);
+  }
   if (V.wmode === 'gift') {
+    WUNSCH.filter.setzen('q', V.wq || '');
     const G = giftOrdered(),
-      F = G.filter(b => qHit(b, q));
-    return `${q ? wCount(F.length, G.length) : ''}${F.length ? `<div class="wl">${F.map(b => `<div class="row wrow" data-wid="${esc(b.id)}"><span class="wn" aria-hidden="true">${G.indexOf(b) + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>🎁 ${esc(b.title || t('w.ohneTitel'))}</b><small>${esc([b.author, ...giftDetails(b, {len: true}).filter(x => !/^(Audible|Spotify)$/.test(x)), giftWhere(b)].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div>` : `<p class="meta">${t('w.keine')}</p>`}`;
+      F = WUNSCH.filter.anwenden(G);
+    return `${WUNSCH.filter.aktiv ? wCount(F.length, G.length) : ''}${F.length ? `<div class="wl">${F.map(b => `<div class="row wrow" data-wid="${esc(b.id)}"><span class="wn" aria-hidden="true">${G.indexOf(b) + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>🎁 ${esc(b.title || t('w.ohneTitel'))}</b><small>${esc([b.author, ...giftDetails(b, {len: true}).filter(x => !/^(Audible|Spotify)$/.test(x)), giftWhere(b)].filter(Boolean).join(' · '))}</small></button></div>`).join('')}</div>` : `<p class="meta">${t('w.keine')}</p>`}`;
   }
   MERK.filter.setzen('q', V.wq || '');
   const L = wishList(),
@@ -144,20 +168,25 @@ export function renderWish() {
     alle = S.hat('details'); /* Etappe 52: „Alle Bücher“ gehört zu den Buch-Details */
   if ((!gesch && V.wmode !== 'all') || (!alle && V.wmode === 'all'))
     V.wmode = 'list'; /* .34: Einfach = nur Merkliste, keine Wünsche/Geschenke */
+  /* Etappe 62: drei Zeilen – Alle Bücher, Merkliste, dann Wünsche, Bekommen, Danke (Symbol über dem Wort) */
+  const offen = dankeOffen().length,
+    modus = ['gift', 'got', 'tell', 'all'].includes(V.wmode) ? V.wmode : 'list';
+  const knopf = (k: string, symbol: string, wort: string, zahl = 0) =>
+    `<button type="button" class="chip${symbol ? ' wk' : ' wz'}" data-wm="${k}" aria-pressed="${modus === k}">${symbol ? `<span aria-hidden="true">${symbol}</span>` : ''}<span>${wort}${zahl ? ` <small>(${zahl})</small>` : ''}</span></button>`;
   const seg =
     !gesch && !alle
       ? ''
-      : `<div class="seg" id="wmode"><button type="button" class="chip" data-wm="list" aria-pressed="${!['gift', 'got', 'tell', 'all'].includes(V.wmode)}">🔖 ${t('f.merkliste')}</button>${alle ? `<button type="button" class="chip" data-wm="all" aria-pressed="${V.wmode === 'all'}">📚 ${t('ab.titel')}</button>` : ''}${!gesch ? '' : `<button type="button" class="chip" data-wm="gift" aria-pressed="${V.wmode === 'gift'}">🎁 ${t('m.wuensche')} (${G.length})</button><button type="button" class="chip" data-wm="got" aria-pressed="${V.wmode === 'got'}">💝 ${t('w.bekommen')}${nGot ? ` (${nGot})` : ''}</button>${nGot ? `<button type="button" class="chip" data-wm="tell" aria-pressed="${V.wmode === 'tell'}">💬 ${t('w.erzaehlen')}${tellOpen().length ? ` (${tellOpen().length})` : ''}</button>` : ''}`}</div>`;
+      : `<div class="seg" id="wmode">${alle ? knopf('all', '', '📚 ' + t('ab.titel')) : ''}${knopf('list', '', '🔖 ' + t('f.merkliste'))}${!gesch ? '' : `<div class="wdrei">${knopf('gift', '🎁', t('m.wuensche'), G.length)}${knopf('got', '💝', t('w.bekommen'), nGot)}${nGot ? knopf('tell', '💬', t('w.danke'), offen) : ''}</div>`}</div>`;
   if (V.wmode === 'all') {
     el.innerHTML = `<h2 class="sr">${t('ab.titel')}</h2>${seg}${ALLE_BUECHER.html()}`;
     return;
   }
   if (V.wmode === 'tell') {
-    el.innerHTML = `<h2 class="sr">${t('w.erzaehlen')}</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
+    el.innerHTML = `<h2 class="sr">${t('w.danke')}</h2>${seg}${S.books.some(isGot) ? leiste(GESCHENK) : ''}<div id="wres">${wishRes()}</div>`;
     return;
   }
   if (V.wmode === 'got') {
-    el.innerHTML = `<h2 class="sr">${t('w.bekommen')}</h2>${seg}${S.books.some(isGot) ? wqBox() : ''}<div id="wres">${wishRes()}</div>`;
+    el.innerHTML = `<h2 class="sr">${t('w.bekommen')}</h2>${seg}${S.books.some(isGot) ? leiste(GESCHENK) : ''}<div id="wres">${wishRes()}</div>`;
     return;
   }
   if (V.wmode === 'gift') {
@@ -177,7 +206,7 @@ export function renderWish() {
         ''
       )}</ul>${glLists().length && glNone().length ? `<p class="meta">${tn('w.keinerListe', glNone().length, {n: glNone().length})}</p>` : ''}
     <div class="acts"><button type="button" class="btn sm" data-glopen="__new">＋ ${t('w.neueListe')}</button></div></details>
-    ${wqBox()}<div id="wres">${wishRes()}</div>`
+    ${leiste(WUNSCH)}<div id="wres">${wishRes()}</div>`
         : ''
     }`;
     return;
@@ -186,7 +215,7 @@ export function renderWish() {
   el.innerHTML = `<h2 class="sr">${t('f.merkliste')}</h2>${seg}
   <p class="meta">${L.length ? `${tn('allg.buch', L.length, {n: L.length})} · ${laengeText(L)} · ${t('w.beiTempo', {x: mo < 1 ? t('w.einMonat') : t('w.monate', {n: mo.toLocaleString(locale(), {maximumFractionDigits: 1})})})}` : t('w.leer')}</p>
   <div class="acts"><button class="btn pri" id="wadd">＋ ${t('w.add')}</button>${!S.hat('entdecken') ? '' : `<button type="button" class="btn" id="zfknopf">${t('zb.knopf')}</button>`}</div>
-  ${L.length ? `${alle ? MERK.leiste.html() : wqBox()}<div class="chips" id="wfi">${WFI.map(([k, l]) => `<button class="chip" data-wf="${k}" aria-pressed="${k === (V.wf || 'all')}">${t(l as Schluessel)}</button>`).join('')}</div><div id="wres">${wishRes()}</div><p class="meta">${t('w.obenInfo')}</p>` : ''}
+  ${L.length ? `${MERK.leiste.html()}<div class="chips" id="wfi">${WFI.map(([k, l]) => `<button class="chip" data-wf="${k}" aria-pressed="${k === (V.wf || 'all')}">${t(l as Schluessel)}</button>`).join('')}</div><div id="wres">${wishRes()}</div><p class="meta">${t('w.obenInfo')}</p>` : ''}
   <details class="bcd"><summary><span class="bcn">${t('w.ausPlan')}</span></summary>
   <p class="meta">${t('w.ausPlanInfo')}</p>
   <div class="g2"><div><label class="f" for="wfrom">${t('w.ab')}</label><select id="wfrom" class="sel">${Array.from(
@@ -255,9 +284,9 @@ export class MerklisteAnsicht extends Ansicht {
       return d(t('m.wuensche'), t('kopf.wuensche', {n, m: got}), got, n + got);
     }
     if (V.wmode === 'got' || V.wmode === 'tell') {
-      const offen = tellOpen().length;
+      const offen = dankeOffen().length;
       return d(
-        t(V.wmode === 'got' ? 'w.bekommen' : 'w.erzaehlen'),
+        t(V.wmode === 'got' ? 'w.bekommen' : 'w.danke'),
         t('kopf.bekommen', {n: got, m: offen}),
         got - offen,
         got
@@ -284,12 +313,6 @@ export class MerklisteAnsicht extends Ansicht {
       $('#wres').innerHTML = wishRes();
       return;
     }
-    if (e.target.closest('[data-wqclr]')) {
-      V.wq = '';
-      $('#wq').value = '';
-      $('#wres').innerHTML = wishRes();
-      return;
-    }
     const auf = V.wmode === 'all' ? ALLE_BUECHER.klick(e.target) : '';
     if (auf) {
       openSheet(auf);
@@ -298,12 +321,6 @@ export class MerklisteAnsicht extends Ansicht {
     const wm = e.target.closest('[data-wm]');
     if (wm) {
       V.wmode = wm.dataset.wm;
-      renderWish();
-      return;
-    }
-    const gy = e.target.closest('[data-gy]');
-    if (gy) {
-      V.gotY = +gy.dataset.gy;
       renderWish();
       return;
     }

@@ -439,7 +439,7 @@ export function kurzDatum(s: string, heute: string) {
     : x.toLocaleDateString(locale());
 }
 
-/* ---------- Geschenke (Etappe 22): einheitliche Texte für „Bekommen“ und „Erzählen“ ----------
+/* ---------- Geschenke (Etappe 22): einheitliche Texte für „Bekommen“ und „Danke“ ----------
    Beide Ansichten zeichnen denselben Gruppenkopf und dieselbe Buchkarte; die Texte entstehen nur hier. */
 type GBuch = {
   title?: string;
@@ -468,7 +468,7 @@ export const Geschenke = {
     if ((b.stand || 0) > 0 || b.status === 'run' || b.status === 'pause') return t('stn.run');
     return t('got.nichtBegonnen');
   },
-  /** Buchkarte: zweite Zeile (Autor · Stand) und dritte Zeile (geschenkt · bedankt · erzählt) */
+  /** Buchkarte: zweite Zeile (Autor · Stand) und dritte Zeile (geschenkt · bedankt · Rückmeldung) */
   karte(b: GBuch, heute: string) {
     return {
       z2: [b.author || '', Geschenke.stand(b, heute)].filter(Boolean).join(' · '),
@@ -492,10 +492,6 @@ export const Geschenke = {
     return [tn('allg.buch', L.length, {n: L.length}), laenge, mitDanke && oD ? t('got.ohneDanke', {n: oD}) : '']
       .filter(Boolean)
       .join(' · ');
-  },
-  /** Gruppenkopf „Erzählen“: „3 von 4 erzählt“ @param L gehörte Geschenke der Person */
-  kopfErzaehlen(L: GBuch[]) {
-    return t('tl.vonErz', {a: L.filter(b => b.toldAt).length, n: L.length});
   }
 };
 

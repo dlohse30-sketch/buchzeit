@@ -1,8 +1,7 @@
 /* BuchZeit – planansicht (.45): der Reiter Plan mit Filter, Liste und Monaten (früher in ansichten.ts) */
+import {anschliessen} from './anschluss.js';
 import {mixText, schonHTML, QPS} from './planhelfer.js';
-import {render} from './anschluss.js';
 import {datum, locale, t, tn, zahl} from './sprache.js';
-import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
 import {Book, sterne} from './modell.js';
 import {covSrc} from './cover.js';
@@ -11,7 +10,6 @@ import {PLAN_Z} from './zustand.js';
 import {Ansicht} from './ansicht.js';
 import {
   $,
-  FI,
   MN,
   MS,
   S,
@@ -36,24 +34,9 @@ import type {SpeedDialAktion} from './speeddial.js';
 import {serStats} from './erfolge.js';
 import {monthBadges} from './quellen.js';
 import {erinnerungHTML} from './entdecken.js';
-import {alleTags} from './buchextras.js';
+import {PLANF, planLeisteZeigen} from './planfilter.js';
 
-export function match(b: Buchartig) {
-  const q = PLAN_Z.query.trim().toLowerCase();
-  if (PLAN_Z.medF && PLAN_Z.medF !== 'all' && (b.medium === 'lese' ? 'lese' : 'hoer') !== PLAN_Z.medF) return false;
-  const f =
-    PLAN_Z.filter === 'all' ||
-    (PLAN_Z.filter === 'owned'
-      ? b.owned
-      : PLAN_Z.filter === 'chk'
-        ? issues(b).lvl > 0
-        : PLAN_Z.filter === 'aud' || PLAN_Z.filter === 'spo' || PLAN_Z.filter === 'ku'
-          ? b.src === PLAN_Z.filter
-          : PLAN_Z.filter.startsWith('tag:')
-            ? (b.tags || []).some((x: string) => x.toLowerCase() === PLAN_Z.filter.slice(4).toLowerCase())
-            : b.status === PLAN_Z.filter);
-  return f && qHit(b, q);
-}
+export const match = (b: Buchartig) => PLANF.filter.passt(b as Book);
 export function rowHTML(b: Buchartig) {
   const st = b.status,
     pct = b.umfang ? Math.min(100, (b.stand / b.umfang) * 100) : 0;
@@ -135,24 +118,8 @@ export function gruppenHTML(shown: Buchartig[]) {
     Le.map(rowHTML).join('')
   );
 }
-/* Etappe 21: Filter über dem Plan eingeklappt; offen, solange einer aktiv ist; Zahl am Knopf */
-export function fltZeigen(auf?: boolean) {
-  const p = $('#fltp'),
-    b = $('#fltb'),
-    n = $('#fltn');
-  if (!p || !b) return;
-  const aktiv = (PLAN_Z.filter && PLAN_Z.filter !== 'all' ? 1 : 0) + (PLAN_Z.medF && PLAN_Z.medF !== 'all' ? 1 : 0);
-  if (auf !== undefined) PLAN_Z.filterOffen = auf;
-  const offen = !!PLAN_Z.filterOffen || aktiv > 0;
-  p.classList.toggle('hide', !offen);
-  b.setAttribute('aria-expanded', String(offen));
-  b.classList.toggle('on', aktiv > 0);
-  n.textContent = aktiv ? String(aktiv) : '';
-  n.classList.toggle('hide', !aktiv);
-}
 export function renderList() {
-  chipsZeigen();
-  fltZeigen();
+  planLeisteZeigen();
   const el = $('#list');
   if (!S.books.some(b => !isWish(b))) {
     const busy = store.mode === 'loading';
@@ -165,17 +132,12 @@ export function renderList() {
   const ks = S.books.filter(b => !isWish(b)).map(b => kOf(b));
   const first = Math.min(...ks);
   const hi = Math.max(...ks, cur);
-  {
-    const n = S.books.filter(b => !isWish(b) && issues(b).lvl > 0).length,
-      c = document.querySelector('#chips [data-f="chk"]');
-    if (c) c.textContent = n ? `${t('chip.pruefen')} ${n}` : t('chip.pruefen');
-  }
-  const filt = PLAN_Z.filter !== 'all' || !!PLAN_Z.query.trim();
+  const filt = PLANF.filter.aktiv;
   let h = '';
   {
     const q = PLAN_Z.query.trim().toLowerCase(),
       nw = q ? wishList().filter(b => qHit(b, q)).length : 0;
-    if (!q && PLAN_Z.filter === 'all' && S.hat('entdecken')) h += erinnerungHTML();
+    if (!filt && S.hat('entdecken')) h += erinnerungHTML();
     if (nw) h += `<button class="add qwish" id="qwish">${tn('liste.treffer', nw, {n: nw})}</button>`;
     h += schonHTML(q);
   }
@@ -232,32 +194,6 @@ export function renderList() {
   el.innerHTML = h || `<p class="meta" style="padding:20px 0">${t('liste.keine')}</p>`;
 }
 
-/* ---------- Statistik ---------- */
-/* Filter-Chips über dem Plan (bei Sprachwechsel neu) */
-export function chipsZeigen() {
-  /* Etappe 22 (.34): „Kindle Unlimited“ und eigene Tags nur, wenn es sie gibt – und nicht im einfachen Modus */
-  /* .36: Grundfilter immer; „Prüfen“, Pausiert, Vorhanden, Abgebrochen = Profi-Planung; Audible/Spotify und
-     Kindle Unlimited = Abos; eigene Tags = Buch-Details */
-  const zeigt = (k: string) =>
-    ['all', 'open', 'run', 'done'].includes(k) || (['aud', 'spo'].includes(k) ? S.hat('abos') : S.hat('profi'));
-  const extra: [string, string][] = [
-    ...(S.hat('abos') && S.books.some(b => b.src === 'ku') ? [['ku', t('fi.ku')] as [string, string]] : []),
-    ...(S.hat('details') ? alleTags().map(x => ['tag:' + x, '🏷 ' + x] as [string, string]) : [])
-  ];
-  $('#chips').innerHTML = [...FI.filter(([k]) => zeigt(k)).map(([k, l]) => [k, t(l as Schluessel)]), ...extra]
-    .map(([k, l]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === PLAN_Z.filter}">${esc(l)}</button>`)
-    .join('');
-}
-/* Filter Alle / Hören / Lesen: nur sichtbar, wenn es Bücher zum Lesen gibt */
-export function medFilterZeigen() {
-  const da = S.books.some(b => b.medium === 'lese');
-  if (!da && PLAN_Z.medF !== 'all') PLAN_Z.medF = 'all';
-  const el = $('#medf');
-  if (!el) return;
-  el.classList.toggle('hide', !da);
-  for (const x of el.querySelectorAll('[data-mf]'))
-    x.setAttribute('aria-pressed', String(x.dataset.mf === PLAN_Z.medF));
-}
 /** .45: der Reiter Plan als Ansicht – Filter, Medium, Suche und vergangene Monate liegen in PLAN_Z */
 export class PlanAnsicht extends Ansicht {
   z = PLAN_Z;
@@ -277,23 +213,9 @@ export class PlanAnsicht extends Ansicht {
   aktionen(): SpeedDialAktion[] {
     return [{id: 'umplanen', text: t('h.replanb'), symbol: 'umplanen', tun: () => previewReplan()}];
   }
-  /** Filterleiste und Medium-Wahl (liegen über der Liste) */
-  binden() {
-    const neu = !this._gebunden;
-    super.binden();
-    if (!neu) return;
-    $('#fltb').addEventListener('click', () =>
-      fltZeigen(!(this.z.filterOffen || $('#fltb').getAttribute('aria-expanded') === 'true'))
-    );
-    $('#medf').addEventListener('click', (e: MouseEvent) => {
-      const c = (e.target as HTMLElement).closest('[data-mf]') as HTMLElement | null;
-      if (!c) return;
-      this.z.medF = c.dataset.mf as string;
-      render();
-    });
-  }
 }
 export const PLAN = new PlanAnsicht();
+anschliessen({renderList});
 export function init() {
-  chipsZeigen();
+  planLeisteZeigen();
 }

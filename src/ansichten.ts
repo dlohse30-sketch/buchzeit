@@ -11,7 +11,7 @@ import {MerklisteAnsicht} from './merkliste.js';
 import {V, STAT_Z} from './zustand.js';
 import {ANSICHTEN, Ansicht, aktiveAnsicht, anmelden} from './ansicht.js';
 import {KOPF} from './heroheader.js';
-import {PLAN, medFilterZeigen} from './planansicht.js';
+import {PLAN} from './planansicht.js';
 import {STATISTIK} from './statistikansicht.js';
 import {MEHR} from './mehransicht.js';
 import {$} from './grundlagen.js';
@@ -80,7 +80,6 @@ export function render() {
   } catch (e) {}
   try {
     leseKnopf();
-    medFilterZeigen();
     qMedZeigen();
     erinZeigen();
     spiegeln();

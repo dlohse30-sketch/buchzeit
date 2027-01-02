@@ -5,7 +5,8 @@ import type {ImportFenster} from './import.js';
 import type {UmplanenFenster} from './tempo.js';
 /** .45: Zustand des Plans (Filter, Suche …) – gehört der PlanAnsicht */
 export interface PlanZustand {
-  /** Filter-Chip: all, open, run, done, aud, spo, ku, tag:… */ filter: string;
+  /** Kurzform des Filters: all, open, run, done, aud, spo, ku, owned, chk, tag:… (seit Etappe 62 rechnet planfilter.ts) */
+  filter: string;
   /** Alle / Hören / Lesen */ medF: string;
   query: string;
   /** vergangene Monate zeigen */ showPast: boolean;
@@ -61,7 +62,6 @@ export const V: GemeinsamerZustand = {
   gsh: null as any /* Fenster „Wunschliste teilen“ */,
   gid: null,
   wmode: 'list',
-  gotY: 0,
   fcov: null,
   fcovD: null,
   glEdit: null,

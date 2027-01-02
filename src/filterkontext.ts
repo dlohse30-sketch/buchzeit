@@ -5,7 +5,7 @@ import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
 import {EINDRUECKE} from './modell.js';
 import type {Book} from './modell.js';
-import {genreName, isWish, qHit, serKey} from './grundlagen.js';
+import {S, genreName, isWish, issues, qHit, serKey, srcName} from './grundlagen.js';
 import {covStand} from './cover.js';
 import {BuchFilter} from './buchfilter.js';
 import type {FilterAuswahl, FilterFeld} from './buchfilter.js';
@@ -17,15 +17,33 @@ export interface FilterbareAnsicht {
   readonly filter: BuchFilter<Book>;
   readonly leiste: FilterLeiste<Book>;
 }
+/** Namen der Wunschlisten, auf denen ein Wunsch steht */
+const wunschlistenVon = (b: Book) =>
+  Object.values(S.gl)
+    .filter(l => !l.del && l.has(b.id))
+    .map(l => l.n);
 export const FEHLT = new FehlendeAngaben(id => covStand(id));
 export const neuerFilter = (auswahl: FilterAuswahl = {}) =>
   new BuchFilter<Book>(
-    {merkliste: b => isWish(b), reihe: b => serKey(b), suche: (b, q) => qHit(b, q), fehlt: b => FEHLT.fuer(b)},
+    {
+      merkliste: b => isWish(b),
+      reihe: b => serKey(b),
+      suche: (b, q) => qHit(b, q),
+      fehlt: b => FEHLT.fuer(b),
+      pruefen: b => issues(b).lvl > 0,
+      wunschlisten: b => wunschlistenVon(b)
+    },
     auswahl
   );
 /** Beschriftung von Werten, die übersetzt werden */
 const wert = (f: FilterFeld, w: string) =>
-  f === 'ei' && EINDRUECKE.includes(w) ? t(('ei.' + w) as Schluessel) : f === 'genre' ? genreName(w) : w;
+  f === 'quelle'
+    ? srcName(w) || w
+    : f === 'ei' && EINDRUECKE.includes(w)
+      ? t(('ei.' + w) as Schluessel)
+      : f === 'genre'
+        ? genreName(w)
+        : w;
 
 export type FilterKontextWahl = {
   id: string;
@@ -35,6 +53,7 @@ export type FilterKontextWahl = {
   beiAenderung: () => void;
   auswahl?: FilterAuswahl;
   qId?: string;
+  /** eigene Wertelisten, siehe LeistenTexte */ werte?: (f: FilterFeld) => string[] | undefined;
 };
 /** ein Filter mit seiner Leiste – je Ansicht oder Dialog genau einmal */
 export function erstelleFilterKontext(o: FilterKontextWahl): FilterbareAnsicht {
@@ -43,7 +62,7 @@ export function erstelleFilterKontext(o: FilterKontextWahl): FilterbareAnsicht {
     filter,
     leiste: new FilterLeiste(
       o.id,
-      new FilterSteuerung(filter, o.felder, !!o.mitStatus, o.buecher, o.beiAenderung, {wert}),
+      new FilterSteuerung(filter, o.felder, !!o.mitStatus, o.buecher, o.beiAenderung, {wert, werte: o.werte}),
       o.qId
     )
   };

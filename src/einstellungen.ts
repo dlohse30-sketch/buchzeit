@@ -11,8 +11,6 @@ import {SPRACHEN, SPRACHNAME, beiWechsel, domUebersetzen, setzeSprache, sprache,
 import type {Sprache} from './sprache.js';
 import {monateFuellen} from './grundlagen.js';
 
-import {chipsZeigen} from './planansicht.js';
-
 const MED: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'h.beides'};
 const QM: Record<string, Schluessel> = {hoer: 'pr.hoeren', lese: 'pr.lesen', beide: 'pr.gemischt'};
 export const hatLeseBuch = () => S.books.some(b => b.medium === 'lese');
@@ -117,7 +115,6 @@ export function init() {
   if (sprache() !== 'de') domUebersetzen();
   beiWechsel(() => {
     monateFuellen();
-    chipsZeigen();
     render();
   });
   document.addEventListener('click', (e: MouseEvent) => {

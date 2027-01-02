@@ -517,7 +517,7 @@ body.simple:not(.advon) .setd.adv{display:none}
 /* Etappe 19: weniger Scrollen auf dem Handy */
 /* Auswahl-Reihen in einer Zeile, seitlich wischbar statt umbrechen */
 /* Etappe 22: Merken-Auswahl als 2×2-Kacheln – nie abgeschnitten, auch auf 320 px und auf Russisch */
-#wmode{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wmode .chip{justify-content:center;text-align:center;white-space:normal;line-height:1.2;min-height:44px;height:auto;padding:6px 8px}#wmode .chip:last-child:nth-child(odd){grid-column:1/-1}
+#wmode{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wmode .chip{justify-content:center;text-align:center;white-space:normal;line-height:1.2;min-height:44px;height:auto;padding:6px 8px}#wmode .wz,#wmode .wdrei{grid-column:1/-1}
 #vstats .chips{margin-top:10px;flex-wrap:nowrap;scrollbar-width:none}#vstats .chips .chip{flex:none;padding:0 12px;height:36px}
 .asub{margin:2px 0 10px;scrollbar-width:none}.asub button{height:36px;flex:0 0 auto}
 .snav{margin:8px 0 0}.snav .ib2{width:38px;height:38px}
@@ -661,3 +661,7 @@ body.simple:not(.advon) .setd.adv{display:none}
 
 /* Etappe 61: weitere Ausgaben, Tempo-Fenster, Hinweis „ähnlich“ */
 .tfw{display:flex;gap:6px;margin-top:8px}.tfw .chip{height:36px}.aehn{display:block;color:var(--ink,inherit)}.bul{list-style:none;padding:0;margin:12px 0}.bul li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.bul li>span{flex:1;min-width:0;overflow-wrap:anywhere}.bul small{display:block}
+
+/* Etappe 62: drei Zeilen in „Listen“, Danke-Ansicht, Filterzahl */
+#wmode{margin-top:12px}.wdrei{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#wmode .wk{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:16px;font-size:13px;padding:7px 4px;min-width:0}#wmode .wk[aria-pressed=true]::before{content:none}#wmode .wk small{font-weight:600}.dkt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px}.fl-n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#1b0b07;font-size:12px;line-height:18px;text-align:center}#planfl .fl{margin-top:10px}
+.qh h2{flex:none}.qh small{flex:1;min-width:0;text-align:right}.glov .dl li>span{min-width:0;overflow-wrap:anywhere}.glov .dl li{align-items:flex-start;gap:10px}.glov .dl li small{white-space:normal}.glov .dl .lnk{flex:none;max-width:38%;text-align:right}
