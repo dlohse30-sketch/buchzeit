@@ -51,6 +51,7 @@ def test_statistik_tiers_bedienen(app):
     pg.ev("document.querySelector('[data-ssub=tier]').click()"); pg.wait_for_timeout(150)
     assert pg.ev("document.querySelectorAll('#vstats [data-tvl]').length") == 8           # Vorlagen
     pg.ev("document.querySelector('[data-tvl=gesamt]').click()"); pg.wait_for_timeout(150)
+    pg.ev("document.querySelector('[data-tzeit=jahr]').click()"); pg.wait_for_timeout(150)
     rows = pg.ev("[...document.querySelectorAll('.tier-zeile')].map(r => r.querySelectorAll('[data-tk]').length)")
     assert rows == [1, 1, 1, 1, 0, 1]                                                      # S A B C D + offen
     assert pg.ev("document.querySelector('.tier-zeile [data-tk=a] .tier-name').textContent") == 'Der Name des Windes'

@@ -220,7 +220,7 @@ export const GUIDE_EN = [
       'Under history, tap a bar: planned and listened hours appear below it, and “Show in plan” jumps to the month.',
       'Under history, “Listening pace” shows your book hours per day over the last 12 months; under breakdown you see on which weekdays you listen most.',
       'Highlights shows your 4 and 5 star books with your thoughts – for a year also as a best-of list to share.',
-      'Under 🏅 Tiers you rank finished books, narrators, authors or series in your own tier lists – one list per criterion (overall, suspense, ending, characters, narrators, covers, series or free). Tap and pick a row, or drag; “Overall” starts from your stars. Under “Edit” you rename the rows (2 to 7) and choose year, series, genre, author or tag; “Share as image” turns it into a picture. The book window shows a book’s places, and after ticking off a book the message offers “Rank”.'
+      'Under 🏅 Tiers you rank finished books, narrators, authors or series in your own tier lists – one list per criterion (overall, suspense, ending, characters, narrators, covers, series or free). Tap and pick a row, or drag; “Overall” starts from your stars. Under “Edit” you rename the rows (2 to 7) and choose period (month, year, last 12 months or custom), series, genre, author or tag; “Share as image” turns it into a picture. The book window shows a book’s places, and after ticking off a book the message offers “Rank”.'
     ],
     tip: [
       'At the start of a month there’s a review of the previous month – also as an image to share.',

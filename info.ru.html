@@ -10,14 +10,6 @@
 <link rel="alternate" hreflang="en" href="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
 <link rel="alternate" hreflang="ru" href="https://dlohse30-sketch.github.io/buchzeit/info.ru.html">
 <link rel="alternate" hreflang="x-default" href="https://dlohse30-sketch.github.io/buchzeit/info.en.html">
-<script>
-/* erste Wahl: Sprache der App (buchzeit.lang), sonst Browsersprache (Deutsch/Russisch, sonst Englisch); Robots nicht */
-(function(){var P={"de": "info.html", "en": "info.en.html", "ru": "info.ru.html"},me='ru';
-if(/bot|crawl|spider|slurp|yandex|bingpreview/i.test(navigator.userAgent))return;
-var w=null;try{w=localStorage.getItem('buchzeit.lang')}catch(e){}
-if(!P[w]){w='en';var L=navigator.languages||[navigator.language];for(var i=0;i<L.length;i++){var k=String(L[i]||'').slice(0,2).toLowerCase();if(P[k]){w=k;break}}}
-if(w!==me)location.replace(P[w]+location.hash);})();
-</script>
 <meta name="theme-color" content="#2d2a7a">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <meta property="og:type" content="website">
@@ -81,6 +73,7 @@ details.k .body ul{margin:0;padding-left:18px}details.k .body li{margin:0 0 8px}
 details.vd{max-width:420px;margin:14px auto 0}details.vd video{width:100%;border-radius:16px;display:block;background:#000;margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){details.k>summary::after{transition:none}}
 @media (max-width:360px){main{padding:8px 14px 32px}h1{font-size:30px}.btn{padding:12px 20px;font-size:17px}}
+.sprachhinweis{margin:0;padding:10px 16px;text-align:center;font-size:15px;font-weight:700;background:#fff3c4;color:#17172e}.sprachhinweis a{color:inherit}
 </style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "WebApplication", "name": "BuchZeit – план чтения и прослушивания книг и аудиокниг", "alternateName": "BuchZeit", "url": "https://dlohse30-sketch.github.io/buchzeit/", "description": "Бесплатный план чтения и прослушивания: книги, электронные книги и аудиокниги по месяцам, прогресс, отложенное, списки и статистика. Импорт из Goodreads и StoryGraph. Без регистрации, без рекламы, работает офлайн.", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Windows, macOS, Linux (в браузере)", "inLanguage": ["de", "en", "ru"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "screenshot": "https://dlohse30-sketch.github.io/buchzeit/media/info/ru/plan.jpg", "featureList": ["Планирование книг, электронных книг и аудиокниг по месяцам", "Прогресс чтения и прослушивания, в том числе по скриншоту", "Отложенное, свои списки и списки подарков", "Статистика, дневник чтения, календарь прослушивания и итоги года", "Импорт из Goodreads, StoryGraph, League of Comic Geeks и Spotify", "Работает офлайн, без регистрации и рекламы"], "browserRequirements": "JavaScript"}
@@ -90,6 +83,16 @@ details.vd{max-width:420px;margin:14px auto 0}details.vd video{width:100%;border
 </script>
 </head>
 <body>
+<p class="sprachhinweis" hidden></p>
+<script>
+/* Hinweis statt Weiterleitung (Etappe 64): passt die Sprache der App oder des Browsers nicht zur Seite, steht hier ein Link */
+(function(){var S={"de":["info.html","Diese Seite auf Deutsch"],"en":["info.en.html","This page in English"],"ru":["info.ru.html","Эта страница на русском"]},me='ru',w=null;
+try{w=localStorage.getItem('buchzeit.lang')}catch(e){}
+if(!S[w]){w='en';var L=navigator.languages||[navigator.language];for(var i=0;i<L.length;i++){var k=String(L[i]||'').slice(0,2).toLowerCase();if(S[k]){w=k;break}}}
+if(w===me)return;
+var p=document.querySelector('.sprachhinweis'),a=document.createElement('a');
+a.href=S[w][0]+location.hash;a.lang=a.hreflang=w;a.textContent=S[w][1]+' →';p.appendChild(a);p.hidden=false})();
+</script>
 <header class="hero">
 <nav class="lang" aria-label="Sprache / Language / Язык"><a href="info.html" hreflang="de" lang="de" onclick="try{localStorage.setItem('buchzeit.lang','de')}catch(e){}">Deutsch</a> · <a href="info.en.html" hreflang="en" lang="en" onclick="try{localStorage.setItem('buchzeit.lang','en')}catch(e){}">English</a> · <b lang="ru">Русский</b></nav>
 <img src="icons/icon-192.png" alt="">

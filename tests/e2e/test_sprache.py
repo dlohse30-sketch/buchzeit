@@ -147,10 +147,13 @@ def test_nichts_breiter_als_der_bildschirm(app):
 
 
 def test_infoseite_dreisprachig(browser, base_url):
-    """Etappe 21: Infoseite und Datenschutz in DE/EN/RU, hreflang, Umleitung nach Browsersprache, Umschalter merkt sich die Wahl."""
+    """Etappe 21: Infoseite und Datenschutz in DE/EN/RU, hreflang, Hinweis nach Browsersprache (Etappe 64), Umschalter merkt sich die Wahl."""
     for loc, ziel in (('ru-RU', 'info.ru.html'), ('de-DE', 'info.html'), ('fr-FR', 'info.en.html')):
         ctx = browser.new_context(locale=loc); pg = ctx.new_page()
         pg.goto(base_url + 'info.html'); pg.wait_for_load_state()
+        assert pg.url.endswith('info.html')                       # Etappe 64: keine Weiterleitung, nur ein Hinweis
+        if ziel != 'info.html':
+            pg.click('.sprachhinweis a'); pg.wait_for_load_state()
         assert pg.url.endswith(ziel), (loc, pg.url)
         h = pg.evaluate("[...document.querySelectorAll('link[rel=alternate]')].map(l => l.hreflang).sort().join()")
         assert h == 'de,en,ru,x-default'
@@ -160,7 +163,9 @@ def test_infoseite_dreisprachig(browser, base_url):
     assert pg.url.endswith('datenschutz.en.html') and pg.evaluate("localStorage.getItem('buchzeit.lang')") == 'en'
     assert 'mailto:' in pg.content()
     pg.goto(base_url + 'info.html'); pg.wait_for_load_state()
-    assert pg.url.endswith('info.en.html')   # Wahl gilt jetzt auch für die Infoseite (und die App)
+    assert pg.inner_text('.sprachhinweis') == 'This page in English →'   # Wahl gilt auch für die Infoseite
+    pg.goto(base_url); pg.wait_for_function('window.bz && bz.S')          # … und für die App samt ihren Links
+    assert pg.evaluate("document.querySelector('a[data-i18n-seite=info]').getAttribute('href')") == 'info.en.html'
     ctx.close()
 
 

@@ -1,6 +1,8 @@
 /* BuchZeit – tierliste (.41): Fachklasse für Tier-Listen. Rechnet nur – die Oberfläche (tiers.ts) zeichnet.
    Eine Liste = ein Kriterium (Gesamt, Spannung, Sprecher …) mit eigenen Reihen (Standard S–D, umbenennbar, 2–7)
    und eigenen Plätzen. Einträge sind fertige Bücher, Sprecher, Autoren oder Reihen. */
+import {imZeitraum, zeitraumAus} from './tierzeitraum.js';
+import type {TierZeitraum} from './tierzeitraum.js';
 
 export type TierArt = 'buch' | 'sprecher' | 'autor' | 'reihe';
 export const TIER_ARTEN: TierArt[] = ['buch', 'sprecher', 'autor', 'reihe'];
@@ -20,6 +22,8 @@ export const TIER_VORLAGEN: {k: string; art: TierArt; sterne: boolean}[] = [
 ];
 export type TierFilter = {
   jahr?: number;
+  /** Etappe 64: erster und letzter Monat (JJJJ-MM), wenn es kein volles Jahr ist */ von?: string;
+  bis?: string;
   medium?: 'hoer' | 'lese';
   reihe?: string;
   genre?: string;
@@ -82,6 +86,8 @@ export class TierListe {
   /** Zeitpunkt der letzten Änderung (Drive: neuere Liste gewinnt); weg = gelöscht */
   t: number;
   weg?: boolean;
+  /** Vergleichswert eines Genres; die Oberfläche setzt ihn sprachunabhängig (Etappe 64) */
+  static genreWert: (g: string) => string = g => normal(g);
   constructor(roh: object = {}) {
     const o = roh as TierRoh;
     this.id = /^[a-z0-9]{4,30}$/.test(o.id || '') ? (o.id as string) : zufall();
@@ -89,8 +95,7 @@ export class TierListe {
     this.vorlage = TIER_VORLAGEN.some(v => v.k === o.vorlage) ? (o.vorlage as string) : 'frei';
     this.art = TIER_ARTEN.includes(o.art as TierArt) ? (o.art as TierArt) : 'buch';
     const f = (o.filter && typeof o.filter === 'object' ? o.filter : {}) as Record<string, unknown>;
-    this.filter = {};
-    if (typeof f.jahr === 'number' && f.jahr > 1900 && f.jahr < 3000) this.filter.jahr = Math.round(f.jahr);
+    this.filter = {...zeitraumAus(f)};
     if (f.medium === 'hoer' || f.medium === 'lese') this.filter.medium = f.medium;
     for (const k of ['reihe', 'genre', 'autor', 'tag'] as const) if (txt(f[k], 80)) this.filter[k] = txt(f[k], 80);
     const r = Array.isArray(o.reihen) ? o.reihen.map(x => txt(x, 24)).filter(Boolean) : [];
@@ -118,9 +123,9 @@ export class TierListe {
     if (o.weg) this.weg = true;
   }
   /** neue Liste aus einer Vorlage; Name kommt von der Oberfläche (übersetzt) */
-  static ausVorlage(k: string, name: string, jahr?: number) {
+  static ausVorlage(k: string, name: string, zeit: TierZeitraum = {}) {
     const v = TIER_VORLAGEN.find(x => x.k === k) || TIER_VORLAGEN[TIER_VORLAGEN.length - 1];
-    return new TierListe({vorlage: v.k, art: v.art, name, filter: v.k === 'gesamt' && jahr ? {jahr} : {}});
+    return new TierListe({vorlage: v.k, art: v.art, name, filter: v.k === 'gesamt' ? zeit : {}});
   }
   /** Schlüssel eines Buchs je Art (Sprecher/Autoren: mehrere, durch Komma oder „&“ getrennt) */
   schluessel(b: TierBuch, reiheVon: (b: TierBuch) => string): {key: string; name: string}[] {
@@ -141,11 +146,11 @@ export class TierListe {
   passt(b: TierBuch, reiheVon: (b: TierBuch) => string) {
     if (b.status !== 'done') return false;
     const f = this.filter;
-    if (f.jahr && !(b.done || '').startsWith(String(f.jahr))) return false;
+    if (!imZeitraum(f, b.done)) return false;
     if (f.medium === 'lese' && b.medium !== 'lese') return false;
     if (f.medium === 'hoer' && b.medium === 'lese') return false;
     if (f.reihe && normal(reiheVon(b)) !== normal(f.reihe)) return false;
-    if (f.genre && normal(b.genre || '') !== normal(f.genre)) return false;
+    if (f.genre && TierListe.genreWert(b.genre || '') !== TierListe.genreWert(f.genre)) return false;
     if (f.autor && !normal(b.author || '').includes(normal(f.autor))) return false;
     if (f.tag && !(b.tags || []).some(x => normal(x) === normal(f.tag as string))) return false;
     return true;

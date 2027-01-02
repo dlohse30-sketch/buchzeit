@@ -310,7 +310,7 @@ export const GUIDE = [
       'Unter Verlauf auf eine Säule tippen: Dann stehen geplante und gehörte Stunden darunter, mit „Im Plan zeigen“ springst du zum Monat.',
       'Unter Verlauf zeigt „Hörtempo“ deine Buchstunden pro Tag über die letzten 12 Monate; unter Verteilung siehst du, an welchen Wochentagen du am meisten hörst.',
       'Unter Highlights stehen deine Bücher mit 4 und 5 Sternen samt deinen Gedanken – für ein Jahr auch als Bestenliste zum Teilen.',
-      'Unter 🏅 Tiers ordnest du fertige Bücher, Sprecher, Autoren oder Reihen in eigene Tier-Listen ein – je Kriterium eine Liste (Gesamt, Spannung, Ende, Figuren, Sprecher, Cover, Reihen oder frei). Antippen und Reihe wählen oder ziehen; „Gesamt“ startet aus deinen Sternen. Unter „Bearbeiten“ benennst du die Reihen um (2 bis 7) und wählst Jahr, Reihe, Genre, Autor oder Tag; „Als Bild teilen“ macht ein Bild daraus. Im Buch-Fenster siehst du die Plätze eines Buchs, nach dem Abhaken bietet die Meldung „Einordnen“ an.'
+      'Unter 🏅 Tiers ordnest du fertige Bücher, Sprecher, Autoren oder Reihen in eigene Tier-Listen ein – je Kriterium eine Liste (Gesamt, Spannung, Ende, Figuren, Sprecher, Cover, Reihen oder frei). Antippen und Reihe wählen oder ziehen; „Gesamt“ startet aus deinen Sternen. Unter „Bearbeiten“ benennst du die Reihen um (2 bis 7) und wählst Zeitraum (Monat, Jahr, letzte 12 Monate oder eigener), Reihe, Genre, Autor oder Tag; „Als Bild teilen“ macht ein Bild daraus. Im Buch-Fenster siehst du die Plätze eines Buchs, nach dem Abhaken bietet die Meldung „Einordnen“ an.'
     ],
     tip: [
       'Zum Monatsanfang gibt es einen Rückblick auf den Vormonat – auch als Bild zum Teilen.',

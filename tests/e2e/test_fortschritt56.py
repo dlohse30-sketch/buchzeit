@@ -89,7 +89,7 @@ def test_sicherungs_hinweis_einmal(app):
     pg.ev("document.querySelector('#cf').querySelectorAll('button')[1].click()"); pg.wait_for_timeout(100)
     assert pg.ev("bz.backupHinweis()") is False
     pg2 = app(ruhig=True); pg2.ev('window.__bzNoBk=false')
-    assert pg2.ev("bz.backupHinweis()") is False and pg2.ev("localStorage.getItem('buchzeit.bkhv')") == '4'   # leerer Start: kein Hinweis
+    assert pg2.ev("bz.backupHinweis()") is False and pg2.ev("localStorage.getItem('buchzeit.bkhv')") == '5'   # leerer Start: kein Hinweis
 
 
 @pytest.mark.parametrize('lang', ['de', 'en', 'ru'])

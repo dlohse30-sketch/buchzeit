@@ -3,7 +3,7 @@
 import type {Schluessel} from './lang/de.js';
 import {locale, t, tn} from './sprache.js';
 import type {Buchartig} from './typen.js';
-import {MS, S, dayNum, esc, fdate, hm, today} from './grundlagen.js';
+import {MS, S, dayNum, esc, fdate, genreName, hm, today} from './grundlagen.js';
 import {Statistik} from './statistik.js';
 import {BeidesPresenter, kachelnHTML} from './praesenter.js';
 import {sterne} from './modell.js';
@@ -72,7 +72,7 @@ export function beideVerteilung(
     mx = Math.max(1, ...avg),
     wk = [1, 2, 3, 4, 5, 6, 0];
   const G = new Statistik(BA.filter(x => x.status === 'done')).zaehlen(
-      x => (x as Buchartig).genre || t('stat.ohneGenre')
+      x => genreName((x as Buchartig).genre || '') || t('stat.ohneGenre')
     ),
     gm = Math.max(1, ...G.map(x => x[1]));
   return `<h2>${t('bd.wochentage')}</h2>

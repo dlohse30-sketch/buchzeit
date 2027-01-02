@@ -9,12 +9,19 @@ import type {FortschrittsFelder} from './fortschrittsfelder.js';
 
 /** 1: Etappe 51 (freie Eindrücke, Listen mit früheren Namen, Cover-Zusätze) · 2: Etappe 52 (feste Auswahl der Tier-Listen)
  * 3: Etappe 55 (Kapitel/Track, Merkhilfe) · 4: Etappe 61 (weitere Ausgaben; fehlen sie in der Datei, bleiben die
- * eigenen stehen und werden gleich wieder geschrieben) */
-export const KENNUNG = 4;
+ * eigenen stehen und werden gleich wieder geschrieben) · 5: Etappe 64 (Zeitraum der Tier-Listen) */
+export const KENNUNG = 5;
 
 type Datei = {k?: unknown; settings?: unknown} | null | undefined;
 type SchutzBuch = {eindr?: string[]; stand?: number} & FortschrittsFelder;
-type SchutzTier = {id: string; weg?: boolean; nur?: {an: string[]; aus: string[]}};
+type SchutzTier = {
+  id: string;
+  weg?: boolean;
+  nur?: {an: string[]; aus: string[]};
+  filter?: {jahr?: number; von?: string; bis?: string};
+};
+/** Angaben einer Tier-Liste vor dem Abgleich */
+export type TierVorher = Pick<SchutzTier, 'nur' | 'filter'>;
 
 export class DriveSchutz {
   /** Kennung der gelesenen Datei (0 = ohne) */ readonly k: number;
@@ -39,13 +46,20 @@ export class DriveSchutz {
     if (frei.length) fern.eindr = eindrAus([...(fern.eindr || []), ...frei], feste);
     return fern;
   }
-  /** feste Auswahl der Tier-Listen zurückholen, die eine ältere Version verworfen hat
-   * @param nachher zusammengeführte Listen (werden ergänzt) @param vorher Auswahl je Liste vor dem Abgleich */
-  tiers(nachher: SchutzTier[], vorher: Map<string, SchutzTier['nur']>) {
-    if (this.k >= 2) return;
+  /** Angaben der Tier-Listen zurückholen, die eine ältere Version verworfen hat: feste Auswahl (bis 1), Zeitraum (bis 4).
+   * Hat das ältere Gerät selbst ein Jahr gewählt, gilt das.
+   * @param nachher zusammengeführte Listen (werden ergänzt) @param vorher Angaben je Liste vor dem Abgleich */
+  tiers(nachher: SchutzTier[], vorher: Map<string, TierVorher>) {
     for (const T of nachher) {
-      const n = vorher.get(T.id);
-      if (n && !T.nur && !T.weg) T.nur = n;
+      const h = vorher.get(T.id);
+      if (!h || T.weg) continue;
+      if (this.k < 2 && h.nur && !T.nur) T.nur = h.nur;
+      const z = h.filter,
+        f = T.filter;
+      if (this.k < 5 && z && f && (z.von || z.bis) && !f.jahr && !f.von && !f.bis) {
+        if (z.von) f.von = z.von;
+        if (z.bis) f.bis = z.bis;
+      }
     }
   }
 }

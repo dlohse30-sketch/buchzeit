@@ -196,7 +196,7 @@ export function driveState() {
 export function driveMerge(rem: any) {
   const local = new Map(S.books.map(b => [b.id, b])),
     schutz = new DriveSchutz(rem),
-    nurVorher = new Map(S.tiers.map(x => [x.id, x.nur] as const));
+    nurVorher = new Map(S.tiers.map(x => [x.id, {nur: x.nur, filter: {...x.filter}}] as const));
   const rb = Array.isArray(rem.books) ? rem.books.filter((b: Buchartig) => b && typeof b.id === 'string').map(mk) : [];
   const out = [],
     seen = new Set();

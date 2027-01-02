@@ -1373,7 +1373,7 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     assert.equal(F.restzeitAusTrack({umfang: 600, trackFreitext: '11', tracksGesamt: 10}).art, 'unbekannt');
   });
   test('Drive-Schutz 3: ältere Version verliert weder Kapitel noch Merkhilfe', () => {
-    assert.equal(KENNUNG, 4);
+    assert.equal(KENNUNG, 5);
     const hier = {stand: 100, trackFreitext: '4', tracksGesamt: 9, merkhilfe: 'Turm'};
     assert.deepEqual(new DriveSchutz({k: 2}).buch({stand: 100}, hier, []), hier);
     /* dort weitergehört: das Kapitel passt nicht mehr */
@@ -1490,6 +1490,74 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
         assert.ok(r.cover >= 160, `zu klein ${n}`);
       }
     assert.equal(new CoverRaster(7, false).hoehe, 1350);
+  });
+}
+
+/* Etappe 64: Zeitraum der Tier-Listen, Genres über Sprachen hinweg */
+{
+  const Z = await js('tierzeitraum.js'),
+    {TierListe} = await js('tierliste.js'),
+    {DriveSchutz} = await js('schutz.js'),
+    {BuchFilter} = await js('buchfilter.js');
+  test('Tier-Zeitraum: Vorauswahl auch über den Jahreswechsel', () => {
+    const F = w => Z.zeitraumFuer(w, '2027-01-02');
+    assert.deepEqual(F('monat'), {von: '2027-01', bis: '2027-01'});
+    assert.deepEqual(F('vormonat'), {von: '2026-12', bis: '2026-12'});
+    assert.deepEqual(F('jahr'), {jahr: 2027});
+    assert.deepEqual(F('vorjahr'), {jahr: 2026});
+    assert.deepEqual(F('m12'), {von: '2026-02', bis: '2027-01'});
+    assert.deepEqual(F('alles'), {});
+    /* im Dezember sind die letzten 12 Monate das volle Jahr */
+    assert.deepEqual(Z.zeitraumFuer('m12', '2026-12-31'), {jahr: 2026});
+    assert.equal(Z.wahlVon({von: '2026-12', bis: '2026-12'}, '2027-01-02'), 'vormonat');
+    assert.equal(Z.wahlVon({von: '2026-06'}, '2027-01-02'), 'eigen');
+  });
+  test('Tier-Zeitraum: prüft Eingaben, Grenzen zählen mit', () => {
+    assert.deepEqual(Z.zeitraumAus({von: '2026-09', bis: '2026-06'}), {von: '2026-06', bis: '2026-09'});
+    assert.deepEqual(Z.zeitraumAus({von: '2026-13', bis: 'x'}), {});
+    assert.deepEqual(Z.zeitraumAus({von: '2026-01', bis: '2026-12'}), {jahr: 2026});
+    const z = {von: '2026-06', bis: '2026-08'};
+    assert.deepEqual(
+      ['2026-05-31', '2026-06-01', '2026-08-31', '2026-09-01', ''].map(d => Z.imZeitraum(z, d)),
+      [false, true, true, false, false]
+    );
+    assert.equal(Z.imZeitraum({}, ''), true);
+    const L = new TierListe(new TierListe({filter: z}).json());
+    assert.deepEqual(L.filter, z);
+  });
+  test('Drive-Schutz 5: ältere Version verliert den Zeitraum nicht', () => {
+    const z = {von: '2026-06', bis: '2026-08'},
+      lauf = (k, filter, weg) => {
+        const T = {id: 'aaaa', filter, weg};
+        new DriveSchutz({k}).tiers([T], new Map([['aaaa', {filter: z}]]));
+        return T.filter;
+      };
+    assert.deepEqual(lauf(4, {genre: 'Fantasy'}), {genre: 'Fantasy', ...z});
+    assert.deepEqual(lauf(4, {jahr: 2025}), {jahr: 2025}); /* dort bewusst ein Jahr gewählt */
+    assert.deepEqual(lauf(4, {}, true), {});
+    assert.deepEqual(lauf(5, {}), {}); /* gleiche Version: bewusst „Alles“ */
+  });
+  test('Genre: Filter und Tier-Liste vergleichen über Sprachen hinweg', () => {
+    const wert = g => (/krimi|crime/i.test(g) ? 'gn.krimi' : g.toLowerCase()),
+      B = [
+        {id: 'a', title: 'A', genre: 'Krimi & Thriller', status: 'done'},
+        {id: 'b', title: 'B', genre: 'Crime & thriller', status: 'done'},
+        {id: 'c', title: 'C', genre: 'Romantasy', status: 'done'}
+      ],
+      F = new BuchFilter({merkliste: () => false, genre: wert}, {genre: 'Crime & thriller'});
+    assert.deepEqual(F.werte('genre', B), ['Krimi & Thriller', 'Romantasy']);
+    assert.deepEqual(
+      F.anwenden(B).map(b => b.id),
+      ['a', 'b']
+    );
+    const alt = TierListe.genreWert;
+    TierListe.genreWert = wert;
+    const L = new TierListe({filter: {genre: 'Krimi & Thriller'}});
+    assert.deepEqual(
+      B.filter(b => L.passt(b, () => '')).map(b => b.id),
+      ['a', 'b']
+    );
+    TierListe.genreWert = alt;
   });
 }
 

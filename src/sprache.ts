@@ -100,6 +100,9 @@ export function domUebersetzen(root: Document | Element = document) {
   }
   for (const el of root.querySelectorAll('[data-i18n]') as NodeListOf<HTMLElement>)
     el.textContent = t(el.dataset.i18n as Schluessel);
+  /* Infoseite und Datenschutz gleich in der App-Sprache öffnen (Etappe 64: ohne Weiterleitung) */
+  for (const el of root.querySelectorAll('a[data-i18n-seite]') as NodeListOf<HTMLAnchorElement>)
+    el.setAttribute('href', `${el.dataset.i18nSeite}${sprache() === 'de' ? '' : '.' + sprache()}.html`);
   for (const el of root.querySelectorAll('[data-i18n-html]') as NodeListOf<HTMLElement>)
     el.innerHTML = t(el.dataset.i18nHtml as Schluessel);
   for (const el of root.querySelectorAll('[data-i18n-ph]') as NodeListOf<HTMLInputElement>)

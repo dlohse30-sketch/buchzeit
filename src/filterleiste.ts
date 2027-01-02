@@ -113,10 +113,10 @@ export function dropdownHTML<B extends FilterBuch>(s: FilterSteuerung<B>, f: Fil
   const a = s.filter.auswahl[f] || '',
     O = s.optionen(f);
   if (!O.length && !a) return '';
-  if (a && !O.some(x => x.toLowerCase() === a.toLowerCase())) O.unshift(a);
+  const wie = (x: string) => s.filter.gleich(f, x, a);
+  if (a && !O.some(wie)) O.unshift(a);
   return `<label class="fl-dd"><span>${t(FELD_TEXT[f])}</span><select class="sel" id="${id}_${f}" data-flfeld="${f}"><option value="">${t('tr.alle')}</option>${O.map(
-    x =>
-      `<option value="${esc(x)}"${x.toLowerCase() === a.toLowerCase() ? ' selected' : ''}>${esc(wertText(s, f, x))}</option>`
+    x => `<option value="${esc(x)}"${wie(x) ? ' selected' : ''}>${esc(wertText(s, f, x))}</option>`
   ).join('')}</select></label>`;
 }
 /** Klappteil: Status-Häkchen und Dropdowns */

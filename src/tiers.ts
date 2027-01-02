@@ -3,13 +3,15 @@
 import type {Schluessel} from './lang/de.js';
 import {t, tn} from './sprache.js';
 import {V} from './zustand.js';
-import {$, S, esc, find, persist, serKey, today} from './grundlagen.js';
+import {$, MN, MS, S, esc, find, genreGleich, genreName, persist, serKey, today} from './grundlagen.js';
 import {ask, closeSheet2, openSheet2, TeilenFenster, toast} from './fenster.js';
 import {covDaten, covImg} from './cover.js';
 import {Karte} from './karte.js';
 import {TIER_MAX, TIER_MIN, TIER_VORLAGEN, TierListe} from './tierliste.js';
 import {EREIGNISSE, BuchAbgehaktEvent} from './ereignisse.js';
 import type {TierBuch, TierEintrag} from './tierliste.js';
+import {ZEIT_WAHL, imZeitraum, wahlVon, zeitraumAus, zeitraumFuer} from './tierzeitraum.js';
+import type {TierZeitraum, ZeitWahl} from './tierzeitraum.js';
 import type {Book} from './modell.js';
 import {buchAuswahl} from './auswahlfenster.js';
 
@@ -25,6 +27,7 @@ const VICON: Record<string, string> = {
   reihen: '📚',
   frei: '✏️'
 };
+TierListe.genreWert = genreGleich;
 const reiheVon = (b: TierBuch) => serKey(b as unknown as Parameters<typeof serKey>[0]);
 const buecher = () => S.books as unknown as TierBuch[];
 const listen = () => S.tiers.filter(x => !x.weg);
@@ -45,8 +48,17 @@ const farbeVon = (k: string) => {
   for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return `hsl(${Math.round((h * 137.508) % 360)} 42% 38%)`;
 };
-/** Name einer Vorlage in der gewählten Sprache */
-export const vorlageName = (k: string, y = new Date().getFullYear()) => t(('tr.v.' + k) as Schluessel, {y});
+/** Zeitraum als Text: „2027“, „Januar 2027“, „Okt. 2026 – März 2027“, „ab …“, „bis …“; ohne Grenze leer */
+export function zeitText(z: TierZeitraum) {
+  const m = (x: string, N: string[]) => `${N[+x.slice(5, 7) - 1]} ${x.slice(0, 4)}`;
+  if (z.jahr) return String(z.jahr);
+  if (z.von && z.bis) return z.von === z.bis ? m(z.von, MN) : `${m(z.von, MS)} – ${m(z.bis, MS)}`;
+  if (z.von) return t('tr.z.ab', {x: m(z.von, MS)});
+  return z.bis ? t('tr.z.bis', {x: m(z.bis, MS)}) : '';
+}
+/** Name einer Vorlage in der gewählten Sprache; „Gesamt“ trägt den Zeitraum im Namen */
+export const vorlageName = (k: string, z: TierZeitraum = zeitraumFuer('jahr', today())) =>
+  t(('tr.v.' + k) as Schluessel, {y: zeitText(z)}).trim();
 
 function eintragHTML(L: TierListe, e: TierEintrag) {
   const sel = V.tierSel === e.key,
@@ -98,13 +110,49 @@ export function tierHTML() {
         : '';
   const sternOffen = offen.some(e => e.sterne > 0);
   return `${chips}<h2 class="tier-titel">${VICON[L.vorlage] || '🏅'} ${esc(L.name)}</h2>
-  <p class="meta">${esc(t('tr.meta', {n: tn('tr.eintraege', E.length, {n: E.length}), a: t(('tr.art.' + L.art) as Schluessel)}))}${E.length ? ' · ' + t('tr.bedienen') : ''}</p>
+  <p class="meta">${esc(t('tr.meta', {n: tn('tr.eintraege', E.length, {n: E.length}), a: t(('tr.art.' + L.art) as Schluessel)}))}${zeitText(L.filter) && !L.name.includes(zeitText(L.filter)) ? ' · ' + esc(zeitText(L.filter)) : ''}${E.length ? ' · ' + t('tr.bedienen') : ''}</p>
   ${hinweis}<div class="tier-raster" data-tl="${L.id}">${rows}</div>${wahl}${pick}
   <div class="acts"><button type="button" class="btn pri" data-tshare>${t('tr.teilen')}</button><button type="button" class="btn" data-tedit>${t('tr.bearbeiten')}</button>${sternOffen ? `<button type="button" class="btn" data-tstern>${t('tr.ausSternen')}</button>` : ''}</div>`;
 }
 function vorlagenHTML() {
-  const y = new Date().getFullYear();
-  return `<div class="tier-vorlagen">${TIER_VORLAGEN.map(v => `<button type="button" class="btn tier-vorlage" data-tvl="${v.k}"><span aria-hidden="true">${VICON[v.k]}</span><b>${esc(vorlageName(v.k, y))}</b><small>${t(('tr.vi.' + v.k) as Schluessel)}</small></button>`).join('')}</div>`;
+  return `<div class="tier-vorlagen">${TIER_VORLAGEN.map(v => `<button type="button" class="btn tier-vorlage" data-tvl="${v.k}"><span aria-hidden="true">${VICON[v.k]}</span><b>${esc(vorlageName(v.k, {}))}</b><small>${t(('tr.vi.' + v.k) as Schluessel)}</small></button>`).join('')}</div>`;
+}
+/** „Gesamt“ anlegen: erst den Zeitraum wählen (Etappe 64) */
+function zeitraumFenster() {
+  const B = buecher().filter(b => b.status === 'done' && !b.reOf);
+  openSheet2(`<h3>${t('tr.z.titel')}</h3><p class="meta">${t('tr.z.info')}</p>
+  <div class="tier-vorlagen">${ZEIT_WAHL.map(w => {
+    const z = zeitraumFuer(w, today()),
+      n = B.filter(b => imZeitraum(z, b.done)).length;
+    return `<button type="button" class="btn tier-zeit" data-tzeit="${w}"><b>${t(('tr.z.' + w) as Schluessel)}</b><small>${esc([zeitText(z), tn('allg.buch', n, {n})].filter(Boolean).join(' · '))}</small></button>`;
+  }).join('')}</div>
+  <h4 class="sh">${t('tr.z.eigen')}</h4>${vonBisHTML({})}
+  <p class="meta hide" id="tr_zf" role="alert">${t('tr.z.fehlt')}</p>
+  <div class="acts"><button type="button" class="btn pri" data-tzeit="eigen">${t('tr.z.anlegen')}</button></div>`);
+}
+const vonBisHTML = (z: TierZeitraum) =>
+  `<div class="g2 tier-monate"><label class="f">${t('stat.von')}<input type="month" id="tr_von" value="${z.von || ''}"></label><label class="f">${t('stat.bis')}<input type="month" id="tr_bis" value="${z.bis || ''}"></label></div>`;
+const vonBisLesen = () =>
+  zeitraumAus({von: ($('#tr_von') as HTMLInputElement).value, bis: ($('#tr_bis') as HTMLInputElement).value});
+/** Auswahl unter „Bearbeiten“: Vorauswahl, ältere Jahre mit Büchern, eigener Zeitraum */
+function zeitOptionen(f: TierZeitraum, jahre: number[]) {
+  const y = +today().slice(0, 4),
+    w = f.jahr && f.jahr !== y && f.jahr !== y - 1 ? String(f.jahr) : wahlVon(zeitraumAus(f), today()),
+    o = (v: string, x: string) => `<option value="${v}"${v === w ? ' selected' : ''}>${esc(x)}</option>`,
+    alt = [...new Set([...jahre, ...(f.jahr ? [f.jahr] : [])])].filter(j => j !== y && j !== y - 1);
+  return {
+    w,
+    html:
+      ZEIT_WAHL.map(k => {
+        const z = zeitText(zeitraumFuer(k, today()));
+        return o(k, t(('tr.z.' + k) as Schluessel) + (z ? ` (${z})` : ''));
+      }).join('') +
+      alt
+        .sort((a, b) => b - a)
+        .map(j => o(String(j), String(j)))
+        .join('') +
+      o('eigen', t('tr.z.eigen'))
+  };
 }
 /** feste Auswahl (Etappe 52): nur beendete Bücher, die zur Liste passen; begrenzt nur „noch einordnen“ */
 function auswaehlen(L: TierListe) {
@@ -124,9 +172,8 @@ function auswaehlen(L: TierListe) {
   });
 }
 /** neue Liste aus einer Vorlage anlegen und zeigen */
-export function neueListe(k: string) {
-  const y = new Date().getFullYear(),
-    L = TierListe.ausVorlage(k, vorlageName(k, y), y),
+export function neueListe(k: string, zeit: TierZeitraum = zeitraumFuer('jahr', today())) {
+  const L = TierListe.ausVorlage(k, vorlageName(k, zeit), zeit),
     v = TIER_VORLAGEN.find(x => x.k === k);
   if (v && v.sterne) L.ausSternen(L.eintraege(buecher(), reiheVon), true);
   S.tiers.push(L);
@@ -147,18 +194,20 @@ function bearbeiten(L: TierListe) {
         .map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`)
         .join(''),
     f = L.filter,
+    zeit = zeitOptionen(f, jahre),
     E = L.eintraege(buecher(), reiheVon),
     weg = L.minus;
   openSheet2(`<h3>${t('tr.bearbeiten')}</h3>
   <label class="f" for="tr_n">${t('tr.name')}</label><input type="text" id="tr_n" maxlength="60" value="${esc(L.name)}">
   <p class="meta">${esc(t('tr.artIst', {a: t(('tr.art.' + L.art) as Schluessel)}))}</p>
   <h4 class="sh">${t('tr.auswahl')}</h4>
-  <div class="g2"><label class="f">${t('tr.jahr')}<select id="tr_j"><option value="">${t('tr.alle')}</option>${jahre.map(y => `<option${y === f.jahr ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
+  <div class="g2"><label class="f">${t('tr.z.t')}<select id="tr_z">${zeit.html}</select></label>
   <label class="f">${t('tr.medium')}<select id="tr_m"><option value="">${t('h.beides')}</option><option value="hoer"${f.medium === 'hoer' ? ' selected' : ''}>${t('h.hoeren')}</option><option value="lese"${f.medium === 'lese' ? ' selected' : ''}>${t('h.lesen')}</option></select></label></div>
+  <div id="tr_zeig"${zeit.w === 'eigen' ? '' : ' class="hide"'}>${vonBisHTML(f)}</div>
   <div class="g2"><label class="f">${t('tr.reihe')}<select id="tr_r">${opts(B.map(reiheVon), f.reihe)}</select></label>
   <label class="f">${t('tr.genre')}<select id="tr_g">${opts(
-    B.map(b => b.genre || ''),
-    f.genre
+    B.map(b => genreName(b.genre || '')),
+    genreName(f.genre || '')
   )}</select></label></div>
   <div class="g2"><label class="f">${t('tr.autor')}<select id="tr_a">${opts(
     B.map(b => b.author || ''),
@@ -188,9 +237,9 @@ function nameVon(L: TierListe, key: string) {
 function bearbeitenUebernehmen(L: TierListe) {
   const v = (id: string) => (($('#' + id) as HTMLInputElement | null)?.value || '').trim();
   L.name = v('tr_n').slice(0, 60) || L.name;
-  const j = +v('tr_j');
+  const z = v('tr_z');
   L.filter = {
-    ...(j ? {jahr: j} : {}),
+    ...(z === 'eigen' ? vonBisLesen() : +z ? {jahr: +z} : zeitraumFuer(z as ZeitWahl, today())),
     ...(v('tr_m') === 'hoer' || v('tr_m') === 'lese' ? {medium: v('tr_m') as 'hoer' | 'lese'} : {}),
     ...(v('tr_r') ? {reihe: v('tr_r')} : {}),
     ...(v('tr_g') ? {genre: v('tr_g')} : {}),
@@ -418,6 +467,21 @@ export function init() {
     const x = e.target as HTMLElement;
     const L = aktuelle();
     const vl = x.closest('[data-tvl]') as HTMLElement | null;
+    if (vl && vl.dataset.tvl === 'gesamt' && !vl.dataset.tvlbuch) return zeitraumFenster();
+    const tz = x.closest('[data-tzeit]') as HTMLElement | null;
+    if (tz) {
+      const w = tz.dataset.tzeit as ZeitWahl,
+        z = w === 'eigen' ? vonBisLesen() : zeitraumFuer(w, today());
+      if (w === 'eigen' && !zeitText(z)) {
+        $('#tr_zf').classList.remove('hide');
+        $('#tr_von').focus();
+        return;
+      }
+      const N = neueListe('gesamt', z);
+      closeSheet2();
+      zeigeTiers(N.id);
+      return;
+    }
     if (vl) {
       const N = neueListe(vl.dataset.tvl as string),
         bk = vl.dataset.tvlbuch;
@@ -551,6 +615,10 @@ export function init() {
       closeSheet2();
       zeichnen();
     }
+  });
+  document.addEventListener('change', e => {
+    const x = e.target as HTMLSelectElement;
+    if (x.id === 'tr_z') $('#tr_zeig').classList.toggle('hide', x.value !== 'eigen');
   });
   /* Ziehen */
   document.addEventListener('pointerdown', (e: PointerEvent) => {

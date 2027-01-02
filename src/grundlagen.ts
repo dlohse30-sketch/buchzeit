@@ -341,7 +341,10 @@ export const GENRE_KEYS = [
   'gn.horror',
   'gn.humor',
   'gn.bio',
-  'gn.sach'
+  'gn.sach',
+  /* Etappe 64 */ 'gn.ratgeber',
+  'gn.comic',
+  'gn.lyrik'
 ] as const;
 /** Schlüssel eines bekannten Genres (in jeder Sprache), sonst '' @param g */
 export const genreKey = (g: string) => {
@@ -355,6 +358,12 @@ export const genreName = (g: string) => {
   const k = genreKey(g);
   return k ? t(k) : g;
 };
+/** Vergleichswert: dasselbe Genre ist in jeder Sprache gleich („Krimi & Thriller“ = „Crime & thriller“) @param g */
+export const genreGleich = (g: string) =>
+  genreKey(g) ||
+  String(g || '')
+    .trim()
+    .toLowerCase();
 /* ---------- Wortwahl je Medium (Etappe 14b) ---------- */
 /** Art einer Bücherliste: nur Hörbücher, nur Bücher zum Lesen oder gemischt */
 export const medienArt = (L: Buchartig[]): 'hoer' | 'lese' | 'beide' =>

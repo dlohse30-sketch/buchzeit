@@ -11,6 +11,28 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.12',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Tier-Listen für jeden Zeitraum: „Gesamt“ gibt es jetzt auch für den aktuellen oder letzten Monat, das letzte Jahr, die letzten 12 Monate, alles oder einen eigenen Zeitraum. Unter „Bearbeiten“ geht das bei jeder Tier-Liste. Bitte aktualisiere alle deine Geräte und speichere danach eine neue Sicherung.',
+        en: 'Tier lists for any period: “Overall” now also works for this or last month, last year, the last 12 months, everything or a custom period. Under “Edit” you can set it for every tier list. Please update all your devices and then save a new backup.',
+        ru: 'Тир-листы за любой период: «Итог» теперь можно составить за этот или прошлый месяц, прошлый год, последние 12 месяцев, всё время или свой период. В «Изменить» это доступно для каждого тир-листа. Обновите, пожалуйста, все свои устройства и сохраните новую резервную копию.',
+        go: {tab: 'stats'}
+      },
+      {
+        t: 'Genres: neu sind Ratgeber, Comic & Manga und Lyrik & Theater. Dasselbe Genre in verschiedenen Sprachen („Krimi & Thriller“, „Crime & thriller“) zählt in Filtern und Tier-Listen jetzt als eins.',
+        en: 'Genres: self-help, comics & manga and poetry & drama are new. The same genre in different languages (“Crime & thriller”, “Krimi & Thriller”) now counts as one in filters and tier lists.',
+        ru: 'Жанры: добавлены саморазвитие, комиксы и манга, поэзия и драматургия. Один и тот же жанр на разных языках («Детектив и триллер», «Crime & thriller») теперь считается одним в фильтрах и тир-листах.'
+      },
+      {
+        t: 'Infoseite und Datenschutz leiten nicht mehr von selbst in eine andere Sprache um. Oben steht stattdessen ein Hinweis mit Link.',
+        en: 'The info and privacy pages no longer switch to another language by themselves. Instead, a note with a link appears at the top.',
+        ru: 'Страницы с описанием и о конфиденциальности больше не переключаются на другой язык сами. Вместо этого вверху есть подсказка со ссылкой.'
+      }
+    ]
+  },
+  {
     v: '2027.01.02.11',
     d: '2027-01-02',
     p: [

@@ -5,7 +5,7 @@ import type {Schluessel} from './lang/de.js';
 import {t} from './sprache.js';
 import {EINDRUECKE} from './modell.js';
 import type {Book} from './modell.js';
-import {S, genreName, isWish, issues, qHit, serKey, srcName} from './grundlagen.js';
+import {S, genreGleich, genreName, isWish, issues, qHit, serKey, srcName} from './grundlagen.js';
 import {covStand} from './cover.js';
 import {BuchFilter} from './buchfilter.js';
 import type {FilterAuswahl, FilterFeld} from './buchfilter.js';
@@ -28,6 +28,7 @@ export const neuerFilter = (auswahl: FilterAuswahl = {}) =>
     {
       merkliste: b => isWish(b),
       reihe: b => serKey(b),
+      genre: g => genreGleich(g),
       suche: (b, q) => qHit(b, q),
       fehlt: b => FEHLT.fuer(b),
       pruefen: b => issues(b).lvl > 0,

@@ -69,6 +69,7 @@ const norm = (s: unknown) =>
 
 /** Regeln, die der Filter von außen bekommt (Merkliste-Platzhalterjahr, Reihe, Suche, fehlende Angaben) */
 export interface FilterRegeln<B extends FilterBuch = FilterBuch> {
+  /** Vergleichswert eines Genres, in jeder Sprache gleich */ genre?(g: string): string;
   merkliste(b: B): boolean;
   reihe?(b: B): string;
   suche?(b: B, q: string): boolean;
@@ -97,6 +98,11 @@ export class BuchFilter<B extends FilterBuch = FilterBuch> {
     const u = +(b.umfang || 0);
     return u > 0 && u < (b.medium === 'lese' ? KURZ_SEITEN : KURZ_MIN);
   }
+  /** derselbe Wert? Genres gelten in jeder Sprache als gleich (Etappe 64) */
+  gleich(feld: FilterFeld, a: string, b: string) {
+    const v = (x: string) => (feld === 'genre' && this.regeln.genre ? this.regeln.genre(x) : norm(x));
+    return v(a) === v(b);
+  }
   reihe(b: B) {
     return this.regeln.reihe ? this.regeln.reihe(b) : b.series || '';
   }
@@ -109,7 +115,7 @@ export class BuchFilter<B extends FilterBuch = FilterBuch> {
     if (a.format === 'ebook' && !(b.medium === 'lese' && b.fmt === 'ebook')) return false;
     if (a.laenge === 'kurz' && !BuchFilter.kurz(b)) return false;
     if (a.laenge === 'lang' && (BuchFilter.kurz(b) || !(b.umfang || 0))) return false;
-    if (a.genre && norm(b.genre) !== norm(a.genre)) return false;
+    if (a.genre && !this.gleich('genre', b.genre || '', a.genre)) return false;
     if (a.liste && !(b.tags || []).some(x => norm(x) === norm(a.liste))) return false;
     if (a.reihe && norm(this.reihe(b)) !== norm(a.reihe)) return false;
     if (a.autor && norm(b.author) !== norm(a.autor)) return false;
@@ -178,8 +184,9 @@ export class BuchFilter<B extends FilterBuch = FilterBuch> {
   werte(feld: FilterFeld, B: readonly B[]): string[] {
     const M = new Map<string, string>(),
       dazu = (x: unknown) => {
-        const s = String(x || '').trim();
-        if (s && !M.has(norm(s))) M.set(norm(s), s);
+        const s = String(x || '').trim(),
+          k = feld === 'genre' && this.regeln.genre ? this.regeln.genre(s) : norm(s);
+        if (s && !M.has(k)) M.set(k, s);
       };
     for (const b of B) {
       if (feld === 'jahr') dazu(this.jahr(b));

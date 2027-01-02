@@ -9,14 +9,6 @@
 <link rel="alternate" hreflang="en" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.en.html">
 <link rel="alternate" hreflang="ru" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.ru.html">
 <link rel="alternate" hreflang="x-default" href="https://dlohse30-sketch.github.io/buchzeit/datenschutz.en.html">
-<script>
-/* erste Wahl: Sprache der App (buchzeit.lang), sonst Browsersprache (Deutsch/Russisch, sonst Englisch); Robots nicht */
-(function(){var P={"de": "datenschutz.html", "en": "datenschutz.en.html", "ru": "datenschutz.ru.html"},me='ru';
-if(/bot|crawl|spider|slurp|yandex|bingpreview/i.test(navigator.userAgent))return;
-var w=null;try{w=localStorage.getItem('buchzeit.lang')}catch(e){}
-if(!P[w]){w='en';var L=navigator.languages||[navigator.language];for(var i=0;i<L.length;i++){var k=String(L[i]||'').slice(0,2).toLowerCase();if(P[k]){w=k;break}}}
-if(w!==me)location.replace(P[w]+location.hash);})();
-</script>
 <meta name="theme-color" content="#2d2a7a">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <style>
@@ -34,9 +26,20 @@ a{color:light-dark(#2d2a7a,#c9c6ff)}
 .back{display:inline-block;margin-bottom:8px;font-weight:700;text-decoration:none}
 .lang{font-size:14px;text-align:center;padding:10px 12px 0}.lang a,.lang b{color:inherit}.lang a{opacity:.85}.lang{text-align:right;padding:0 0 8px}
 h1,h2,p{overflow-wrap:break-word;hyphens:auto}
+.sprachhinweis{margin:0;padding:10px 16px;text-align:center;font-size:15px;font-weight:700;background:#fff3c4;color:#17172e}.sprachhinweis a{color:inherit}
 </style>
 </head>
-<body><main>
+<body><p class="sprachhinweis" hidden></p>
+<script>
+/* Hinweis statt Weiterleitung (Etappe 64): passt die Sprache der App oder des Browsers nicht zur Seite, steht hier ein Link */
+(function(){var S={"de":["datenschutz.html","Diese Seite auf Deutsch"],"en":["datenschutz.en.html","This page in English"],"ru":["datenschutz.ru.html","Эта страница на русском"]},me='ru',w=null;
+try{w=localStorage.getItem('buchzeit.lang')}catch(e){}
+if(!S[w]){w='en';var L=navigator.languages||[navigator.language];for(var i=0;i<L.length;i++){var k=String(L[i]||'').slice(0,2).toLowerCase();if(S[k]){w=k;break}}}
+if(w===me)return;
+var p=document.querySelector('.sprachhinweis'),a=document.createElement('a');
+a.href=S[w][0]+location.hash;a.lang=a.hreflang=w;a.textContent=S[w][1]+' →';p.appendChild(a);p.hidden=false})();
+</script>
+<main>
 <nav class="lang" aria-label="Sprache / Language / Язык"><a href="datenschutz.html" hreflang="de" lang="de" onclick="try{localStorage.setItem('buchzeit.lang','de')}catch(e){}">Deutsch</a> · <a href="datenschutz.en.html" hreflang="en" lang="en" onclick="try{localStorage.setItem('buchzeit.lang','en')}catch(e){}">English</a> · <b lang="ru">Русский</b></nav>
 <a class="back" href="./">‹ Назад в BuchZeit</a>
 <h1>Политика конфиденциальности</h1>
