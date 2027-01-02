@@ -1,4 +1,5 @@
 /* BuchZeit – import */
+import {IMPORT_ZIEL} from './ziel.js';
 import {datum, t, tn} from './sprache.js';
 import {Book, str} from './modell.js';
 import {rem} from './grundlagen.js';
@@ -257,7 +258,7 @@ export function buildImport(items: any) {
   const hasNew = rows.some(r => r.kind === 'new' && r.n.status !== 'done');
   openSheet2(`<h3>${t('im.vorschau')}</h3><p class="meta">${t('im.erkannt', {n: rows.filter(r => r.kind !== 'pr' && r.kind !== 'cred').length})}${same ? `, ${t('im.aktuell', {n: same})}` : ''}. ${t('im.pruefe')}</p>
   ${act.length ? `<ul class="chg">${li}</ul>` : `<p>${t('im.alles')}</p>`}
-  ${hasNew ? `<label class="f" for="impwhere">${t('im.wohin')}</label><select id="impwhere" class="sel"><option value="end">${t('im.ende')}</option><option value="cur">${t('im.aktMonat')}</option><option value="wish">🔖 ${t('im.merk')}</option></select><p class="meta hide" id="impwn">${t('im.trotzdem')}</p>` : ''}
+  ${hasNew ? `<label class="f" for="impwhere">${t('im.wohin')}</label><select id="impwhere" class="sel"><option value="end">${t('im.ende')}</option><option value="cur">${t('im.aktMonat')}</option><option value="wish"${IMPORT_ZIEL.nehmen() ? ' selected' : ''}>🔖 ${t('im.merk')}</option></select><p class="meta hide" id="impwn">${t('im.trotzdem')}</p>` : ''}
   <div class="acts">${act.length ? `<button class="btn pri" id="impgo">${t('allg.uebernehmen')}</button>` : ''}<button class="btn" data-close>${t(act.length ? 'allg.abbrechen' : 'sh.schliessen')}</button></div>`);
   if (act.length) $('#impgo').onclick = applyImport;
   if ($('#impwhere'))

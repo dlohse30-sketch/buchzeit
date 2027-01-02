@@ -11,6 +11,8 @@ import {isWish} from './grundlagen.js';
 import {renderStats, setColSel} from './statistikansicht.js';
 import {V, PLAN_Z} from './zustand.js';
 import {Ansicht} from './ansicht.js';
+import {anteil} from './heroheader.js';
+import type {HeroHeaderDaten} from './heroheader.js';
 import {Reihe} from './reihe.js';
 import type {ReihenRegeln} from './reihe.js';
 import {Book} from './modell.js';
@@ -290,6 +292,19 @@ export function renderNext() {
 export class ReihenAnsicht extends Ansicht {
   constructor() {
     super('series', 'vser');
+  }
+  kopf(): HeroHeaderDaten {
+    const L = seriesList(),
+      a = L.filter(s => s.grp === 3).length,
+      bd = L.reduce((n, s) => n + s.total, 0),
+      bf = L.reduce((n, s) => n + s.done, 0);
+    return {
+      ort: t('h.tab_series'),
+      titel: t('rh.nReihen', {n: L.length}),
+      wert: t('kopf.reihen', {a, n: L.length}),
+      unter: t('kopf.baende', {a: bf, n: bd}),
+      teil: anteil(a, L.length)
+    };
   }
   zeichnen() {
     renderSeries();

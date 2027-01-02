@@ -6,17 +6,17 @@ from test_merkliste import ym
 def test_stand_knopf_passt_sich_an(app):
     pg = app()
     add_books(pg, [{'id': 'l1', 'title': 'Nur Lesen', 'medium': 'lese', 'umfang': 400, 'stand': 10, 'status': 'run', **ym(pg, 0)}])
-    pg.click('#standb'); pg.wait_for_timeout(100)
+    pg.ev("bz.menue('stand')"); pg.wait_for_timeout(100)
     assert 'Heute gelesen' in pg.ev("document.querySelector('#sh2 h3').textContent")
     assert not pg.ev("!!document.querySelector('[data-stmed]')")          # nur ein Medium: kein Umschalter
     pg.ev("bz.closeSheet2()")
     add_books(pg, [{'id': 'h1', 'title': 'Hörbuch', 'umfang': 600, 'stand': 60, 'status': 'run', **ym(pg, 0)}])
-    pg.click('#standb'); pg.wait_for_timeout(100)
+    pg.ev("bz.menue('stand')"); pg.wait_for_timeout(100)
     assert pg.ev("document.querySelector('#sh2 h3').textContent").startswith('📖')   # zuletzt benutzt: Lesen
     pg.click('[data-stmed=hoer]'); pg.wait_for_timeout(100)
     assert pg.ev("document.querySelector('#sh2 h3').textContent").startswith('Hörstand')
     assert 'Nur Lesen' not in pg.ev("document.getElementById('hsb').textContent")    # Hörstand ohne Lesebücher
-    pg.ev("bz.closeSheet2()"); pg.click('#standb'); pg.wait_for_timeout(100)
+    pg.ev("bz.closeSheet2()"); pg.ev("bz.menue('stand')"); pg.wait_for_timeout(100)
     assert pg.ev("document.querySelector('#sh2 h3').textContent").startswith('Hörstand')   # merkt sich Hören
 
 

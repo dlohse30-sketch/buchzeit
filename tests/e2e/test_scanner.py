@@ -22,7 +22,7 @@ def test_codes_erkennen(app):
 def test_isbn_suchen_und_in_den_monat(app):
     pg = app()
     pg.ev(STUB)
-    pg.click('#fab'); pg.click('#fabsuch')
+    pg.ev("bz.menue('buch')"); pg.click('#hzsuch')
     pg.fill('#sq', '978-3-453-32130-4'); pg.click('#sqb'); pg.wait_for_timeout(200)
     t = pg.ev("document.getElementById('sres').textContent")
     assert 'Der Astronaut' in t and '512 Seiten' in t

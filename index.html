@@ -24,17 +24,18 @@
 </head>
 <body>
 
-<header id="hero"><div class="wrap">
-  <div class="bar1"><h1>BuchZeit<small data-i18n="h.planen_dranbleiben_abhaken">Planen – Dranbleiben – Abhaken</small></h1><button class="ib tb" id="standb" aria-label="Stand eintragen: Hörstand oder heute gelesen" data-i18n="h.standb" data-i18n-al="h.standb_al">Stand</button><button class="ib tb" id="replanb" data-i18n="h.replanb">Umplanen</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled data-i18n-al="h.undo_al">↶</button></div>
-  <div class="mnav"><button class="ib" id="prev" aria-label="Vorheriger Monat" data-i18n-al="h.prev_al">‹</button><button id="mname">…</button><button class="ib" id="next" aria-label="Nächster Monat" data-i18n-al="h.next_al">›</button></div>
-  <div class="big" id="rem">…</div>
-  <p class="sub" id="remsub">wird geladen</p>
+<header id="hero" class="zu"><div class="wrap">
+  <div class="bar1"><h1>BuchZeit<span id="heroort"></span></h1><button class="ib hide" id="syncb" aria-label="Google Drive">☁</button><button class="ib" id="undo" aria-label="Letzte Änderung rückgängig" disabled data-i18n-al="h.undo_al">↶</button><button class="ib" id="herok" aria-expanded="false" aria-controls="herod" aria-label="Kopf ausklappen">▾</button></div>
+  <p class="heroz" id="heroz">…</p>
+  <div class="herod" id="herod">
+    <p class="claim" data-i18n="h.planen_dranbleiben_abhaken">Planen – Dranbleiben – Abhaken</p>
+    <div class="mnav" id="mnav"><button class="ib" id="prev" aria-label="Vorheriger Monat" data-i18n-al="h.prev_al">‹</button><button id="mname">…</button><button class="ib" id="next" aria-label="Nächster Monat" data-i18n-al="h.next_al">›</button></div>
+    <p class="herot hide" id="herot"></p>
+    <div class="big" id="rem">…</div>
+    <p class="sub" id="remsub"></p>
+  </div>
   <div class="track"><i id="tfill" style="width:0"></i><u id="tmark" class="hide"></u></div>
   <div class="pace" id="pace"></div>
-  <div class="nxtrow"><button class="nxt hide" id="nextb"></button><button class="nxt achb hide" id="achb"></button></div>
-  <div class="fsb hide" id="fsb"></div>
-  <details id="hdet" class="hdet"><summary data-i18n="h.details">Details</summary><div class="pace" id="pace2"></div></details>
-  <div class="hint hide" id="hint"><p id="hintx"></p><div class="acts"><button id="hintgo" data-i18n="h.hintgo">Vorschau ansehen</button><button id="hintno" data-i18n="h.hintno">Später</button></div></div>
 </div></header>
 
 <nav class="tabs"><div class="wrap" role="tablist">
@@ -48,6 +49,13 @@
 
 <main class="wrap">
   <section id="vplan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="pinfo" id="pinfo">
+      <div class="hint hide" id="hint"><p id="hintx"></p><div class="acts"><button id="hintgo" data-i18n="h.hintgo">Vorschau ansehen</button><button id="hintno" data-i18n="h.hintno">Später</button></div></div>
+      <div class="rueckw hide" id="rueckw"></div>
+      <div class="fsb hide" id="fsb"></div>
+      <div class="nxtrow"><button class="nxt hide" id="nextb"></button><button class="nxt achb hide" id="achb"></button></div>
+      <details id="hdet" class="hdet hide"><summary data-i18n="h.details">Details</summary><div class="pace" id="pace2"></div></details>
+    </div>
     <div class="tools">
       <div class="trow"><input type="search" id="q" placeholder="Titel, Autor, Sprecher suchen" aria-label="Suchen" data-i18n-ph="h.q_ph" data-i18n-al="h.q_al"><button type="button" class="btn tbtn" id="fltb" aria-expanded="false" aria-controls="fltp" title="Filter" data-i18n-ti="h.filter"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 5h18l-7 8v6l-4-2v-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="sr" data-i18n="h.filter">Filter</span><b id="fltn" class="hide"></b></button></div>
       <div id="fltp" class="fltp hide">
@@ -195,7 +203,10 @@
 <noscript><p style="padding:20px;text-align:center" data-i18n-html="h.buchzeit_dein_lese">BuchZeit – Dein Lese- und Hörplan: Bücher und Hörbücher nach Monaten planen, dranbleiben, abhaken. Zum Benutzen bitte JavaScript einschalten. <a href="info.html" data-i18n="h.mehr_ueber_buchzeit">Mehr über BuchZeit</a></p></noscript>
 
 <button id="ltim" class="ltim hide" type="button" aria-label="Lese-Timer anhalten" data-i18n-al="h.ltim_al"></button>
-<button id="fab" aria-label="Hinzufügen: Buch oder Hörstand" data-i18n-al="h.fab_al">+</button>
+<!-- alter ＋-Knopf: unsichtbar, nur noch für bearbeiten.ts (fällt mit Etappe 54 weg) -->
+<button id="fab" hidden></button>
+<div id="menul" class="menul hide" role="menu" aria-labelledby="menuk"></div>
+<button id="menuk" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menul" aria-label="Menü: Stand aktualisieren, Buch hinzufügen">☰</button>
 
 <div class="ov hide" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-label="Buch" id="shc" data-i18n-al="h.shc_al"></div></div>
 <div class="ov hide" id="cf"><div class="sh" role="alertdialog" aria-modal="true" aria-labelledby="cft"><h3 id="cft"></h3><p class="meta" id="cfm"></p><div class="acts"><button class="btn pri" id="cfok">OK</button><button class="btn" id="cfno">Abbrechen</button></div></div></div>

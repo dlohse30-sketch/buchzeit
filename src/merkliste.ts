@@ -15,6 +15,10 @@ import {giftDetails} from './wunsch.js';
 import {giftList, giftShare, giftWhere} from './wunsch.js';
 import {V} from './zustand.js';
 import {Ansicht} from './ansicht.js';
+import {anteil} from './heroheader.js';
+import type {HeroHeaderDaten} from './heroheader.js';
+import type {SpeedDialAktion} from './speeddial.js';
+import {zufallOeffnen} from './entdecken.js';
 import {
   $,
   MN,
@@ -246,6 +250,44 @@ export function wishMove(id: string, to: number) {
 export class MerklisteAnsicht extends Ansicht {
   constructor() {
     super('wish', 'vwish');
+  }
+  get buchZiel(): 'monat' | 'merk' {
+    return 'merk';
+  }
+  kopf(): HeroHeaderDaten {
+    const d = (titel: string, wert: string, a: number, n: number) => ({
+      ort: t('h.tab_wish'),
+      titel,
+      wert,
+      teil: anteil(a, n)
+    });
+    const got = S.books.filter(isGot).length;
+    if (V.wmode === 'all') {
+      const L = S.books.filter(b => !b.gift),
+        a = L.filter(b => b.status === 'done').length;
+      return d(t('ab.titel'), t('kopf.beendet', {a, n: L.length}), a, L.length);
+    }
+    if (V.wmode === 'gift') {
+      const n = giftOrdered().length;
+      return d(t('m.wuensche'), t('kopf.wuensche', {n, m: got}), got, n + got);
+    }
+    if (V.wmode === 'got' || V.wmode === 'tell') {
+      const offen = tellOpen().length;
+      return d(
+        t(V.wmode === 'got' ? 'w.bekommen' : 'w.erzaehlen'),
+        t('kopf.bekommen', {n: got, m: offen}),
+        got - offen,
+        got
+      );
+    }
+    const L = wishList(),
+      da = L.filter(b => b.owned).length;
+    return d(t('f.merkliste'), t('kopf.gemerkt', {n: L.length, m: da}), da, L.length);
+  }
+  aktionen(): SpeedDialAktion[] {
+    return S.hat('entdecken')
+      ? [{id: 'zufall', text: t('sd.zufall'), symbol: 'wuerfel', tun: () => zufallOeffnen()}]
+      : [];
   }
   zeichnen() {
     renderWish();

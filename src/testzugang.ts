@@ -19,7 +19,10 @@ import {ankunft, ankunftAusfuehren, baldListe, folgen, naechsterBand} from './pu
 import {anhalten, laufend, sitzungEintragen, sphAus, starten} from './lesetimer.js';
 import {ausgaben, euro, preisAus} from './ausgaben.js';
 import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
-import {rueckHinweise, schonHTML} from './ansichten.js';
+import {schonHTML} from './ansichten.js';
+import {rueckHinweise} from './plankopf.js';
+import {MENUE} from './speeddial.js';
+import {KOPF} from './heroheader.js';
 import {fertigAm, lesePace} from './tempo.js';
 import {NEWS, newsUser, vKey, vName} from './neues.js';
 import {giftOrdered} from './wunsch.js';
@@ -168,6 +171,9 @@ export function init() {
     EV,
     DATEN,
     PLAN_Z,
+    KOPF,
+    /** Aktion aus dem ☰ ausführen, z. B. 'stand', 'buch', 'umplanen' */
+    menue: (id: string) => MENUE.ausfuehren(id),
     STAT_Z,
     PLAN,
     STATISTIK,

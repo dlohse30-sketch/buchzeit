@@ -15,7 +15,7 @@ UHR = os.environ.get('BZ_UHR', '2026-11-15T12:00:00+03:00')
 HEUTE = UHR[:10]   # dasselbe Datum für Testdaten, die in Python gebaut werden
 # Bereit nach dem Start: der einzige Start-Timer der App (stand.ts: setTimeout(fabAusweichen, 300)) hat den
 # ＋-Knopf über die Reiterleiste gesetzt (--fy). Ohne Reiterleiste oder Knopf läuft er nicht – dann sofort bereit.
-BEREIT = ("(() => { const f = document.getElementById('fab'); "
+BEREIT = ("(() => { const f = document.getElementById('menuk'); "
           "return !f || !document.querySelector('nav.tabs') || f.style.getPropertyValue('--fy') !== ''; })()")
 # app(ruhig=True): schreibt vor dem Start der App in den Gerätespeicher, was die App selbst dort ablegt –
 # gam:false (Monatsaufgaben aus) und recap (Rückblick bis zu diesem Monat gesehen). buchzeit.demo wird beim

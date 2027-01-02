@@ -28,7 +28,9 @@ import {
   store,
   sum
 } from './grundlagen.js';
-import {fertigAm} from './tempo.js';
+import {fertigAm, previewReplan, renderHint} from './tempo.js';
+import {planKopf, planZusatz} from './plankopf.js';
+import type {SpeedDialAktion} from './speeddial.js';
 import {serStats} from './erfolge.js';
 import {monthBadges} from './quellen.js';
 import {erinnerungHTML} from './entdecken.js';
@@ -259,6 +261,16 @@ export class PlanAnsicht extends Ansicht {
   }
   zeichnen() {
     renderList();
+  }
+  kopf() {
+    return planKopf();
+  }
+  unterKopf() {
+    planZusatz();
+    renderHint();
+  }
+  aktionen(): SpeedDialAktion[] {
+    return [{id: 'umplanen', text: t('h.replanb'), symbol: 'umplanen', tun: () => previewReplan()}];
   }
   /** Filterleiste und Medium-Wahl (liegen über der Liste) */
   binden() {

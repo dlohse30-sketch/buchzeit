@@ -4,9 +4,11 @@ import type {Schluessel} from './lang/de.js';
 import type {Buchartig} from './typen.js';
 import {Book, sterne} from './modell.js';
 import {hlHTML, tempoHTML, wdHTML} from './verlauf.js';
-import {DEMO, isWish} from './grundlagen.js';
+import {hrs, DEMO, isWish} from './grundlagen.js';
 import {STAT_Z} from './zustand.js';
 import {Ansicht} from './ansicht.js';
+import {anteil} from './heroheader.js';
+import type {HeroHeaderDaten} from './heroheader.js';
 import {MonatKey} from './werte.js';
 import {
   $,
@@ -341,6 +343,39 @@ export class StatistikAnsicht extends Ansicht {
   z = STAT_Z;
   constructor() {
     super('stats', 'vstats');
+  }
+  /** Zeitraum und Medium wie in der Ansicht; Highlights und Tier-Listen gelten für alle Bücher */
+  kopf(): HeroHeaderDaten {
+    const ueberall = this.z.sub === 'hl' || this.z.sub === 'tier',
+      [von, bis, name] = range(),
+      m = statMedium(),
+      L = S.books.filter(
+        b =>
+          !isWish(b) &&
+          (ueberall || (kOf(b) >= von && kOf(b) <= bis)) &&
+          (m === 'beide' || (b.medium === 'lese') === (m === 'lese'))
+      ),
+      a = L.filter(b => b.status === 'done').length,
+      min = sum(
+        L.filter(b => b.medium !== 'lese'),
+        heardOf
+      ),
+      s = sum(
+        L.filter(b => b.medium === 'lese'),
+        heardOf
+      );
+    return {
+      ort: t('h.tab_stats'),
+      titel: ueberall ? t(this.z.sub === 'hl' ? 'stat.hl' : 'tr.tab') : name,
+      wert: t('kopf.beendet', {a, n: L.length}),
+      unter: [
+        min ? t('kopf.gehoert', {x: hrs(min)}) : '',
+        s ? t('hero.sGelesen', {n: Math.round(s).toLocaleString(locale())}) : ''
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      teil: anteil(a, L.length)
+    };
   }
   zeichnen() {
     renderStats();

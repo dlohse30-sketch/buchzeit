@@ -38,6 +38,8 @@ import * as m_listen from './listenansicht.js';
 import * as m_buchextras from './buchextras.js';
 import * as m_entdecken from './entdecken.js';
 import * as m_stand from './stand.js';
+import * as m_hinzufuegen from './hinzufuegen.js';
+import * as m_menue from './menue.js';
 import * as m_einstellungen from './einstellungen.js';
 import * as m_tour from './tour.js';
 import * as m_tiers from './tiers.js';
@@ -61,6 +63,8 @@ for (const m of [
   m_auswertung,
   m_quellen,
   m_hoerstand,
+  m_hinzufuegen,
+  m_menue,
   m_reihen,
   m_spiel,
   m_aufgaben,

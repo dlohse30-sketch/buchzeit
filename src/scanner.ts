@@ -1,8 +1,9 @@
 /* BuchZeit – scanner: Strichcode scannen, ISBN und Titel suchen (Etappe 14d).
    Erkennen: eingebauter BarcodeDetector (Android/Chrome), sonst zxing aus vendor/scan/ (iPhone).
    Buchdaten: QuellenKette in buchquellen.ts (Open Library → Google Books → DNB), Titelsuche Google Books / Open Library. UPC-Codes (US-Comics) → Titelsuche + Links zu Metron/Comic Geeks. */
+import type {BuchZiel} from './ziel.js';
 import {t} from './sprache.js';
-import {$, S, esc, endOrder, mk, view} from './grundlagen.js';
+import {MN, $, S, esc, endOrder, mk, view} from './grundlagen.js';
 import {WM, WY} from './modell.js';
 import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
@@ -221,7 +222,12 @@ export class SuchZusaetze {
 export const SUCHE_ZUSAETZE = new SuchZusaetze();
 /** gewähltes Medium im Fenster „Buch suchen“ */
 export const suchMedium = () => medium;
-export function openSuche() {
+/** wohin ein Treffer kommt: im Fenster „Buch hinzufügen“ gewählt, sonst der gezeigte Monat */
+let sucheZiel: BuchZiel | null = null;
+const zielJM = () =>
+  typeof sucheZiel === 'number' ? {y: Math.floor(sucheZiel / 12), m: (sucheZiel % 12) + 1} : {y: view.y, m: view.m};
+export function openSuche(ziel: BuchZiel | null = null) {
+  sucheZiel = ziel;
   sheetOnly('suche');
   treffer = [];
   upc = '';
@@ -242,9 +248,11 @@ function upcHTML(code: string) {
 function ergebnisZeigen(kopf = '') {
   const el = document.getElementById('sres');
   if (!el) return;
+  const merk = sucheZiel === 'merk',
+    {y, m} = zielJM();
   const ziel = (i: number) => {
     const L = glLists();
-    return `<div class="acts"><button type="button" class="btn pri" data-sadd="monat" data-i="${i}">${t(view.m === new Date().getMonth() + 1 && view.y === new Date().getFullYear() ? 'sc.dieser' : 'sc.den')}</button><button type="button" class="btn" data-sadd="merk" data-i="${i}">${t('f.aufMerk')}</button>${
+    return `<div class="acts"><button type="button" class="btn${merk ? '' : ' pri'}" data-sadd="monat" data-i="${i}">${m === new Date().getMonth() + 1 && y === new Date().getFullYear() ? t('sc.dieser') : t('sc.inMonat', {m: MN[m - 1] + ' ' + y})}</button><button type="button" class="btn${merk ? ' pri' : ''}" data-sadd="merk" data-i="${i}">${t('f.aufMerk')}</button>${
       L.length
         ? L.map(
             ([id, l]) =>
@@ -339,9 +347,10 @@ export function trefferAnlegen(t: Treffer, ziel: string, gl?: string) {
     src: medium === 'lese' ? '' : S.defSrc
   };
   if (ziel === 'monat') {
-    o.year = view.y;
-    o.month = view.m;
-    o.order = endOrder(view.y, view.m);
+    const {y, m} = zielJM();
+    o.year = y;
+    o.month = m;
+    o.order = endOrder(y, m);
   } else {
     o.year = WY;
     o.month = WM;
@@ -392,11 +401,6 @@ export async function coverAusBild(f: File) {
 export function init() {
   document.addEventListener('click', (e: MouseEvent) => {
     const tg = e.target as HTMLElement;
-    if (tg.id === 'fabsuch') {
-      closeSheet2();
-      openSuche();
-      return;
-    }
     if (tg.id === 'scovohne') {
       covFehltId = '';
       closeSheet2();
@@ -412,7 +416,13 @@ export function init() {
       treffer = [{title: codeAus(q) ? '' : q, author: '', umfang: 0, isbn: '', cover: '', jahr: ''}];
       kameraAus();
       closeSheet2();
-      openSheet(null, {title: treffer[0].title, medium, year: view.y, month: view.m});
+      const {y, m} = zielJM();
+      openSheet(null, {
+        title: treffer[0].title,
+        medium,
+        year: sucheZiel === 'merk' ? WY : y,
+        month: sucheZiel === 'merk' ? WM : m
+      });
     } else {
       const m = tg.closest('[data-smed]') as HTMLElement;
       if (m) {

@@ -5,8 +5,12 @@
    Klicks: eine Ansicht kann klick(e) überschreiben – ein gemeinsamer Zuhörer je Bereich leitet weiter.
    (Die meisten Klicks laufen noch über die bisherigen Zuhörer der Module; sie ziehen nach und nach um.) */
 import {V} from './zustand.js';
+import type {HeroHeaderDaten} from './heroheader.js';
+import type {SpeedDialAktion} from './speeddial.js';
 
 export class Ansicht {
+  /** nach jedem Klick in einer Ansicht: Kopf auffrischen (setzt ansichten.ts) */
+  static nachEingabe: () => void = () => {};
   tab: string;
   bereich: string;
   gezeichnet: number;
@@ -23,6 +27,20 @@ export class Ansicht {
   sichtbar() {
     return V.tab === this.tab;
   }
+  /** Etappe 53: Daten für den blauen Kopf; null = schlichter Kopf (Mehr) */
+  kopf(): HeroHeaderDaten | null {
+    return null;
+  }
+  /** Etappe 53: was nicht in den Kopf passt und direkt darunter steht (Plan) */
+  unterKopf() {}
+  /** Etappe 53: eigene Aktionen im ☰ (zusätzlich zu „Stand aktualisieren“ und „Buch hinzufügen“) */
+  aktionen(): SpeedDialAktion[] {
+    return [];
+  }
+  /** Etappe 53: wohin „Buch hinzufügen“ von hier aus zielt */
+  get buchZiel(): 'monat' | 'merk' {
+    return 'monat';
+  }
   /* Inhalt zeichnen – in jeder Unterklasse überschrieben */
   zeichnen() {}
   /* zeichnen, wenn sichtbar */
@@ -33,7 +51,7 @@ export class Ansicht {
     return true;
   }
   /** Klick im eigenen Bereich (optional) @param _e */
-  klick(_e: MouseEvent) {}
+  klick(_e: MouseEvent): void | Promise<void> {}
   /* Bereich ein- oder ausblenden */
   umschalten() {
     const el = this.el;
@@ -43,7 +61,10 @@ export class Ansicht {
   binden() {
     const el = this.el;
     if (el && !this._gebunden) {
-      el.addEventListener('click', e => this.klick(e));
+      el.addEventListener('click', async e => {
+        await this.klick(e);
+        if (this.sichtbar()) Ansicht.nachEingabe();
+      });
       this._gebunden = true;
     }
   }

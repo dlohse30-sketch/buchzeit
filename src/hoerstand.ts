@@ -32,7 +32,6 @@ import {Fenster, ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster
 import {change} from './speichern.js';
 import {render} from './ansichten.js';
 import {setTab} from './bearbeiten.js';
-import {previewReplan} from './tempo.js';
 import {norm} from './import.js';
 import {okLogDay} from './erfolge.js';
 import {colApply, colByTitle, colIdOf, colKids, colStart, colTot, colWhere} from './sammelband.js';
@@ -411,7 +410,6 @@ export function init() {
     if (e.target.id === 'hssave') standSave(false);
     if (e.target.id === 'hsdone') standSave(true);
   });
-  $('#replanb').addEventListener('click', previewReplan);
   /* .46: der 📷-Knopf neben der Suche ist weg – Screenshots kommen über ＋ oder das Import-Fenster */
   for (const id of ['#impf2'])
     $(id).addEventListener('change', (e: any) => {

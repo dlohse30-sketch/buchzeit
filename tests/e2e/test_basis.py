@@ -26,9 +26,9 @@ def test_aendern_und_rueckgaengig(app):
 
 def test_plus_knopf_menue(app):
     pg = app()
-    pg.click('#fab'); pg.wait_for_timeout(150)
-    assert pg.ev("['#fabimp','#fabst','#fabnew'].every(s=>document.querySelector(s))")
-    pg.click('#fabnew'); pg.wait_for_timeout(150)
+    pg.ev("bz.menue('buch')"); pg.wait_for_timeout(150)
+    assert pg.ev("['#fabimp','#hzziel','#hzsuch','#hzneu'].every(s=>document.querySelector(s))")
+    pg.click('#hzneu'); pg.wait_for_timeout(150)
     assert not pg.ev("document.querySelector('#ov').classList.contains('hide')")
 
 
@@ -37,7 +37,7 @@ def test_hoerstand_ueber_plus_mit_screenshot(app):
     pg = app()
     add_books(pg, [{'id': 'h', 'title': 'Held aller Zeiten', 'author': 'Brandon Sanderson', 'umfang': 1800, 'stand': 400, 'status': 'run', 'year': 2026, 'month': 12}])
     pg.ev('t=>{window.__ocrStub=[t]}', ocr_text('player-held.txt'))
-    pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
+    pg.ev("bz.menue('stand')"); pg.set_input_files('#hsf', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Erkannt/.test(document.querySelector('#hsmsg').textContent)")
     assert 'Held aller Zeiten' in pg.ev("document.querySelector('#hsmsg').textContent")
 
@@ -48,13 +48,13 @@ def test_hoerstand_neuer_player_ohne_titel(app):
     add_books(pg, [{'id': 'rr', 'title': 'Red Rising (Band 1)', 'author': 'Pierce Brown', 'umfang': 1005, 'stand': 100, 'status': 'run', 'year': 2026, 'month': 12},
                    {'id': 'rr2', 'title': 'Red Rising 2', 'author': 'Pierce Brown', 'umfang': 1100, 'year': 2027, 'month': 1}])
     pg.ev('t=>{window.__ocrStub=[t]}', ocr_text('player-redrising-neu.txt'))
-    pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
+    pg.ev("bz.menue('stand')"); pg.set_input_files('#hsf', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Erkannt/.test(document.querySelector('#hsmsg').textContent)")
     assert 'Red Rising (Band 1)' in pg.ev("document.querySelector('#hsmsg').textContent")
     # ohne Autor im Bild: Restzeit wird für das gewählte Buch übernommen
     pg.ev('bz.closeSheet2()')
     pg.ev('t=>{window.__ocrStub=[t]}', 'Kapitel 12\n12:57 14 St. 8 M. verbleibend -12:21')
-    pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
+    pg.ev("bz.menue('stand')"); pg.set_input_files('#hsf', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Restzeit gelesen/.test(document.querySelector('#hsmsg').textContent)")
     assert '14:08' in pg.ev("document.querySelector('#hsmsg').textContent")
     assert pg.ev("[document.querySelector('#hsh').value, document.querySelector('#hsm').value]") == ['14', '8']
@@ -66,7 +66,7 @@ def test_hoerstand_restzeit_unter_einer_stunde_landet_in_den_feldern(app):
     pg = app()
     add_books(pg, [{'id': 'rr', 'title': 'Red Rising (Band 1)', 'author': 'Pierce Brown', 'umfang': 1005, 'stand': 100, 'status': 'run', 'year': 2026, 'month': 12, 'narrator': 'Marco Sven Reinbold'}])
     pg.ev('t=>{window.__ocrStub=[t]}', 'Red Rising\nRed Rising 1\nHörbuch · 16h 45m\nVON GESPROCHEN VON\nPierce Brown Marco Sven Reinbold\nRed Rising | Kapitel 49\n49min 30s verbleibend')
-    pg.click('#fab'); pg.set_input_files('#fabst', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
+    pg.ev("bz.menue('stand')"); pg.set_input_files('#hsf', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/0:49/.test(document.querySelector('#hsmsg').textContent)")
     assert pg.ev("[document.querySelector('#hsh').value, document.querySelector('#hsm').value]") == ['0', '49']
     assert '95 %' in pg.ev("document.querySelector('#hsp').textContent")

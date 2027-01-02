@@ -1,3 +1,4 @@
+import {KOPF} from './heroheader.js';
 import {ABGLEICH, GERAET, VERLAUF} from './ablage.js';
 import {t} from './sprache.js';
 import {tagesWerte} from './bibliothek.js';
@@ -467,6 +468,14 @@ export function driveLine() {
   );
 }
 export function renderDrive() {
+  KOPF.sync(
+    DRV.on && !DEMO
+      ? {
+          art: ['auth', 'err', 'bad', 'off'].includes(DRV.st) ? 'warnung' : DRV.st === 'sync' ? 'laeuft' : 'ok',
+          text: driveLine()
+        }
+      : null
+  );
   const box = $('#drvbox');
   if (box) {
     if (DEMO) box.innerHTML = `<div class="box"><b>Google Drive</b><p class="meta">${t('dr.probeInfo')}</p></div>`;

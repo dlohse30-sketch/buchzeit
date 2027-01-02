@@ -83,13 +83,12 @@ def test_heute_gelesen(app):
                    {'id': 'h1', 'title': 'Hörbuch', 'umfang': 600, 'stand': 60, 'status': 'run', **ym(pg, 0)}])
     td = pg.ev('bz.today()')
     log0 = pg.ev('JSON.stringify(bz.S.log)')
-    assert pg.ev("document.getElementById('standb').textContent") == 'Stand'      # Etappe 19: ein Knopf für beides
     # Umrechnung
     assert pg.ev("bz.neuerStand({umfang: 300, stand: 0}, 'pct', 42)") == 126
     assert pg.ev("bz.neuerStand({umfang: 400, stand: 100}, 'plus', 25)") == 125
     assert pg.ev("bz.neuerStand({umfang: 400, stand: 100}, 'bis', 999)") == 400
     # über das Fenster: + 30 Seiten
-    pg.click('#standb')                                    # zuletzt: Hören → Hörstand mit Umschalter
+    pg.ev("bz.menue('stand')")                                    # zuletzt: Hören → Hörstand mit Umschalter
     assert pg.ev("document.querySelector('#sh2 h3').textContent").startswith('Hörstand')
     pg.click('[data-stmed=lese]')
     pg.click('#lsart [data-lsart=plus]')

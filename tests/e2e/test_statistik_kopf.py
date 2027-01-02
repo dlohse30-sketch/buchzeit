@@ -16,9 +16,7 @@ KOPF = """(() => {
       return r.left < -0.5 || r.right > vw + 0.5 || c.scrollWidth > c.clientWidth + 1; }).map(c => c.textContent.trim());
   const haken = chips.filter(c => (c.getAttribute('aria-pressed') === 'true' || c.classList.contains('on'))
       && getComputedStyle(c, '::before').content.includes('✓')).length;
-  const hero = [...document.querySelectorAll('#hero .wrap > :not(.bar1), #hero .bar1 > *')].filter(sichtbar)
-      .map(e => e.id || e.tagName.toLowerCase());
-  return {ab, haken, hero, breit: document.documentElement.scrollWidth, n: chips.length};
+  return {ab, haken, breit: document.documentElement.scrollWidth, n: chips.length};
 })()"""
 
 ACHSE = """(() => {
@@ -48,10 +46,6 @@ def test_statistik_kopfzeile_320px(app, lang):
             pg.ev(f"document.querySelector('#vstats [data-sm={modus}]').click()"); pg.wait_for_timeout(80)
             r = pg.ev(KOPF)
             assert r['ab'] == [] and r['haken'] == 0 and r['breit'] == 320, (lang, med, modus, r)
-            assert sorted(r['hero']) == ['h1', 'undo'], (lang, r)
-    # zurück im Plan: der volle Kopfbereich ist wieder da
-    pg.ev("bz.showTab('plan')"); pg.wait_for_timeout(150)
-    assert pg.ev("!!document.getElementById('rem').offsetParent && !!document.getElementById('standb').offsetParent")
     assert not pg.errors
 
 

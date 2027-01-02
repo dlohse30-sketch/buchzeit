@@ -1,4 +1,4 @@
-/* BuchZeit – stand: ein Knopf „Stand“ in der Kopfzeile (Etappe 19).
+/* BuchZeit – stand: „Stand aktualisieren“ im ☰ (Etappe 19, 53).
    Nur Hörbücher → Hörstand, nur Bücher zum Lesen → „Heute gelesen“, beides → Umschalter oben im Fenster,
    geöffnet wird das zuletzt benutzte Medium. */
 import {GERAET} from './ablage.js';
@@ -34,10 +34,10 @@ export function standOeffnen(m?: 'hoer' | 'lese') {
   if (med === 'lese') leseSheet();
   else openStand();
 }
-/* ＋ (und Lese-Timer) über die Tab-Leiste schieben, solange sie unten im Bild steht – sonst verdeckt das ＋ „Erfolge“ */
+/* ☰ (und Lese-Timer) über die Tab-Leiste schieben, solange sie unten im Bild steht – sonst verdeckt das ☰ „Erfolge“ */
 export function fabAusweichen() {
   const nav = document.querySelector('nav.tabs'),
-    fab = document.getElementById('fab'),
+    fab = document.getElementById('menuk'),
     lt = document.getElementById('ltim');
   if (!nav || !fab) return;
   const r = nav.getBoundingClientRect(),
@@ -48,6 +48,8 @@ export function fabAusweichen() {
   const y = ueber > 0 ? -ueber : 0;
   fab.style.setProperty('--fy', String(y));
   fab.style.transform = y ? `translateY(${y}px)` : '';
+  const ml = document.getElementById('menul');
+  if (ml) ml.style.transform = y ? `translateY(${y}px)` : '';
   if (lt) lt.style.transform = y ? `translateY(${y}px)` : '';
 }
 export function init() {
@@ -60,10 +62,6 @@ export function init() {
   setTimeout(fabAusweichen, 300);
   document.addEventListener('click', (e: MouseEvent) => {
     const t = e.target as HTMLElement;
-    if (t.id === 'standb') {
-      standOeffnen();
-      return;
-    }
     const s = t.closest('[data-stmed]') as HTMLElement;
     if (s) standOeffnen(s.dataset.stmed === 'lese' ? 'lese' : 'hoer');
   });

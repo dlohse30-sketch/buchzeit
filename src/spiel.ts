@@ -4,9 +4,11 @@ import {datum, locale, t, tn} from './sprache.js';
 import type {Book} from './modell.js';
 /* BuchZeit – spiel: Hörer-Stufen, Abzeichen, Mammut-Reihen, Erfolge-Tab */
 import {ABGLEICH} from './ablage.js';
-import {isWish} from './grundlagen.js';
+import {hrs, isWish} from './grundlagen.js';
 import {V} from './zustand.js';
 import {Ansicht} from './ansicht.js';
+import {anteil} from './heroheader.js';
+import type {HeroHeaderDaten} from './heroheader.js';
 import {$, DEMO, S, esc, genreKey, hm, kOf, persist, serKey, store, today} from './grundlagen.js';
 import {saveLocal, schedule} from './speichern.js';
 import {ask, toast} from './fenster.js';
@@ -550,6 +552,17 @@ export function renderAchTeaser() {
 export class ErfolgeAnsicht extends Ansicht {
   constructor() {
     super('ach', 'vach');
+  }
+  kopf(): HeroHeaderDaten {
+    const h = totalDone(S.books) / 60,
+      lv = levelOf(h);
+    return {
+      ort: t('h.tab_ach'),
+      titel: t('sp.stufeN', {n: lv.n}),
+      wert: lv.name,
+      unter: lv.to == null ? '' : t('kopf.stufe', {x: hrs((lv.to - h) * 60), n: lv.nextName || ''}),
+      teil: anteil(lv.p, 1)
+    };
   }
   zeichnen() {
     renderAch();

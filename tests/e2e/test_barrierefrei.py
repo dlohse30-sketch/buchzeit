@@ -14,7 +14,7 @@ ANSICHTEN = {
     'Einstellungen': "bz.showTab('set');document.querySelectorAll('details').forEach(d=>d.open=true)",
     'Buch bearbeiten': "bz.showTab('plan');bz.openSheet(bz.S.books[3].id)",
     'Hörstand': "bz.showTab('plan');bz.openStand()",
-    'Umplanen': "bz.showTab('plan');document.querySelector('#replanb').click()",
+    'Umplanen': "bz.showTab('plan');bz.menue('umplanen')",
     'Spielregeln': "bz.showTab('ach');document.querySelector('[data-rules]')&&document.querySelector('[data-rules]').click()",
 }
 
@@ -51,7 +51,7 @@ def test_fenster_fokus_und_name(app):
     pg = app()
     demo(pg)
     pg.ev("bz.showTab('plan')")
-    pg.focus('#replanb'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    pg.focus('#menuk'); pg.keyboard.press('Enter'); pg.keyboard.press('ArrowUp'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
     assert pg.ev("document.querySelector('#ov2').contains(document.activeElement)")
     name = pg.ev("(()=>{const s=document.querySelector('#sh2'),id=s.getAttribute('aria-labelledby');return id&&document.getElementById(id).textContent})()")
     assert name and name != 'Vorschau'
@@ -60,7 +60,7 @@ def test_fenster_fokus_und_name(app):
         assert pg.ev("document.querySelector('#ov2').contains(document.activeElement)")
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     assert pg.ev("document.querySelector('#ov2').classList.contains('hide')")
-    assert pg.ev("document.activeElement.id") == 'replanb'                 # Fokus kehrt zurück
+    assert pg.ev("document.activeElement.id") == 'menuk'                 # Fokus kehrt zurück
 
 
 def test_verschieben_wird_angesagt(app):

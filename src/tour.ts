@@ -65,10 +65,9 @@ export const MINIS: {id: string; tab: string; sub?: string; seit: string; s: Sch
 /** Schritte je Ansicht: im Einfach-Modus vier, sonst kommen die eingeschalteten Bereiche dazu */
 export function tourSchritte(): Schritt[] {
   const L: Schritt[] = [
-    {id: 'rem', el: '#rem', tab: 'plan'},
-    {id: 'stand', el: '#standb', tab: 'plan'}
+    {id: 'rem', el: '#hero', tab: 'plan'},
+    {id: 'stand', el: '#menuk', tab: 'plan'}
   ];
-  if (!simple() || S.ui === 'custom') L.push({id: 'fab', el: '#fab', tab: 'plan'});
   L.push({id: 'wish', el: '#tab-wish'}, {id: 'stats', el: '#tab-stats'});
   if (!simple() || S.ui === 'custom') {
     if (S.hat('reihen')) L.push({id: 'series', el: '#tab-series'});
@@ -86,8 +85,8 @@ export const FENSTER: {id: string; da: string; in: string; s: Schritt[]}[] = [
     da: '#sh2 .fabm',
     in: '#sh2',
     s: [
-      {id: 'ffab2', el: '#fabsuch', k: 'ffab2'},
-      {id: 'ffab3', el: '#fabnew', k: 'ffab3'},
+      {id: 'ffab2', el: '#hzsuch', k: 'ffab2'},
+      {id: 'ffab3', el: '#hzneu', k: 'ffab3'},
       {id: 'ffab1', el: '#sh2 .fab-audible', k: 'ffab1'}
     ]
   },

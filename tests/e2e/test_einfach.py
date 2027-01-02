@@ -126,7 +126,7 @@ def test_einfach_bleibt_ohne_reihen_und_geschenke(app):
     assert pg.ev(f"{VIS}('#setq')") is not None
     pg.ev("bz.V.wmode = 'got'; bz.showTab('wish')"); pg.wait_for_timeout(150)
     assert not pg.ev("document.getElementById('wmode')") and pg.ev('bz.V.wmode') == 'list'
-    pg.ev("document.getElementById('replanb').click()"); pg.wait_for_timeout(300)
+    pg.ev("bz.menue('umplanen')"); pg.wait_for_timeout(300)
     assert not pg.ev("document.querySelector('#sh2 #rpgap, #sh2 #rpfill, #sh2 details.sd')")
     pg.ev('bz.closeSheet2()')
     vorher = pg.ev("JSON.stringify(bz.S.books.map(b => JSON.parse(JSON.stringify(b))))")

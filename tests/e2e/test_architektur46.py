@@ -65,10 +65,10 @@ def test_fenster_sind_objekte(app):
     assert pg.ev("bz.V.stand && bz.V.stand.constructor.name") == 'StandFenster' and pg.ev("bz.V.stand.id") == 'a'
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(100)
     assert pg.ev("bz.V.stand") is None
-    pg.click('#fab'); pg.wait_for_timeout(150)
+    pg.ev("bz.menue('buch')"); pg.wait_for_timeout(150)
     assert pg.ev("bz.V.fab && bz.V.fab.constructor.name") == 'HinzufuegenFenster'
     pg.ev("bz.closeSheet2()")
-    pg.ev("document.getElementById('replanb').click()"); pg.wait_for_timeout(200)
+    pg.ev("bz.menue('umplanen')"); pg.wait_for_timeout(200)
     r = pg.ev("({k: bz.V.rp && bz.V.rp.constructor.name, ge: bz.V.rp.geaendert(), x: bz.V.rp.x instanceof Set})")
     assert r == {'k': 'UmplanenFenster', 'ge': False, 'x': True}
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(100)

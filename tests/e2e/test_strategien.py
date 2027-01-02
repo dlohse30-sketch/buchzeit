@@ -24,7 +24,7 @@ def test_umplanen_tempo_strategie_und_unveraenderliche_vorschau(app):
     pg = app()
     pg.ev("bz.S.gam=false;bz.setMode('all')")
     add_books(pg, [{'id': f'b{i}', 'title': f'Buch {i}', 'umfang': 900, 'year': 2027, 'month': 1} for i in range(4)])
-    pg.ev("document.getElementById('replanb').click()"); pg.wait_for_timeout(200)
+    pg.ev("bz.menue('umplanen')"); pg.wait_for_timeout(200)
     r = pg.ev("""(() => {
         const p = bz.computePlan ? bz.computePlan() : null;
         const fz = p && Object.isFrozen(p) && Object.isFrozen(p.moved) && Object.isFrozen(p.res);

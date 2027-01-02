@@ -1,6 +1,7 @@
 /* BuchZeit – anleitung: alle Erklärtexte an einer Stelle.
    Die Anleitung (Mehr → Hilfe → Anleitung) und die Spielregeln (Erfolge, Aufgabenwahl) lesen beide von hier.
    Zahlen stehen nicht im Text, sondern als {Platzhalter}: Die App setzt die Werte ein, mit denen sie auch rechnet. */
+import {MENUE} from './speeddial.js';
 import {setStatSub} from './statistikansicht.js';
 import {V} from './zustand.js';
 import {$} from './grundlagen.js';
@@ -168,7 +169,7 @@ export const GUIDE = [
   {
     t: 'Bücher erfassen',
     k: 'Per Screenshot, als eingefügter Text, getippt oder aus Excel.',
-    go: {tab: 'plan', el: '#fab'},
+    go: {tab: 'plan', el: '#sd-buch'},
     s: [
       'In Audible Screenshots der Bibliothek, des Merkzettels oder einer Buchseite machen.',
       'Unten rechts ＋ und dann „Aus Audible übernehmen“ tippen und die Bilder wählen – die Texterkennung läuft auf deinem Gerät.',
@@ -193,7 +194,7 @@ export const GUIDE = [
   {
     t: 'Hörstand aktualisieren',
     k: 'Wie weit du bist – per Screenshot vom Player oder von Hand.',
-    go: {tab: 'plan', el: '#standb'},
+    go: {tab: 'plan', el: '#sd-stand'},
     s: [
       'Oben „Stand“ tippen (wer hört und liest: oben im Fenster „🎧 Hören“ wählen).',
       'Einen Screenshot vom Player oder der Detailseite wählen: Die App liest die Restzeit und ordnet das Buch zu.',
@@ -208,7 +209,7 @@ export const GUIDE = [
   {
     t: 'Bücher zum Lesen',
     k: 'Neben Hörbüchern auch gedruckte Bücher und E-Books – mit Seiten statt Stunden.',
-    go: {tab: 'plan', el: '#fab'},
+    go: {tab: 'plan', el: '#sd-buch'},
     s: [
       'Beim Anlegen oben „📖 Lesen“ wählen. Statt der Länge in Stunden trägst du die Seitenzahl ein, statt Sprecher den Übersetzer.',
       'Bei E-Books „E-Book“ ankreuzen; wer im Reader nur Prozent sieht, wählt „Stand in Prozent eintragen“ – die App rechnet in Seiten um.',
@@ -231,7 +232,7 @@ export const GUIDE = [
   {
     t: 'Planen und Umplanen',
     k: 'Monate, Tempo, Pensum pro Tag und Vorsprung oder Rückstand.',
-    go: {tab: 'plan', el: '#replanb'},
+    go: {tab: 'plan', el: '#sd-umplanen'},
     s: [
       'Oben siehst du, wie viel in diesem Monat noch zu hören ist und wie viel das pro Tag bedeutet.',
       '„Umplanen“ verteilt offene Bücher ab heute neu – nach gemessenem Tempo, einem eigenen Wert pro Tag oder einem Zieldatum.',
@@ -423,7 +424,10 @@ export function guideGo(go: any) {
         return st.textContent.trim() === go.open || (!!k && de[k] === go.open);
       });
       if (el) el.open = true;
-    } else if (go.el) el = $(go.el);
+    } else if (go.el) {
+      if (go.el.startsWith('#sd-')) MENUE.oeffnen(); /* Ziel liegt im ☰ */
+      el = $(go.el);
+    }
     /* .38: Einstellungen liegen in Bereichen – die umgebenden Bereiche mit aufklappen */
     for (
       let p = el && el.parentElement && el.parentElement.closest('details');
@@ -433,12 +437,12 @@ export function guideGo(go: any) {
       (p as HTMLDetailsElement).open = true;
     if (!el || el.classList.contains('hide')) {
       window.scrollTo({
-        top: go.el && /standb|replanb/.test(go.el) ? 0 : document.querySelector('nav.tabs').offsetTop,
+        top: document.querySelector('nav.tabs').offsetTop,
         behavior: 'smooth'
       });
       if (!el) return;
     }
-    el.scrollIntoView({block: 'center', behavior: 'smooth'});
+    if (!el.closest('#menul')) el.scrollIntoView({block: 'center', behavior: 'smooth'});
     el.classList.remove('gflash');
     void el.offsetWidth;
     el.classList.add('gflash');

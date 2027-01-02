@@ -224,7 +224,7 @@ export const NEWS = [
         t: '＋ Hinzufügen aufgeräumt: zuerst „Buch suchen oder ISBN scannen“ und „Buch eintippen“, dann „Aus Audible übernehmen“; darunter unter „Fortschritt“ der Hörstand per Screenshot. Der 📷-Knopf neben der Suche ist weg – Screenshots gehen jetzt über ＋. Spotify-Screenshots erkennt die App bisher nur experimentell.',
         en: '＋ Add is tidier: first “Search for a book or scan ISBN” and “Type in a book”, then “Import from Audible”; below, under “Progress”, progress from a screenshot. The 📷 button next to the search is gone – screenshots now go through ＋. Spotify screenshots are only recognised experimentally so far.',
         ru: '＋ «Добавить» стало аккуратнее: сначала «Найти книгу или сканировать ISBN» и «Ввести книгу вручную», затем «Перенести из Audible»; ниже, в разделе «Прогресс», – прогресс со скриншота. Кнопки 📷 рядом с поиском больше нет – скриншоты теперь через ＋. Скриншоты Spotify пока распознаются только экспериментально.',
-        go: {tab: 'plan', el: '#fab'}
+        go: {tab: 'plan', el: '#sd-buch'}
       },
       {
         t: 'Statistik aufgeräumt: oben nur noch eine schmale Zeile statt des Plan-Kopfs, Auswahl-Knöpfe brechen sauber um statt abgeschnitten zu werden, die Legende steht direkt am Diagramm und die Monatsachse überlappt nicht mehr.',
@@ -522,7 +522,7 @@ export const NEWS = [
         t: 'Stand per Screenshot: Die erkannte Restzeit landet jetzt zuverlässig in den Feldern – auch unter einer Stunde und wenn im Player nur der Sprecher zu lesen ist. Leere Felder zählen nie mehr als „fertig“.',
         en: 'Progress from a screenshot: the recognised time left now reliably lands in the fields – also under an hour and when the player only shows the narrator. Empty fields never count as “finished” any more.',
         ru: 'Прогресс по скриншоту: распознанный остаток теперь надёжно попадает в поля – и меньше часа, и когда в плеере виден только чтец. Пустые поля больше никогда не считаются «завершено».',
-        go: {tab: 'plan', el: '#standb'}
+        go: {tab: 'plan', el: '#sd-stand'}
       },
       {
         t: 'Buchsuche: Das gefundene Cover kommt jetzt mit ins Buch.',
@@ -1178,7 +1178,7 @@ export const NEWS = [
     p: [
       {
         t: 'Ist der Titel in der Player-Leiste nicht lesbar, fragt die Vorschau, zu welchem laufenden Buch die Restzeit gehört – oder zu keinem.',
-        go: {tab: 'plan', el: '#fab'}
+        go: {tab: 'plan', el: '#sd-buch'}
       }
     ]
   },
@@ -1207,7 +1207,7 @@ export const NEWS = [
     p: [
       {
         t: 'Import: Neue Bücher lassen sich jetzt direkt „auf die Merkliste“ legen (Auswahl unter „Neue Bücher einplanen“). Begonnene oder gehörte Bücher kommen trotzdem in den Plan.',
-        go: {tab: 'plan', el: '#fab'}
+        go: {tab: 'plan', el: '#sd-buch'}
       }
     ]
   },
@@ -1217,7 +1217,7 @@ export const NEWS = [
     p: [
       {
         t: 'Mehrere Screenshots auf einmal: Jetzt wird jeder einzeln ausgewertet. Eine Detailseite darunter verdrängt die Bücher der anderen nicht mehr.',
-        go: {tab: 'plan', el: '#fab'}
+        go: {tab: 'plan', el: '#sd-buch'}
       },
       {
         t: 'Eigene Wunschlisten, z. B. „Für Christina“: Beim Teilen eine Liste wählen oder anlegen, Bücher abwählen und die Reihenfolge ändern – jede Liste merkt sich das. Neue Wünsche sind in allen Listen dabei.',
@@ -1231,7 +1231,7 @@ export const NEWS = [
     p: [
       {
         t: 'Cover: Beim Import einer Detailseite schneidet die App das Cover aus – du siehst es in der Vorschau und kannst den Ausschnitt anpassen.',
-        go: {tab: 'plan', el: '#fab'}
+        go: {tab: 'plan', el: '#sd-buch'}
       },
       {
         t: 'Cover erscheinen in Merkliste, Wunschliste (auch im Bild für WhatsApp) und bei den Highlights. Im Buch: „Cover aus Screenshot“ zum Nachholen.',
@@ -1293,7 +1293,7 @@ export const NEWS = [
       },
       {
         t: 'Umplanen kann Lücken aus der Merkliste füllen und einen Abstand zwischen Bänden einer Reihe einhalten.',
-        go: {tab: 'plan', el: '#replanb'}
+        go: {tab: 'plan', el: '#sd-umplanen'}
       },
       {t: 'Reihen lassen sich pausieren oder beenden – dann gibt es keine Hinweise mehr.', go: {tab: 'series'}},
       {

@@ -1,8 +1,8 @@
 """Klickrunde: öffnet die wichtigsten Fenster und Ansichten mit Beispieldaten und achtet auf Fehler im Browser."""
 
 FENSTER = [
-    "bz.showTab('plan');document.querySelector('#replanb').click()",          # Umplanen-Vorschau
-    "bz.showTab('plan');document.querySelector('#standb').click()",           # Hörstand
+    "bz.showTab('plan');bz.menue('umplanen')",          # Umplanen-Vorschau
+    "bz.showTab('plan');bz.menue('stand')",           # Hörstand
     "bz.showTab('plan');document.querySelector('#nextb')&&document.querySelector('#nextb').click()",
     "bz.showTab('plan');document.querySelector('#achb').click()",
     "bz.showTab('plan');document.querySelector('#next').click();document.querySelector('#prev').click()",

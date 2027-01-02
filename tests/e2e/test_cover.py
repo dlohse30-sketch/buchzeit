@@ -43,7 +43,7 @@ def test_erkennen(app, shot):
 def test_import_mit_cover_und_anzeige(app, shot):
     pg = app(); pg.ev('bz.S.gam=false')
     pg.ev(f"window.__ocrStub=[{DETAIL!r}]")
-    pg.click('#fab'); pg.set_input_files('#fabimp', shot[0]); pg.wait_for_selector('#sh2 .covp', timeout=10000)
+    pg.ev("bz.menue('buch')"); pg.set_input_files('#fabimp', shot[0]); pg.wait_for_selector('#sh2 .covp', timeout=10000)
     assert pg.ev("document.querySelector('#sh2 [data-cov]').checked")
     pg.click('#impgo'); pg.wait_for_timeout(400)
     b = pg.ev("bz.S.books.find(x=>x.title==='Die Brücke')")
@@ -67,7 +67,7 @@ def test_import_mit_cover_und_anzeige(app, shot):
     # vorhandenes Buch ohne Cover: Detail-Screenshot ergänzt nur das Cover
     pg.ev(f"bz.covSet('{b['id']}','')"); pg.wait_for_timeout(100)
     pg.ev(f"window.__ocrStub=[{DETAIL!r}];bz.closeSheet2()")
-    pg.click('#fab'); pg.set_input_files('#fabimp', shot[0]); pg.wait_for_selector('#sh2 .covp', timeout=10000)
+    pg.ev("bz.menue('buch')"); pg.set_input_files('#fabimp', shot[0]); pg.wait_for_selector('#sh2 .covp', timeout=10000)
     assert 'Cover' in pg.ev("document.querySelector('#sh2 .chg').textContent")
     pg.click('#impgo'); pg.wait_for_timeout(300)
     assert pg.ev(f"!!bz.covOf('{b['id']}')") and pg.ev("bz.S.books.filter(x=>x.title==='Die Brücke').length") == 1
@@ -112,7 +112,7 @@ def test_mehrere_screenshots_mit_detailseite(app, shot):
     pg = app(); pg.ev('bz.S.gam=false')
     lst = 'Bibliothek\nErster Titel aus Liste\nVon Autor Eins\n10h 5m\nZweiter Titel aus Liste\nVon Autor Zwei\n8h 1m'
     pg.ev(f"window.__ocrStub=[{lst!r},{DETAIL!r}]")
-    pg.click('#fab'); pg.set_input_files('#fabimp', [shot[0], shot[0]]); pg.wait_for_selector('#impgo', timeout=10000)
+    pg.ev("bz.menue('buch')"); pg.set_input_files('#fabimp', [shot[0], shot[0]]); pg.wait_for_selector('#impgo', timeout=10000)
     t = pg.ev("document.querySelector('#sh2 .chg').textContent")
     assert 'Erster Titel' in t and 'Zweiter Titel' in t and 'Die Brücke' in t
 

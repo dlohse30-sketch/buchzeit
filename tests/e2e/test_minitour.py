@@ -97,14 +97,14 @@ def test_hinweis_in_fenstern(app):
     assert pg.ev("!document.querySelector('#sh2 .tour-hinweis')")                     # viertes Mal: nicht mehr
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
     # ＋: antippen → Tour im Fenster, endet beim Schließen
-    pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)
+    pg.ev("bz.menue('buch')"); pg.wait_for_timeout(200)
     pg.ev("document.querySelector('[data-fhgo]').click()"); pg.wait_for_timeout(200)
     assert offen(pg) == 'Suchen oder scannen' and pg.ev("!document.getElementById('tourb').classList.contains('hide')")
     pg.click('#tourw'); pg.wait_for_timeout(150)
     assert offen(pg) == 'Eintippen'
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(200)
     assert offen(pg) == ''
-    pg.ev("document.getElementById('fab').click()"); pg.wait_for_timeout(200)
+    pg.ev("bz.menue('buch')"); pg.wait_for_timeout(200)
     assert pg.ev("!document.querySelector('#sh2 .tour-hinweis')")                     # gesehen
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(150)
     # Buch-Fenster: ✕ blendet aus
@@ -113,7 +113,7 @@ def test_hinweis_in_fenstern(app):
     assert pg.ev("!document.querySelector('#shc .tour-hinweis')") and 'f:buch' in pg.ev("bz.S.hint.tp")
     pg.ev("bz.closeSheet()"); pg.wait_for_timeout(150)
     # Umplanen
-    pg.ev("document.getElementById('replanb') ? document.getElementById('replanb').click() : 0"); pg.wait_for_timeout(250)
+    pg.ev("bz.menue('umplanen')"); pg.wait_for_timeout(250)
     if pg.ev("!!document.querySelector('#sh2 #rpmode')"):
         assert pg.ev("!!document.querySelector('#sh2 .tour-hinweis')")
     assert not pg.errors
