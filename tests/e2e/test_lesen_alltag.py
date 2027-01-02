@@ -15,7 +15,7 @@ def test_leihfrist_hinweis_planer_und_kalender(app):
     assert pg.ev("bz.find('b').rueck") == _tag(pg, 2)
     assert pg.ev("bz.rueckHinweise()") == ['Rückgabe in 2 Tagen: „Leihbuch“']
     pg.ev("bz.render()")
-    assert 'Rückgabe in 2 Tagen' in pg.ev("document.getElementById('pace').textContent")
+    assert 'Rückgabe in 2 Tagen' in pg.ev("document.getElementById('rueckw').textContent")
     # Umplanen: Leihbuch vor das Buch ohne Frist
     r = pg.ev("bz.computePlan(60).res.filter(x => x.b.medium === 'lese').map(x => x.b.id)")
     assert r[0] == 'b'

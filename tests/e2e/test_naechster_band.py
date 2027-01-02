@@ -201,8 +201,7 @@ def test_was_ist_neu_30_3_sichtbar_320px(app, lang):
     pg = app(width=320, height=700); pg.ev(f"bz.setzeSprache('{lang}')")
     add_books(pg, [{'id': 'a', 'title': 'Buch', 'umfang': 300, 'year': 2026, 'month': 11}])
     assert pg.ev("bz.newsUser(bz.NEWS.find(n => n.v === '2026.12.30.3'))")
-    pg.ev("bz.S.gam=false;bz.change(()=>{},'');localStorage.setItem('buchzeit.seen','2026.12.30.2')")
-    pg.reload(); pg.wait_for_function('window.bz && bz.S'); pg.wait_for_timeout(2600)
+    pg.ev("bz.S.gam=false;bz.openNews(bz.NEWS.filter(n => n.v === '2026.12.30.3'),'Neu')"); pg.wait_for_timeout(200)   # das Update-Fenster zeigt nur die zehn neuesten Versionen
     t = pg.ev("document.querySelector('#ov2').classList.contains('hide') ? '' : document.querySelector('#sh2').innerText")
     soll = pg.ev(f"(() => {{ const p = bz.NEWS.find(n => n.v === '2026.12.30.3').p[0]; return ({{de: p.t, en: p.en, ru: p.ru}})['{lang}'] }})()")
     assert soll[:30] in t and '30.3' in t, (lang, soll[:30], t[:400])

@@ -11,9 +11,9 @@ def test_schritte_je_ansicht(app):
     pg.ev("bz.setMode('simple')")
     assert ids(pg) == ['rem', 'stand', 'wish', 'stats', 'touren']          # Einfach: vier kurze Schritte + Touren steuern
     pg.ev("bz.setMode('all')")
-    assert ids(pg) == ['rem', 'stand', 'fab', 'wish', 'stats', 'series', 'ach', 'set', 'touren']
+    assert ids(pg) == ['rem', 'stand', 'wish', 'stats', 'series', 'ach', 'set', 'touren']
     pg.ev("bz.setMode('custom');bz.S.uiF=['erfolge'];bz.render()")
-    assert ids(pg) == ['rem', 'stand', 'fab', 'wish', 'stats', 'ach', 'set', 'touren']
+    assert ids(pg) == ['rem', 'stand', 'wish', 'stats', 'ach', 'set', 'touren']
 
 
 def test_weiter_zurueck_ueberspringen(app):
@@ -24,7 +24,7 @@ def test_weiter_zurueck_ueberspringen(app):
     assert pg.ev("document.querySelector('#tourb .tour-nr').textContent") == '1 von 5'
     assert pg.ev("bz.S.hint.tour") == pg.ev("bz.TOUR_FASSUNG") == 2
     pg.click('#tourw'); pg.wait_for_timeout(100)
-    assert pg.ev("document.getElementById('tourt').textContent") == 'Stand eintragen'
+    assert pg.ev("document.getElementById('tourt').textContent") == 'Das Menü ☰'
     pg.click('#tourz'); pg.wait_for_timeout(100)
     assert pg.ev("document.querySelector('#tourb .tour-nr').textContent") == '1 von 5'
     pg.click('#tourw'); pg.click('#tourw'); pg.click('#tourw'); pg.wait_for_timeout(100)
@@ -77,5 +77,5 @@ def test_tour_auf_320px_drei_sprachen(app):
                         !(b.top < h.bottom - 8 && b.bottom > h.top + 8), document.documentElement.scrollWidth <= 320]})()""")
             assert all(r), (lang, pg.ev("document.getElementById('tourt').textContent"), r)
             pg.click('#tourw'); pg.wait_for_timeout(350)
-        assert n == len(ids(pg)) == 9, (lang, n)                       # kein Schritt verschluckt (auch nicht ＋)
+        assert n == len(ids(pg)) == 8, (lang, n)                       # kein Schritt verschluckt (auch nicht das ☰)
         assert not pg.errors
