@@ -11,6 +11,24 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.11',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Gekauft: Auf der Merkliste und im Buch-Fenster trägst du mit „🛒 Gekauft“ Preis, Datum und Händler ein oder löst ein Guthaben ein. Das Buch ist danach als vorhanden markiert.',
+        en: 'Bought: on the wishlist and in the book window, “🛒 Bought” lets you enter price, date and shop or use a credit. The book is then marked as owned.',
+        ru: 'Куплено: в отложенном и в окне книги кнопка «🛒 Куплено» позволяет указать цену, дату и магазин или списать кредит. После этого книга отмечена как имеющаяся.',
+        go: {tab: 'wish', el: '[data-wkauf]'}
+      },
+      {
+        t: 'Ausgaben auswerten: In der Statistik zeigt „Auswertung“ die Ausgaben je Monat, die Kosten pro gehörter Stunde und was ein Guthaben im Schnitt kostet.',
+        en: 'Spending breakdown: in stats, “Breakdown” shows spending per month, the cost per hour listened and what a credit costs on average.',
+        ru: 'Анализ расходов: в статистике «Подробнее» показывает расходы по месяцам, стоимость часа прослушивания и среднюю цену кредита.',
+        go: {tab: 'stats', el: '.ausg'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.10',
     d: '2027-01-02',
     p: [

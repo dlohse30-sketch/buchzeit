@@ -26,7 +26,7 @@ import {GUIDE_RU, RULES_RU} from './lang/anleitung.ru.js';
 import {erinnerungen, faellig, pruefen} from './erinnerung.js';
 import {ankunft, ankunftAusfuehren, baldListe, folgen, naechsterBand} from './pullliste.js';
 import {anhalten, laufend, sitzungEintragen, sphAus, starten} from './lesetimer.js';
-import {ausgaben, euro, preisAus} from './ausgaben.js';
+import {ausgaben, ausgabenSaeulen, kostenProStunde, euro, preisAus} from './ausgaben.js';
 import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
 
 import {rueckHinweise} from './plankopf.js';
@@ -80,7 +80,7 @@ import {StapelQuest} from './spiel.js';
 import {collageFenster} from './zitatkarte.js';
 import {EXPORT, STRATEGIEN, qrFeld} from './exportbild.js';
 import {exportFenster} from './exportfenster.js';
-import {buchungsFenster} from './buchungsfenster.js';
+import {buchungsFenster, kaufFenster} from './buchungsfenster.js';
 import {AEHNLICH} from './grundlagen.js';
 import {berechneTempo} from './tempofenster.js';
 import {LS, S, audBuy, curK, find, heardOf, isOpen, kOf, mk, pending, pf, rem, today} from './grundlagen.js';
@@ -319,6 +319,9 @@ export function init() {
     qrFeld,
     exportFenster,
     buchungsFenster,
+    kaufFenster,
+    kostenProStunde,
+    ausgabenSaeulen,
     driveMerge,
     AEHNLICH,
     berechneTempo,

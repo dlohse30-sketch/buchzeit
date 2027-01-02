@@ -76,7 +76,7 @@ export function wishSuggest(b: Buchartig) {
 export function wishRow(b: Book, i: number, nogrip: boolean) {
   const sc = srcVon(b),
     sub = [b.author, b.series].filter(Boolean).join(' · ');
-  return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : `<button class="grip" data-wgrip aria-label="${t('w.grip')}">⋮⋮</button>`}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || t('w.ohneTitel'))}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.umfang ? Book.prototype.laenge.call(b) : t('est.fehlt')}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ` (${t('spt.album')})` : ''}</small></button><button class="btn sm" data-wplan>${t('f.einplanen')}</button></div>`;
+  return `<div class="row wrow" data-wid="${esc(b.id)}">${nogrip ? '<span class="grip" aria-hidden="true"></span>' : `<button class="grip" data-wgrip aria-label="${t('w.grip')}">⋮⋮</button>`}<span class="wn" aria-hidden="true">${i + 1}</span>${covImg(b.id, 'cvs')}<button class="rb" data-wopen><b>${esc(b.title || t('w.ohneTitel'))}</b><small>${esc(sub)}${sub ? ' · ' : ''}${b.umfang ? Book.prototype.laenge.call(b) : t('est.fehlt')}${sc ? ` · ${sc[1]}` : ''}${b.src === 'spo' && b.spoT === 'album' ? ` (${t('spt.album')})` : ''}</small></button><span class="wakt"><button class="btn sm" data-wplan>${t('f.einplanen')}</button>${b.owned ? '' : `<button class="btn sm" data-wkauf="${esc(b.id)}">🛒 ${t('kf.knopf')}</button>`}</span></div>`;
 }
 /* ---------- Suche (ein Feld für Merkliste, Wünsche und Bekommen) ---------- */
 export const WFI = [

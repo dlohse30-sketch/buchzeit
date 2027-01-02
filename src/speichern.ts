@@ -1,4 +1,5 @@
 /* BuchZeit – speichern */
+import {kaeufeZurueck} from './buchungen.js';
 import {vName} from './versionen.js';
 import {logDelta} from './grundlagen.js';
 import {speedLog} from './grundlagen.js';
@@ -335,6 +336,13 @@ export class Speicher {
         );
       }
       S.ls = n;
+      ABGLEICH.offen = true;
+    }
+    /* Etappe 63: „Gekauft“ zurückgenommen – Eintrag und eingelöstes Guthaben auch */
+    const k = kaeufeZurueck(S.buchungen, id => S.books.some(b => b.id === id && b.owned), Date.now());
+    if (k.geaendert) {
+      S.buchungen = k.neu;
+      if (k.guthaben) S.cred = {...S.cred, n: Math.min(99, S.cred.n + k.guthaben)};
       ABGLEICH.offen = true;
     }
     if (o && o.l && typeof o.l === 'object' && !Array.isArray(o)) {

@@ -1415,7 +1415,7 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
 {
   const {AehnlichPruefer, gleicheReihe} = await js('aehnlich.js'),
     {berechneTempo, terminAus} = await js('tempofenster.js'),
-    {buchungAus, buchungenZusammen, buchungsSumme} = await js('buchungen.js');
+    {buchungAus, buchungenZusammen, buchungsSumme, kaeufeZurueck} = await js('buchungen.js');
   const P = new AehnlichPruefer({
     reihe: b => (b.series || '').replace(/\s*\d+$/, ''),
     band: b => parseFloat(((b.series || '').match(/(\d+)$/) || [])[1]),
@@ -1464,6 +1464,12 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
     const jan = 2027 * 12,
       s = buchungsSumme(L, jan, jan, () => false);
     assert.deepEqual([s.summe, s.jeArt.audible.n, s.jeArt.guthaben.n], [795, 1, 0]);
+    const k = {id: 'k', art: 'eingeloest', d: '2027-01-02', c: 99, buch: 'y', kauf: true, t: 1};
+    assert.equal(buchungAus(k).c, 0, 'Einlösen kostet nichts extra');
+    const z = kaeufeZurueck([buchungAus(k), buchungAus(b)], () => false, 50);
+    assert.deepEqual([z.guthaben, z.neu[0].weg, z.neu[1].weg, z.geaendert], [1, true, undefined, true]);
+    assert.equal(kaeufeZurueck([buchungAus(k)], () => true, 50).geaendert, false);
+    assert.equal(buchungsSumme([a], jan - 1, jan, () => false).jeArt.guthaben.s, 3);
     const d = buchungsSumme(L, jan - 1, jan, id => id === 'x');
     assert.deepEqual([d.summe, d.beimBuch], [2000, 1]);
   });

@@ -227,6 +227,7 @@ export const GUIDE_EN = [
       '“Compare with previous period” shows whether you listened more or less.',
       'Spending: if you enter a price under “More” in a book or the subscription costs under More → Subscriptions, the overview shows “💶 Spending” for the period – with the average per finished book. Subscriptions count only up to the current month, paused Audible months not at all.',
       '“＋ Other spending” (in the spending box and under More → Subscriptions): enter extra credits, direct Audible purchases and other purchases with amount and date. If a purchase belongs to a book that already has a price, it counts only once.',
+      '“🛒 Bought” for a book on the wishlist or in the book window: Audible with a credit, Audible with money or elsewhere, with price, date and shop. The book is then owned, ↶ takes everything back. “Breakdown” in the spending box shows spending per month, the cost per hour listened and what a credit costs on average.',
       'The blue box uses your pace over the last 14 or 30 days. If there is too little data, it gives no date.',
       '“🖼️ Share as image” turns your month plan, reviews and stats into an image, as a story or a square, with a QR code to the app if you like. Notes and your own lists are only included if you tick the box. In the plan the button is under “Details”.'
     ]

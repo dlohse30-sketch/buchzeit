@@ -1,4 +1,5 @@
 /* BuchZeit – buchfenster: das Fenster „Buch“: öffnen, speichern, Medium wechseln, Klicks (Etappe 54) */
+import {kaufFenster} from './buchungsfenster.js';
 import {placeNear} from './planhelfer.js';
 import {toWish} from './grundlagen.js';
 import {anschliessen} from './anschluss.js';
@@ -296,6 +297,7 @@ export function init() {
     else if (act === 'wish') change(() => toWish(b), t('m.aufMerk', {t: b.title}));
     else if (act === 'plan') wishPlanSheet(b);
     else if (act === 'gifted') giftedSheet(b);
+    else if (act === 'kauf') kaufFenster(b);
     else if (act === 'thank')
       change(
         () => (b.thankAt = b.thankAt ? '' : today()),

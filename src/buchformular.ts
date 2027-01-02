@@ -1,4 +1,5 @@
 /* BuchZeit – buchformular: das Formular im Fenster „Buch“: zeichnen, Werte anzeigen, Stand und Länge abgleichen (Etappe 54) */
+import {kaufZeile} from './buchungsfenster.js';
 import {GERAET} from './ablage.js';
 import {preisFeld} from './ausgaben.js';
 import {genreList} from './auswertung.js';
@@ -203,6 +204,7 @@ function gruppen(d: Book): Gruppe[] {
   <label class="chk${d.src === 'spo' || L ? ' hide' : ''}" id="f_ow"><input type="checkbox" id="f_o"${d.owned ? ' checked' : ''}> ${t('f.gekauft')}</label>
   <label class="chk${d.owned ? ' hide' : ''}" id="f_gw"><input type="checkbox" id="f_gift"${d.gift ? ' checked' : ''}> 🎁 ${t('f.wunsch')}</label>
   ${d.giftFrom || d.giftAt ? `<p class="meta">🎁 ${t('f.geschenk')}${d.giftFrom ? ' ' + t('f.von', {x: esc(d.giftFrom)}) : ''}${d.giftAt ? ', ' + fdate(d.giftAt) : ''}${d.id && find(d.id) ? ` · <button type="button" class="lnk" data-a="gifted">${t('f.aendern')}</button> · ${d.thankAt ? `💝 ${t('f.bedanktAm', {d: fdate(d.thankAt)})} <button type="button" class="lnk" data-a="thank">${t('f.zurueck')}</button>` : '<button type="button" class="lnk" data-a="thank">' + t('f.alsBedankt') + '</button>'}${d.status === 'done' ? ` · ${d.toldAt ? `💬 ${t('f.erzaehltAm', {d: fdate(d.toldAt)})} <button type="button" class="lnk" data-a="tell">${t('f.zurueck')}</button>` : `<button type="button" class="lnk" data-a="tellw">💬 ${t('f.erzaehlen')}</button> · <button type="button" class="lnk" data-a="tell">${t('f.alsErzaehlt')}</button>`}` : ''}` : ''}</p>` : ''}
+  ${d.id && kaufZeile(d.id) ? `<p class="meta">${esc(kaufZeile(d.id))}</p>` : ''}
   <div><label class="f" for="f_pr">${t('f.preis')}</label><input type="text" id="f_pr" inputmode="decimal" autocomplete="off" placeholder="${t('f.preisPh')}" value="${preisFeld(d.preis || 0)}"></div>`
     },
     {
@@ -262,6 +264,10 @@ export function sheetZeichnen(b: Book | null) {
           g =>
             `<details class="fmore fgr" data-fg="${g.k}"${auf.includes(g.k) ? ' open' : ''}><summary><span class="fgt">${g.titel}</span><span class="fgk">${g.kurz}</span></summary>${g.html}</details>`
         ).join('');
+  const kauf =
+    b && !b.owned && !b.reOf && b.src !== 'kauf'
+      ? `<button class="btn" data-a="kauf">🛒 ${t('kf.knopf')}</button>`
+      : '';
   $('#shc').innerHTML =
     `<div class="shxw"><button type="button" class="shx" id="f_close" aria-label="${t('allg.schliessen')}">✕</button></div><h3>${t(b ? 'f.bearbeiten' : BUCH.einfuegen ? (BUCH.einfuegen.after ? 'f.neuDanach' : 'f.neuDavor') : 'f.neu')}</h3>
   <div class="fcov">${d.id && covSrc(d.id) ? `<img src="${covSrc(d.id)}" alt="Cover" class="cv cvl" data-covimg="f">` : `<span class="cv cvl cvn" aria-hidden="true" data-covimg="f">${L ? '📖' : '🎧'}</span>`}<span class="fcb"><span class="btn filebtn sm">${t('f.covShot')}<input type="file" id="f_covf" accept="image/*" aria-label="${t('f.covWahl')}"></span>${d.id && covOf(d.id) ? '<button type="button" class="btn sm" id="f_covdel">' + t('f.covDel') + '</button>' : ''}<button type="button" class="lnk hide" data-covadj="f" id="f_covadj">${t('f.covAdj')}</button></span></div><span class="covs hide" data-covsl="f"></span>
@@ -289,8 +295,8 @@ export function sheetZeichnen(b: Book | null) {
   ${
     b
       ? isWish(b)
-        ? `<div class="acts sep">${b.gift ? '<button class="btn" data-a="gifted">🎁 ' + t('f.geschenkt') + '</button>' : ''}<button class="btn pri" data-a="plan">${t('f.einplanen')}</button><button class="btn del" data-a="del">${t('allg.loeschen')}</button></div>`
-        : `<div class="acts sep">${b.gift ? '<button class="btn pri" data-a="gifted">🎁 ' + t('f.geschenkt') + '</button>' : ''}${b.status === 'open' && !b.stand ? '<button class="btn" data-a="wish">🔖 ' + t('f.aufMerk') + '</button>' : ''}<button class="btn" data-a="before">${t('f.plusDavor')}</button><button class="btn" data-a="after">${t('f.plusDanach')}</button><button class="btn" data-a="up">${t('f.hoch')}</button><button class="btn" data-a="down">${t('f.runter')}</button><button class="btn del" data-a="del">${t('allg.loeschen')}</button></div>${b.status === 'done' ? `<div class="acts"><button class="btn pri" data-a="again">${t(L ? 'f.nochmalL' : 'f.nochmalH')}</button></div>` : ''}
+        ? `<div class="acts sep">${kauf}${b.gift ? '<button class="btn" data-a="gifted">🎁 ' + t('f.geschenkt') + '</button>' : ''}<button class="btn pri" data-a="plan">${t('f.einplanen')}</button><button class="btn del" data-a="del">${t('allg.loeschen')}</button></div>`
+        : `<div class="acts sep">${kauf}${b.gift ? '<button class="btn pri" data-a="gifted">🎁 ' + t('f.geschenkt') + '</button>' : ''}${b.status === 'open' && !b.stand ? '<button class="btn" data-a="wish">🔖 ' + t('f.aufMerk') + '</button>' : ''}<button class="btn" data-a="before">${t('f.plusDavor')}</button><button class="btn" data-a="after">${t('f.plusDanach')}</button><button class="btn" data-a="up">${t('f.hoch')}</button><button class="btn" data-a="down">${t('f.runter')}</button><button class="btn del" data-a="del">${t('allg.loeschen')}</button></div>${b.status === 'done' ? `<div class="acts"><button class="btn pri" data-a="again">${t(L ? 'f.nochmalL' : 'f.nochmalH')}</button></div>` : ''}
   ${L ? '' : b.cid ? `<div class="box colinfo">${t('f.ausSammel', {i: b.ci, n: b.cn, t: esc(b.ct)})}<p class="meta">${t('f.sammelInfo')}</p><div class="acts"><button class="btn" data-a="join">${t('f.join')}</button></div></div>` : b.reOf ? '' : `<div class="acts"><button class="btn" data-a="split">${t(colKnown(b.title) ? 'f.aufteilen' : 'f.aufteilen2')}</button></div>`}`
       : ''
   }`;

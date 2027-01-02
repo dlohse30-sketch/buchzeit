@@ -317,6 +317,7 @@ export const GUIDE = [
       '„Mit vorherigem Zeitraum vergleichen“ zeigt, ob du mehr oder weniger gehört hast.',
       'Ausgaben: Trägst du im Buch unter „Mehr“ einen Preis ein oder unter Mehr → Abos die Abo-Kosten, zeigt der Überblick „💶 Ausgaben“ für den Zeitraum – mit Durchschnitt pro fertigem Buch. Abos zählen nur bis zum aktuellen Monat, pausierte Audible-Monate nicht.',
       '„＋ Weitere Ausgaben“ (im Ausgaben-Kasten und unter Mehr → Abos): Nachkauf-Guthaben, Audible-Direktkäufe und andere Käufe mit Betrag und Datum eintragen. Gehört ein Kauf zu einem Buch, das schon einen Preis hat, zählt er nur einmal.',
+      '„🛒 Gekauft“ bei einem Buch auf der Merkliste oder im Buch-Fenster: Audible mit Guthaben, Audible mit Geld oder woanders, mit Preis, Datum und Händler. Das Buch ist danach vorhanden, ↶ nimmt alles zurück. „Auswertung“ im Ausgaben-Kasten zeigt die Ausgaben je Monat, die Kosten pro gehörter Stunde und was ein Guthaben im Schnitt kostet.',
       'Der blaue Kasten rechnet mit deinem Tempo der letzten 14 oder 30 Tage. Gibt es dafür zu wenig Daten, nennt er keinen Termin.',
       '„🖼️ Als Bild teilen“ macht aus Monatsplan, Rückblicken und Statistik ein Bild als Story oder Quadrat, auf Wunsch mit QR-Code zur App. Notizen und eigene Listen sind nur mit Häkchen dabei. Im Plan steht der Knopf unter „Details“.'
     ]
