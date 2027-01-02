@@ -136,7 +136,7 @@ export const GUIDE_EN = [
     tip: [
       'Source for reading: bought, Kindle Unlimited, subscription, library, borrowed or other. The platform (Kindle, Tolino …) is set for e-books under “Edition”; in the plan, “Kindle Unlimited” filters your KU books.',
       'Audiobooks and books to read are never added together: minutes stay minutes, pages stay pages.',
-      'In the plan, each month shows its own “📖 Reading” line under the listening numbers. “Reschedule” spreads both tracks, each with its own pace – the app measures your reading pace from the reading log (at first the value you set). Above the plan, “All / Listen / Read” filters.',
+      'In the plan, each month shows its own “📖 Reading” line under the listening numbers. “Reschedule” spreads both tracks, each with its own pace – the app measures your reading pace from the reading log (at first the value you set). Above the plan, “Filter” lets you choose format, status, list and source, several at once if you like.',
       'Books in progress show “done approx. …” – estimated from your listening or reading pace.',
       'Stats: switch between “Listen”, “Read” and “Both” at the top (with both it starts on “Both”, your choice is remembered). “Both” turns pages into reading time using your pace (reading timer, otherwise about 30 pages per hour): listening + reading = BookTime – with a book calendar and stacked monthly columns. Achievements: separate reading levels by pages read and badges in the “Reading” group (pages, books, days in a row). Under Achievements → Overview you can set a yearly goal in books (Challenge) or start a stack quest with books you own but haven’t started. In stats, a month has a monthly collage.',
       'Monthly tasks for listening, reading or both: More → Reminders & extras → Rewards → “Monthly tasks for”. A change applies from next month. Reading tasks are e.g. a pages goal, reading days or finishing a book.',
@@ -193,13 +193,13 @@ export const GUIDE_EN = [
       '“Share gift list”: the first time the app asks “Who is the list for?”. Each list is for one person or group – it only holds what you tick. Change the order with ↑ ↓; “Share” opens e.g. WhatsApp.',
       'After sharing, the app asks “List sent?”. With “Yes” it remembers the date. If a book is already on a list you sent, it shows ⚠ and asks before sharing: “Remove” or “Share anyway” – so nothing is given twice.',
       'Received one? Tap “🎁 Received as a gift” in the book and enter who it was from and when, if you like. The book then counts as owned.',
-      'Under 📋 Lists → “💝 Received” you see all gifts by person – optionally just one year – and with “💝 Thanks” a thank-you as image and text to share.',
-      'Finished a gifted book? After ticking it off, the app asks “Tell them how it was?”. “Write a message” opens an image with cover and stars and a text you can still change – “What I especially liked” comes from your thoughts on the book.'
+      'Under 📋 Lists → “💝 Received” you see all gifts by person, with “Filter” also by year or from just one person. A thank-you as image and text to share is under “💬 Thanks”.',
+      'Finished a gifted book? After ticking it off, the app asks “How was it?”. “Write a message” opens an image with cover and stars and a text you can still change – “What I especially liked” comes from your thoughts on the book.'
     ],
     tip: [
       'In the thank-you window you choose what you’re thanking for: “Not thanked yet”, a specific gift date or single books by tick. The app remembers the greeting per person.',
       'After sharing, the app asks “Said thanks?” – with “Yes” it remembers the books, and next time they’re not preselected. In the book you can also set or undo “thanked” by hand.',
-      'In the tell window only the book you just finished is selected; add other finished gifts from the same person that you haven’t told about yet by tick. “Show stars” removes the stars from image and text. Afterwards the app asks “Told?” and remembers the date – under Received it then says “💬 told”. The own view 🔖 → “💬 Tell” shows all finished gifts per person – open ones first, below “told on …”. The reminder can be switched off under More → Reminders & extras → Display.',
+      'Under 📋 Lists → “💬 Thanks” you see for each person first where a thank-you is still missing, then “How was it?” with the open replies, and below, folded up, what is done. In the “Reply” window the book you just finished is selected; add others by tick. “Show stars” removes the stars from image and text. Afterwards the app remembers the date. The reminder can be switched off under More → Reminders & extras → Display.',
       'When entering a name, the app suggests names you’ve used before; “christina” automatically becomes “Christina”. To change name or date later: tap “change” next to the gift in the book.',
       'In the plan, the search also finds who gave you a book. The table (More → Data & backup → Export) has the columns “Gift from” and “Gifted on”.',
       '“Your lists” shows all gift lists with the number of wishes, when they were sent and whether books are duplicated – tap to open the list to view and share.',
@@ -225,7 +225,10 @@ export const GUIDE_EN = [
     tip: [
       'At the start of a month there’s a review of the previous month – also as an image to share.',
       '“Compare with previous period” shows whether you listened more or less.',
-      'Spending: if you enter a price under “More” in a book or the subscription costs under More → Subscriptions, the overview shows “💶 Spending” for the period – with the average per finished book. Subscriptions count only up to the current month, paused Audible months not at all.'
+      'Spending: if you enter a price under “More” in a book or the subscription costs under More → Subscriptions, the overview shows “💶 Spending” for the period – with the average per finished book. Subscriptions count only up to the current month, paused Audible months not at all.',
+      '“＋ Other spending” (in the spending box and under More → Subscriptions): enter extra credits, direct Audible purchases and other purchases with amount and date. If a purchase belongs to a book that already has a price, it counts only once.',
+      'The blue box uses your pace over the last 14 or 30 days. If there is too little data, it gives no date.',
+      '“🖼️ Share as image” turns your month plan, reviews and stats into an image, as a story or a square, with a QR code to the app if you like. Notes and your own lists are only included if you tick the box. In the plan the button is under “Details”.'
     ]
   },
   {

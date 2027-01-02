@@ -222,7 +222,7 @@ export const GUIDE = [
     tip: [
       'Bezug fürs Lesen: Gekauft, Kindle Unlimited, Abo, Bücherei, Geliehen oder Andere. Die Plattform (Kindle, Tolino …) steht beim E-Book unter „Ausgabe“; im Plan filtert „Kindle Unlimited“ deine KU-Bücher.',
       'Hörbücher und Bücher zum Lesen werden nie zusammengezählt: Minuten bleiben Minuten, Seiten bleiben Seiten.',
-      'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan filtert „Alle / Hören / Lesen“.',
+      'Im Plan zeigt der Monat unter den Hör-Zahlen eine eigene Zeile „📖 Lesen“. „Umplanen“ verteilt beide Spuren, jede mit ihrem Tempo – das Lesetempo misst die App aus dem Lesetagebuch (anfangs der eingestellte Wert). Über dem Plan stellst du unter „Filter“ Format, Status, Liste und Quelle ein, auch mehreres zugleich.',
       'Bei laufenden Büchern steht „fertig ca. …“ – geschätzt aus deinem Hör- bzw. Lesetempo.',
       'Statistik: Oben zwischen „Hören“, „Lesen“ und „Beides“ wechseln (mit Hören und Lesen startet sie auf „Beides“, deine Wahl wird gemerkt). „Beides“ rechnet Seiten über dein Lesetempo (Lese-Timer, sonst ca. 30 Seiten pro Stunde) in Lesezeit um: Hörzeit + Lesezeit = BuchZeit – mit Buchkalender und gestapelten Monats-Säulen. Erfolge: eigene Lese-Stufen nach gelesenen Seiten und Abzeichen in der Gruppe „Lesen“ (Seiten, Bücher, Tage in Folge). Unter Erfolge → Übersicht setzt du dir ein Jahresziel in Büchern (Challenge) oder startest eine Stapel-Quest mit eigenen, noch nicht begonnenen Büchern. In der Statistik gibt es beim Monat eine Monats-Collage.',
       'Monatsaufgaben für Hören, Lesen oder beides: Mehr → Erinnerungen & Extras → Erfolge → „Monatsaufgaben für“. Eine Änderung gilt ab dem nächsten Monat. Lese-Aufgaben sind z. B. ein Seitenziel, Lesetage oder ein Buch zu Ende lesen.',
@@ -282,13 +282,13 @@ export const GUIDE = [
       '„Wunschliste teilen“: Beim ersten Mal fragt die App „Für wen ist die Liste?“. Jede Liste ist für eine Person oder Runde – auf ihr steht nur, was du einhakst. Die Reihenfolge änderst du mit ↑ ↓, „Teilen“ öffnet z. B. WhatsApp.',
       'Nach dem Teilen fragt die App „Liste verschickt?“. Mit „Ja“ merkt sie sich das Datum. Steht ein Buch schon auf einer verschickten Liste, zeigt sie ⚠ und fragt vor dem Teilen „Herausnehmen“ oder „Trotzdem teilen“ – so wird nichts doppelt geschenkt.',
       'Bekommen? Im Buch „🎁 Geschenkt bekommen“ tippen und auf Wunsch eintragen, von wem und wann. Das Buch gilt dann als vorhanden.',
-      'Unter 📋 Listen → „💝 Bekommen“ siehst du alle Geschenke nach Personen – auf Wunsch nur ein Jahr – und mit „💝 Danke“ ein Dankeschön als Bild und Text zum Teilen.',
-      'Geschenktes Buch fertig gehört? Nach dem Abhaken fragt die App „Erzählen, wie es war?“. „Nachricht schreiben“ öffnet ein Bild mit Cover und Sternen und einen Text, den du noch ändern kannst – „Mir hat besonders gefallen“ kommt aus deinem Gedanken zum Buch.'
+      'Unter 📋 Listen → „💝 Bekommen“ siehst du alle Geschenke nach Personen, mit „Filter“ auch nach Jahr oder nur von einer Person. Ein Dankeschön als Bild und Text zum Teilen gibt es unter „💬 Danke“.',
+      'Geschenktes Buch fertig gehört? Nach dem Abhaken fragt die App „Wie war’s?“. „Nachricht schreiben“ öffnet ein Bild mit Cover und Sternen und einen Text, den du noch ändern kannst – „Mir hat besonders gefallen“ kommt aus deinem Gedanken zum Buch.'
     ],
     tip: [
       'Im Danke-Fenster wählst du, wofür du dich bedankst: „Noch ohne Danke“, ein bestimmter Geschenktag oder einzelne Bücher per Häkchen. Die Anrede merkt sich die App je Person.',
       'Nach dem Teilen fragt die App „Danke gesagt?“ – mit „Ja“ merkt sie sich die Bücher, und beim nächsten Danke sind sie nicht mehr vorgewählt. Im Buch lässt sich „bedankt“ auch von Hand setzen oder zurücknehmen.',
-      'Im Erzählen-Fenster ist nur das gerade gehörte Buch gewählt; weitere gehörte Geschenke derselben Person, die du noch nicht erzählt hast, nimmst du per Häkchen dazu. „Sterne zeigen“ nimmt die Sterne aus Bild und Text. Danach fragt die App „Erzählt?“ und merkt sich das Datum – unter Bekommen steht dann „💬 erzählt“. Die eigene Ansicht 🔖 → „💬 Erzählen“ zeigt alle gehörten Geschenke je Person – Offenes zuerst, darunter „erzählt am …“. Die Erinnerung lässt sich unter Mehr → Erinnerungen & Extras → Darstellung abschalten.',
+      'Unter 📋 Listen → „💬 Danke“ siehst du je Person zuerst, wo noch ein Danke fehlt, dann „Wie war’s?“ mit den offenen Rückmeldungen, darunter zugeklappt das Erledigte. Im Fenster „Rückmeldung“ ist das gerade gehörte Buch gewählt; weitere nimmst du per Häkchen dazu. „Sterne zeigen“ nimmt die Sterne aus Bild und Text. Danach merkt sich die App das Datum. Die Erinnerung lässt sich unter Mehr → Erinnerungen & Extras → Darstellung abschalten.',
       'Beim Eintragen schlägt die App schon verwendete Namen vor; „christina“ wird so automatisch zu „Christina“. Name oder Datum später ändern: im Buch auf „ändern“ neben dem Geschenk tippen.',
       'Im Plan findet die Suche auch, wer dir ein Buch geschenkt hat. In der Tabelle (Mehr → Daten & Sicherung → Ausgeben) stehen die Spalten „Geschenk von“ und „Geschenkt am“.',
       '„Deine Listen“ zeigt alle Wunschlisten mit der Zahl der Wünsche, wann sie verschickt wurden und ob Bücher doppelt sind – antippen öffnet die Liste zum Ansehen und Teilen.',
@@ -315,7 +315,10 @@ export const GUIDE = [
     tip: [
       'Zum Monatsanfang gibt es einen Rückblick auf den Vormonat – auch als Bild zum Teilen.',
       '„Mit vorherigem Zeitraum vergleichen“ zeigt, ob du mehr oder weniger gehört hast.',
-      'Ausgaben: Trägst du im Buch unter „Mehr“ einen Preis ein oder unter Mehr → Abos die Abo-Kosten, zeigt der Überblick „💶 Ausgaben“ für den Zeitraum – mit Durchschnitt pro fertigem Buch. Abos zählen nur bis zum aktuellen Monat, pausierte Audible-Monate nicht.'
+      'Ausgaben: Trägst du im Buch unter „Mehr“ einen Preis ein oder unter Mehr → Abos die Abo-Kosten, zeigt der Überblick „💶 Ausgaben“ für den Zeitraum – mit Durchschnitt pro fertigem Buch. Abos zählen nur bis zum aktuellen Monat, pausierte Audible-Monate nicht.',
+      '„＋ Weitere Ausgaben“ (im Ausgaben-Kasten und unter Mehr → Abos): Nachkauf-Guthaben, Audible-Direktkäufe und andere Käufe mit Betrag und Datum eintragen. Gehört ein Kauf zu einem Buch, das schon einen Preis hat, zählt er nur einmal.',
+      'Der blaue Kasten rechnet mit deinem Tempo der letzten 14 oder 30 Tage. Gibt es dafür zu wenig Daten, nennt er keinen Termin.',
+      '„🖼️ Als Bild teilen“ macht aus Monatsplan, Rückblicken und Statistik ein Bild als Story oder Quadrat, auf Wunsch mit QR-Code zur App. Notizen und eigene Listen sind nur mit Häkchen dabei. Im Plan steht der Knopf unter „Details“.'
     ]
   },
   {
