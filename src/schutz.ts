@@ -4,12 +4,15 @@
    aus dem eigenen Stand zurück und schreibt die Datei gleich wieder vollständig.
    Kommen neue abgeglichene Felder dazu: KENNUNG erhöhen und hier ergänzen, was bei einer kleineren zu retten ist. */
 import {eindrAus} from './eindruecke.js';
+import {felderRetten} from './fortschrittsfelder.js';
+import type {FortschrittsFelder} from './fortschrittsfelder.js';
 
-/** 1: Etappe 51 (freie Eindrücke, Listen mit früheren Namen, Cover-Zusätze) · 2: Etappe 52 (feste Auswahl der Tier-Listen) */
-export const KENNUNG = 2;
+/** 1: Etappe 51 (freie Eindrücke, Listen mit früheren Namen, Cover-Zusätze) · 2: Etappe 52 (feste Auswahl der Tier-Listen)
+ * 3: Etappe 55 (Kapitel/Track, Merkhilfe) */
+export const KENNUNG = 3;
 
 type Datei = {k?: unknown; settings?: unknown} | null | undefined;
-type SchutzBuch = {eindr?: string[]};
+type SchutzBuch = {eindr?: string[]; stand?: number} & FortschrittsFelder;
 type SchutzTier = {id: string; weg?: boolean; nur?: {an: string[]; aus: string[]}};
 
 export class DriveSchutz {
@@ -28,7 +31,9 @@ export class DriveSchutz {
   /** verworfene Angaben eines Buchs zurückholen @param fern aus Drive (wird ergänzt) @param hier eigener Stand
    * @param feste feste Eindruck-Schlüssel */
   buch<T extends SchutzBuch>(fern: T, hier: SchutzBuch | undefined, feste: readonly string[]): T {
-    if (this.freieWoerter || !hier) return fern;
+    if (!hier) return fern;
+    if (this.k < 3) felderRetten<SchutzBuch>(fern, hier);
+    if (this.freieWoerter) return fern;
     const frei = (hier.eindr || []).filter(x => !feste.includes(x));
     if (frei.length) fern.eindr = eindrAus([...(fern.eindr || []), ...frei], feste);
     return fern;

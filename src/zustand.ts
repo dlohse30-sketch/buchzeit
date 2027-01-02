@@ -1,6 +1,6 @@
 /* BuchZeit – zustand: Werte, die mehrere Teile der App gemeinsam lesen und ändern
    (aktueller Tab, Filter, offene Zusatzfenster, ungespeicherte Einstellungen …) */
-import type {StandFenster} from './hoerstand.js';
+import type {FortschrittDialog} from './hoerstand.js';
 import type {ImportFenster} from './import.js';
 import type {UmplanenFenster} from './tempo.js';
 /** .45: Zustand des Plans (Filter, Suche …) – gehört der PlanAnsicht */
@@ -39,7 +39,7 @@ export const STAT_Z: StatistikZustand = {
 export interface GemeinsamerZustand extends Record<string, any> {
   tab: string;
   /** .46: offene Fenster als Objekte (null = zu) */
-  stand: StandFenster | null;
+  stand: FortschrittDialog | null;
   imp: ImportFenster | null;
   rp: UmplanenFenster | null;
 }

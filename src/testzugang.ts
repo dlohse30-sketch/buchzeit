@@ -22,6 +22,7 @@ import {datumAus, quelleErkennen, titelReihe} from './fremdimport.js';
 import {schonHTML} from './ansichten.js';
 import {rueckHinweise} from './plankopf.js';
 import {MENUE} from './speeddial.js';
+import {MIGRATION, backupHinweis} from './migration.js';
 import {KOPF} from './heroheader.js';
 import {fertigAm, lesePace} from './tempo.js';
 import {NEWS, newsUser, openNews, vKey, vName} from './neues.js';
@@ -172,6 +173,8 @@ export function init() {
     DATEN,
     PLAN_Z,
     KOPF,
+    MIGRATION,
+    backupHinweis,
     /** Aktion aus dem ☰ ausführen, z. B. 'stand', 'buch', 'umplanen' */
     menue: (id: string) => MENUE.ausfuehren(id),
     openNews,

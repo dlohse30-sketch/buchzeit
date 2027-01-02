@@ -62,7 +62,7 @@ def test_fenster_sind_objekte(app):
     pg.ev("bz.S.gam=false;bz.setMode('all')")
     add_books(pg, [{'id': 'a', 'title': 'Alpha', 'umfang': 600, 'year': 2027, 'month': 1, 'status': 'run', 'stand': 60}])
     pg.ev("bz.openStand('a')"); pg.wait_for_timeout(150)
-    assert pg.ev("bz.V.stand && bz.V.stand.constructor.name") == 'StandFenster' and pg.ev("bz.V.stand.id") == 'a'
+    assert pg.ev("bz.V.stand && bz.V.stand.constructor.name") == 'FortschrittDialog' and pg.ev("bz.V.stand.id") == 'a'
     pg.ev("bz.closeSheet2()"); pg.wait_for_timeout(100)
     assert pg.ev("bz.V.stand") is None
     pg.ev("bz.menue('buch')"); pg.wait_for_timeout(150)

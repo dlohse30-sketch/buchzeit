@@ -28,6 +28,9 @@ import {
   today
 } from './grundlagen.js';
 import {Fortschritt} from './werte.js';
+import {leseBuecher, leseSheet} from './lesetagebuch.js';
+import {felderAus, FELDER, naechsterTrack, restzeitAusTrack, zuletztAktualisiert} from './fortschrittsfelder.js';
+import type {FortschrittsFelder} from './fortschrittsfelder.js';
 import {Fenster, ask, closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {render} from './ansichten.js';
@@ -51,12 +54,13 @@ export function standCands() {
 }
 /** aus dem Screenshot erkanntes, noch unbekanntes Buch (ggf. Teil eines Sammelbands: cid) */
 export type StandNeu = Buchartig & {cid?: string};
-/** .46: das Fenster „Hörstand“ – gewähltes Buch, Eingabeart, ggf. neues Buch aus dem Screenshot, Tag */
-export class StandFenster extends Fenster {
+/** .46, Etappe 56: der FortschrittDialog „Stand aktualisieren“ – gewähltes Buch, Eingabeart, ggf. neues Buch aus dem Screenshot, Tag */
+export class FortschrittDialog extends Fenster {
   id: string;
   /** rem = Restzeit, heard = gehört, pct = Prozent, crem = Rest im Sammelband */ mode = 'rem';
   /** aus dem Screenshot erkanntes Buch, das es noch nicht gibt */ neu: StandNeu | null = null;
   /** Tag, für den der Stand gilt */ day: string;
+  /** Werte aus dem Screenshot, bis man sie übernimmt */ vorschlag: {mode: string; rest: number} | null = null;
   /** @param id Buch */
   constructor(id: string) {
     super('stand');
@@ -67,28 +71,97 @@ export class StandFenster extends Fenster {
 export function openStand(id?: string) {
   const c = standCands(),
     cur = curK();
-  const first = id || (c.run.find(b => kOf(b) <= cur) || c.run[0] || c.now[0] || c.rest[0] || {}).id;
+  const letzte = zuletztAktualisiert([...c.run, ...c.now]);
+  const first = id || (letzte || c.run.find(b => kOf(b) <= cur) || c.run[0] || c.now[0] || c.rest[0] || {}).id;
   sheetOnly('stand');
-  V.stand = new StandFenster(first);
+  V.stand = new FortschrittDialog(first);
   const og = (l: string, a: any) =>
     a.length
       ? `<optgroup label="${l}">${a.map((b: Buchartig) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('')}</optgroup>`
       : '';
   openSheet2(`<h3>${t('hs.titel')}</h3>${umschalterHTML('hoer')}
   <label class="f" for="hsb">${t('allg.buch')}</label>
-  <select id="hsb" class="sel">${og(t('st.run'), c.run)}${og(t('hs.aktMonat'), c.now)}${og(t('hs.alleOffen'), c.rest)}</select>
+  <select id="hsb" class="sel">${og(t('st.run'), c.run)}${og(t('hs.aktMonat'), c.now)}${og(t('hs.alleOffen'), c.rest)}${og(t('h.lesen'), leseBuecher())}</select>
   <div id="hsneu" class="hide box" style="margin-top:10px"></div>
   <div class="acts"><span class="btn filebtn" id="hsimg">${t('hs.shot')}<input type="file" id="hsf" accept="image/*" aria-label="${t('hs.shotAl')}"></span></div>
   <p class="meta hide" id="hsmsg"></p>
+  <div class="box hide" id="hsvor" aria-live="polite"></div>
   <span class="lbl">${t('hs.als')}</span>
   <div class="seg" id="hsmode"><button type="button" class="chip" data-hm="rem" aria-pressed="true">${t('hs.rest')}</button><button type="button" class="chip" data-hm="heard" aria-pressed="false">${t('hs.gehoert')}</button><button type="button" class="chip" data-hm="pct" aria-pressed="false">${t('hs.prozent')}</button><button type="button" class="chip hide" data-hm="crem" aria-pressed="false">${t('hs.restSammel')}</button></div>
-  <div id="hsin" style="margin-top:10px"></div>
+  <div class="hsz"><div id="hsin"></div><button type="button" class="chip" id="hsp15">${t('fd.plus15')}</button></div>
+  <details class="fdd" id="fdd"><summary>${t('fd.mehr')}</summary>
+    <div class="g2"><label>${t('fd.track')}<input type="text" id="fdtr" maxlength="80" autocomplete="off" placeholder="${t('fd.trackPh')}"></label><label>${t('fd.gesamt')}<input type="number" id="fdge" min="1" max="9999" inputmode="numeric"></label></div>
+    <div class="g2"><label>${t('fd.position')}<input type="number" id="fdpo" min="0" max="6000" inputmode="numeric"></label><span class="fdk"><button type="button" class="chip hide" id="fdp1">${t('fd.plus1')}</button></span></div>
+    <p class="meta hide" id="fdsch"><span></span> <button type="button" class="lnk" id="fdueb">${t('fd.uebernehmen')}</button></p>
+    <label class="f" for="fdmh">${t('fd.merkhilfe')}</label><textarea id="fdmh" rows="2" maxlength="500" placeholder="${t('fd.merkPh')}"></textarea>
+  </details>
   <p class="meta" id="hsdl" style="margin:10px 0 0">${t('hs.gehoertAm')} <b id="hsdt">${t('hs.heute')}</b> · <button type="button" class="lnk" id="hsdch" aria-expanded="false" aria-controls="hsday">${t('f.aendern')}</button></p>
   <div class="seg hide" id="hsday" style="margin-top:6px">${[0, 1, 2].map(i => `<button type="button" class="chip" data-hd="${i}" aria-pressed="${i === 0}">${t((['hs.Heute', 'hs.Gestern', 'hs.Vorgestern'] as const)[i])}</button>`).join('')}<input type="date" id="hsdate" class="sel" style="width:auto;margin:0" max="${today()}" min="${dayKeyAgo(60)}" value="${today()}" aria-label="${t('hs.anderesDatum')}"></div>
   <p class="big2" id="hsp" style="font-size:20px" aria-live="polite"></p>
   <div class="acts"><button class="btn pri" id="hssave">${t('allg.speichern')}</button><button class="btn" id="hsdone">${t('hs.fertig')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>`);
   if (first) $('#hsb').value = first;
+  felderLaden();
   standInputs();
+}
+/* ---------- Etappe 56: Kapitel/Track, Merkhilfe, Vorschlag aus dem Screenshot ---------- */
+/** alle freiwilligen Felder zum gewählten Buch neu laden */
+function felderLaden() {
+  const b = standBook() as (Buchartig & FortschrittsFelder) | undefined;
+  if (!$('#fdd')) return;
+  $('#fdtr').value = (b && b.trackFreitext) || '';
+  $('#fdge').value = (b && b.tracksGesamt) || '';
+  $('#fdpo').value = (b && b.trackPosition) || '';
+  $('#fdmh').value = (b && b.merkhilfe) || '';
+  $('#fdd').open = !!b && !!(b.trackFreitext || b.tracksGesamt || b.trackPosition || b.merkhilfe);
+  vorschlagZeigen(null);
+  trackZeigen();
+}
+/** die Felder, wie sie gerade im Fenster stehen */
+const felderEingabe = () =>
+  felderAus({
+    trackFreitext: $('#fdtr').value,
+    tracksGesamt: $('#fdge').value,
+    trackPosition: $('#fdpo').value,
+    merkhilfe: $('#fdmh').value
+  });
+/** „+1 Kapitel“ nur bei einer reinen Zahl, darunter die Schätzung aus der Kapitelzahl (nie von selbst übernommen) */
+function trackZeigen() {
+  const b = standBook(),
+    f = felderEingabe();
+  $('#fdp1').classList.toggle('hide', !naechsterTrack(f.trackFreitext, f.tracksGesamt));
+  const r = b ? restzeitAusTrack({umfang: b.umfang, ...f}) : null,
+    z = $('#fdsch');
+  z.classList.toggle('hide', !r || r.art !== 'geschaetzt');
+  if (r && r.art === 'geschaetzt') z.querySelector('span').textContent = t('fd.geschaetzt', {x: fmt(r.minuten)});
+}
+/** Werte aus dem Screenshot erst zeigen (vorher → nachher), eingetragen wird auf Tipp @param v null = ausblenden */
+function vorschlagZeigen(v: {mode: string; rest: number} | null) {
+  const el = $('#hsvor'),
+    b = standBook();
+  V.stand.vorschlag = v;
+  el.classList.toggle('hide', !v || !b);
+  if (!v || !b) return;
+  const sammel = v.mode === 'crem',
+    ganz = sammel ? colTot(b.cid) : b.umfang,
+    vorher = sammel ? colStart(b) + b.stand : b.stand;
+  el.innerHTML = `<b>${t('fd.vorschlag')}</b><p>${ganz ? t('fd.vorherNachher', {a: hm(vorher), b: hm(Math.max(0, ganz - v.rest))}) : t('hs.noch', {x: hm(v.rest)})}</p><div class="acts"><button type="button" class="btn pri" id="hsvok">${t('allg.uebernehmen')}</button><button type="button" class="btn" id="hsvno">${t('fd.verwerfen')}</button></div>`;
+}
+/** gehörte Minuten in die Felder der gewählten Eingabeart schreiben */
+function standSetzen(h: number) {
+  const b = standBook();
+  if (!b) return;
+  const m = V.stand.mode;
+  standInputs(
+    m === 'crem'
+      ? colTot(b.cid) - colStart(b) - h
+      : m === 'rem'
+        ? b.umfang - h
+        : m === 'heard'
+          ? h
+          : b.umfang
+            ? Math.round((h / b.umfang) * 100)
+            : 0
+  );
 }
 export function standBook() {
   return V.stand && V.stand.neu ? V.stand.neu : find(V.stand && V.stand.id);
@@ -185,6 +258,26 @@ export function standPrev() {
 export function standSave(done: boolean) {
   const b = standBook();
   if (!b) return;
+  if (V.stand.vorschlag && !done) {
+    /* sonst ginge der erkannte Stand stillschweigend verloren */
+    toast(t('fd.erstVorschlag'));
+    $('#hsvok').focus();
+    return;
+  }
+  const felder = felderEingabe(),
+    geaendert = FELDER.some(f => f !== 'zuletztAktualisiert' && felder[f] !== (b as FortschrittsFelder)[f]),
+    merken = (x: Book) => {
+      for (const f of FELDER) delete x[f];
+      Object.assign(x, felder, {zuletztAktualisiert: Date.now()});
+    };
+  /* nur Kapitel oder Merkhilfe geändert: der Hörstand bleibt, wie er ist */
+  const gleich = !done && !V.stand.neu && !b.cid && (standLeer() || !b.umfang || standHeard() === b.stand);
+  if (gleich && geaendert) {
+    change(() => merken(b as Book), t('fd.gespeichert'));
+    closeSheet2();
+    V.stand = null;
+    return;
+  }
   if (!done && standLeer()) {
     toast(t('hs.eingeben'));
     return;
@@ -201,6 +294,7 @@ export function standSave(done: boolean) {
     let r: any;
     change(() => {
       r = colApply(b.cid, pos, dy);
+      merken((r.cur as Book) || (b as Book));
     }, '');
     toast(
       r.cur
@@ -223,12 +317,13 @@ export function standSave(done: boolean) {
         x = mk({...neu, year: y, month: m, order: endOrder(y, m)});
         S.books.push(x);
       }
+      merken(x);
       x.stand = Math.min(h, x.umfang);
       x.upd = dy;
       if (done || (x.umfang && h >= x.umfang)) Book.prototype.fertigAm.call(x, dy);
       else x.status = h > 0 ? 'run' : 'open';
     },
-    done ? t('m.abgehakt', {t: b.title}) : t('hs.gesp', {t: b.title})
+    done ? t('m.abgehakt', {t: b.title}) : t('fd.gespeichert')
   );
   closeSheet2();
   V.stand = null;
@@ -277,7 +372,8 @@ export async function standShot(file: File) {
       const sb = standBook();
       msg.textContent = t('hs.nurRest', {x: hm(R0), t: sb.title});
       V.stand.mode = 'rem';
-      standInputs(Math.min(R0, sb.umfang || R0));
+      standInputs();
+      vorschlagZeigen({mode: 'rem', rest: Math.min(R0, sb.umfang || R0)});
       return;
     }
     msg.textContent = t('hs.keinPlayer');
@@ -301,7 +397,9 @@ export async function standShot(file: File) {
       $('#hsneu').classList.add('hide');
       msg.textContent = `${t('hs.erkSammel', {t: w.b.ct})}${R !== null ? ` – ${t('hs.nochInsg', {x: hm(R)})}` : ''}`;
       V.stand.mode = 'crem';
-      standInputs(R !== null ? R : undefined);
+      felderLaden();
+      standInputs();
+      if (R !== null) vorschlagZeigen({mode: 'crem', rest: R});
       return;
     }
   }
@@ -346,8 +444,12 @@ export async function standShot(file: File) {
     msg.textContent = t('hs.erkannt', {t: ti});
   }
   V.stand.mode = 'rem';
-  const sb = standBook();
-  standInputs(R !== null ? Math.min(R, sb.umfang || R) : undefined);
+  const sb = standBook(),
+    rest = R !== null ? Math.min(R, sb.umfang || R) : undefined;
+  felderLaden();
+  /* neues Buch: es gibt kein „vorher“, die Restzeit steht gleich in den Feldern */
+  standInputs(b ? undefined : rest);
+  if (b && rest !== undefined) vorschlagZeigen({mode: 'rem', rest});
 }
 
 /* Gehört am: Tag wählen */
@@ -372,9 +474,16 @@ export function hsSetDay(k: string) {
 export function init() {
   $('#sh2').addEventListener('change', (e: any) => {
     if (e.target.id === 'hsb' && V.stand) {
+      const w = find(e.target.value);
+      if (w && w.medium === 'lese') {
+        leseSheet(w.id);
+        return;
+      }
       V.stand.id = e.target.value;
       V.stand.neu = null;
       $('#hsneu').classList.add('hide');
+      $('#hsmsg').classList.add('hide');
+      felderLaden();
       standInputs();
     }
     if (e.target.id === 'hsf') {
@@ -385,6 +494,7 @@ export function init() {
   });
   $('#sh2').addEventListener('input', (e: any) => {
     if (V.stand && /^hs(h|m|p1)$/.test(e.target.id)) standPrev();
+    if (V.stand && /^fd(tr|ge|po)$/.test(e.target.id)) trackZeigen();
   });
   $('#sh2').addEventListener('click', (e: any) => {
     if (!V.stand) return;
@@ -394,18 +504,30 @@ export function init() {
       if (!b) return;
       const h = standHeard();
       V.stand.mode = m.dataset.hm;
-      standInputs(
-        V.stand.mode === 'crem'
-          ? colTot(b.cid) - colStart(b) - h
-          : V.stand.mode === 'rem'
-            ? b.umfang - h
-            : V.stand.mode === 'heard'
-              ? h
-              : b.umfang
-                ? Math.round((h / b.umfang) * 100)
-                : 0
-      );
+      standSetzen(h);
       return;
+    }
+    const b = standBook(),
+      id = e.target.id;
+    if (id === 'hsp15' && b) standSetzen(Math.min(b.umfang, (standLeer() ? b.stand : standHeard()) + 15));
+    if (id === 'fdp1') {
+      const n = naechsterTrack($('#fdtr').value, +$('#fdge').value || 0);
+      if (n) {
+        $('#fdtr').value = n;
+        $('#fdpo').value = '';
+        trackZeigen();
+      }
+    }
+    if (id === 'fdueb' && b) {
+      const r = restzeitAusTrack({umfang: b.umfang, ...felderEingabe()});
+      if (r.art === 'geschaetzt') standSetzen(b.umfang - r.minuten);
+    }
+    if (id === 'hsvno') vorschlagZeigen(null);
+    if (id === 'hsvok' && V.stand.vorschlag) {
+      const v = V.stand.vorschlag;
+      V.stand.mode = v.mode;
+      standInputs(v.rest);
+      vorschlagZeigen(null);
     }
     if (e.target.id === 'hssave') standSave(false);
     if (e.target.id === 'hsdone') standSave(true);

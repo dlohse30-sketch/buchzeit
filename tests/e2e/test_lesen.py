@@ -89,7 +89,7 @@ def test_heute_gelesen(app):
     assert pg.ev("bz.neuerStand({umfang: 400, stand: 100}, 'bis', 999)") == 400
     # über das Fenster: + 30 Seiten
     pg.ev("bz.menue('stand')")                                    # zuletzt: Hören → Hörstand mit Umschalter
-    assert pg.ev("document.querySelector('#sh2 h3').textContent").startswith('Hörstand')
+    assert pg.ev("!!document.querySelector('#hsb')")
     pg.click('[data-stmed=lese]')
     pg.click('#lsart [data-lsart=plus]')
     pg.fill('#lsw', '30')

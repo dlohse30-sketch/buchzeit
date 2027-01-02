@@ -57,6 +57,7 @@ def test_hoerstand_neuer_player_ohne_titel(app):
     pg.ev("bz.menue('stand')"); pg.set_input_files('#hsf', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/Restzeit gelesen/.test(document.querySelector('#hsmsg').textContent)")
     assert '14:08' in pg.ev("document.querySelector('#hsmsg').textContent")
+    pg.click('#hsvok')
     assert pg.ev("[document.querySelector('#hsh').value, document.querySelector('#hsm').value]") == ['14', '8']
 
 
@@ -68,6 +69,7 @@ def test_hoerstand_restzeit_unter_einer_stunde_landet_in_den_feldern(app):
     pg.ev('t=>{window.__ocrStub=[t]}', 'Red Rising\nRed Rising 1\nHörbuch · 16h 45m\nVON GESPROCHEN VON\nPierce Brown Marco Sven Reinbold\nRed Rising | Kapitel 49\n49min 30s verbleibend')
     pg.ev("bz.menue('stand')"); pg.set_input_files('#hsf', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
     pg.wait_for_function("document.querySelector('#hsmsg')&&/0:49/.test(document.querySelector('#hsmsg').textContent)")
+    pg.click('#hsvok')
     assert pg.ev("[document.querySelector('#hsh').value, document.querySelector('#hsm').value]") == ['0', '49']
     assert '95 %' in pg.ev("document.querySelector('#hsp').textContent")
     pg.fill('#hsh', ''); pg.fill('#hsm', ''); pg.dispatch_event('#hsm', 'input')

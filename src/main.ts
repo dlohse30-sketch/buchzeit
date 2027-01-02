@@ -40,6 +40,7 @@ import * as m_entdecken from './entdecken.js';
 import * as m_stand from './stand.js';
 import * as m_hinzufuegen from './hinzufuegen.js';
 import * as m_menue from './menue.js';
+import * as m_migration from './migration.js';
 import * as m_einstellungen from './einstellungen.js';
 import * as m_tour from './tour.js';
 import * as m_tiers from './tiers.js';
@@ -65,6 +66,7 @@ for (const m of [
   m_hoerstand,
   m_hinzufuegen,
   m_menue,
+  m_migration,
   m_reihen,
   m_spiel,
   m_aufgaben,

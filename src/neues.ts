@@ -10,6 +10,30 @@ import {guideGo} from './anleitung.js';
 
 export const NEWS = [
   {
+    v: '2027.01.02.4',
+    d: '2027-01-02',
+    p: [
+      {
+        t: 'Stand aktualisieren: ein Fenster für alle laufenden Bücher, auch zum Lesen. Das zuletzt benutzte Buch ist vorausgewählt, „+15 Min.“ geht mit einem Tipp.',
+        en: 'Update progress: one window for all books in progress, reading included. The last book you used is preselected, “+15 min” takes one tap.',
+        ru: 'Обновить прогресс: одно окно для всех текущих книг, в том числе для чтения. Последняя книга выбрана заранее, «+15 мин» добавляется одним нажатием.',
+        go: {tab: 'plan', el: '#sd-stand'}
+      },
+      {
+        t: 'Kapitel, Track und Merkhilfe: Halte fest, in welchem Kapitel du bist und was gerade passiert ist. Aus der Kapitelzahl schätzt die App die Restzeit – übernommen wird die Schätzung nur, wenn du es willst.',
+        en: 'Chapter, track and memory aid: note which chapter you are in and what just happened. The app estimates the time left from the chapter count – the estimate is only used if you want it.',
+        ru: 'Глава, трек и памятка: отметьте, в какой вы главе и что только что произошло. По числу глав приложение оценивает остаток – оценка используется, только если вы согласны.',
+        go: {tab: 'plan', el: '#sd-stand'}
+      },
+      {
+        t: 'Werte aus Screenshots siehst du zuerst als Vorschlag mit vorher und nachher. Und einmalig bittet dich die App um eine neue Sicherung, damit die neuen Angaben dabei sind.',
+        en: 'Values from screenshots now appear first as a suggestion with before and after. And once, the app asks you for a new backup so the new details are included.',
+        ru: 'Значения со скриншотов теперь сначала показываются как предложение: было и станет. И один раз приложение попросит создать новую резервную копию, чтобы в неё вошли новые данные.',
+        go: {tab: 'plan', el: '#sd-stand'}
+      }
+    ]
+  },
+  {
     v: '2027.01.02.3',
     d: '2027-01-02',
     p: [

@@ -197,10 +197,11 @@ export const GUIDE = [
     go: {tab: 'plan', el: '#sd-stand'},
     s: [
       'Unten rechts ☰ → „Stand aktualisieren“ tippen (wer hört und liest: oben im Fenster „🎧 Hören“ wählen).',
-      'Einen Screenshot vom Player oder der Detailseite wählen: Die App liest die Restzeit und ordnet das Buch zu.',
+      'Einen Screenshot vom Player oder der Detailseite wählen: Die App liest die Restzeit, ordnet das Buch zu und zeigt „vorher → nachher“. Eingetragen wird erst mit „Übernehmen“.',
       'Oder den Fortschritt im Buch selbst eintragen.'
     ],
     tip: [
+      'Unter „Kapitel, Track und Merkhilfe“ hältst du fest, wo du gerade bist. Steht dort eine reine Zahl, gibt es „+1 Kapitel“; mit der Gesamtzahl schätzt die App die Restzeit („~ ca.“). In den Hörkalender kommt eine Schätzung nur, wenn du sie übernimmst.',
       'Aus dem Hörstand entsteht dein Hörkalender. Einen Tag vergessen? Im Hörstand-Fenster bei „Gehört am“ den Tag wählen, bis zu 60 Tage zurück.',
       'Auf einer Detailseite gehört die Restzeit in der Player-Leiste unten nur zu dem Buch, das in der Leiste steht. Ist der Titel dort nicht lesbar, fragt die Vorschau, zu welchem laufenden Buch sie gehört – oder zu keinem.',
       'Ein fertiges Buch wird automatisch abgehakt. Steht auf einem Screenshot nur „Fertig“, ändert das den Hörkalender nicht. Über „Nochmal hören“ im Buch hörst du es ein zweites Mal.'

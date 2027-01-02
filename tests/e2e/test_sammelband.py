@@ -72,7 +72,7 @@ def test_hoerstand_screenshot_narnia(app):
         pg.ev('bz.closeSheet2();bz.openStand()')
         pg.set_input_files('#hsf', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'x'})
         pg.wait_for_function("/Sammelband/.test((document.querySelector('#hsmsg')||{}).textContent||'')")
-        pg.click('#hssave'); pg.wait_for_timeout(200)
+        pg.click('#hsvok'); pg.click('#hssave'); pg.wait_for_timeout(200)
         k = kids(pg)
         assert sum(1 for x in k if x['s'] == 'done') == done and k[done]['h'] == heard, (name, k[:2])
 

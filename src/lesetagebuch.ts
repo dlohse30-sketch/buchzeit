@@ -8,6 +8,8 @@ import {closeSheet2, openSheet2, sheetOnly, toast} from './fenster.js';
 import {change} from './speichern.js';
 import {anhalten, anzeigen, sitzungEintragen, starten, timerHTML} from './lesetimer.js';
 import {umschalterHTML} from './stand.js';
+import {openStand, standCands} from './hoerstand.js';
+import {zuletztAktualisiert} from './fortschrittsfelder.js';
 
 /* nach „Timer anhalten“: Minuten, bis die Seite eingetragen ist */
 let stopp: {id: string; m: number} | null = null;
@@ -25,7 +27,7 @@ export function neuerStand(b: {umfang: number; stand: number}, art: 'bis' | 'plu
   return b.umfang ? Math.min(n, b.umfang) : n;
 }
 /** eintragen: Stand setzen, Status anpassen; die Seiten zählt change() ins Lesetagebuch */
-export function leseEintragen(id: string, art: 'bis' | 'plus' | 'pct', wert: number) {
+export function leseEintragen(id: string, art: 'bis' | 'plus' | 'pct', wert: number, dazu?: () => void) {
   const b = find(id);
   if (!b) return false;
   const n = neuerStand(b, art, wert),
@@ -34,8 +36,10 @@ export function leseEintragen(id: string, art: 'bis' | 'plus' | 'pct', wert: num
   change(
     () => {
       const td = today();
+      if (dazu) dazu();
       b.stand = n;
       b.upd = td;
+      b.zuletztAktualisiert = Date.now();
       if (b.umfang && n >= b.umfang) Book.prototype.fertigAm.call(b, td);
       else if (n > 0 && (b.status === 'open' || b.status === 'pause')) b.status = 'run';
     },
@@ -55,20 +59,23 @@ export function leseSheet(id?: string) {
     toast(t('ls.keinBuch'));
     return;
   }
-  const b = (id && L.find(x => x.id === id)) || L[0];
+  const b = (id && L.find(x => x.id === id)) || zuletztAktualisiert(L) || L[0],
+    H = standCands(),
+    HL = [...H.run, ...H.now, ...H.rest];
   sheetOnly('lese');
   const pct = b.fmt === 'ebook',
     stand = b.pct ? `${b.umfang ? Math.round((b.stand / b.umfang) * 100) : 0} %` : t('ls.seite', {n: b.stand});
-  openSheet2(`<h3>📖 ${t('fab.heute')}</h3>${umschalterHTML('lese')}
+  openSheet2(`<h3>📖 ${t('sd.stand')}</h3>${umschalterHTML('lese')}
   ${
-    L.length > 1
-      ? `<label class="f" for="lsb">${t('allg.buch')}</label><select id="lsb">${L.map(x => `<option value="${esc(x.id)}"${x === b ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`
+    L.length + HL.length > 1
+      ? `<label class="f" for="lsb">${t('allg.buch')}</label><select id="lsb"><optgroup label="${t('h.lesen')}">${L.map(x => `<option value="${esc(x.id)}"${x === b ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</optgroup>${HL.length ? `<optgroup label="${t('h.hoeren')}">${HL.map(x => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</optgroup>` : ''}</select>`
       : `<p><b>${esc(b.title)}</b></p>`
   }
   <p class="meta" id="lsst">${t('ls.jetzt', {x: stand})}${b.umfang ? ` ${t('ls.vonSeiten', {n: b.umfang})}` : ''}</p>
   <div class="seg" id="lsart" role="group" aria-label="${t('ls.art')}"><button type="button" class="chip" data-lsart="bis" aria-pressed="${!b.pct}">${t('ls.bis')}</button><button type="button" class="chip" data-lsart="plus" aria-pressed="false">${t('ls.plus')}</button>${pct ? `<button type="button" class="chip" data-lsart="pct" aria-pressed="${!!b.pct}">${t('ls.bisPct')}</button>` : ''}</div>
   <input type="number" id="lsw" min="0" inputmode="numeric" aria-label="${t('ls.wert')}" placeholder="${b.pct ? t('ls.zB') : t('e.seite')}">
   ${stopp && stopp.id === b.id ? `<p class="box" id="lsstopp">⏱ ${t('ls.stopp', {m: stopp.m})}</p>` : ''}
+  <label class="f" for="lsmh">${t('fd.merkhilfe')}</label><textarea id="lsmh" rows="2" maxlength="500" placeholder="${t('fd.merkPh')}">${esc(b.merkhilfe || '')}</textarea>
   <div class="acts"><button class="btn pri" id="lsok">${t('ls.eintragen')}</button><button class="btn" data-close>${t('allg.abbrechen')}</button></div>
   ${timerHTML(b.id)}`);
   setTimeout(() => $('#lsw') && $('#lsw').focus(), 60);
@@ -100,13 +107,25 @@ export function init() {
     if (el.id === 'lsok') {
       const id = $('#lsb') ? $('#lsb').value : leseBuecher()[0] && leseBuecher()[0].id,
         w = $('#lsw').value;
+      const mh = $('#lsmh').value.trim(),
+        buch = id ? find(id) : null;
+      const merkNeu = !!buch && mh !== (buch.merkhilfe || ''),
+        setzen = () => {
+          if (mh) buch!.merkhilfe = mh;
+          else delete buch!.merkhilfe;
+        };
+      if (merkNeu && (w === '' || neuerStand(buch!, artVon(), +w) === buch!.stand)) {
+        change(setzen, t('fd.gespeichert'));
+        closeSheet2();
+        return;
+      }
       if (w === '' || !id) {
         $('#lsw').focus();
         return;
       }
       closeSheet2();
       const vorher = (find(id) || {stand: 0}).stand;
-      if (!leseEintragen(id, artVon(), +w)) toast(t('ls.unveraendert'));
+      if (!leseEintragen(id, artVon(), +w, merkNeu ? setzen : undefined)) toast(t('ls.unveraendert'));
       if (stopp && stopp.id === id) {
         const s = (find(id) || {stand: vorher}).stand - vorher,
           m = stopp.m,
@@ -132,7 +151,11 @@ export function init() {
   });
   document.addEventListener('change', (e: Event) => {
     const t = e.target as HTMLSelectElement;
-    if (t.id === 'lsb') leseSheet(t.value);
+    if (t.id === 'lsb') {
+      const b = find(t.value);
+      if (b && b.medium !== 'lese') openStand(b.id);
+      else leseSheet(t.value);
+    }
   });
   document.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'Enter' && (e.target as HTMLElement).id === 'lsw') $('#lsok').click();

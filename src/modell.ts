@@ -3,6 +3,7 @@
    Sicherung und Drive bleibt also gleich. Regeln, die vorher als einzelne Funktionen verstreut waren,
    sind Methoden. Die alten Funktionen (isWish, heardOf …) rufen diese Methoden auf und funktionieren
    auch für einfache Objekte (z. B. eine Kopie {...b} im Bearbeiten-Fenster). */
+import {felderAus} from './fortschrittsfelder.js';
 import {locale, t, tn} from './sprache.js';
 import {Fortschritt, GeldBetrag, Isbn} from './werte.js';
 import {Ausgabe} from './ausgabe.js';
@@ -196,6 +197,12 @@ export class Book {
   /** nur Lesen: Übersetzer */ uebers: string | undefined;
   /** nur Lesen, Bücherei/geliehen: Rückgabe am (JJJJ-MM-TT) */ rueck: string | undefined;
   /** Erscheinungsdatum (z. B. Comic-Heft aus dem Import), nur wenn bekannt */ rel: string | undefined;
+  /* Etappe 55: freiwillig, nur wenn ausgefüllt (fortschrittsfelder.ts) */
+  trackFreitext?: string;
+  trackPosition?: number;
+  tracksGesamt?: number;
+  zuletztAktualisiert?: number;
+  merkhilfe?: string;
   /** ISBN bzw. UPC, nur wenn bekannt */ isbn: string | undefined;
   /** Preis in Cent (Etappe 18), nur wenn eingetragen */ preis: number | undefined;
   id: string;
@@ -315,6 +322,7 @@ export class Book {
       ...(Number.isInteger(+o.preis) && new GeldBetrag(o.preis).cent === +o.preis && +o.preis > 0
         ? {preis: +o.preis}
         : {}),
+      ...felderAus(o),
       year: int(o.year, 2000, 2200, t.getFullYear()),
       month: int(o.month, 1, 12, t.getMonth() + 1),
       order: Number.isFinite(+o.order) ? +o.order : 0,

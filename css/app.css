@@ -646,3 +646,7 @@ body.simple:not(.advon) .setd.adv{display:none}
 #menuk{font-size:28px;touch-action:manipulation}
 .menul{position:fixed;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 36px);max-height:calc(100vh - 110px);overflow:auto;padding:10px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .menul .btn{display:flex;align-items:center;gap:10px;text-align:left;justify-content:flex-start;min-height:48px;height:auto;white-space:normal}
+/* Etappe 56: Stand aktualisieren */
+.hsz{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.fdd{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.fdd>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.fdd[open]{padding-bottom:12px}
+.fdd .g2{align-items:end;margin-bottom:10px}.fdd .g2>*{min-width:0}.fdd .g2 input{width:100%;min-width:0}.fdk{min-height:46px;display:flex;align-items:center}#hsvor p{margin:4px 0}#hsvor .acts{margin-top:8px}.tag.trk{max-width:100%;overflow-wrap:anywhere}
+.fdd>summary::after{content:'▾';margin-left:auto}.fdd[open]>summary::after{content:'▴'}

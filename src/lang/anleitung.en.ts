@@ -114,10 +114,11 @@ export const GUIDE_EN = [
     k: 'How far you are – from a player screenshot or by hand.',
     s: [
       'Tap ☰ at the bottom right → “Update progress” (if you listen and read: choose “🎧 Listen” at the top of the window).',
-      'Choose a screenshot of the player or the details page: the app reads the time left and matches the book.',
+      'Choose a screenshot of the player or the details page: the app reads the time left, matches the book and shows “before → after”. Nothing is entered until you tap “Apply”.',
       'Or enter the progress in the book yourself.'
     ],
     tip: [
+      'Under “Chapter, track and memory aid” you note where you are. If it is a plain number, “+1 chapter” appears; with the total the app estimates the time left (“~ approx.”). An estimate only goes into the listening calendar if you use it as progress.',
       'Your listening calendar is built from your progress. Forgot a day? In the progress window choose the day under “Listened:”, up to 60 days back.',
       'On a details page, the time left in the player bar at the bottom only belongs to the book shown in the bar. If the title there isn’t readable, the preview asks which book in progress it belongs to – or none.',
       'A finished book is ticked off automatically. If a screenshot only says “Finished”, that doesn’t change the listening calendar. With “Listen again” in the book you listen to it a second time.'

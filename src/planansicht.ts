@@ -110,6 +110,9 @@ export function rowHTML(b: Buchartig) {
     (b.src === 'spo' && b.spoT === 'album' && !b.owned ? `<span class="tag">${t('row.album')}</span>` : '') +
     (st === 'run' ? `<span class="tag">${t('row.laeuft')}</span>` : '') +
     (st === 'pause' ? `<span class="tag">${t('row.pausiert')}</span>` : '') +
+    ((st === 'run' || st === 'pause') && b.trackFreitext
+      ? `<span class="tag trk">📍 ${esc(b.trackFreitext)}${b.tracksGesamt ? '/' + b.tracksGesamt : ''}</span>`
+      : '') +
     (st === 'dnf' ? `<span class="tag">${t('row.abgebrochen')}</span>` : '') +
     (b.rating ? '<span class="tag">' + sterne(b.rating) + '</span>' : '');
   return `<div class="row ${st}${is.lvl ? ' iss' + is.lvl : ''}" data-id="${esc(b.id)}"><button class="grip" data-grip aria-label="${t('row.verschieben')}">⋮⋮</button><button class="ck" data-ck aria-pressed="${st === 'done'}" aria-label="${st === 'done' ? t('row.wiederOffen') : L ? t('row.abhakenL') : t('row.abhakenH')}"><span>${st === 'done' ? '✓' : ''}</span></button>${S.pcov ? (covSrc(b.id) ? `<span class="cvw" data-ed aria-hidden="true"><img src="${covSrc(b.id)}" alt="" class="cv cvp" loading="lazy"></span>` : `<span class="cvw" data-ed aria-hidden="true"><span class="cv cvp cvn">${L ? '📖' : '🎧'}</span></span>`) : ''}<button class="bd" data-ed><strong>${esc(b.title)}</strong><span class="meta">${meta}${tags}</span>${st === 'run' ? `<span class="pb"><i style="width:${pct}%"></i></span>` : ''}</button>${st === 'run' ? `<button class="stb" data-stand>${t('h.standb')}</button>` : ''}</div>`;

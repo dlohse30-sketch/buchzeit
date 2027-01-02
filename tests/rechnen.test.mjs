@@ -1346,5 +1346,46 @@ test('serieAus: Lesetage in Folge, aktuell bis gestern', () => {
   });
 }
 
+/* Etappe 55: Kapitel/Track, Restzeit, Merkhilfe */
+{
+  const F = await import('../dist/js/fortschrittsfelder.js'),
+    {DriveSchutz, KENNUNG} = await import('../dist/js/schutz.js');
+  test('Fortschrittsfelder: nur Ausgefülltes, +1 Kapitel nur bei reiner Zahl', () => {
+    assert.deepEqual(F.felderAus({trackFreitext: ' ', tracksGesamt: 0, trackPosition: 'x', merkhilfe: null}), {});
+    assert.deepEqual(F.felderAus({trackFreitext: 12, tracksGesamt: '40', merkhilfe: ' Turm '}), {
+      trackFreitext: '12',
+      tracksGesamt: 40,
+      merkhilfe: 'Turm'
+    });
+    assert.equal(F.naechsterTrack('12', 40), '13');
+    assert.equal(F.naechsterTrack('40', 40), null);
+    assert.equal(F.naechsterTrack('Kapitel 12', 40), null);
+    assert.equal(F.naechsterTrack('', 40), null);
+  });
+  test('Restzeit: exakt, geschätzt aus der Kapitelzahl, unbekannt', () => {
+    assert.deepEqual(F.restzeit({umfang: 600, stand: 200}), {art: 'exakt', minuten: 400});
+    assert.deepEqual(F.restzeit({umfang: 0, stand: 20}), {art: 'unbekannt', minuten: 0});
+    assert.deepEqual(F.restzeitAusTrack({umfang: 600, trackFreitext: '6', tracksGesamt: 10, trackPosition: 10}), {
+      art: 'geschaetzt',
+      minuten: 290
+    });
+    assert.equal(F.restzeitAusTrack({umfang: 600, trackFreitext: 'Turm', tracksGesamt: 10}).art, 'unbekannt');
+    assert.equal(F.restzeitAusTrack({umfang: 600, trackFreitext: '11', tracksGesamt: 10}).art, 'unbekannt');
+  });
+  test('Drive-Schutz 3: ältere Version verliert weder Kapitel noch Merkhilfe', () => {
+    assert.equal(KENNUNG, 3);
+    const hier = {stand: 100, trackFreitext: '4', tracksGesamt: 9, merkhilfe: 'Turm'};
+    assert.deepEqual(new DriveSchutz({k: 2}).buch({stand: 100}, hier, []), hier);
+    /* dort weitergehört: das Kapitel passt nicht mehr */
+    assert.deepEqual(new DriveSchutz({k: 2}).buch({stand: 150}, hier, []), {
+      stand: 150,
+      tracksGesamt: 9,
+      merkhilfe: 'Turm'
+    });
+    /* gleiche Version: bewusst gelöscht bleibt gelöscht */
+    assert.deepEqual(new DriveSchutz({k: 3}).buch({stand: 100}, hier, []), {stand: 100});
+  });
+}
+
 console.log(`${n - fail} von ${n} Rechen-Tests bestanden`);
 if (fail) process.exit(1);
